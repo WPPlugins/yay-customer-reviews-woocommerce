@@ -1,8 +1,18 @@
 <?php
 namespace YayRev\Classes;
 
+/**
+ * Products class
+ */
 class Products {
-	public static function get_featured_products( $limit = -1 ) {
+
+	/**
+	 * Fetch featured products
+	 *
+	 * @param int $limit The limit of products to return.
+	 * @return array The product IDs.
+	 */
+	public static function get_featured_product_ids( $limit = -1 ) {
 		// The tax query
 		$tax_query[] = array(
 			'taxonomy' => 'product_visibility',
@@ -35,7 +45,13 @@ class Products {
 		return $product_ids;
 	}
 
-	public static function get_on_sale_products( $limit = -1 ) {
+	/**
+	 * Fetch on sale products
+	 *
+	 * @param int $limit The limit of products to return.
+	 * @return array The product IDs.
+	 */
+	public static function get_on_sale_product_ids( $limit = -1 ) {
 		$query = new \WP_Query(
 			array(
 				'post_type'           => 'product',
@@ -82,7 +98,13 @@ class Products {
 		return $product_ids;
 	}
 
-	public static function get_newest_products( $limit = -1 ) {
+	/**
+	 * Fetch newest products
+	 *
+	 * @param int $limit The limit of products to return.
+	 * @return array The product IDs.
+	 */
+	public static function get_newest_product_ids( $limit = -1 ) {
 		$args = array(
 			'limit'     => $limit,
 			'orderby'   => 'date',
@@ -109,7 +131,13 @@ class Products {
 		return $product_ids;
 	}
 
-	public static function get_high_rated_products( $limit = -1 ) {
+	/**
+	 * Fetch high rated products
+	 *
+	 * @param int $limit The limit of products to return.
+	 * @return array The product IDs.
+	 */
+	public static function get_high_rated_product_ids( $limit = -1 ) {
 		$query = new \WP_Query(
 			array(
 				'post_type'           => 'product',
@@ -134,7 +162,13 @@ class Products {
 		return $product_ids;
 	}
 
-	public static function get_low_rated_products( $limit = -1 ) {
+	/**
+	 * Fetch low rated products
+	 *
+	 * @param int $limit The limit of products to return.
+	 * @return array The product IDs.
+	 */
+	public static function get_low_rated_product_ids( $limit = -1 ) {
 		$query = new \WP_Query(
 			array(
 				'post_type'           => 'product',
@@ -159,7 +193,13 @@ class Products {
 		return $product_ids;
 	}
 
-	public static function get_best_selling_products( $limit = -1 ) {
+	/**
+	 * Fetch best selling products
+	 *
+	 * @param int $limit The limit of products to return.
+	 * @return array The product IDs.
+	 */
+	public static function get_best_selling_product_ids( $limit = -1 ) {
 		$query = new \WP_Query(
 			array(
 				'post_type'           => 'product',
@@ -184,26 +224,32 @@ class Products {
 		return $product_ids;
 	}
 
-	public static function get_products_by_scope( $scope ) {
+	/**
+	 * Fetch product IDs by scope
+	 *
+	 * @param string $scope The scope of the products to return.
+	 * @return array The product IDs.
+	 */
+	public static function get_product_ids_by_scope( $scope ) {
 		$product_ids = array();
 		switch ( $scope ) {
 			case 'featured':
-				$product_ids = self::get_featured_products();
+				$product_ids = self::get_featured_product_ids();
 				break;
 			case 'on_sale':
-				$product_ids = self::get_on_sale_products();
+				$product_ids = self::get_on_sale_product_ids();
 				break;
 			case 'newest':
-				$product_ids = self::get_newest_products();
+				$product_ids = self::get_newest_product_ids();
 				break;
 			case 'high_rated':
-				$product_ids = self::get_high_rated_products();
+				$product_ids = self::get_high_rated_product_ids();
 				break;
 			case 'low_rated':
-				$product_ids = self::get_low_rated_products();
+				$product_ids = self::get_low_rated_product_ids();
 				break;
 			case 'best_selling':
-				$product_ids = self::get_best_selling_products();
+				$product_ids = self::get_best_selling_product_ids();
 				break;
 			default:
 				$product_ids = array();

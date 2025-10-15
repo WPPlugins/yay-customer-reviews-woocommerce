@@ -19,6 +19,15 @@ jQuery(document).ready(function ($) {
     });
   }
 
+  //Create a textcount for commentInput
+  if (commentInput) {
+    //Add event listener to the commentInput
+    commentInput.find("textarea").on("input", function () {
+      const textCount = document.querySelector(".yayrev-review-content-count .current-count");
+      textCount.innerHTML = `${$(this).val().length}`;
+    });
+  }
+
   const fileInput = document.getElementById("yayrev-file-input");
   const grid = document.querySelector(".yayrev-upload-media__upload-list");
   let yayReviewsFilesArr = [];
@@ -93,8 +102,7 @@ jQuery(document).ready(function ($) {
       }
 
       const card = document.createElement("div");
-      card.className =
-        "yayrev-upload-media__upload-item yayrev-media-card";
+      card.className = "yayrev-upload-media__upload-item yayrev-media-card";
       card.innerHTML = `
         <div class="yayrev-media-card-wrapper">
           <div class="yayrev-media-card-inner">
@@ -266,7 +274,7 @@ jQuery(document).ready(function ($) {
       yayrev.max_upload_files && yayrev.max_upload_files !== ""
         ? parseInt(yayrev.max_upload_files)
         : null;
-    var max_upload_filesize = parseInt(yayrev.max_upload_filesize);
+    var max_upload_file_size = parseInt(yayrev.max_upload_file_size);
 
     var files = Array.from(event.target.files);
 
@@ -301,11 +309,11 @@ jQuery(document).ready(function ($) {
           )
         ) {
           // Check if file size is too large before adding to array
-          if (file.size > max_upload_filesize * 1024) {
+          if (file.size > max_upload_file_size * 1024) {
             alert(
               yayrev.texts.file_size_notice
                 .replace("%1$s", file.name)
-                .replace("%2$s", max_upload_filesize)
+                .replace("%2$s", max_upload_file_size)
             );
             continue;
           }
@@ -316,10 +324,7 @@ jQuery(document).ready(function ($) {
       // Limit total files
       if (max_upload_files && yayReviewsFilesArr.length > max_upload_files) {
         alert(
-          yayrev.texts.file_quantity_notice.replace(
-            "%1$s",
-            max_upload_files
-          )
+          yayrev.texts.file_quantity_notice.replace("%1$s", max_upload_files)
         );
         yayReviewsFilesArr = yayReviewsFilesArr.slice(0, max_upload_files);
       }
@@ -362,13 +367,11 @@ jQuery(document).ready(function ($) {
         });
 
       // Close modal when clicking outside
-      document
-        .getElementById("yayrev-modal")
-        .addEventListener("click", (e) => {
-          if (e.target.id === "yayrev-modal") {
-            e.target.classList.add("hidden");
-          }
-        });
+      document.getElementById("yayrev-modal").addEventListener("click", (e) => {
+        if (e.target.id === "yayrev-modal") {
+          e.target.classList.add("hidden");
+        }
+      });
     }
   }
 
@@ -395,18 +398,14 @@ jQuery(document).ready(function ($) {
   }
 
   // Add click handler for thumbnails
-  $(document).on(
-    "click",
-    ".yayrev-upload-media__upload-item",
-    function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      const index = $(this).find("button").data("index");
-      const file = yayReviewsFilesArr[index];
-      const thumbnailUrl = $(this).find("img").attr("src");
-      showMediaInModal(file, thumbnailUrl);
-    }
-  );
+  $(document).on("click", ".yayrev-upload-media__upload-item", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const index = $(this).find("button").data("index");
+    const file = yayReviewsFilesArr[index];
+    const thumbnailUrl = $(this).find("img").attr("src");
+    showMediaInModal(file, thumbnailUrl);
+  });
 
   // Add verified owner badge
   const verifiedOwnerBadge = $(".woocommerce-review__verified");
@@ -644,20 +643,14 @@ jQuery(document).ready(function ($) {
     // show all media in modal
   });
 
-  $(document).on(
-    "click",
-    ".yayrev-all-media-dialog-backdrop",
-    function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      const allMediaDialog = $(".yayrev-all-media-dialog");
-      const allMediaDialogBackdrop = $(
-        ".yayrev-all-media-dialog-backdrop"
-      );
-      allMediaDialog.fadeOut(300);
-      allMediaDialogBackdrop.fadeOut(300);
-    }
-  );
+  $(document).on("click", ".yayrev-all-media-dialog-backdrop", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const allMediaDialog = $(".yayrev-all-media-dialog");
+    const allMediaDialogBackdrop = $(".yayrev-all-media-dialog-backdrop");
+    allMediaDialog.fadeOut(300);
+    allMediaDialogBackdrop.fadeOut(300);
+  });
 
   function updateScrollable() {
     const track = $(".yayrev-all-media-track")[0];
@@ -674,9 +667,7 @@ jQuery(document).ready(function ($) {
     if (totalCards > maxCardsPerView) {
       $(track).closest(".yayrev-all-media-wrapper").addClass("scrollable");
     } else {
-      $(track)
-        .closest(".yayrev-all-media-wrapper")
-        .removeClass("scrollable");
+      $(track).closest(".yayrev-all-media-wrapper").removeClass("scrollable");
     }
   }
 

@@ -495,3 +495,65 @@
 .yayrev-title {
   font-weight: 500;
 }
+
+.yayrev-hide-review-profile {
+  width: fit-content;
+}
+
+.yayrev-hide-review-profile label,
+.yayrev-hide-review-profile input {
+  cursor: pointer;
+}
+
+.woocommerce-Reviews
+  #review_form_wrapper
+  #commentform
+  .yayrev-hide-review-profile
+  label,
+.yayrev-hide-review-profile label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.yayrev-reviewer-total-reviews {
+  font-size: 0.875rem;
+  font-weight: 300;
+  color: #6b7280;
+}
+
+.review-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  margin-bottom: 0.875rem;
+}
+
+body:not(.theme-brandy) #review_form form > * {
+  margin-bottom: 1rem !important;
+}
+
+body:not(.theme-brandy) #review_form form label {
+  font-size: 1.125rem !important;
+  display: block;
+  width: fit-content;
+  margin-bottom: 4px !important;
+}
+
+body:not(.theme-brandy) #review_form form .yayrev-review-title__description,
+body:not(.theme-brandy) #review_form form .yayrev-review-content-count {
+  font-size: 0.875rem;
+  display: block;
+  width: fit-content;
+  margin-top: 5px !important;
+}
+
+body:not(.theme-brandy) #review_form form #comment {
+  display: block;
+}
+
+body:not(.theme-brandy) #review_form form input[type="text"],
+body:not(.theme-brandy) #review_form form textarea {
+  border: 1px solid #e1dde7;
+}

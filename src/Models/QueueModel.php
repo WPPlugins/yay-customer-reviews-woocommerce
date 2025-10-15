@@ -2,19 +2,19 @@
 
 namespace YayRev\Models;
 
-use YayRev\Queue\EmailQueue;
-use YayRev\Queue\ReminderQueue;
-use YayRev\Queue\RewardQueue;
+use YayRev\Modules\Reminder\ReminderQueue;
+use YayRev\Queue\EmailQueueSchema;
+use YayRev\Queue\SingleQueue;
 
 class QueueModel {
 
 	public static function get_queue_class( $type ) {
-		switch ( $type ) {
-			case 'reward':
-				return RewardQueue::class;
-			default:
-				return ReminderQueue::class;
-		}
+
+		yayrev_maybe_init_wc_mailer();
+
+		$default_class = ReminderQueue::class;
+		return apply_filters( 'yayrev_get_queue_class', $default_class, $type );
+
 	}
 
 	/*
@@ -25,7 +25,7 @@ class QueueModel {
 	 * @return array The email queue data.
 	 */
 	public static function find_by_id( $id ) {
-		$data = EmailQueue::query_queue( $id );
+		$data = EmailQueueSchema::query_queue( $id );
 		if ( empty( $data ) ) {
 			return null;
 		}
@@ -39,7 +39,7 @@ class QueueModel {
 	 * @return int The count of the email queue.
 	 */
 	public static function count() {
-		return EmailQueue::query_queue_count();
+		return EmailQueueSchema::query_queue_count();
 	}
 
 	/**
@@ -51,7 +51,7 @@ class QueueModel {
 	 * @return array The email queue data.
 	 */
 	public static function find_all( $page = 1, $per_page = 10 ) {
-		$result = EmailQueue::query_queue_list( $page, $per_page );
+		$result = EmailQueueSchema::query_queue_list( $page, $per_page );
 
 		return array_map(
 			function( $item ) {
@@ -67,8 +67,6 @@ class QueueModel {
 	 *
 	 * @param array $data An associative array of data to insert.
 	 *   - 'type' (string): The type of the email queue.
-	 *   - 'subject' (string): The subject of the email queue.
-	 *   - 'body' (string): The body of the email queue.
 	 *   - 'status' (int): The status of the email queue. 0: pending, 1: sent, 2: dismissed
 	 *   - 'customer_email' (string): The customer email of the email queue.
 	 *   - 'created_at' (string): The created at of the email queue.
@@ -78,7 +76,7 @@ class QueueModel {
 	 * @return string The last error message from the database insert.
 	 */
 	public static function create( $data ) {
-		return EmailQueue::insert_queue( $data );
+		return EmailQueueSchema::insert_queue( $data );
 	}
 
 	/**
@@ -87,8 +85,6 @@ class QueueModel {
 	 * @param int $id The ID of the email queue to update.
 	 * @param array $data An associative array of data to update.
 	 *   - 'type' (string): The type of the email queue.
-	 *   - 'subject' (string): The subject of the email queue.
-	 *   - 'body' (string): The body of the email queue.
 	 *   - 'status' (int): The status of the email queue. 0: pending, 1: sent, 2: dismissed
 	 *   - 'customer_email' (string): The customer email of the email queue.
 	 *   - 'created_at' (string): The created at of the email queue.
@@ -98,6 +94,14 @@ class QueueModel {
 	 * @return string The last error message from the database update.
 	 */
 	public static function update( $id, $data ) {
-		return EmailQueue::update_queue( $id, $data );
+		return EmailQueueSchema::update_queue( $id, $data );
+	}
+
+	public static function mark_sent( $id ) {
+		return EmailQueueSchema::update_queue( $id, array( 'status' => SingleQueue::STATUS_SENT ) );
+	}
+
+	public static function mark_dismissed( $id ) {
+		return EmailQueueSchema::update_queue( $id, array( 'status' => SingleQueue::STATUS_DISMISSED ) );
 	}
 }

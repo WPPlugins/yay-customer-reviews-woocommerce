@@ -9,18 +9,23 @@ use YayRev\Models\SettingsModel;
 defined( 'ABSPATH' ) || exit;
 
 /**
- *  Rest API
+ * Rest API
+ *
+ * @method static RestAPI get_instance()
  */
 class RestAPI {
 
 	use SingletonTrait;
 
+	/**
+	 * Constructor
+	 */
 	protected function __construct() {
 		add_action( 'rest_api_init', array( $this, 'register_rest_api' ) );
 	}
 
 	/**
-	 * Add Yay Reviews Endpoints
+	 * Add YayReviews Endpoints
 	 */
 	public function register_rest_api() {
 		register_rest_route(
@@ -68,6 +73,12 @@ class RestAPI {
 		);
 	}
 
+	/**
+	 * Save settings
+	 *
+	 * @param \WP_REST_Request $request Request
+	 * @return \WP_REST_Response
+	 */
 	public function save_settings( $request ) {
 		$data       = $request->get_params();
 		$saved_data = $data;
@@ -77,6 +88,12 @@ class RestAPI {
 		return rest_ensure_response( true );
 	}
 
+	/**
+	 * Create coupon
+	 *
+	 * @param \WP_REST_Request $request Request
+	 * @return \WP_REST_Response
+	 */
 	public function create_coupon( \WP_REST_Request $request ) {
 		$data = $request->get_params();
 		// check coupon code exists
@@ -126,6 +143,12 @@ class RestAPI {
 		}
 	}
 
+	/**
+	 * Send test mail
+	 *
+	 * @param \WP_REST_Request $request Request
+	 * @return \WP_REST_Response
+	 */
 	public function send_test_mail( \WP_REST_Request $request ) {
 		$data          = $request->get_params();
 		$email_address = $data['email'];
@@ -133,9 +156,7 @@ class RestAPI {
 		$email_content = $data['content'];
 
 		$email_subject = str_replace( '{site_title}', get_bloginfo( 'name' ), $subject );
-		if ( ! class_exists( 'WC_Email' ) ) {
-			\WC()->mailer();
-		}
+		yayrev_maybe_init_wc_mailer();
 		$email = new \WC_Emails();
 		$sent  = $email->send( $email_address, $email_subject, $email_content );
 
@@ -146,6 +167,12 @@ class RestAPI {
 		}
 	}
 
+	/**
+	 * Get emails queue
+	 *
+	 * @param \WP_REST_Request $request Request
+	 * @return \WP_REST_Response
+	 */
 	public function get_emails_queue( \WP_REST_Request $request ) {
 
 		// Get pagination parameters
@@ -183,6 +210,11 @@ class RestAPI {
 		);
 	}
 
+	/**
+	 * Permission callback
+	 *
+	 * @return bool
+	 */
 	public function permission_callback() {
 		// return true;
 		return current_user_can( 'manage_options' );

@@ -2,7 +2,6 @@
 
 namespace YayRev\Models;
 
-use YayRev\Addons\Reminder\ReminderAddonController;
 use YayRev\Classes\Helpers;
 
 /**
@@ -21,27 +20,25 @@ class SettingsModel {
 	 * @return array The default settings.
 	 */
 	public static function get_default_settings() {
-		return array(
-			'addons'          => array(
-				'reminder_enabled'        => true,
-				'reward_enabled'          => null,
-				'optional_fields_enabled' => null,
-			),
-			'reviews'         => array(
-				'enable_media_upload'      => true,
-				'require_media_upload'     => false,
-				'allowed_media_types'      => 'video_photo',
-				'max_upload_filesize'      => 2000, //kb
-				'max_upload_files'         => '',
-				'media_upload_label'       => __( 'Upload media', 'yay-customer-reviews-woocommerce' ),
-				'media_upload_description' => __( 'You can upload jpg/png & video (maximum 2000Kbs)', 'yay-customer-reviews-woocommerce' ),
-				'enable_gdpr_consent'      => false,
-				'gdpr_consent_message'     => __( 'I agree to the Privacy Policy.', 'yay-customer-reviews-woocommerce' ),
-				'pre_gdpr_message'         => __( 'We respect your privacy and need your consent to continue.', 'yay-customer-reviews-woocommerce' ),
-			),
-			'reminder'        => ReminderAddonController::get_reminder_default_settings(),
-			'rewards'         => array(),
-			'optional_fields' => array(),
+		return apply_filters(
+			'yayrev_default_settings',
+			array(
+				'addons'           => array(
+					'reminder_enabled'        => true,
+					'reward_enabled'          => null,
+					'optional_fields_enabled' => null,
+				),
+				'review'           => array(),
+				'rewards'          => array(),
+				'optional_fields'  => array(),
+				'reviewer_profile' => array(),
+				'wc_settings'      => array(
+					'verification_label'     => 'yes' === get_option( 'woocommerce_review_rating_verification_label' ),
+					'verification_required'  => 'yes' === get_option( 'woocommerce_review_rating_verification_required' ),
+					'enable_review_rating'   => 'yes' === get_option( 'woocommerce_enable_review_rating' ),
+					'review_rating_required' => 'yes' === get_option( 'woocommerce_review_rating_required' ),
+				),
+			)
 		);
 	}
 
@@ -57,7 +54,7 @@ class SettingsModel {
 
 	/**
 	 * Get a specific setting.
-	 * $path is a string like 'reviews.enable_media_upload'.
+	 * $path is a string like 'review.media.enable'.
 	 * $default is the default value if the setting is not found.
 	 */
 	public static function get_settings( $path ) {
@@ -82,6 +79,27 @@ class SettingsModel {
 	 * @return bool True if the settings were updated, false otherwise.
 	 */
 	public static function update_settings( $settings ) {
+		if ( isset( $settings['wc_settings'] ) ) {
+			$wc_settings = $settings['wc_settings'];
+			unset( $settings['wc_settings'] );
+			if ( ! empty( $wc_settings['verification_label'] ) ) {
+				update_option( 'woocommerce_review_rating_verification_label', $wc_settings['verification_label'] ? 'yes' : 'no' );
+			}
+
+			if ( ! empty( $wc_settings['verification_required'] ) ) {
+				update_option( 'woocommerce_review_rating_verification_required', $wc_settings['verification_required'] ? 'yes' : 'no' );
+			}
+
+			if ( ! empty( $wc_settings['enable_review_rating'] ) ) {
+				update_option( 'woocommerce_enable_review_rating', $wc_settings['enable_review_rating'] ? 'yes' : 'no' );
+			}
+
+			if ( ! empty( $wc_settings['review_rating_required'] ) ) {
+				update_option( 'woocommerce_review_rating_required', $wc_settings['review_rating_required'] ? 'yes' : 'no' );
+			}
+		}
+		do_action( 'yayrev_before_update_settings', $settings );
+
 		return update_option( self::OPTION_NAME, Helpers::wp_parse_args_recursive( $settings, self::get_all_settings() ), false );
 	}
 

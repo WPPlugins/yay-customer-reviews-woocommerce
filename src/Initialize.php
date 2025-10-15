@@ -6,6 +6,8 @@ use YayRev\SingletonTrait;
 
 /**
  * YayReviews Plugin Initializer
+ *
+ * @method static Initialize get_instance()
  */
 class Initialize {
 
@@ -15,8 +17,6 @@ class Initialize {
 	 * The Constructor that load the engine classes
 	 */
 	protected function __construct() {
-		\YayRev\Classes\Emails::get_instance();
-		\YayRev\Classes\Cron::get_instance();
 		\YayRev\Register\RegisterFacade::get_instance();
 		\YayRev\RestAPI::get_instance();
 		\YayRev\Ajax::get_instance();

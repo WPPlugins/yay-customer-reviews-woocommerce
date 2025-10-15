@@ -3,7 +3,7 @@
         'name' => 'yayrev/yayrev',
         'pretty_version' => 'dev-dev',
         'version' => 'dev-dev',
-        'reference' => '8af0714b4f528f6d0f9c82b5ba1de23a0876007a',
+        'reference' => 'b1094dce6f2bcaeb4be2ea0f10db3a7670f71956',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -22,7 +22,7 @@
         'yayrev/yayrev' => array(
             'pretty_version' => 'dev-dev',
             'version' => 'dev-dev',
-            'reference' => '8af0714b4f528f6d0f9c82b5ba1de23a0876007a',
+            'reference' => 'b1094dce6f2bcaeb4be2ea0f10db3a7670f71956',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

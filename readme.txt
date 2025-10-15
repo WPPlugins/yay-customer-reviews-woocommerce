@@ -4,7 +4,7 @@ Tags: review reminder, email automation, customer reviews, product reviews, rewa
 Requires at least: 5.5
 Tested up to: 6.8
 Requires PHP: 7.2  
-Stable tag: 1.0.0
+Stable tag: 1.0.2
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -61,11 +61,24 @@ Yes. YayReviews does not collect or transmit any personal data externally. It co
 
 == Screenshots ==
 
-1. Admin settings panel  
-2. Email preview and editor  
-3. Delay and logic settings  
+1. Review form
+2. Review settings
 
 == Changelog ==
+
+= Aug 22, 2025 - Version 1.0.2 =
+- New: Limit min/max number of characters per review
+- New: Enable heading & content for writing review
+- New: Use Gravatar by default/ Enable custom avatar image upload
+- New: Checkbox to allow display reviewer profile as anonymous (PRO)
+- New: Option to not display full name/2 first characters when hiding profile (PRO)
+- New: Show the number of written reviews per user (PRO)
+- Removed: Require plugins header
+- Fixed: Some bugs
+
+= Aug 8, 2025 - Version 1.0.1 =
+- Fixed: Reminder not unscheduled after dismissing
+- Updated: Plugin Logo, Plugin urls & Typo
 
 = Aug 5, 2025 - Version 1.0.0 =
 - Initial release

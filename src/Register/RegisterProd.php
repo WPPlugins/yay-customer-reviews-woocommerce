@@ -20,7 +20,7 @@ class RegisterProd {
 			ScriptName::PAGE_SETTINGS,
 			YAYREV_PLUGIN_URL . 'assets/admin/dist/main.js',
 			$deps,
-			YAYREV_VERSION,
+			time(),
 			true
 		);
 		wp_set_script_translations( ScriptName::PAGE_SETTINGS, 'yay-customer-reviews-woocommerce', YAYREV_PLUGIN_PATH . 'languages' );

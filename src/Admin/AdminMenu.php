@@ -3,8 +3,6 @@
 namespace YayRev\Admin;
 
 use YayRev\Classes\Helpers;
-use YayRev\Emails\PlaceholderProcessors\ReminderPlaceholderProcessor;
-use YayRev\Emails\ReminderEmail;
 use YayRev\Models\CouponModel;
 use YayRev\Models\SettingsModel;
 use YayRev\Register\ScriptName;
@@ -20,9 +18,18 @@ class AdminMenu {
 
 	public static $menu_slug = 'yayrev';
 
-	public function __construct() {
+	protected function __construct() {
 		add_action( 'admin_menu', array( $this, 'add_yayrev_menu' ), YAYREV_MENU_PRIORITY );
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts' ) );
+
+		// Remove Filebird UI style
+		add_action(
+			'admin_enqueue_scripts',
+			function () {
+				wp_dequeue_style( 'filebird-ui' );
+			},
+			PHP_INT_MAX
+		);
 	}
 
 	/**
@@ -31,7 +38,7 @@ class AdminMenu {
 	public function add_yayrev_menu() {
 		$menu_args = array(
 			'parent_slug' => 'yaycommerce',
-			'page_title'  => __( 'Yay Reviews Settings', 'yay-customer-reviews-woocommerce' ),
+			'page_title'  => __( 'YayReviews Settings', 'yay-customer-reviews-woocommerce' ),
 			'menu_title'  => __( 'YayReviews', 'yay-customer-reviews-woocommerce' ),
 			'capability'  => self::$capability,
 			'menu_slug'   => self::$menu_slug,
@@ -76,40 +83,31 @@ class AdminMenu {
 		wp_enqueue_script( ScriptName::PAGE_SETTINGS );
 		wp_enqueue_editor();
 
-		if ( ! class_exists( 'WC_Email' ) ) {
-			\WC()->mailer();
-		}
+		yayrev_maybe_init_wc_mailer();
 
 		$uneditabled_localized_data = array(
-			'nonce'               => wp_create_nonce( 'yayrev_nonce' ),
-			'rest_nonce'          => wp_create_nonce( 'wp_rest' ),
-			'rest_url'            => esc_url_raw( rest_url() ),
-			'ajax_url'            => admin_url( 'admin-ajax.php' ),
-			'rest_base'           => YAYREV_REST_URL,
-			'image_url'           => YAYREV_PLUGIN_URL . 'assets/admin/images',
-			'currency_symbol'     => \get_woocommerce_currency_symbol(),
-			'wc_reviews_settings' => Helpers::get_wc_reviews_settings(),
-			'wc_settings_url'     => admin_url( 'admin.php?page=wc-settings&tab=products' ),
-			'site_title'          => get_bloginfo( 'name' ),
-			'upload_max_filesize' => Helpers::upload_max_filesize(),
-			'admin_email'         => get_option( 'admin_email' ),
-			'coupons'             => CouponModel::get_coupons(),
-			'wizard_completed'    => get_option( 'yayrev_wizard_completed', false ),
+			'nonce'                 => wp_create_nonce( 'yayrev_nonce' ),
+			'rest_nonce'            => wp_create_nonce( 'wp_rest' ),
+			'rest_url'              => esc_url_raw( rest_url() ),
+			'ajax_url'              => admin_url( 'admin-ajax.php' ),
+			'rest_base'             => YAYREV_REST_URL,
+			'image_url'             => YAYREV_PLUGIN_URL . 'assets/admin/images',
+			'currency_symbol'       => \get_woocommerce_currency_symbol(),
+			'wc_settings_url'       => admin_url( 'admin.php?page=wc-settings&tab=products' ),
+			'site_title'            => get_bloginfo( 'name' ),
+			'upload_max_filesize'   => \wc_let_to_num( \ini_get( 'upload_max_filesize' ) ) / 1024,
+			'admin_email'           => get_option( 'admin_email' ),
+			'coupons'               => CouponModel::get_coupons(),
+			'wizard_completed'      => get_option( 'yayrev_wizard_completed', false ),
+			'is_wc_reviews_enabled' => \wc_reviews_enabled(),
 		);
 
 		$filtered_localize_data = apply_filters(
 			'yayrev_admin_localize_data',
 			array(
 				'data_settings'             => SettingsModel::get_all_settings(),
-				'wc_email_settings'         => array(
-					'reminder' => array(
-						'default' => ReminderEmail::get_default_email_settings(),
-						'current' => ReminderEmail::get_email_settings(),
-					),
-				),
-				'sample_email_placeholders' => array(
-					'reminder' => ( new ReminderPlaceholderProcessor() )->get_placeholders(),
-				),
+				'wc_email_settings'         => array(),
+				'sample_email_placeholders' => array(),
 			)
 		);
 
