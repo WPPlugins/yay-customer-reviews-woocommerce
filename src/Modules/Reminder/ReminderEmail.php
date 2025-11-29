@@ -7,6 +7,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class ReminderEmail extends \WC_Email {
 
+	/**
+	 * The email queue ID.
+	 *
+	 * @var int|null
+	 */
+	private $email_queue_id;
+
 	public function __construct() {
 		$this->id             = 'yayrev_reminder';
 		$this->customer_email = true;
@@ -21,10 +28,10 @@ class ReminderEmail extends \WC_Email {
 		parent::__construct();
 
 		// Triggers for this email.
-		add_action( ReminderConstants::EMAIL_ACTION, array( $this, 'trigger' ), 10 );
+		add_action( ReminderConstants::EMAIL_ACTION, array( $this, 'trigger' ), 10, 2 );
 	}
 
-	public function trigger( $order_id ) {
+	public function trigger( $order_id, $email_queue_id = null ) {
 		$this->setup_locale();
 
 		if ( ! $order_id ) {
@@ -42,6 +49,7 @@ class ReminderEmail extends \WC_Email {
 		$this->object       = $order;
 		$this->recipient    = $recipient_email;
 		$this->placeholders = $placeholder_processor->get_placeholders();
+		$this->email_queue_id = $email_queue_id;
 
 		if ( ! $this->is_enabled() ) {
 			throw new \Exception( __( 'Email is not enabled', 'yay-customer-reviews-woocommerce' ) );
@@ -61,6 +69,25 @@ class ReminderEmail extends \WC_Email {
 		}
 
 		$this->restore_locale();
+	}
+
+	/**
+	 * Set the email queue ID.
+	 *
+	 * @param int|null $email_queue_id The email queue ID.
+	 * @return void
+	 */
+	public function set_email_queue_id( $email_queue_id ) {
+		$this->email_queue_id = $email_queue_id;
+	}
+
+	/**
+	 * Get the email queue ID.
+	 *
+	 * @return int|null The email queue ID.
+	 */
+	public function get_email_queue_id() {
+		return $this->email_queue_id;
 	}
 
 	/**
@@ -95,12 +122,13 @@ class ReminderEmail extends \WC_Email {
 		return wc_get_template_html(
 			$this->template_html,
 			array(
-				'order'         => $this->object,
-				'email_heading' => $this->get_heading(),
-				'email_content' => $this->get_email_content(),
-				'sent_to_admin' => false,
-				'plain_text'    => false,
-				'email'         => $this,
+				'order'          => $this->object,
+				'email_queue_id' => $this->get_email_queue_id(),
+				'email_heading'  => $this->get_heading(),
+				'email_content'  => $this->get_email_content(),
+				'sent_to_admin'  => false,
+				'plain_text'     => false,
+				'email'          => $this,
 			),
 			'',
 			$this->template_base

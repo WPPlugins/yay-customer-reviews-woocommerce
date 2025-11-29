@@ -1,10 +1,24 @@
+/**
+ * Comment count
+ */
 jQuery(document).ready(function ($) {
-  const reviewTitleInput = $(".yayrev-review-title");
   const commentInput = $(".comment-form-comment");
-  // swap review title and comment input
-  if (reviewTitleInput.length && commentInput.length) {
-    reviewTitleInput.after(commentInput);
+  //Create a textcount for commentInput
+  if (commentInput) {
+    //Add event listener to the commentInput
+    commentInput.find("textarea").on("input", function () {
+      const textCount = document.querySelector(
+        ".yayrev-review-content-count .current-count"
+      );
+      textCount.innerHTML = `${$(this).val().length}`;
+    });
   }
+});
+
+/**
+ * Upload media
+ */
+jQuery(document).ready(function ($) {
   // Helper function to validate file type
   function isValidFileType(file, acceptTypes) {
     const fileType = file.type;
@@ -16,15 +30,6 @@ jQuery(document).ready(function ($) {
         return fileType.startsWith(category + "/");
       }
       return fileType === trimmedType;
-    });
-  }
-
-  //Create a textcount for commentInput
-  if (commentInput) {
-    //Add event listener to the commentInput
-    commentInput.find("textarea").on("input", function () {
-      const textCount = document.querySelector(".yayrev-review-content-count .current-count");
-      textCount.innerHTML = `${$(this).val().length}`;
     });
   }
 
@@ -227,8 +232,27 @@ jQuery(document).ready(function ($) {
 
   // Add form validation
   $("form.comment-form").on("submit", function (e) {
+    const commentParent = $(this).find("[name='comment_parent']").val();
+    const isReply = commentParent && commentParent !== "0";
+
+    if (!isReply) {
+      const rating = $(this).find("[name='rating']").val();
+      if (!rating) {
+        alert("Please select a rating");
+        e.preventDefault();
+        const element = $(this).find(".yayrev-review-rating")[0];
+        const elementPosition =
+          element.getBoundingClientRect().top + window.scrollY - 100;
+        window.scrollTo({
+          top: elementPosition,
+          behavior: "smooth",
+        });
+        return false;
+      }
+    }
+
     // File upload validation
-    var fileInput = $("#yayrev-file-input");
+    var fileInput = $(this).find("#yayrev-file-input");
     if (
       fileInput.length &&
       fileInput.prop("required") &&
@@ -240,7 +264,7 @@ jQuery(document).ready(function ($) {
     }
 
     // Review title validation max length 60
-    var reviewTitle = $("#yayrev-title").val();
+    var reviewTitle = $(this).find("#yayrev-title").val();
     if (reviewTitle && reviewTitle.length > 60) {
       e.preventDefault();
       alert(yayrev.texts.review_title_max_length_notice);
@@ -249,8 +273,8 @@ jQuery(document).ready(function ($) {
 
     // GDPR validation
     if (
-      $("#yayrev-gdpr-checkbox").length &&
-      !$("#yayrev-gdpr-checkbox").is(":checked")
+      $(this).find("#yayrev-gdpr-checkbox").length &&
+      !$(this).find("#yayrev-gdpr-checkbox").is(":checked")
     ) {
       e.preventDefault();
       alert(yayrev.texts.gdpr_notice);
@@ -258,7 +282,7 @@ jQuery(document).ready(function ($) {
     }
 
     // Add nonce to form data
-    var nonce = $("#yayrev_nonce").val();
+    var nonce = $(this).find("#yayrev_nonce").val();
     if (nonce) {
       $(this).append(
         '<input type="hidden" name="yayrev_nonce" value="' + nonce + '">'
@@ -280,14 +304,7 @@ jQuery(document).ready(function ($) {
 
     // Show loading state
     const uploadCard = document.querySelector(".yayrev-upload-button");
-    const originalContent = uploadCard.innerHTML;
-    uploadCard.innerHTML = `
-      <div class="yayrev-loading-icon"></div>
-      <span class="text-xs text-gray-500 mt-1">${
-        yayrev.uploading_text || "Uploading..."
-      }</span>
-    `;
-    uploadCard.style.pointerEvents = "none";
+    uploadCard.classList.add("loading");
 
     // Filter out invalid file types first
     files = files.filter((file) => {
@@ -339,19 +356,17 @@ jQuery(document).ready(function ($) {
       await renderThumbnails();
     }
 
-    // Restore upload card to original state
-    uploadCard.innerHTML = originalContent;
-    uploadCard.style.pointerEvents = "auto";
+    uploadCard.classList.remove("loading");
   });
 
   // Create modal HTML if it doesn't exist
   function ensureModalExists() {
-    if (!document.getElementById("yayrev-modal")) {
+    if (!document.getElementById("yayrev-preview-media-modal")) {
       const modalHTML = `
-        <div id="yayrev-modal">
-          <div class="yayrev-modal-wrapper">
-            <span id="yayrev-modal-close">&times;</span>
-            <div id="yayrev-modal-content">
+        <div id="yayrev-preview-media-modal">
+          <div class="yayrev-preview-media-modal-wrapper">
+            <span id="yayrev-preview-media-modal-close">&times;</span>
+            <div id="yayrev-preview-media-modal-content">
               <!-- Content will be inserted here -->
             </div>
           </div>
@@ -361,25 +376,31 @@ jQuery(document).ready(function ($) {
 
       // Add modal close handler
       document
-        .getElementById("yayrev-modal-close")
+        .getElementById("yayrev-preview-media-modal-close")
         .addEventListener("click", () => {
-          document.getElementById("yayrev-modal").classList.add("hidden");
+          document
+            .getElementById("yayrev-preview-media-modal")
+            .classList.add("hidden");
         });
 
       // Close modal when clicking outside
-      document.getElementById("yayrev-modal").addEventListener("click", (e) => {
-        if (e.target.id === "yayrev-modal") {
-          e.target.classList.add("hidden");
-        }
-      });
+      document
+        .getElementById("yayrev-preview-media-modal")
+        .addEventListener("click", (e) => {
+          if (e.target.id === "yayrev-preview-media-modal") {
+            e.target.classList.add("hidden");
+          }
+        });
     }
   }
 
   // Show media in modal
   function showMediaInModal(file, thumbnailUrl) {
     ensureModalExists();
-    const modal = document.getElementById("yayrev-modal");
-    const modalContent = document.getElementById("yayrev-modal-content");
+    const modal = document.getElementById("yayrev-preview-media-modal");
+    const modalContent = document.getElementById(
+      "yayrev-preview-media-modal-content"
+    );
 
     if (file.type.startsWith("video/")) {
       modalContent.innerHTML = `
@@ -406,42 +427,16 @@ jQuery(document).ready(function ($) {
     const thumbnailUrl = $(this).find("img").attr("src");
     showMediaInModal(file, thumbnailUrl);
   });
+});
 
-  // Add verified owner badge
-  const verifiedOwnerBadge = $(".woocommerce-review__verified");
-  const verifiedOwnerBadgeHtml = `<svg xmlns="http://www.w3.org/2000/svg " width="24" height="24" viewBox="0 0 24 24" fill="#067D62">
-    <g clip-path="url(#clip0_4418_8618)">
-    <path d="M21.5599 10.7405L20.1999 9.16055C19.9399 8.86055 19.7299 8.30055 19.7299 7.90055V6.20055C19.7299 5.14055 18.8599 4.27055 17.7999 4.27055H16.0999C15.7099 4.27055 15.1399 4.06055 14.8399 3.80055L13.2599 2.44055C12.5699 1.85055 11.4399 1.85055 10.7399 2.44055L9.16988 3.81055C8.86988 4.06055 8.29988 4.27055 7.90988 4.27055H6.17988C5.11988 4.27055 4.24988 5.14055 4.24988 6.20055V7.91055C4.24988 8.30055 4.03988 8.86055 3.78988 9.16055L2.43988 10.7505C1.85988 11.4405 1.85988 12.5605 2.43988 13.2505L3.78988 14.8405C4.03988 15.1405 4.24988 15.7005 4.24988 16.0905V17.8005C4.24988 18.8605 5.11988 19.7305 6.17988 19.7305H7.90988C8.29988 19.7305 8.86988 19.9405 9.16988 20.2005L10.7499 21.5605C11.4399 22.1505 12.5699 22.1505 13.2699 21.5605L14.8499 20.2005C15.1499 19.9405 15.7099 19.7305 16.1099 19.7305H17.8099C18.8699 19.7305 19.7399 18.8605 19.7399 17.8005V16.1005C19.7399 15.7105 19.9499 15.1405 20.2099 14.8405L21.5699 13.2605C22.1499 12.5705 22.1499 11.4305 21.5599 10.7405ZM16.1599 10.1105L11.3299 14.9405C11.1899 15.0805 10.9999 15.1605 10.7999 15.1605C10.5999 15.1605 10.4099 15.0805 10.2699 14.9405L7.84988 12.5205C7.55988 12.2305 7.55988 11.7505 7.84988 11.4605C8.13988 11.1705 8.61988 11.1705 8.90988 11.4605L10.7999 13.3505L15.0999 9.05055C15.3899 8.76055 15.8699 8.76055 16.1599 9.05055C16.4499 9.34055 16.4499 9.82055 16.1599 10.1105Z" fill="white" style="fill: var(--fillg);"/>
-    </g>
-    <defs>
-      <clipPath id="clip0_4418_8618">
-      <rect width="24" height="24" fill="white"/>
-      </clipPath>
-    </defs>
-  </svg>`;
-  verifiedOwnerBadge.each(function () {
-    const text = yayrev.texts.verified_owner;
-    const parent = $(this).parent();
-    const author = parent.find(".woocommerce-review__author");
-    $(this).remove();
-    const newBadge = $(
-      `<span class="yayrev-verified-badge" data-tippy-content="${text}">${verifiedOwnerBadgeHtml}</span>`
-    );
-    author.after(newBadge);
-
-    // Add tooltip on hover for the new badge
-    newBadge.hover(function () {
-      $(this).attr("title", text);
-    });
-  });
-
+jQuery(document).ready(function ($) {
   function updateArrowStates() {
     const track = $(".yayrev-all-media-track")[0];
     if (!track) return;
 
-    const wrapper = $(".yayrev-all-media-wrapper");
-    const leftArrow = wrapper.find(".left-arrow");
-    const rightArrow = wrapper.find(".right-arrow");
+    const wrapper = $(".yayrev-all-media__list");
+    const leftArrow = wrapper.find(".yayrev-nav-prev");
+    const rightArrow = wrapper.find(".yayrev-nav-next");
 
     // A small tolerance to handle sub-pixel rendering issues
     const scrollEnd =
@@ -458,120 +453,13 @@ jQuery(document).ready(function ($) {
     }
   }
 
-  // Function to navigate to specific media
-  function navigateToMedia(modal, commentId, mediaIndex) {
-    const mediaItem = modal.find(
-      `.yayrev-modal-comment-medias-preview-item[data-index="${mediaIndex}"]`
-    );
-    const mediaType = mediaItem.data("type");
-    const mediaSrc = mediaItem.find("img").data("src");
-
-    const thumbnail = modal.find(
-      ".yayrev-modal-media-frame-content .thumbnail"
-    );
-
-    if (mediaType === "video") {
-      thumbnail.html(
-        `<video class='yayrev-modal-media-item' controls><source src="${mediaSrc}" type="video/mp4">Your browser does not support the video tag.</video>`
-      );
-    } else {
-      thumbnail.html(
-        `<img class='yayrev-modal-media-item' src="${mediaSrc}" alt="Media preview">`
-      );
-    }
-
-    // Update active state
-    modal
-      .find(".yayrev-modal-comment-medias-preview-item")
-      .removeClass("active");
-    mediaItem.addClass("active");
-
-    // Update current index
-    modal.data("current-index", mediaIndex);
-
-    // Update navigation arrows state
-    updateNavigationArrows(modal, commentId);
-  }
-
-  // Function to update navigation arrows state
-  function updateNavigationArrows(modal, commentId) {
-    const currentIndex = parseInt(modal.data("current-index")) || 0;
-    const totalMedia = modal.find(
-      ".yayrev-modal-comment-medias-preview-item"
-    ).length;
-
-    const prevArrow = modal.find(".yayrev-nav-prev");
-    const nextArrow = modal.find(".yayrev-nav-next");
-
-    // Show/hide arrows based on media count
-    if (totalMedia <= 1) {
-      prevArrow.hide();
-      nextArrow.hide();
-    } else {
-      prevArrow.show();
-      nextArrow.show();
-    }
-  }
-
   const slider = $(".yayrev-all-media");
-  const allMediaDialog = $(".yayrev-all-media-dialog");
-  const allMediaDialogBackdrop = $(".yayrev-all-media-dialog-backdrop");
   if (slider !== undefined) {
     const track = slider.find(".yayrev-all-media-track");
     // get all media reviews
     const mediaReviews = $(
       ".yayrev-review__media-list .yayrev-review__media-item img"
     );
-
-    const mediaReviewsThumbnails = $(
-      ".yayrev-modal-comment-medias-preview-item"
-    );
-
-    mediaReviewsThumbnails.each(function () {
-      const commentId = $(this)
-        .closest(".yayrev-review-details-modal")
-        .data("comment-id");
-      const imageIndex = $(this).data("index");
-      const mediaType = $(this).data("type");
-      const mediaSrc = $(this).find("img").data("src");
-      const clone = $(this).clone();
-      $(clone).click(function () {
-        const modal = $(
-          `.yayrev-review-details-modal[data-comment-id="${commentId}"]`
-        );
-
-        const backdrop = $(
-          `.yayrev-modal-backdrop[data-comment-id="${commentId}"]`
-        );
-
-        const thumbnail = modal.find(
-          ".yayrev-modal-media-frame-content .thumbnail"
-        );
-
-        if (mediaType === "video") {
-          thumbnail.html(
-            `<video class='yayrev-modal-media-item' controls><source src="${mediaSrc}" type="video/mp4">Your browser does not support the video tag.</video>`
-          );
-        } else {
-          thumbnail.html(
-            `<img class='yayrev-modal-media-item' src="${mediaSrc}" alt="Media preview">`
-          );
-        }
-
-        const commentMediasPreview = modal.find(
-          `.yayrev-modal-comment-medias-preview-item[data-index = '${imageIndex}']`
-        );
-        commentMediasPreview.addClass("active");
-        allMediaDialog.fadeOut(300);
-        allMediaDialogBackdrop.fadeOut(300);
-        modal.fadeIn(300);
-        backdrop.fadeIn(300);
-        navigateToMedia(modal, commentId, imageIndex);
-      });
-      allMediaDialog
-        .find(".yayrev-all-media-dialog-content-wrapper")
-        .append(clone);
-    });
 
     if (mediaReviews.length === 0) {
       slider.remove();
@@ -582,44 +470,6 @@ jQuery(document).ready(function ($) {
       const img = $(this);
       const imageWrap = img.closest(".yayrev-review__media-item");
       const imageClone = imageWrap.clone();
-      imageClone.click(function () {
-        const commentId = imageWrap.data("comment-id");
-        const mediaType = imageWrap.data("type");
-        const imageIndex = imageWrap.data("index");
-        const mediaSrc = img.data("src");
-
-        // get modal with comment id
-        const modal = $(
-          `.yayrev-review-details-modal[data-comment-id="${commentId}"]`
-        );
-
-        const backdrop = $(
-          `.yayrev-modal-backdrop[data-comment-id="${commentId}"]`
-        );
-
-        const thumbnail = modal.find(
-          ".yayrev-modal-media-frame-content .thumbnail"
-        );
-
-        if (mediaType === "video") {
-          thumbnail.html(
-            `<video class='yayrev-modal-media-item' controls><source src="${mediaSrc}" type="video/mp4">Your browser does not support the video tag.</video>`
-          );
-        } else {
-          thumbnail.html(
-            `<img class='yayrev-modal-media-item' src="${mediaSrc}" alt="Media preview">`
-          );
-        }
-
-        const commentMediasPreview = modal.find(
-          `.yayrev-modal-comment-medias-preview-item[data-index = '${imageIndex}']`
-        );
-        commentMediasPreview.addClass("active");
-
-        modal.fadeIn(300);
-        backdrop.fadeIn(300);
-        navigateToMedia(modal, commentId, imageIndex);
-      });
       // Add to first position
       track.append(imageClone);
     });
@@ -629,28 +479,6 @@ jQuery(document).ready(function ($) {
     // Update on resize
     $(window).on("resize", updateArrowStates);
   }
-
-  $(document).on("click", ".yayrev-see-all-media", function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    const allMediaDialog = $(".yayrev-all-media-dialog");
-    const allMediaDialogBackdrop = $(".yayrev-all-media-dialog-backdrop");
-    $(".yayrev-modal-comment-medias-preview-item").removeClass("active");
-    allMediaDialog.removeClass("hidden");
-    allMediaDialogBackdrop.removeClass("hidden");
-    allMediaDialog.fadeIn(300);
-    allMediaDialogBackdrop.fadeIn(300);
-    // show all media in modal
-  });
-
-  $(document).on("click", ".yayrev-all-media-dialog-backdrop", function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    const allMediaDialog = $(".yayrev-all-media-dialog");
-    const allMediaDialogBackdrop = $(".yayrev-all-media-dialog-backdrop");
-    allMediaDialog.fadeOut(300);
-    allMediaDialogBackdrop.fadeOut(300);
-  });
 
   function updateScrollable() {
     const track = $(".yayrev-all-media-track")[0];
@@ -665,9 +493,9 @@ jQuery(document).ready(function ($) {
     const maxCardsPerView = Math.floor(track.clientWidth / (cardWidth + gap));
 
     if (totalCards > maxCardsPerView) {
-      $(track).closest(".yayrev-all-media-wrapper").addClass("scrollable");
+      $(track).closest(".yayrev-all-media__list").addClass("scrollable");
     } else {
-      $(track).closest(".yayrev-all-media-wrapper").removeClass("scrollable");
+      $(track).closest(".yayrev-all-media__list").removeClass("scrollable");
     }
   }
 
@@ -686,10 +514,99 @@ jQuery(document).ready(function ($) {
     const cardWidth = track.children[0].offsetWidth;
     const scrollAmount = cardWidth + gap;
 
-    if ($(this).hasClass("left-arrow")) {
+    if ($(this).hasClass("yayrev-nav-prev")) {
       track.scrollBy({ left: -scrollAmount, behavior: "smooth" });
     } else {
       track.scrollBy({ left: scrollAmount, behavior: "smooth" });
     }
   });
+});
+
+jQuery(document).ready(function ($) {
+  /** Handle form rating */
+  $(document).on(
+    "click",
+    ".yayrev-review-rating .yayrev-review-rating__star-item",
+    function () {
+      // Get rating value from data attribute (supports custom rating types)
+      const ratingValue = $(this).data("rating-value");
+      const position = $(this).index();
+      const root = $(this).closest(".yayrev-review-rating");
+      const stars = root.find(".yayrev-review-rating__star-item");
+      const isRatingCustom = $(this).data("is-rating-custom");
+      root.find("[name='rating']").val(ratingValue);
+      stars.each((ind, el) => {
+        const checkActive = +isRatingCustom ? ind === position : ind <= position
+        if (checkActive) {
+          $(el).addClass("active");
+        } else {
+          $(el).removeClass("active");
+        }
+      });
+    }
+  );
+
+  $(".yayrev-reviews__form .yayrev-review-rating__stars").each((_, el) => {
+    const stars = $(el).find(".yayrev-review-rating__star-item");
+    const isRatingCustom = $(stars).data("is-rating-custom");
+    if (!+isRatingCustom) {
+      stars.each((pos, starEl) => {
+        $(starEl).on("mouseover", function () {
+          stars.each((ind, se) => {
+            if ($(se).hasClass("active")) {
+              return;
+            }
+            if (ind <= pos) {
+              $(se).addClass("highlight");
+            }
+          });
+        });
+  
+        $(starEl).on("mouseout", function () {
+          stars.each((_, se) => {
+            $(se).removeClass("highlight");
+          });
+        });
+      });
+    }
+
+  });
+
+  $(document).on("click", "#commentform button[type='submit']", function (e) {
+    const form = $(this).closest("#commentform");
+    
+    const commentParent = form.find("[name='comment_parent']").val();
+    const isReply = commentParent && commentParent !== "0";
+
+    if (!isReply) {
+      const rating = form.find("[name='rating']").val();
+      if (!rating) {
+        alert("Please select a rating");
+        e.preventDefault();
+        const element = document.querySelector(".yayrev-review-rating");
+        const elementPosition =
+          element.getBoundingClientRect().top + window.scrollY - 100;
+        window.scrollTo({
+          top: elementPosition,
+          behavior: "smooth",
+        });
+        return false;
+      }
+    }
+  });
+
+  $(document).on("click", ".yayrev-write-review-button", function () {
+    if ($('.yayrev-reviews').data('layout') === 'layout_2') {
+      $('.yayrev-portal.yayrev-review-form-portal').show();
+    }
+  });
+
+  $(document).on("click", ".yayrev-form-buttons .yayrev-cancel-button", function () {
+    if ($('.yayrev-reviews').data('layout') === 'layout_2') {
+      $('.yayrev-portal.yayrev-review-form-portal').hide();
+    }
+  });
+
+
+  // Note: Reply form logic has been moved to reply-form.js for better code organization
 });

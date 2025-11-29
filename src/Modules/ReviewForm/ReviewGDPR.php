@@ -2,6 +2,7 @@
 
 namespace YayRev\Modules\ReviewForm;
 
+use YayRev\Interfaces\ModuleSettingsInterface;
 use YayRev\Models\SettingsModel;
 use YayRev\Interfaces\ReviewExtraFieldInterface;
 use YayRev\SingletonTrait;
@@ -11,13 +12,15 @@ use YayRev\SingletonTrait;
  *
  * @since 1.0.2
  */
-class ReviewGDPR implements ReviewExtraFieldInterface {
+class ReviewGDPR implements ReviewExtraFieldInterface, ModuleSettingsInterface {
 
 	use SingletonTrait;
 
 	const META_KEY = 'yayrev_gdpr';
 
 	const FORM_FIELD_NAME = 'yayrev_gdpr';
+
+	const FIELD_PRIORITY = PHP_INT_MAX;
 
 	protected function __construct() {
 
@@ -33,13 +36,16 @@ class ReviewGDPR implements ReviewExtraFieldInterface {
 		if ( ! $is_enable ) {
 			return $form_fields;
 		}
-		$form_fields['review_gdpr'] = yayrev_get_template_html(
-			'gdpr.php',
-			array(
-				'pre_message'  => $gdpr_settings['pre_message'],
-				'gdpr_message' => $gdpr_settings['message'],
+		$form_fields['review_gdpr'] = array(
+			'html'     => yayrev_get_template_html(
+				'gdpr.php',
+				array(
+					'pre_message'  => $gdpr_settings['pre_message'],
+					'gdpr_message' => $gdpr_settings['message'],
+				),
+				__DIR__ . '/views/'
 			),
-			__DIR__ . '/views/'
+			'priority' => self::FIELD_PRIORITY,
 		);
 		return $form_fields;
 	}
@@ -58,7 +64,7 @@ class ReviewGDPR implements ReviewExtraFieldInterface {
 		}
 	}
 
-	public function add_default_settings( $settings ) {
+	public function add_default_settings( array $settings ): array {
 		$settings['review']['gdpr'] = array(
 			'enable'      => false,
 			'message'     => 'I agree to the Privacy Policy.',

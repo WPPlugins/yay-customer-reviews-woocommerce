@@ -29,6 +29,7 @@ if ( empty( trim( $pre_message ) ) && empty( trim( $gdpr_message ) ) ) {
 					name="<?php echo esc_attr( ReviewGDPR::FORM_FIELD_NAME ); ?>"
 				/>
 				<span>
+					<span class="required">*</span>
 					<?php echo wp_kses_post( $gdpr_message ); ?>
 				</span>
 			</label>

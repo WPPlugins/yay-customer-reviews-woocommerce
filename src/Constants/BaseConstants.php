@@ -49,4 +49,9 @@ class BaseConstants {
 	 * Review comment type
 	 */
 	const REVIEW_COMMENT_TYPE = 'review';
+
+	/**
+	 * Basic 5-star rating type ID
+	 */
+	const BASIC_5_STAR = 'basic-5-star';
 }

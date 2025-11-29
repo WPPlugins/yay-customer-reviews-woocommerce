@@ -7,10 +7,9 @@ use YayRev\Modules\HighlightReviews\HighlightReviewsConstructor;
 use YayRev\Modules\ListReview\ListReviewConstructor;
 use YayRev\Modules\Reminder\ReminderConstructor;
 use YayRev\Modules\ReviewerGravatar\ReviewerGravatarConstructor;
-use YayRev\Modules\ReviewerTotalReviews\ReviewerTotalReviewsConstructor;
 use YayRev\Modules\ReviewForm\ReviewFormConstructor;
 use YayRev\Modules\ReviewOverview\ReviewOverviewConstructor;
-
+use YayRev\Modules\Styles\StylesConstructor;
 use YayRev\SingletonTrait;
 
 /**
@@ -33,5 +32,6 @@ class ModulesRegister {
 		ReviewerGravatarConstructor::get_instance();
 		ReviewFormConstructor::get_instance();
 		AccountReviewConstructor::get_instance();
+		StylesConstructor::get_instance();
 	}
 }

@@ -2,17 +2,28 @@
 namespace YayRev;
 
 trait SingletonTrait {
-	private static $instance;
+	/**
+	 * Array of instances for each class using this trait
+	 *
+	 * @var array
+	 */
+	private static $instances = array();
 
 	protected function __construct() { }
 
+	/**
+	 * Get singleton instance
+	 *
+	 * @param mixed ...$args Constructor arguments.
+	 * @return static
+	 */
 	public static function get_instance( ...$args ) {
 		$class = get_called_class();
-		if ( ! $class::$instance ) {
-			$class::$instance = new $class( ...$args );
+		if ( ! isset( self::$instances[ $class ] ) ) {
+			self::$instances[ $class ] = new $class( ...$args );
 		}
 
-		return $class::$instance;
+		return self::$instances[ $class ];
 	}
 
 	/** Singletons should not be cloneable. */

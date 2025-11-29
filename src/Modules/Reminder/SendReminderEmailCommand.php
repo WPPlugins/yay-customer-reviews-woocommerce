@@ -33,7 +33,7 @@ final class SendReminderEmailCommand {
 	private $timestamp;
 
 	/**
-	 * The id.	
+	 * The id.
 	 *
 	 * @var int
 	 */
@@ -146,7 +146,7 @@ final class SendReminderEmailCommand {
 
 		/** Trigger the real e-mail */
 		try {
-			do_action( ReminderConstants::EMAIL_ACTION, $this->order_id );
+			do_action( ReminderConstants::EMAIL_ACTION, $this->order_id, $this->id );
 			$email_queue->set_status( SingleQueue::STATUS_SENT );
 			$email_queue->set_created_at( current_time( 'mysql' ) );
 			$this->mark_order_as_reminder_sent( $this->order_id );

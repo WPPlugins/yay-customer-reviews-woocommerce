@@ -56,6 +56,8 @@ class RegisterMenu {
 		}
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_yaycommerce_menu_scripts' ) );
 		add_action( 'admin_menu', array( $this, 'settings_menu' ) );
+		add_action( 'admin_menu', array( $this, 'add_placeholder_menu' ), YAYREV_MENU_PRIORITY + 1 );
+		OtherPluginsMenu::get_instance();
 	}
 
 	/**
@@ -117,6 +119,23 @@ class RegisterMenu {
 
 	public static function delete_yaycommerce_nav() {
 		remove_submenu_page( 'yaycommerce', 'yaycommerce' );
+	}
+
+	public function add_placeholder_menu() {
+		global $submenu;
+		if ( ! isset( $submenu['yaycommerce'] ) ) {
+			return;
+		}
+
+		$has_plugin_menu = false;
+		foreach ( $submenu['yaycommerce'] as $item ) {
+			if ( 'yayrev' === $item[2] ) {
+				$has_plugin_menu = true;
+			}
+		}
+		if ( ! $has_plugin_menu ) {
+			add_submenu_page( 'yaycommerce', __( 'YayReviews', 'yay-customer-reviews-woocommerce' ), __( 'YayReviews', 'yay-customer-reviews-woocommerce' ), 'manage_woocommerce', 'yayrev', array( $this, 'render_placeholder_menu' ), 0 );
+		}
 	}
 
 }

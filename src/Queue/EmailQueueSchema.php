@@ -41,7 +41,7 @@ class EmailQueueSchema {
 		global $wpdb;
 		$table_name = $wpdb->prefix . self::TABLE_NAME;
 		/* @codingStandardsIgnoreStart */
-		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table_name} WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table_name, $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		/* @codingStandardsIgnoreEnd */
 	}
 
@@ -49,7 +49,15 @@ class EmailQueueSchema {
 		global $wpdb;
 		$table_name = $wpdb->prefix . self::TABLE_NAME;
 		/* @codingStandardsIgnoreStart */
-		return $wpdb->get_var( "SELECT COUNT(*) FROM {$table_name}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table_name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		/* @codingStandardsIgnoreEnd */
+	}
+
+	public static function sent_email_count() {
+		global $wpdb;
+		$table_name = $wpdb->prefix . self::TABLE_NAME;
+		/* @codingStandardsIgnoreStart */
+		return $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE status = %d', $table_name, SingleQueue::STATUS_SENT ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		/* @codingStandardsIgnoreEnd */
 	}
 
@@ -58,7 +66,7 @@ class EmailQueueSchema {
 		$offset     = ( $page - 1 ) * $per_page;
 		$table_name = $wpdb->prefix . self::TABLE_NAME;
 		/* @codingStandardsIgnoreStart */
-		return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table_name} ORDER BY created_at DESC LIMIT %d OFFSET %d", $per_page, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY created_at DESC LIMIT %d OFFSET %d', $table_name, $per_page, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		/* @codingStandardsIgnoreEnd */
 	}
 

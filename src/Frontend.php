@@ -10,7 +10,7 @@ class Frontend {
 
 	protected function __construct() {
 		add_action( 'wp_enqueue_scripts', array( $this, 'frontend_enqueue_scripts' ) );
-		add_filter( 'comments_template', array( $this, 'before_reviews_section' ), PHP_INT_MAX, 2 );
+		add_action( 'wp_enqueue_scripts', array( $this, 'dequeue_comment_reply' ), 100 );
 	}
 
 	public function frontend_enqueue_scripts() {
@@ -22,6 +22,7 @@ class Frontend {
 		$allowed_types        = $reviews_settings['media']['allowed_types'];
 		$max_upload_files     = $reviews_settings['media']['max_files'];
 		$max_upload_file_size = intval( $reviews_settings['media']['max_file_size'] );
+		$media_type_text      = '';
 
 		switch ( $allowed_types ) {
 			case 'video_photo':
@@ -40,19 +41,18 @@ class Frontend {
 			__( 'Please upload at least 1 %s.', 'yay-customer-reviews-woocommerce' ),
 			$media_type_text
 		);
-		wp_enqueue_script( 'yayrev-script', YAYREV_PLUGIN_URL . 'assets/frontend/js/yayrev.js', array( 'jquery' ), YAYREV_VERSION, true );
-		wp_enqueue_script( 'yayrev-media-modal', YAYREV_PLUGIN_URL . 'assets/common/js/media-modal.js', array( 'jquery' ), YAYREV_VERSION, true );
-		wp_enqueue_script( 'yayrev-tooltip', YAYREV_PLUGIN_URL . 'assets/common/js/tooltip.js', array( 'jquery' ), YAYREV_VERSION, true );
+		wp_enqueue_script( 'yayrev-single-product', YAYREV_PLUGIN_URL . 'assets/frontend/js/single-product.js', array( 'jquery' ), YAYREV_VERSION, true );
+		wp_enqueue_script( 'yayrev-reply-form', YAYREV_PLUGIN_URL . 'assets/frontend/js/reply-form.js', array( 'jquery', 'yayrev-single-product' ), YAYREV_VERSION, true );
 		wp_localize_script(
-			'yayrev-script',
+			'yayrev-single-product',
 			'yayrev',
 			array(
 				'ajax_url'             => admin_url( 'admin-ajax.php' ),
 				'nonce'                => wp_create_nonce( 'yayrev-nonce' ),
+				'plugin_url'           => YAYREV_PLUGIN_URL,
 				'max_upload_files'     => $max_upload_files,
 				'max_upload_file_size' => intval( $max_upload_file_size ),
 				'texts'                => array(
-					'verified_owner'                 => __( 'Verified owner', 'yay-customer-reviews-woocommerce' ),
 					'gdpr_notice'                    => __( 'Please check GDPR checkbox.', 'yay-customer-reviews-woocommerce' ),
 					'file_required_notice'           => $file_required_notice,
 					// translators: %1$s: file name, %2$s: max allowed size
@@ -63,24 +63,20 @@ class Frontend {
 				),
 			)
 		);
-		wp_enqueue_style( 'yayrev-style', YAYREV_PLUGIN_URL . 'assets/frontend/css/yayrev.css', array(), YAYREV_VERSION );
-		wp_enqueue_style( 'yayrev-tooltip', YAYREV_PLUGIN_URL . 'assets/common/css/tooltip.css', array(), YAYREV_VERSION );
-		wp_enqueue_style( 'yayrev-common-styles', YAYREV_PLUGIN_URL . 'assets/common/css/common-styles.css', array(), YAYREV_VERSION );
+
+		wp_enqueue_style( 'yayrev-product-styles', YAYREV_PLUGIN_URL . 'assets/frontend/css/single-product.css', array(), YAYREV_VERSION );
 	}
 
-	public function before_reviews_section( $template ) {
-
-		if ( get_post_type() !== 'product' ) {
-			return $template;
+	/**
+	 * Dequeue WordPress default comment-reply.js
+	 * Uses priority 100 to ensure it runs after other scripts are enqueued
+	 */
+	public function dequeue_comment_reply() {
+		if ( ! is_product() ) {
+			return;
 		}
 
-		global $render_before_reviews_check_point;
-
-		if ( empty( $render_before_reviews_check_point ) ) {
-			$render_before_reviews_check_point = true;
-			return YAYREV_PLUGIN_PATH . 'views/frontend/before-reviews.php';
-		}
-
-		return $template;
+		wp_dequeue_script( 'comment-reply' );
+		wp_deregister_script( 'comment-reply' );
 	}
 }

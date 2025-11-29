@@ -109,12 +109,13 @@ class ReminderAjax {
 			$email           = new ReminderEmail();
 			$scheduled_event = $email_queue->get_scheduled_event();
 			$order_id        = intval( $scheduled_event['order_id'] );
+			$email_queue_id  = $email_queue->get_id();
 
 			if ( empty( $order_id ) ) {
 				wp_send_json_error( array( 'mess' => __( 'Order not found', 'yay-customer-reviews-woocommerce' ) ) );
 			}
 
-			$email->trigger( $order_id );
+			$email->trigger( $order_id, $email_queue_id );
 
 			wp_send_json_success(
 				array(

@@ -4,7 +4,7 @@ Tags: review reminder, email automation, customer reviews, product reviews, rewa
 Requires at least: 5.5
 Tested up to: 6.8
 Requires PHP: 7.2  
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -65,6 +65,11 @@ Yes. YayReviews does not collect or transmit any personal data externally. It co
 2. Review settings
 
 == Changelog ==
+
+= Nov 29, 2025 - Version 1.0.3 =
+- Updated: Admin UI
+- Fixed: Small bugs
+- Fixed: Conflict with FileBird
 
 = Aug 22, 2025 - Version 1.0.2 =
 - New: Limit min/max number of characters per review

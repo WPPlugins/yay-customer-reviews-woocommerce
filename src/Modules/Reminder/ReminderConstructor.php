@@ -2,6 +2,7 @@
 
 namespace YayRev\Modules\Reminder;
 
+use YayRev\Interfaces\ModuleSettingsInterface;
 use YayRev\Models\SettingsModel;
 use YayRev\SingletonTrait;
 
@@ -10,7 +11,7 @@ use YayRev\SingletonTrait;
  *
  * @method static ReminderConstructor get_instance()
  */
-class ReminderConstructor {
+class ReminderConstructor implements ModuleSettingsInterface {
 	use SingletonTrait;
 
 	private function __construct() {
@@ -44,7 +45,7 @@ class ReminderConstructor {
 		 * Alter data
 		 */
 		add_filter( 'yayrev_admin_localize_data', array( $this, 'add_reminder_localize_data' ), 10, 1 );
-		add_filter( 'yayrev_default_settings', array( $this, 'add_reminder_default_settings' ), 10, 1 );
+		add_filter( 'yayrev_default_settings', array( $this, 'add_default_settings' ), 10, 1 );
 
 		/**
 		 * Actions
@@ -199,7 +200,7 @@ class ReminderConstructor {
 	 *   - .......
 	 * @return array The default settings.
 	 */
-	public function add_reminder_default_settings( array $default_settings ): array {
+	public function add_default_settings( array $default_settings ): array {
 		$default_settings['reminder'] = ReminderHelper::get_reminder_default_settings();
 		return $default_settings;
 	}

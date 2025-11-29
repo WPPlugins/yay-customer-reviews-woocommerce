@@ -26,10 +26,14 @@ class AdminMenu {
 		add_action(
 			'admin_enqueue_scripts',
 			function () {
-				wp_dequeue_style( 'filebird-ui' );
+				$screen = get_current_screen();
+				if ( $screen && 'yaycommerce_page_' . self::$menu_slug === $screen->id ) {
+					wp_dequeue_style( 'filebird-ui' );
+				}
 			},
 			PHP_INT_MAX
 		);
+		add_filter( 'admin_body_class', array( $this, 'admin_body_class' ) );
 	}
 
 	/**
@@ -90,16 +94,19 @@ class AdminMenu {
 			'rest_nonce'            => wp_create_nonce( 'wp_rest' ),
 			'rest_url'              => esc_url_raw( rest_url() ),
 			'ajax_url'              => admin_url( 'admin-ajax.php' ),
+			'plugin_url'            => YAYREV_PLUGIN_URL,
 			'rest_base'             => YAYREV_REST_URL,
 			'image_url'             => YAYREV_PLUGIN_URL . 'assets/admin/images',
 			'currency_symbol'       => \get_woocommerce_currency_symbol(),
 			'wc_settings_url'       => admin_url( 'admin.php?page=wc-settings&tab=products' ),
+			'wc_reviews_url'        => admin_url( 'edit.php?post_type=product&page=product-reviews' ),
 			'site_title'            => get_bloginfo( 'name' ),
 			'upload_max_filesize'   => \wc_let_to_num( \ini_get( 'upload_max_filesize' ) ) / 1024,
 			'admin_email'           => get_option( 'admin_email' ),
 			'coupons'               => CouponModel::get_coupons(),
 			'wizard_completed'      => get_option( 'yayrev_wizard_completed', false ),
 			'is_wc_reviews_enabled' => \wc_reviews_enabled(),
+			'reviewed'              => get_option( 'yayrev_reviewed', false ),
 		);
 
 		$filtered_localize_data = apply_filters(
@@ -126,7 +133,12 @@ class AdminMenu {
 		);
 
 		wp_enqueue_style( ScriptName::STYLE_SETTINGS );
-
 	}
 
+	public function admin_body_class( $classes ) {
+		if ( strpos( $classes, 'yay-ui' ) === false ) {
+			$classes .= ' yay-ui';
+		}
+		return $classes;
+	}
 }

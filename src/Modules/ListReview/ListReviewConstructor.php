@@ -19,8 +19,7 @@ class ListReviewConstructor {
 		 * Frontend
 		 */
 		add_filter( 'comments_clauses', array( $this, 'add_query_to_filter_reviews_by_rating' ), 10, 2 );
-		add_action( 'yayrev_before_reviews_section', array( $this, 'render_all_reviews_media' ), 11 );
-		add_action( 'woocommerce_review_after_comment_text', array( $this, 'support_reply_review' ) );
+		add_action( 'yayrev_before_reviews', array( $this, 'render_all_reviews_media' ), 11 );
 	}
 
 	/**
@@ -61,46 +60,5 @@ class ListReviewConstructor {
 		}
 
 		yayrev_get_template_html( 'all-reviews-media.php', array(), __DIR__ . '/views/', true );
-	}
-
-	/**
-	 * Support reply review.
-	 *
-	 * @param WP_Comment $review The review.
-	 */
-	public function support_reply_review( $review ) {
-
-		if ( defined( 'BRANDY_VERSION' ) ) {
-			return;
-		}
-
-		if ( ! yayrev_is_wc_review( $review ) ) {
-			return;
-		}
-
-		?>
-		<div class="review-actions">
-			<?php
-				edit_comment_link( __( 'Edit', 'yay-customer-reviews-woocommerce' ) );
-			?>
-			<?php
-
-			$depth     = $GLOBALS['comment_depth'] ?? 1;
-			$max_depth = $GLOBALS['comment_max_depth'] ?? 5;
-
-			comment_reply_link(
-				array_merge(
-					array(),
-					array(
-						'depth'     => $depth,
-						'max_depth' => $max_depth,
-						'before'    => '<div class="reply">',
-						'after'     => '</div>',
-					)
-				)
-			);
-			?>
-		</div>
-		<?php
 	}
 }

@@ -2,6 +2,7 @@
 
 namespace YayRev\Modules\ReviewerGravatar;
 
+use YayRev\Interfaces\ModuleSettingsInterface;
 use YayRev\Models\SettingsModel;
 use YayRev\Modules\AccountReview\AccountReviewConstructor;
 use YayRev\SingletonTrait;
@@ -12,7 +13,7 @@ use YayRev\SingletonTrait;
  * @method static self instance()
  * @since 1.0.2
  */
-class ReviewerGravatarConstructor {
+class ReviewerGravatarConstructor implements ModuleSettingsInterface {
 
 	use SingletonTrait;
 
@@ -33,7 +34,7 @@ class ReviewerGravatarConstructor {
 		/**
 		 * Backend
 		 */
-		add_filter( 'yayrev_default_settings', array( $this, 'add_gravatar_settings' ) );
+		add_filter( 'yayrev_default_settings', array( $this, 'add_default_settings' ) );
 
 		if ( ! SettingsModel::get_settings( 'reviewer_profile.enable_custom_avatar' ) ) {
 			return;
@@ -54,7 +55,7 @@ class ReviewerGravatarConstructor {
 	 * @param array $settings The settings.
 	 * @return array The settings.
 	 */
-	public function add_gravatar_settings( $settings ) {
+	public function add_default_settings( array $settings ): array {
 		$settings['reviewer_profile']['enable_custom_avatar'] = false;
 		return $settings;
 	}

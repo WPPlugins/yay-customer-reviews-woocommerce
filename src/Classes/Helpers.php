@@ -32,4 +32,31 @@ class Helpers {
 		return $result;
 	}
 
+	/**
+	 * Encrypt a string using AES-256-CBC cipher
+	 *
+	 * @param string $string The string to encrypt.
+	 * @param string $key The key to use for encryption.
+	 * @return string The encrypted string.
+	 */
+	public static function encrypt( $string, $key = '' ) {
+		$key = $key ?: ( defined( 'AUTH_KEY' ) ? AUTH_KEY : '' );
+		$iv = openssl_random_pseudo_bytes(16);
+		$encrypted = openssl_encrypt( $string, 'AES-256-CBC', $key, 0, $iv );
+		return base64_encode( $encrypted . '::' . $iv ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+	}
+	
+	/**
+	 * Decrypt a string using AES-256-CBC cipher
+	 *
+	 * @param string $string The string to decrypt.
+	 * @param string $key The key to use for decryption.
+	 * @return string The decrypted string.
+	 */
+	public static function decrypt( $string, $key = '' ) {
+		$key = $key ?: ( defined( 'AUTH_KEY' ) ? AUTH_KEY : '' );
+		list( $encrypted_data, $iv ) = explode( '::', base64_decode( $string ), 2 ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
+		return openssl_decrypt( $encrypted_data, 'AES-256-CBC', $key, 0, $iv );
+	}
+
 }

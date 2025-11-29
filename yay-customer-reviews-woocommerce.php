@@ -2,13 +2,13 @@
 /**
  * Plugin Name: YayReviews - Advanced Customer Reviews for WooCommerce
  * Description: Collect more customer reviews with automated reminder emails and reward incentives. It also enhances the way reviews are displayed using modern layouts, filters, and interactive features.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Author: YayCommerce
  * Author URI: https://yaycommerce.com
  * Text Domain: yay-customer-reviews-woocommerce
  * Domain Path: /languages
  * WC requires at least: 3.0.0
- * WC tested up to: 10.2.2
+ * WC tested up to: 10.0.0
  * License: GPL v3 or later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  */
@@ -25,7 +25,7 @@ define( 'YAYREV_VIEW_PATH', YAYREV_PLUGIN_PATH . 'views/' );
 
 define( 'YAYREV_REST_URL', 'yayrev/v1' );
 
-define( 'YAYREV_VERSION', '1.0.2' );
+define( 'YAYREV_VERSION', '1.0.3' );
 
 require_once YAYREV_PLUGIN_PATH . 'vendor/autoload.php';
 
@@ -60,6 +60,7 @@ function yayrev_admin_notice() {
 add_action(
 	'plugins_loaded',
 	function () {
+		I18n::get_instance();
 		\YayRev\YayCommerceMenu\RegisterMenu::get_instance();
 		// Ensure WooCommerce is loaded
 		if ( ! function_exists( 'WC' ) ) {
@@ -79,9 +80,6 @@ add_action(
 		require_once YAYREV_PLUGIN_PATH . 'src/Functions.php';
 
 		Initialize::get_instance();
-		Admin::get_instance();
-		Frontend::get_instance();
-		ModulesRegister::get_instance();
 	}
 );
 
