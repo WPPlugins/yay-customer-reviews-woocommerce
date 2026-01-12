@@ -1,0 +1,266 @@
+/**
+ * YayReviews Social Proof Popup
+ *
+ * Displays recent review notifications as toast popups to create
+ * social proof and drive product discovery.
+ */
+(function() {
+    'use strict';
+
+    // Bail if data not available
+    if (typeof yayrevSocialProof === 'undefined') {
+        return;
+    }
+
+    const { reviews, settings, i18n } = yayrevSocialProof;
+
+    // Bail if no reviews
+    if (!reviews || reviews.length === 0) {
+        return;
+    }
+
+    // Check if already dismissed this session
+    if (sessionStorage.getItem('yayrev_popup_dismissed') === '1') {
+        return;
+    }
+
+    /**
+     * Social Proof Popup Class
+     */
+    class SocialProofPopup {
+        constructor() {
+            this.reviews = this.shuffleArray([...reviews]);
+            this.settings = settings;
+            this.currentIndex = 0;
+            this.shownCount = 0;
+            this.container = null;
+            this.hideTimeout = null;
+            this.nextTimeout = null;
+            this.shownIds = this.getShownIds();
+        }
+
+        /**
+         * Shuffle array (Fisher-Yates)
+         */
+        shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        /**
+         * Get already shown review IDs from session
+         */
+        getShownIds() {
+            try {
+                const stored = sessionStorage.getItem('yayrev_popup_shown');
+                return stored ? JSON.parse(stored) : [];
+            } catch {
+                return [];
+            }
+        }
+
+        /**
+         * Mark review as shown in session
+         */
+        markAsShown(reviewId) {
+            this.shownIds.push(reviewId);
+            try {
+                sessionStorage.setItem('yayrev_popup_shown', JSON.stringify(this.shownIds));
+            } catch {
+                // Ignore storage errors
+            }
+        }
+
+        /**
+         * Get next unshown review
+         */
+        getNextUnshownReview() {
+            // Find first review not yet shown this session
+            for (let i = 0; i < this.reviews.length; i++) {
+                const review = this.reviews[i];
+                if (!this.shownIds.includes(review.id)) {
+                    return review;
+                }
+            }
+            // All reviews shown this session
+            return null;
+        }
+
+        /**
+         * Initialize popup
+         */
+        init() {
+            // Create container
+            this.createContainer();
+
+            // Start after delay
+            setTimeout(() => {
+                this.showNext();
+            }, this.settings.delay * 1000);
+        }
+
+        /**
+         * Create popup container
+         */
+        createContainer() {
+            this.container = document.createElement('div');
+            this.container.className = `yayrev-social-proof yayrev-social-proof--${this.settings.position}`;
+            this.container.setAttribute('role', 'alert');
+            this.container.setAttribute('aria-live', 'polite');
+            document.body.appendChild(this.container);
+        }
+
+        /**
+         * Show next review
+         */
+        showNext() {
+            // Check max limit
+            if (this.shownCount >= this.settings.maxPerSession) {
+                return;
+            }
+
+            // Check if dismissed
+            if (sessionStorage.getItem('yayrev_popup_dismissed') === '1') {
+                return;
+            }
+
+            // Get next unshown review
+            const review = this.getNextUnshownReview();
+            if (!review) {
+                // All reviews shown this session - stop
+                return;
+            }
+
+            // Mark as shown before displaying
+            this.markAsShown(review.id);
+
+            // Build popup HTML
+            this.container.innerHTML = this.buildPopupHtml(review);
+            this.container.classList.add('yayrev-social-proof--visible');
+
+            // Bind events
+            this.bindEvents();
+
+            // Increment counter
+            this.shownCount++;
+
+            // Schedule hide
+            this.hideTimeout = setTimeout(() => {
+                this.hide();
+            }, this.settings.duration * 1000);
+        }
+
+        /**
+         * Build popup HTML
+         */
+        buildPopupHtml(review) {
+            const stars = this.buildStars(review.rating);
+            const location = review.location ? `<span class="yayrev-social-proof__location">${this.escapeHtml(review.location)}</span>` : '';
+
+            return `
+                <button class="yayrev-social-proof__close" aria-label="Close">&times;</button>
+                <a href="${this.escapeHtml(review.product_url)}" class="yayrev-social-proof__link">
+                    <div class="yayrev-social-proof__header">
+                        <div class="yayrev-social-proof__stars">${stars}</div>
+                    </div>
+                    <div class="yayrev-social-proof__content">
+                        <p class="yayrev-social-proof__text">"${this.escapeHtml(review.content)}"</p>
+                        <p class="yayrev-social-proof__author">
+                            ${this.escapeHtml(review.author)}${location ? ' &bull; ' + location : ''}
+                        </p>
+                    </div>
+                    <div class="yayrev-social-proof__product">
+                        <img src="${this.escapeHtml(review.product_image)}" alt="" class="yayrev-social-proof__image" loading="lazy">
+                        <div class="yayrev-social-proof__product-info">
+                            <span class="yayrev-social-proof__product-name">${this.escapeHtml(review.product_name)}</span>
+                            <span class="yayrev-social-proof__time">${this.escapeHtml(review.time_ago)} ${i18n.ago}</span>
+                        </div>
+                    </div>
+                </a>
+            `;
+        }
+
+        /**
+         * Build star rating HTML
+         */
+        buildStars(rating) {
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= rating) {
+                    html += '<span class="yayrev-social-proof__star yayrev-social-proof__star--filled">★</span>';
+                } else {
+                    html += '<span class="yayrev-social-proof__star">☆</span>';
+                }
+            }
+            return html;
+        }
+
+        /**
+         * Bind event listeners
+         */
+        bindEvents() {
+            // Close button
+            const closeBtn = this.container.querySelector('.yayrev-social-proof__close');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.dismiss();
+                });
+            }
+
+            // Click on popup (navigate to product)
+            const link = this.container.querySelector('.yayrev-social-proof__link');
+            if (link) {
+                link.addEventListener('click', () => {
+                    this.hide();
+                });
+            }
+        }
+
+        /**
+         * Hide current popup
+         */
+        hide() {
+            clearTimeout(this.hideTimeout);
+            this.container.classList.remove('yayrev-social-proof--visible');
+
+            // Schedule next popup (showNext handles all checks)
+            this.nextTimeout = setTimeout(() => {
+                this.showNext();
+            }, this.settings.interval * 1000);
+        }
+
+        /**
+         * Dismiss all popups for this session
+         */
+        dismiss() {
+            sessionStorage.setItem('yayrev_popup_dismissed', '1');
+            clearTimeout(this.hideTimeout);
+            clearTimeout(this.nextTimeout);
+            this.container.classList.remove('yayrev-social-proof--visible');
+        }
+
+        /**
+         * Escape HTML to prevent XSS
+         */
+        escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    }
+
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            new SocialProofPopup().init();
+        });
+    } else {
+        new SocialProofPopup().init();
+    }
+})();

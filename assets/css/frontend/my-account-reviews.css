@@ -1,0 +1,472 @@
+/**
+ * My Account Reviews Styles
+ */
+
+ .woocommerce-MyAccount-navigation ul li.woocommerce-MyAccount-navigation-link--reviews a::before {
+    content: '\f086';
+ }
+
+.yayrev-my-reviews {
+    max-width: 100%;
+}
+
+.yayrev-my-reviews h2 {
+    margin-bottom: 1rem;
+}
+
+.yayrev-my-reviews__count {
+    color: #666;
+    margin-bottom: 1.5rem;
+}
+
+.yayrev-my-reviews__empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    background: #f9f9f9;
+    border-radius: 8px;
+}
+
+.yayrev-my-reviews__empty p {
+    margin-bottom: 1rem;
+    color: #666;
+}
+
+/* Review List */
+.yayrev-my-reviews__list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Single Review */
+.yayrev-my-review {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 1.25rem;
+}
+
+/* Product Section */
+.yayrev-my-review__product {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.yayrev-my-review__image {
+    flex-shrink: 0;
+}
+
+.yayrev-my-review__image img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #e0e0e0;
+}
+
+.yayrev-my-review__product-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.yayrev-my-review__product-name {
+    display: block;
+    font-weight: 600;
+    color: #333;
+    text-decoration: none;
+    margin-bottom: 0.25rem;
+    word-break: break-word;
+}
+
+.yayrev-my-review__product-name:hover {
+    color: #0073aa;
+}
+
+/* Rating */
+.yayrev-my-review__rating {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.yayrev-my-review__rating .star {
+    color: #ddd;
+    font-size: 1rem;
+}
+
+.yayrev-my-review__rating .star--filled {
+    color: #ffc107;
+}
+
+.yayrev-my-review__rating-text {
+    margin-left: 0.5rem;
+    font-size: 0.875rem;
+    color: #666;
+}
+
+/* Review Content */
+.yayrev-my-review__content {
+    margin-bottom: 1rem;
+}
+
+.yayrev-my-review__title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 0.5rem;
+    color: #333;
+}
+
+.yayrev-my-review__text {
+    margin: 0;
+    color: #555;
+    line-height: 1.6;
+}
+
+/* Meta Info */
+.yayrev-my-review__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+}
+
+.yayrev-my-review__date {
+    color: #888;
+}
+
+.yayrev-my-review__status {
+    padding: 0.125rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.yayrev-status--approved {
+    background: #d4edda;
+    color: #155724;
+}
+
+.yayrev-status--pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.yayrev-status--spam {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.yayrev-my-review__edit-btn {
+    background: none;
+    border: none;
+    color: #0073aa;
+    cursor: pointer;
+    padding: 0;
+    font-size: inherit;
+    margin-left: auto;
+}
+
+.yayrev-my-review__edit-btn:hover {
+    text-decoration: underline;
+}
+
+/* Edit Form */
+.yayrev-my-review__edit-form {
+    background: #f9f9f9;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.yayrev-edit-rating {
+    margin-bottom: 1rem;
+}
+
+.yayrev-edit-rating label,
+.yayrev-edit-content label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #333;
+    font-size: 0.875rem;
+}
+
+.yayrev-edit-stars {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.yayrev-edit-star {
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    opacity: 0.6;
+}
+
+/* Progressive mode: all icons up to selection are active */
+.yayrev-edit-stars--progressive .yayrev-edit-star:hover,
+.yayrev-edit-stars--progressive .yayrev-edit-star.active {
+    opacity: 1;
+}
+
+.yayrev-edit-stars--single .yayrev-edit-star {
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.yayrev-edit-stars--single .yayrev-edit-star:hover {
+    opacity: 1;
+    transform: scale(1.15);
+}
+
+.yayrev-edit-stars--single .yayrev-edit-star.active {
+    opacity: 1;
+    transform: scale(1.2);
+    background: rgba(99, 102, 241, 0.1);
+    border-radius: 4px;
+}
+
+.yayrev-edit-content {
+    margin-bottom: 1rem;
+}
+
+.yayrev-edit-content textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    resize: vertical;
+    min-height: 100px;
+}
+
+.yayrev-edit-content textarea:focus {
+    outline: none;
+    border-color: #0073aa;
+    box-shadow: 0 0 0 1px #0073aa;
+}
+
+.yayrev-edit-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+}
+
+.yayrev-edit-actions .button {
+    padding: 0.5rem 1rem;
+}
+
+/* Store Reply */
+.yayrev-my-review__reply {
+    background: #f8f9fa;
+    border-left: 3px solid #0073aa;
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+    border-radius: 0 6px 6px 0;
+}
+
+.yayrev-my-review__reply strong {
+    color: #333;
+}
+
+.yayrev-my-review__reply p {
+    margin: 0.5rem 0;
+    color: #555;
+}
+
+.yayrev-my-review__reply-date {
+    font-size: 0.75rem;
+    color: #888;
+}
+
+/* Reward Section */
+.yayrev-my-review__reward {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+}
+
+/* Active/Sent Reward */
+.yayrev-reward--sent {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border: 1px solid #28a745;
+}
+
+.yayrev-reward--sent .yayrev-my-review__reward-code {
+    background: #fff;
+    border: 1px dashed #28a745;
+    color: #155724;
+}
+
+.yayrev-reward--sent .yayrev-my-review__reward-amount {
+    color: #28a745;
+}
+
+/* Pending Reward */
+.yayrev-reward--pending {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+    border: 1px solid #ffc107;
+}
+
+.yayrev-reward--pending .yayrev-my-review__reward-code {
+    background: #fff;
+    border: 1px dashed #ffc107;
+    color: #856404;
+}
+
+.yayrev-reward--pending .yayrev-my-review__reward-amount {
+    color: #856404;
+}
+
+/* Used Reward */
+.yayrev-reward--used {
+    background: #f0f0f0;
+    border: 1px solid #ccc;
+}
+
+.yayrev-reward--used .yayrev-my-review__reward-icon {
+    opacity: 0.6;
+}
+
+.yayrev-reward--used .yayrev-my-review__reward-code {
+    background: #e9e9e9;
+    border: 1px solid #bbb;
+    color: #666;
+    text-decoration: line-through;
+}
+
+.yayrev-reward--used .yayrev-my-review__reward-amount {
+    color: #888;
+    text-decoration: line-through;
+}
+
+/* Expired Reward */
+.yayrev-reward--expired {
+    background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%);
+    border: 1px solid #dc3545;
+    opacity: 0.85;
+}
+
+.yayrev-reward--expired .yayrev-my-review__reward-icon {
+    filter: grayscale(0.5);
+}
+
+.yayrev-reward--expired .yayrev-my-review__reward-code {
+    background: #fff;
+    border: 1px dashed #dc3545;
+    color: #721c24;
+    text-decoration: line-through;
+}
+
+.yayrev-reward--expired .yayrev-my-review__reward-amount {
+    color: #dc3545;
+    text-decoration: line-through;
+}
+
+.yayrev-my-review__reward-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.yayrev-my-review__reward-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.yayrev-my-review__reward-code {
+    font-family: monospace;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.yayrev-my-review__reward-amount {
+    font-weight: 600;
+}
+
+.yayrev-my-review__reward-status {
+    font-size: 0.75rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+.yayrev-reward-status--sent {
+    background: #d4edda;
+    color: #155724;
+}
+
+.yayrev-reward-status--pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.yayrev-reward-status--used {
+    background: #e2e3e5;
+    color: #383d41;
+}
+
+.yayrev-reward-status--expired {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.yayrev-my-review__reward-expires {
+    font-size: 0.75rem;
+    color: #666;
+    width: 100%;
+}
+
+/* Load More */
+.yayrev-my-reviews__load-more {
+    text-align: center;
+    margin-top: 1.5rem;
+}
+
+.yayrev-my-reviews__load-more .button {
+    min-width: 150px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .yayrev-my-review__product {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .yayrev-my-review__image img {
+        width: 50px;
+        height: 50px;
+    }
+
+    .yayrev-my-review__meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .yayrev-my-review__edit {
+        margin-left: 0;
+    }
+
+    .yayrev-my-review__reward-info {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

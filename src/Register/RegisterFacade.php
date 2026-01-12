@@ -1,7 +1,6 @@
 <?php
 namespace YayRev\Register;
 
-use YayRev\SingletonTrait;
 use YayRev\Register\ScriptName;
 
 /**
@@ -10,10 +9,9 @@ use YayRev\Register\ScriptName;
  * @method static RegisterFacade get_instance()
  */
 class RegisterFacade {
-	use SingletonTrait;
 
 	/** Hooks Initialization */
-	protected function __construct() {
+	public function register() {
 		add_filter( 'script_loader_tag', array( $this, 'add_entry_as_module' ), 10, 3 );
 		add_action( 'init', array( $this, 'register_all_assets' ) );
 		add_filter( 'pre_load_script_translations', array( $this, 'use_mo_file_for_script_translations' ), 10, 4 );

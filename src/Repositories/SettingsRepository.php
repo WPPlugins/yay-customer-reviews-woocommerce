@@ -1,0 +1,605 @@
+<?php
+namespace YayRev\Repositories;
+
+use YayRev\Contracts\SettingsInterface;
+
+defined('ABSPATH') || exit;
+
+class SettingsRepository implements SettingsInterface {
+    private const OPTION_KEY = 'yayrev_settings';
+    private ?array $settings = null;
+
+    /**
+     * Get setting using dot notation (e.g., 'review_form.title_mode')
+     */
+    public function get(string $key, $default = null) {
+        $settings = $this->get_all();
+        $keys = explode('.', $key);
+        $value = $settings;
+
+        foreach ($keys as $k) {
+            if (!isset($value[$k])) {
+                return $default;
+            }
+            $value = $value[$k];
+        }
+
+        return $value;
+    }
+
+    /**
+     * Set setting using dot notation
+     */
+    public function set(string $key, $value): void {
+        $settings = $this->get_all();
+        $keys = explode('.', $key);
+        $current = &$settings;
+
+        foreach ($keys as $i => $k) {
+            if ($i === count($keys) - 1) {
+                $current[$k] = $value;
+            } else {
+                if (!isset($current[$k]) || !is_array($current[$k])) {
+                    $current[$k] = [];
+                }
+                $current = &$current[$k];
+            }
+        }
+
+        $this->save($settings);
+    }
+
+    /**
+     * Get all settings merged with defaults
+     */
+    public function get_all(): array {
+        if ($this->settings === null) {
+            $saved = get_option(self::OPTION_KEY, []);
+            $this->settings = $this->merge_recursive($this->get_defaults(), $saved);
+
+            // Inject WooCommerce mirrored settings into general group
+            $this->settings['general'] = array_merge(
+                $this->settings['general'] ?? [],
+                $this->get_woocommerce_general_settings()
+            );
+
+            // Inject WooCommerce mirrored settings into display group (verified badge only)
+            $this->settings['display'] = array_merge(
+                $this->settings['display'] ?? [],
+                $this->get_woocommerce_display_settings()
+            );
+
+            // Inject WooCommerce mirrored settings into review_form group (star ratings)
+            $this->settings['review_form'] = array_merge(
+                $this->settings['review_form'] ?? [],
+                $this->get_woocommerce_review_form_settings()
+            );
+        }
+        return $this->settings;
+    }
+
+    /**
+     * Get WooCommerce general settings
+     */
+    private function get_woocommerce_general_settings(): array {
+        return [
+            'enable_reviews' => get_option('woocommerce_enable_reviews') === 'yes',
+            'verified_owners_only' => get_option('woocommerce_review_rating_verification_required') === 'yes',
+        ];
+    }
+
+    /**
+     * Get WooCommerce display settings (verified badge only)
+     */
+    private function get_woocommerce_display_settings(): array {
+        return [
+            'show_verified_badge' => get_option('woocommerce_review_rating_verification_label') === 'yes',
+        ];
+    }
+
+    /**
+     * Get WooCommerce review form settings (star ratings)
+     */
+    private function get_woocommerce_review_form_settings(): array {
+        return [
+            'enable_ratings' => get_option('woocommerce_enable_review_rating') === 'yes',
+            'ratings_required' => get_option('woocommerce_review_rating_required') === 'yes',
+        ];
+    }
+
+    /**
+     * Update WooCommerce general settings
+     */
+    private function update_woocommerce_general_settings(array $general): void {
+        if (isset($general['enable_reviews'])) {
+            update_option('woocommerce_enable_reviews', $general['enable_reviews'] ? 'yes' : 'no');
+        }
+        if (isset($general['verified_owners_only'])) {
+            update_option('woocommerce_review_rating_verification_required', $general['verified_owners_only'] ? 'yes' : 'no');
+        }
+    }
+
+    /**
+     * Update WooCommerce display settings (verified badge only)
+     */
+    private function update_woocommerce_display_settings(array $display): void {
+        if (isset($display['show_verified_badge'])) {
+            update_option('woocommerce_review_rating_verification_label', $display['show_verified_badge'] ? 'yes' : 'no');
+        }
+    }
+
+    /**
+     * Update WooCommerce review form settings (star ratings)
+     */
+    private function update_woocommerce_review_form_settings(array $review_form): void {
+        if (isset($review_form['enable_ratings'])) {
+            update_option('woocommerce_enable_review_rating', $review_form['enable_ratings'] ? 'yes' : 'no');
+        }
+        if (isset($review_form['ratings_required'])) {
+            update_option('woocommerce_review_rating_required', $review_form['ratings_required'] ? 'yes' : 'no');
+        }
+    }
+
+    /**
+     * Get settings group
+     */
+    public function get_group(string $group): array {
+        $settings = $this->get_all();
+        return $settings[$group] ?? [];
+    }
+
+    /**
+     * Update multiple settings (partial update)
+     */
+    public function update(array $settings): void {
+        // Handle WooCommerce settings sync for general group
+        if (isset($settings['general'])) {
+            $this->update_woocommerce_general_settings($settings['general']);
+        }
+
+        // Handle WooCommerce settings sync for display group
+        if (isset($settings['display'])) {
+            $this->update_woocommerce_display_settings($settings['display']);
+        }
+
+        // Handle WooCommerce settings sync for review_form group
+        if (isset($settings['review_form'])) {
+            $this->update_woocommerce_review_form_settings($settings['review_form']);
+        }
+
+        // Get saved settings WITHOUT WC injection to avoid storing WC data
+        $saved = get_option(self::OPTION_KEY, []);
+        $current = $this->merge_recursive($this->get_defaults(), $saved);
+        $merged = $this->merge_recursive($current, $settings);
+
+        // Reset cached settings so WC settings are re-fetched on next get_all()
+        $this->settings = null;
+
+        $this->save($merged);
+    }
+
+    /**
+     * Get default settings
+     */
+    public function get_defaults(): array {
+        return [
+            'general' => [
+                // Plugin-specific settings (stored in yayrev_settings)
+                'reviews_per_page' => 10,
+                'require_approval' => true,
+                // WooCommerce settings are injected dynamically in get_all()
+            ],
+            'review_form' => [
+                'title_mode' => 'optional', // disabled, optional, required
+                'title_max_length' => 100,
+                'title_placeholder' => '',
+                'content_mode' => 'required', // disabled, optional, required
+                'content_min_length' => 0,
+                'content_max_length' => 0,
+                'gdpr_enabled' => false,
+                'gdpr_checkbox_text' => '',
+                'gdpr_required' => true,
+            ],
+            'media' => [
+                'enable_media_uploads' => true,
+                'allowed_types' => 'both', // 'image', 'video', or 'both'
+                // Image settings
+                'image_max_size' => 5,
+                'image_max_count' => 5,
+                'image_allowed_extensions' => ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+                // Video settings
+                'video_max_size' => 50,
+                'video_max_count' => 2,
+                'video_max_duration' => 60,
+                'video_allowed_extensions' => ['mp4', 'webm', 'mov'],
+                // Gallery display settings
+                'gallery_thumbnails_count' => 6,
+                'gallery_thumbnail_size' => 'thumbnail',
+            ],
+            'email' => [
+                'tracking_enabled' => true,
+                'tracking_anonymize_after_days' => 90,
+                'only_verified_purchases' => true,
+                'exclude_already_reviewed' => true,
+                'templates' => [
+                    'tpl_default_review_request' => [
+                        'id' => 'tpl_default_review_request',
+                        'name' => 'Review Request Template',
+                        'subject' => 'How was your order, {customer_name}?',
+                        'heading' => 'We\'d love your feedback!',
+                        'body' => 'Thank you for your recent purchase. We\'d love to hear what you think about your order.',
+                    ],
+                    'tpl_default_reward' => [
+                        'id' => 'tpl_default_reward',
+                        'name' => 'Reward Notification',
+                        'subject' => 'Thanks for your review! Here\'s your reward',
+                        'heading' => 'You earned a reward!',
+                        'body' => 'Hi {customer_name}, thanks for reviewing {product_name}. Use code {coupon_code} for {discount} off your next order. Valid for {expires_days} days.',
+                    ],
+                ],
+            ],
+            'rewards' => [
+                'enabled' => true,
+                'items' => [],
+            ],
+            'display' => [
+                'show_review_title' => true,
+                'show_media_gallery' => true,
+                'show_verified_badge' => true,
+                'show_location_badge' => true,
+                // Reviewer name settings
+                'reviewer_name_format' => 'full', // full, first_name, first_last_initial, masked, custom
+                'reviewer_name_custom_text' => 'Verified Customer',
+                // Anonymous reviews
+                'allow_anonymous_reviews' => true,
+                'anonymous_display_text' => 'Anonymous',
+                // Avatar style (gravatar or initials)
+                'avatar_style' => 'gravatar',
+                // Review count display
+                'show_review_count' => false,
+                // Date settings
+                'show_review_date' => true,
+                'date_format' => 'relative',
+                // Rating summary settings
+                'show_rating_summary' => true,
+                'show_recommendation_percentage' => true,
+                'enable_rating_filter' => true,
+                // Product media gallery
+                'show_product_media_gallery' => true,
+                'product_media_preview_count' => 6,
+                // WooCommerce settings are injected dynamically in get_all()
+            ],
+            'location' => [
+                'store_ip_hash' => false,
+                // Frontend settings
+                'enable_location' => false,
+            ],
+            'seo' => [
+                'rich_snippets_enabled' => true,
+                'include_individual_reviews' => false,
+                'max_reviews_in_schema' => 10,
+            ],
+            'social_proof' => [
+                'popup_enabled' => false,
+                'popup_position' => 'bottom-left',
+                'popup_delay' => 5,
+                'popup_duration' => 6,
+                'popup_interval' => 30,
+                'popup_max_per_session' => 5,
+                'popup_review_age_days' => 30,
+                'popup_min_rating' => 4,
+                'popup_show_on' => ['shop', 'product', 'home'],
+                'popup_exclude_current' => true,
+            ],
+            'automation' => [
+                'enabled' => true,
+                'rules' => [
+                    [
+                        'id' => 'default_review_request',
+                        'name' => 'Review Request',
+                        'trigger' => 'order_completed',
+                        'delay_value' => 5,
+                        'delay_unit' => 'days', // 'days' or 'hours' (hours only in dev mode)
+                        'template_id' => 'tpl_default_review_request',
+                        'enabled' => true,
+                    ],
+                ],
+            ],
+            'rating_types' => [
+                'custom' => [],           // User-created rating types
+                'global_default' => 'stars', // Default type ID (stars = emoji stars)
+            ],
+            'reviews' => [
+                'customer_edit_enabled' => true,      // Allow customers to edit their reviews
+                'customer_edit_window' => 48,         // Hours (0 = unlimited until replied)
+                'show_edited_badge' => true,          // Show "Edited" label on edited reviews
+                ],
+            'ai_summary' => [
+                'enabled' => false,
+                'min_reviews' => 5,
+                'regenerate_after_reviews' => 10,
+                'regenerate_after_days' => 30,
+                'manual_only' => false,
+                'api_mode' => 'default', // 'default' (proxy) | 'byok' (user's key)
+                'api_key' => '',         // Encrypted BYOK API key
+                'filter_verified_only' => false,
+                'filter_months' => 0,    // 0 = no limit
+                'filter_min_stars' => 0, // 0 = all ratings
+            ],
+        ];
+    }
+
+    /**
+     * Reset to defaults
+     */
+    public function reset(): void {
+        delete_option(self::OPTION_KEY);
+        $this->settings = null;
+    }
+
+    /**
+     * Validate automation rule has required fields
+     */
+    public function validate_automation_rule(array $rule): bool {
+        $required = ['id', 'name', 'trigger', 'delay_value', 'delay_unit', 'enabled'];
+        foreach ($required as $field) {
+            if (!isset($rule[$field])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Check if can add more rules (max 5)
+     */
+    public function can_add_rule(): bool {
+        $rules = $this->get('automation.rules', []);
+        return count($rules) < 5;
+    }
+
+    /**
+     * Get automation rules
+     */
+    public function get_automation_rules(): array {
+        $rules = $this->get('automation.rules', []);
+
+        if ( count($rules) > 0 ) {
+            return [ array_pop($rules) ];
+        }
+
+        return [];
+    }
+
+    /**
+     * Get single automation rule by ID
+     */
+    public function get_automation_rule(string $id): ?array {
+        $rules = $this->get_automation_rules();
+        foreach ($rules as $rule) {
+            if ($rule['id'] === $id) {
+                return $rule;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Add automation rule
+     */
+    public function add_automation_rule(array $rule): bool {
+        if (!$this->can_add_rule()) {
+            return false;
+        }
+        if (!$this->validate_automation_rule($rule)) {
+            return false;
+        }
+
+        $rules = $this->get_automation_rules();
+        $rules[] = $rule;
+        $this->set('automation.rules', $rules);
+        return true;
+    }
+
+    /**
+     * Update automation rule
+     */
+    public function update_automation_rule(string $id, array $data): bool {
+        $rules = $this->get_automation_rules();
+        $updated = false;
+
+        foreach ($rules as $index => $rule) {
+            if ($rule['id'] === $id) {
+                $rules[$index] = array_merge($rule, $data);
+                $updated = true;
+                break;
+            }
+        }
+
+        if ($updated) {
+            $this->set('automation.rules', $rules);
+        }
+        return $updated;
+    }
+
+    /**
+     * Delete automation rule
+     */
+    public function delete_automation_rule(string $id): bool {
+        $rules = $this->get_automation_rules();
+        $filtered = array_filter($rules, fn($rule) => $rule['id'] !== $id);
+
+        if (count($filtered) === count($rules)) {
+            return false; // Rule not found
+        }
+
+        $this->set('automation.rules', array_values($filtered));
+        return true;
+    }
+
+    /**
+     * Validate reward item has required fields
+     */
+    public function validate_reward_item(array $item): bool {
+        $required = ['id', 'name', 'enabled', 'conditions', 'coupon', 'template_id'];
+        foreach ($required as $field) {
+            if (!isset($item[$field])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Check if can add more rewards (max 10)
+     */
+    public function can_add_reward(): bool {
+        $items = $this->get('rewards.items', []);
+        return count($items) < 10;
+    }
+
+    /**
+     * Get all reward items
+     */
+    public function get_reward_items(): array {
+        return $this->get('rewards.items', []);
+    }
+
+    /**
+     * Get single reward item by ID
+     */
+    public function get_reward_item(string $id): ?array {
+        $items = $this->get_reward_items();
+        foreach ($items as $item) {
+            if ($item['id'] === $id) {
+                return $item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Add reward item
+     */
+    public function add_reward_item(array $item): bool {
+        if (!$this->can_add_reward()) {
+            return false;
+        }
+        if (!$this->validate_reward_item($item)) {
+            return false;
+        }
+
+        $items = $this->get_reward_items();
+        $items[] = $item;
+        $this->set('rewards.items', $items);
+        return true;
+    }
+
+    /**
+     * Update reward item
+     */
+    public function update_reward_item(string $id, array $data): bool {
+        $items = $this->get_reward_items();
+        $updated = false;
+
+        foreach ($items as $index => $item) {
+            if ($item['id'] === $id) {
+                $items[$index] = array_merge($item, $data);
+                $updated = true;
+                break;
+            }
+        }
+
+        if ($updated) {
+            $this->set('rewards.items', $items);
+        }
+        return $updated;
+    }
+
+    /**
+     * Delete reward item
+     */
+    public function delete_reward_item(string $id): bool {
+        $items = $this->get_reward_items();
+        $filtered = array_filter($items, fn($item) => $item['id'] !== $id);
+
+        if (count($filtered) === count($items)) {
+            return false; // Item not found
+        }
+
+        $this->set('rewards.items', array_values($filtered));
+        return true;
+    }
+
+    /**
+     * Reorder reward item (move up or down)
+     *
+     * @param string $id Reward ID to move
+     * @param string $direction 'up' or 'down'
+     * @return bool True if reordered, false if not found or at boundary
+     */
+    public function reorder_reward_item(string $id, string $direction): bool {
+        $items = $this->get_reward_items();
+
+        // Find current index
+        $current_index = null;
+        foreach ($items as $index => $item) {
+            if ($item['id'] === $id) {
+                $current_index = $index;
+                break;
+            }
+        }
+
+        if ($current_index === null) {
+            return false; // Item not found
+        }
+
+        // Calculate target index
+        $target_index = $direction === 'up' ? $current_index - 1 : $current_index + 1;
+
+        // Check boundaries
+        if ($target_index < 0 || $target_index >= count($items)) {
+            return false; // Already at boundary
+        }
+
+        // Swap items
+        $temp = $items[$current_index];
+        $items[$current_index] = $items[$target_index];
+        $items[$target_index] = $temp;
+
+        $this->set('rewards.items', $items);
+        return true;
+    }
+
+    /**
+     * Save settings
+     */
+    private function save(array $settings): void {
+        update_option(self::OPTION_KEY, $settings);
+        // Clear cache so WC settings are re-injected on next get_all()
+        $this->settings = null;
+    }
+
+    /**
+     * Recursive merge preserving structure
+     */
+    private function merge_recursive(array $default, array $saved, string $path = ''): array {
+        $merged = $default;
+
+        foreach ($saved as $key => $value) {
+            $current_path = $path ? "{$path}.{$key}" : $key;
+
+            // For these paths, saved value completely replaces default (no merge)
+            $replace_paths = ['automation.rules', 'email.templates', 'rating_types.custom', 'rewards.items'];
+            if (in_array($current_path, $replace_paths, true)) {
+                $merged[$key] = $value;
+            } elseif (isset($merged[$key]) && is_array($merged[$key]) && is_array($value) && ! empty($value)) {
+                $merged[$key] = $this->merge_recursive($merged[$key], $value, $current_path);
+            } else {
+                $merged[$key] = $value;
+            }
+        }
+
+        return $merged;
+    }
+}

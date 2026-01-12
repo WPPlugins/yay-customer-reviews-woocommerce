@@ -1,0 +1,390 @@
+<?php
+namespace YayRev\Repositories;
+
+use YayRev\Models\EmailQueue;
+use YayRev\Support\Cache;
+
+defined('ABSPATH') || exit;
+
+/**
+ * EmailQueueRepository - Database operations for email queue
+ */
+class EmailQueueRepository {
+    private string $table;
+
+    public function __construct() {
+        global $wpdb;
+        $this->table = $wpdb->prefix . 'yayrev_email_queue';
+    }
+
+    /**
+     * Get table name
+     */
+    public function get_table(): string {
+        return $this->table;
+    }
+
+    /**
+     * Find by ID
+     */
+    public function find(int $id): ?EmailQueue {
+        global $wpdb;
+
+        $row = $wpdb->get_row(
+            $wpdb->prepare("SELECT * FROM {$this->table} WHERE id = %d", $id)
+        );
+
+        return $row ? EmailQueue::from_row($row) : null;
+    }
+
+    /**
+     * Find by order ID
+     */
+    public function find_by_order(int $order_id, ?string $email_type = null): array {
+        global $wpdb;
+
+        $sql = "SELECT * FROM {$this->table} WHERE order_id = %d";
+        $params = [$order_id];
+
+        if ($email_type) {
+            $sql .= " AND email_type = %s";
+            $params[] = $email_type;
+        }
+
+        $sql .= " ORDER BY created_at DESC";
+
+        $rows = $wpdb->get_results($wpdb->prepare($sql, $params));
+
+        return array_map([EmailQueue::class, 'from_row'], $rows);
+    }
+
+    /**
+     * Find pending emails ready to send
+     */
+    public function find_pending(int $limit = 50): array {
+        global $wpdb;
+
+        $now = current_time('mysql');
+
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT * FROM {$this->table}
+                WHERE status IN (%s, %s)
+                AND scheduled_at <= %s
+                ORDER BY scheduled_at ASC
+                LIMIT %d",
+                EmailQueue::STATUS_PENDING,
+                EmailQueue::STATUS_SCHEDULED,
+                $now,
+                $limit
+            )
+        );
+
+        return array_map([EmailQueue::class, 'from_row'], $rows);
+    }
+
+    /**
+     * Find failed emails for retry
+     */
+    public function find_failed_for_retry(int $max_attempts = 3, int $limit = 20): array {
+        global $wpdb;
+
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT * FROM {$this->table}
+                WHERE status = %s
+                AND attempts < %d
+                ORDER BY last_attempt_at ASC
+                LIMIT %d",
+                EmailQueue::STATUS_FAILED,
+                $max_attempts,
+                $limit
+            )
+        );
+
+        return array_map([EmailQueue::class, 'from_row'], $rows);
+    }
+
+    /**
+     * Check if email exists for order and type (optionally for a specific rule)
+     */
+    public function exists_for_order(int $order_id, string $email_type, ?string $rule_id = null): bool {
+        global $wpdb;
+
+        $sql = "SELECT COUNT(*) FROM {$this->table} WHERE order_id = %d AND email_type = %s";
+        $params = [$order_id, $email_type];
+
+        if ($rule_id) {
+            $sql .= " AND rule_id = %s";
+            $params[] = $rule_id;
+        }
+
+        $count = $wpdb->get_var($wpdb->prepare($sql, $params));
+
+        return (int) $count > 0;
+    }
+
+    /**
+     * Create new queue entry
+     */
+    public function create(EmailQueue $email): int {
+        global $wpdb;
+
+        $now = current_time('mysql');
+        $data = $email->to_array();
+        $data['created_at'] = $now;
+        $data['updated_at'] = $now;
+
+        $wpdb->insert($this->table, $data);
+
+        $insert_id = (int) $wpdb->insert_id;
+
+        if ($insert_id > 0) {
+            // Invalidate dashboard cache for pending count
+            Cache::invalidate_email_stats();
+        }
+
+        return $insert_id;
+    }
+
+    /**
+     * Update queue entry
+     */
+    public function update(EmailQueue $email): bool {
+        global $wpdb;
+
+        $data = $email->to_array();
+        $data['updated_at'] = current_time('mysql');
+
+        $result = $wpdb->update(
+            $this->table,
+            $data,
+            ['id' => $email->id]
+        );
+
+        return $result !== false;
+    }
+
+    /**
+     * Mark as sent
+     */
+    public function mark_sent(int $id): bool {
+        global $wpdb;
+
+        $now = current_time('mysql');
+
+        $result = $wpdb->update(
+            $this->table,
+            [
+                'status' => EmailQueue::STATUS_SENT,
+                'sent_at' => $now,
+                'updated_at' => $now,
+            ],
+            ['id' => $id]
+        ) !== false;
+
+        if ($result) {
+            Cache::invalidate_email_stats();
+        }
+
+        return $result;
+    }
+
+    /**
+     * Mark as failed
+     */
+    public function mark_failed(int $id, string $error): bool {
+        global $wpdb;
+
+        $now = current_time('mysql');
+
+        // Get current attempts
+        $current = $this->find($id);
+        $attempts = $current ? $current->attempts + 1 : 1;
+
+        $result = $wpdb->update(
+            $this->table,
+            [
+                'status' => EmailQueue::STATUS_FAILED,
+                'attempts' => $attempts,
+                'last_attempt_at' => $now,
+                'last_error' => $error,
+                'updated_at' => $now,
+            ],
+            ['id' => $id]
+        ) !== false;
+
+        if ($result) {
+            Cache::invalidate_email_stats();
+        }
+
+        return $result;
+    }
+
+    /**
+     * Mark as cancelled
+     */
+    public function mark_cancelled(int $id): bool {
+        global $wpdb;
+
+        $result = $wpdb->update(
+            $this->table,
+            [
+                'status' => EmailQueue::STATUS_CANCELLED,
+                'updated_at' => current_time('mysql'),
+            ],
+            ['id' => $id]
+        ) !== false;
+
+        if ($result) {
+            Cache::invalidate_email_stats();
+        }
+
+        return $result;
+    }
+
+    /**
+     * Cancel all pending for order
+     */
+    public function cancel_for_order(int $order_id): int {
+        global $wpdb;
+
+        $affected = $wpdb->update(
+            $this->table,
+            [
+                'status' => EmailQueue::STATUS_CANCELLED,
+                'updated_at' => current_time('mysql'),
+            ],
+            [
+                'order_id' => $order_id,
+                'status' => EmailQueue::STATUS_PENDING,
+            ]
+        );
+
+        if ($affected > 0) {
+            Cache::invalidate_email_stats();
+        }
+
+        return $affected;
+    }
+
+    /**
+     * Delete queue entry
+     */
+    public function delete(int $id): bool {
+        global $wpdb;
+
+        return $wpdb->delete($this->table, ['id' => $id]) !== false;
+    }
+
+    /**
+     * Delete old entries
+     */
+    public function delete_old(int $days = 90): int {
+        global $wpdb;
+
+        $date = date('Y-m-d H:i:s', strtotime("-{$days} days"));
+
+        return $wpdb->query(
+            $wpdb->prepare(
+                "DELETE FROM {$this->table}
+                WHERE status IN (%s, %s, %s)
+                AND created_at < %s",
+                EmailQueue::STATUS_SENT,
+                EmailQueue::STATUS_FAILED,
+                EmailQueue::STATUS_CANCELLED,
+                $date
+            )
+        );
+    }
+
+    /**
+     * Get counts by status
+     */
+    public function get_counts(): array {
+        global $wpdb;
+
+        $rows = $wpdb->get_results(
+            "SELECT status, COUNT(*) as count FROM {$this->table} GROUP BY status"
+        );
+
+        $counts = [
+            EmailQueue::STATUS_PENDING => 0,
+            EmailQueue::STATUS_SCHEDULED => 0,
+            EmailQueue::STATUS_SENT => 0,
+            EmailQueue::STATUS_FAILED => 0,
+            EmailQueue::STATUS_CANCELLED => 0,
+        ];
+
+        foreach ($rows as $row) {
+            $counts[$row->status] = (int) $row->count;
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Get paginated list
+     */
+    public function paginate(array $args = []): array {
+        global $wpdb;
+
+        $defaults = [
+            'page' => 1,
+            'per_page' => 20,
+            'status' => null,
+            'email_type' => null,
+            'search' => null,
+            'orderby' => 'created_at',
+            'order' => 'DESC',
+        ];
+
+        $args = wp_parse_args($args, $defaults);
+        $offset = ($args['page'] - 1) * $args['per_page'];
+
+        $where = ['1=1'];
+        $params = [];
+
+        if ($args['status']) {
+            $where[] = 'status = %s';
+            $params[] = $args['status'];
+        }
+
+        if ($args['email_type']) {
+            $where[] = 'email_type = %s';
+            $params[] = $args['email_type'];
+        }
+
+        if ($args['search']) {
+            $where[] = '(customer_email LIKE %s OR customer_name LIKE %s)';
+            $search = '%' . $wpdb->esc_like($args['search']) . '%';
+            $params[] = $search;
+            $params[] = $search;
+        }
+
+        $where_sql = implode(' AND ', $where);
+        $orderby = sanitize_sql_orderby("{$args['orderby']} {$args['order']}") ?: 'created_at DESC';
+
+        // Get total
+        $total_sql = "SELECT COUNT(*) FROM {$this->table} WHERE {$where_sql}";
+        $total = $params
+            ? (int) $wpdb->get_var($wpdb->prepare($total_sql, $params))
+            : (int) $wpdb->get_var($total_sql);
+
+        // Get items
+        $sql = "SELECT * FROM {$this->table} WHERE {$where_sql} ORDER BY {$orderby} LIMIT %d OFFSET %d";
+        $params[] = $args['per_page'];
+        $params[] = $offset;
+
+        $rows = $wpdb->get_results($wpdb->prepare($sql, $params));
+        $items = array_map([EmailQueue::class, 'from_row'], $rows);
+
+        return [
+            'items' => $items,
+            'total' => $total,
+            'pages' => ceil($total / $args['per_page']),
+            'page' => $args['page'],
+            'per_page' => $args['per_page'],
+        ];
+    }
+}

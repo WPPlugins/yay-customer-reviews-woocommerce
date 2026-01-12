@@ -1,0 +1,613 @@
+<?php
+namespace YayRev\Services;
+
+use YayRev\Contracts\SettingsInterface;
+use YayRev\Models\EmailQueue;
+
+defined('ABSPATH') || exit;
+
+/**
+ * EmailTemplate - Renders email templates with WooCommerce styling
+ *
+ * Supports theme overrides and plugin filters:
+ *
+ * Theme Override Locations (in order of priority):
+ *   1. theme/woocommerce/emails/yayrev-{template}.php
+ *   2. theme/yay-customer-reviews-woocommerce/emails/{template}.php
+ *   3. plugin/templates/emails/{template}.php
+ *
+ * Available Filters:
+ *   - yayrev_email_subject
+ *   - yayrev_email_heading
+ *   - yayrev_email_content
+ *   - yayrev_email_template_data
+ *   - yayrev_email_button_html
+ *   - yayrev_email_product_card_html
+ *
+ * Available Actions:
+ *   - yayrev_email_before_content
+ *   - yayrev_email_after_content
+ *   - yayrev_email_before_products
+ *   - yayrev_email_after_products
+ */
+class EmailTemplate {
+    private SettingsInterface $settings;
+    private ?EmailTrackingService $tracking_service = null;
+    private ?int $current_queue_id = null;
+    private string $email_heading = '';
+    private string $current_email_type = '';
+
+    /**
+     * Template directory within WooCommerce theme folder
+     */
+    private const WC_TEMPLATE_PATH = 'emails/';
+
+    /**
+     * Plugin template base directory
+     */
+    private const PLUGIN_TEMPLATE_PATH = 'templates/emails/';
+
+    public function __construct(SettingsInterface $settings, ?EmailTrackingService $tracking_service = null) {
+        $this->settings = $settings;
+        $this->tracking_service = $tracking_service;
+    }
+
+    /**
+     * Set current queue ID for tracking
+     */
+    public function set_queue_id(int $queue_id): void {
+        $this->current_queue_id = $queue_id;
+    }
+
+    /**
+     * Get email subject
+     *
+     * @param string $email_type Email type constant
+     * @param array $placeholders Placeholder replacements
+     * @param array|null $template Optional template with 'subject' key
+     * @return string Filtered subject
+     */
+    public function get_subject(string $email_type, array $placeholders = [], ?array $template = null): string {
+        // Use template subject if provided, fallback to default
+        $subject = $template['subject'] ?? $this->settings->get(
+            'email.templates.tpl_default_review_request.subject',
+            __('How was your recent purchase, {customer_name}?', 'yay-customer-reviews-woocommerce')
+        );
+
+        $subject = $this->replace_placeholders($subject, $placeholders);
+
+        /**
+         * Filter the email subject
+         *
+         * @param string $subject The email subject
+         * @param string $email_type The email type
+         * @param array $placeholders Available placeholders
+         */
+        return apply_filters('yayrev_email_subject', $subject, $email_type, $placeholders);
+    }
+
+    /**
+     * Get email heading
+     *
+     * @param string $email_type Email type constant
+     * @param array $placeholders Placeholder replacements
+     * @param array|null $template Optional template with 'heading' key
+     * @return string Filtered heading
+     */
+    public function get_heading(string $email_type, array $placeholders = [], ?array $template = null): string {
+        // Use template heading if provided, fallback to default
+        $heading = $template['heading'] ?? $this->settings->get(
+            'email.templates.tpl_default_review_request.heading',
+            __('How was your purchase?', 'yay-customer-reviews-woocommerce')
+        );
+
+        $heading = $this->replace_placeholders($heading, $placeholders);
+
+        /**
+         * Filter the email heading
+         *
+         * @param string $heading The email heading
+         * @param string $email_type The email type
+         * @param array $placeholders Available placeholders
+         */
+        return apply_filters('yayrev_email_heading', $heading, $email_type, $placeholders);
+    }
+
+    /**
+     * Render email template with WooCommerce styling
+     *
+     * @param string $email_type Email type constant
+     * @param array $data Template data (may include 'template' key with template content)
+     * @return string Rendered email HTML
+     */
+    public function render(string $email_type, array $data = []): string {
+        $this->current_email_type = $email_type;
+
+        // Extract email template content if provided (subject, heading, body)
+        $email_template_content = $data['email_template'] ?? null;
+
+        // Set email heading
+        $this->email_heading = $this->get_heading($email_type, $data['placeholders'] ?? [], $email_template_content);
+
+        // Make template helper and email type available
+        $data['template'] = $this;
+        $data['email_type'] = $email_type;
+        $data['email_template_content'] = $email_template_content;
+        $data['email_heading'] = $this->email_heading;
+
+        /**
+         * Filter template data before rendering
+         *
+         * @param array $data Template data
+         * @param string $email_type The email type
+         */
+        $data = apply_filters('yayrev_email_template_data', $data, $email_type);
+
+        // Get template name
+        $template_name = $this->get_template_name($email_type);
+
+        if (!$template_name) {
+            return '';
+        }
+
+        // Buffer output
+        ob_start();
+
+        // Use WooCommerce email header
+        $this->render_wc_header();
+
+        /**
+         * Action before email content
+         *
+         * @param string $email_type The email type
+         * @param array $data Template data
+         */
+        do_action('yayrev_email_before_content', $email_type, $data);
+
+        // Render the template using WooCommerce's template system
+        $this->render_template($template_name, $data);
+
+        /**
+         * Action after email content
+         *
+         * @param string $email_type The email type
+         * @param array $data Template data
+         */
+        do_action('yayrev_email_after_content', $email_type, $data);
+
+        // Use WooCommerce email footer
+        $this->render_wc_footer();
+
+        $content = ob_get_clean();
+
+        /**
+         * Filter the final email content
+         *
+         * @param string $content The email HTML content
+         * @param string $email_type The email type
+         * @param array $data Template data
+         */
+        $content = apply_filters('yayrev_email_content', $content, $email_type, $data);
+
+        // Apply tracking
+        return $this->apply_styles($content);
+    }
+
+    /**
+     * Get template name for email type
+     */
+    private function get_template_name(string $email_type): ?string {
+        $template_map = [
+            EmailQueue::TYPE_REVIEW_REQUEST => 'review-request.php',
+        ];
+
+        /**
+         * Filter the template filename for an email type
+         *
+         * @param string|null $template The template filename
+         * @param string $email_type The email type
+         */
+        return apply_filters('yayrev_email_template_name', $template_map[$email_type] ?? null, $email_type);
+    }
+
+    /**
+     * Render template using WooCommerce's template loading system
+     *
+     * This allows themes to override templates in:
+     *   - theme/woocommerce/emails/yayrev-{template}
+     *   - theme/yay-customer-reviews-woocommerce/emails/{template}
+     *
+     * @param string $template_name Template filename
+     * @param array $data Template variables
+     */
+    private function render_template(string $template_name, array $data): void {
+        // Extract data for template
+        extract($data);
+
+        // Try WooCommerce template path first (theme/woocommerce/emails/yayrev-*)
+        $wc_template = 'yayrev-' . $template_name;
+        $wc_template_path = locate_template([
+            'woocommerce/' . self::WC_TEMPLATE_PATH . $wc_template,
+        ]);
+
+        if ($wc_template_path) {
+            include $wc_template_path;
+            return;
+        }
+
+        // Try plugin's own theme override path (theme/yay-customer-reviews-woocommerce/emails/*)
+        $theme_template = locate_template([
+            'yay-customer-reviews-woocommerce/emails/' . $template_name,
+        ]);
+
+        if ($theme_template) {
+            include $theme_template;
+            return;
+        }
+
+        // Fall back to plugin template
+        $plugin_template = YAYREV_PLUGIN_DIR . self::PLUGIN_TEMPLATE_PATH . $template_name;
+
+        if (file_exists($plugin_template)) {
+            include $plugin_template;
+            return;
+        }
+
+        // Template not found - allow plugins to provide content
+        /**
+         * Action when template is not found - plugins can output content here
+         *
+         * @param string $template_name The template filename
+         * @param string $email_type The email type
+         * @param array $data Template data
+         */
+        do_action('yayrev_email_template_not_found', $template_name, $this->current_email_type, $data);
+    }
+
+    /**
+     * Render WooCommerce email header
+     */
+    private function render_wc_header(): void {
+        /**
+         * Filter email heading before rendering header
+         *
+         * @param string $email_heading The email heading
+         * @param string $email_type The email type
+         */
+        $heading = apply_filters('yayrev_email_header_heading', $this->email_heading, $this->current_email_type);
+
+        wc_get_template(
+            'emails/email-header.php',
+            ['email_heading' => $heading]
+        );
+        echo '<style>#template_header_image *, #header_wrapper *, #template_footer * {text-align:center !important;}</style>';
+    }
+
+    /**
+     * Render WooCommerce email footer
+     */
+    private function render_wc_footer(): void {
+        wc_get_template('emails/email-footer.php');
+    }
+
+    /**
+     * Apply inline styles and add tracking
+     */
+    private function apply_styles(string $content): string {
+        // Add tracking pixel and wrap links if tracking is enabled
+        if ($this->should_track()) {
+            $content = $this->add_tracking_pixel($content);
+            $content = $this->wrap_links_for_tracking($content);
+        }
+
+        /**
+         * Filter content after tracking is applied
+         *
+         * @param string $content The email content
+         * @param string $email_type The email type
+         * @param int|null $queue_id The queue ID for tracking
+         */
+        return apply_filters('yayrev_email_styled_content', $content, $this->current_email_type, $this->current_queue_id);
+    }
+
+    /**
+     * Check if tracking is enabled and available
+     */
+    private function should_track(): bool {
+        if (!$this->tracking_service || !$this->current_queue_id) {
+            return false;
+        }
+
+        return (bool) $this->settings->get('email.tracking_enabled', true);
+    }
+
+    /**
+     * Add tracking pixel to email content
+     */
+    private function add_tracking_pixel(string $content): string {
+        $pixel_url = $this->tracking_service->get_pixel_url($this->current_queue_id);
+
+        $tracking_pixel = sprintf(
+            '<img src="%s" alt="" width="1" height="1" style="display:block;width:1px;height:1px;border:0;" />',
+            esc_url($pixel_url)
+        );
+
+        /**
+         * Filter the tracking pixel HTML
+         *
+         * @param string $tracking_pixel The tracking pixel HTML
+         * @param int $queue_id The queue ID
+         */
+        $tracking_pixel = apply_filters('yayrev_email_tracking_pixel', $tracking_pixel, $this->current_queue_id);
+
+        // Debug: Log the pixel URL being added
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            yayrev_log('Adding tracking pixel to email', [
+                'queue_id' => $this->current_queue_id,
+                'pixel_url' => $pixel_url,
+                'has_body_tag' => stripos($content, '</body>') !== false,
+            ]);
+        }
+
+        if (stripos($content, '</body>') !== false) {
+            $content = str_ireplace('</body>', $tracking_pixel . '</body>', $content);
+        } else {
+            $content .= $tracking_pixel;
+        }
+
+        return $content;
+    }
+
+    /**
+     * Wrap links for click tracking
+     */
+    private function wrap_links_for_tracking(string $content): string {
+        $pattern = '/<a\s+([^>]*?)href=["\']([^"\']+)["\']([^>]*?)>/i';
+
+        $content = preg_replace_callback($pattern, function ($matches) {
+            $before_href = $matches[1];
+            $url = $matches[2];
+            $after_href = $matches[3];
+
+            // Skip tracking for certain URLs
+            if (
+                strpos($url, 'yayrev_track') !== false ||
+                strpos($url, 'mailto:') === 0 ||
+                strpos($url, 'tel:') === 0 ||
+                strpos($url, '#') === 0
+            ) {
+                return $matches[0];
+            }
+
+            /**
+             * Filter whether to track this specific link
+             *
+             * @param bool $should_track Whether to track
+             * @param string $url The URL
+             * @param int|null $queue_id The queue ID
+             */
+            if (!apply_filters('yayrev_email_should_track_link', true, $url, $this->current_queue_id)) {
+                return $matches[0];
+            }
+
+            $link_type = $this->detect_link_type($url);
+
+            $tracked_url = $this->tracking_service->get_tracked_link(
+                $this->current_queue_id,
+                $url,
+                $link_type
+            );
+
+            return sprintf('<a %shref="%s"%s>', $before_href, esc_url($tracked_url), $after_href);
+        }, $content);
+
+        return $content;
+    }
+
+    /**
+     * Detect link type for analytics
+     */
+    private function detect_link_type(string $url): string {
+        if (strpos($url, '#reviews') !== false || strpos($url, 'yayrev_order') !== false) {
+            return 'review';
+        }
+
+        if (strpos($url, 'yayrev_unsubscribe') !== false) {
+            return 'unsubscribe';
+        }
+
+        if (strpos($url, '/product/') !== false || strpos($url, '?product=') !== false) {
+            return 'product';
+        }
+
+        /**
+         * Filter detected link type for custom link types
+         *
+         * @param string $type The detected link type
+         * @param string $url The URL
+         */
+        return apply_filters('yayrev_email_link_type', 'general', $url);
+    }
+
+    /**
+     * Replace placeholders in text
+     */
+    public function replace_placeholders(string $text, array $placeholders): string {
+        /**
+         * Filter available placeholders
+         *
+         * @param array $placeholders The placeholder key => value pairs
+         * @param string $text The original text
+         */
+        $placeholders = apply_filters('yayrev_email_placeholders', $placeholders, $text);
+
+        foreach ($placeholders as $key => $value) {
+            $text = str_replace('{' . $key . '}', $value, $text);
+        }
+
+        return $text;
+    }
+
+    /**
+     * Get button HTML
+     *
+     * @param string $text Button text
+     * @param string $url Button URL
+     * @param string $color Background color
+     * @return string Button HTML
+     */
+    public function get_button(string $text, string $url, string $color = ''): string {
+        // Use WC button color if not specified
+        if (empty($color)) {
+            $color = get_option('woocommerce_email_base_color', '#3498db');
+        }
+
+        $html = sprintf(
+            '<table border="0" cellpadding="0" cellspacing="0" style="margin: 20px 0;">
+                <tr>
+                    <td align="center" style="border-radius: 6px; background-color: %s;padding:0px;">
+                        <a href="%s" target="_blank" style="display: inline-block; padding: 14px 32px; font-size: 16px; font-weight: 600; color: #ffffff; text-decoration: none; border-radius: 6px;">%s</a>
+                    </td>
+                </tr>
+            </table>',
+            esc_attr($color),
+            esc_url($url),
+            esc_html($text)
+        );
+
+        /**
+         * Filter button HTML
+         *
+         * @param string $html The button HTML
+         * @param string $text Button text
+         * @param string $url Button URL
+         * @param string $color Button color
+         */
+        return apply_filters('yayrev_email_button_html', $html, $text, $url, $color);
+    }
+
+    /**
+     * Get product card HTML
+     *
+     * @param \WC_Product $product The product
+     * @param string $review_url URL to write review
+     * @return string Product card HTML
+     */
+    public function get_product_card(\WC_Product $product, string $review_url): string {
+        $image_url = wp_get_attachment_image_url($product->get_image_id(), 'thumbnail') ?: wc_placeholder_img_src('thumbnail');
+
+        $html = sprintf(
+            '<table border="0" cellpadding="0" cellspacing="0" width="100%%" style="margin: 15px 0; border: 1px solid #e5e5e5; border-radius: 8px; overflow: hidden;">
+                <tr>
+                    <td width="80" style="padding: 15px;">
+                        <img src="%s" alt="%s" width="60" height="60" style="border-radius: 4px; object-fit: cover;" />
+                    </td>
+                    <td style="padding: 15px 15px 15px 0;">
+                        <p style="margin: 0 0 8px; font-weight: 600; color: #333;">%s</p>
+                        <a href="%s" style="color: %s; text-decoration: none; font-size: 14px;">%s →</a>
+                    </td>
+                </tr>
+            </table>',
+            esc_url($image_url),
+            esc_attr($product->get_name()),
+            esc_html($product->get_name()),
+            esc_url($review_url),
+            esc_attr(get_option('woocommerce_email_base_color', '#3498db')),
+            esc_html__('Write a review', 'yay-customer-reviews-woocommerce')
+        );
+
+        /**
+         * Filter product card HTML
+         *
+         * @param string $html The product card HTML
+         * @param \WC_Product $product The product
+         * @param string $review_url The review URL
+         */
+        return apply_filters('yayrev_email_product_card_html', $html, $product, $review_url);
+    }
+
+    /**
+     * Render products list with before/after actions
+     *
+     * @param array $products Array of WC_Product objects
+     * @param array $review_urls Array of review URLs keyed by product ID
+     */
+    public function render_products(array $products, array $review_urls): void {
+        if (empty($products)) {
+            return;
+        }
+
+        /**
+         * Action before products list
+         *
+         * @param array $products The products
+         * @param string $email_type The email type
+         */
+        do_action('yayrev_email_before_products', $products, $this->current_email_type);
+
+        foreach ($products as $product) {
+            $review_url = $review_urls[$product->get_id()] ?? get_permalink($product->get_id()) . '#reviews';
+
+            /**
+             * Action before each product card
+             *
+             * @param \WC_Product $product The product
+             * @param string $review_url The review URL
+             */
+            do_action('yayrev_email_before_product_card', $product, $review_url);
+
+            echo $this->get_product_card($product, $review_url);
+
+            /**
+             * Action after each product card
+             *
+             * @param \WC_Product $product The product
+             * @param string $review_url The review URL
+             */
+            do_action('yayrev_email_after_product_card', $product, $review_url);
+        }
+
+        /**
+         * Action after products list
+         *
+         * @param array $products The products
+         * @param string $email_type The email type
+         */
+        do_action('yayrev_email_after_products', $products, $this->current_email_type);
+    }
+
+    /**
+     * Get star rating HTML
+     *
+     * @param int $count Number of stars
+     * @return string Star icons HTML
+     */
+    public function get_star_icons(int $count = 5): string {
+        $stars = '';
+        for ($i = 0; $i < $count; $i++) {
+            $stars .= '<span style="color: #f59e0b; font-size: 24px;">★</span>';
+        }
+
+        /**
+         * Filter star icons HTML
+         *
+         * @param string $stars The star icons HTML
+         * @param int $count Number of stars
+         */
+        return apply_filters('yayrev_email_star_icons', $stars, $count);
+    }
+
+    /**
+     * Get current email type
+     */
+    public function get_email_type(): string {
+        return $this->current_email_type;
+    }
+
+    /**
+     * Get current queue ID
+     */
+    public function get_queue_id(): ?int {
+        return $this->current_queue_id;
+    }
+}

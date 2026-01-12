@@ -1,0 +1,359 @@
+/**
+ * YayReviews - Review Form Validation
+ */
+(function($) {
+    'use strict';
+
+    // Ensure config exists
+    if (typeof yayrevConfig === 'undefined') {
+        console.warn('YayReviews: Config not found');
+        return;
+    }
+
+    const config = yayrevConfig.validation || {};
+    const messages = config.messages || {};
+
+    /**
+     * YayRev Review Form Handler
+     */
+    const YayRevForm = {
+        $form: null,
+        $titleInput: null,
+        $contentTextarea: null,
+        $gdprCheckbox: null,
+        $submitBtn: null,
+
+        /**
+         * Initialize
+         */
+        init: function() {
+            this.$form = $('#commentform');
+            if (!this.$form.length) return;
+
+            this.$titleInput = $('#yayrev_title');
+            this.$contentTextarea = this.$form.find('textarea[name="comment"]');
+            this.$gdprCheckbox = $('#yayrev_gdpr_consent');
+            this.$submitBtn = this.$form.find('input[type="submit"], button[type="submit"]');
+
+            // Remove required attribute from textarea if content is optional/disabled
+            if (config.content && (config.content.enabled === false || config.content.required === false)) {
+                this.$contentTextarea.removeAttr('required').removeAttr('aria-required');
+            }
+
+            this.bindEvents();
+            this.initCharCounters();
+        },
+
+        /**
+         * Bind events
+         */
+        bindEvents: function() {
+            const self = this;
+
+            // Title input events
+            if (this.$titleInput.length && config.title && config.title.enabled) {
+                this.$titleInput.on('input', function() {
+                    self.validateTitle();
+                    self.updateTitleCharCount();
+                });
+
+                this.$titleInput.on('blur', function() {
+                    self.validateTitle(true);
+                });
+            }
+
+            // Content textarea events
+            if (this.$contentTextarea.length) {
+                this.$contentTextarea.on('input', function() {
+                    self.validateContent();
+                    self.updateContentCharCount();
+                });
+
+                this.$contentTextarea.on('blur', function() {
+                    self.validateContent(true);
+                });
+            }
+
+            // GDPR checkbox events
+            if (this.$gdprCheckbox.length && config.gdpr && config.gdpr.enabled) {
+                this.$gdprCheckbox.on('change', function() {
+                    self.validateGdpr();
+                });
+            }
+
+            // Form submit
+            this.$form.on('submit', function(e) {
+                if (!self.validateAll()) {
+                    e.preventDefault();
+                    self.scrollToFirstError();
+                    return false;
+                }
+            });
+        },
+
+        /**
+         * Initialize character counters
+         */
+        initCharCounters: function() {
+            // Title char count
+            if (this.$titleInput.length && config.title && config.title.maxLength > 0) {
+                this.updateTitleCharCount();
+            }
+
+            // Content char count
+            if (this.$contentTextarea.length) {
+                const minLength = config.content ? config.content.minLength : 0;
+                const maxLength = config.content ? config.content.maxLength : 0;
+
+                if (minLength > 0 || maxLength > 0) {
+                    // Add char count element
+                    if (!this.$form.find('.yayrev-content-char-count').length) {
+                        this.$contentTextarea.after('<span class="yayrev-content-char-count"></span>');
+                    }
+                    this.updateContentCharCount();
+                }
+            }
+        },
+
+        /**
+         * Validate title field
+         */
+        validateTitle: function(showError) {
+            if (!config.title || !config.title.enabled) return true;
+
+            const value = this.$titleInput.val().trim();
+            const $field = this.$titleInput.closest('.yayrev-review-title-field');
+            const $error = $field.find('.yayrev-error-message');
+            let error = '';
+
+            // Required check
+            if (config.title.required && !value) {
+                error = messages.titleRequired || 'Please enter a review title.';
+            }
+            // Max length check
+            else if (config.title.maxLength > 0 && value.length > config.title.maxLength) {
+                error = messages.titleTooLong || 'Review title is too long.';
+            }
+
+            // Show/hide error
+            if (showError && error) {
+                this.$titleInput.addClass('has-error');
+                $field.addClass('yayrev-field-invalid').removeClass('yayrev-field-valid');
+                $error.text(error).show();
+            } else if (!error && value) {
+                this.$titleInput.removeClass('has-error');
+                $field.removeClass('yayrev-field-invalid').addClass('yayrev-field-valid');
+                $error.hide();
+            } else {
+                this.$titleInput.removeClass('has-error');
+                $field.removeClass('yayrev-field-invalid yayrev-field-valid');
+                $error.hide();
+            }
+
+            return !error;
+        },
+
+        /**
+         * Validate content
+         */
+        validateContent: function(showError) {
+            if (!config.content) return true;
+
+            // If content is disabled, skip validation
+            if (config.content.enabled === false) return true;
+
+            // If textarea doesn't exist (content disabled), skip
+            if (!this.$contentTextarea.length || !this.$contentTextarea.is(':visible')) return true;
+
+            const value = this.$contentTextarea.val().trim();
+            const length = value.length;
+            const minLength = config.content.minLength || 0;
+            const maxLength = config.content.maxLength || 0;
+            const isRequired = config.content.required === true; // Only required if explicitly true
+            let error = '';
+
+            // Required check
+            if (isRequired && length === 0) {
+                error = messages.contentRequired || 'Please write a review.';
+            }
+            // For optional mode with content provided, or required mode - check lengths
+            else if (length > 0) {
+                // Min length check
+                if (minLength > 0 && length < minLength) {
+                    error = (messages.contentTooShort || 'Review is too short.') + ' (' + length + '/' + minLength + ')';
+                }
+                // Max length check
+                else if (maxLength > 0 && length > maxLength) {
+                    error = (messages.contentTooLong || 'Review is too long.') + ' (' + length + '/' + maxLength + ')';
+                }
+            }
+
+            // Show/hide error
+            const $field = this.$contentTextarea.closest('.comment-form-comment');
+
+            if (showError && error) {
+                this.$contentTextarea.addClass('has-error');
+                $field.addClass('yayrev-field-invalid').removeClass('yayrev-field-valid');
+                this.showFieldError(this.$contentTextarea, error);
+            } else if (!error && (value || !isRequired)) {
+                this.$contentTextarea.removeClass('has-error');
+                $field.removeClass('yayrev-field-invalid');
+                if (value) {
+                    $field.addClass('yayrev-field-valid');
+                }
+                this.hideFieldError(this.$contentTextarea);
+            } else {
+                this.$contentTextarea.removeClass('has-error');
+                $field.removeClass('yayrev-field-invalid yayrev-field-valid');
+                this.hideFieldError(this.$contentTextarea);
+            }
+
+            return !error;
+        },
+
+        /**
+         * Validate GDPR checkbox
+         */
+        validateGdpr: function() {
+            if (!config.gdpr || !config.gdpr.enabled || !config.gdpr.required) return true;
+
+            const isChecked = this.$gdprCheckbox.is(':checked');
+            const $field = this.$gdprCheckbox.closest('.yayrev-gdpr-consent-field');
+            const $error = $field.find('.yayrev-error-message');
+
+            if (!isChecked) {
+                $field.addClass('yayrev-field-invalid');
+                $error.text(messages.gdpr_required || 'Please agree to the privacy policy.').show();
+                return false;
+            }
+
+            $field.removeClass('yayrev-field-invalid');
+            $error.hide();
+            return true;
+        },
+
+        /**
+         * Validate all fields
+         */
+        validateAll: function() {
+            let isValid = true;
+
+            // Validate title
+            if (config.title && config.title.enabled) {
+                if (!this.validateTitle(true)) {
+                    isValid = false;
+                }
+            }
+
+            // Validate content (only if enabled and textarea exists)
+            if (config.content && config.content.enabled !== false && this.$contentTextarea.length && this.$contentTextarea.is(':visible')) {
+                if (!this.validateContent(true)) {
+                    isValid = false;
+                }
+            }
+
+            // Validate GDPR
+            if (config.gdpr && config.gdpr.enabled && config.gdpr.required) {
+                if (!this.validateGdpr()) {
+                    isValid = false;
+                }
+            }
+
+            return isValid;
+        },
+
+        /**
+         * Update title character count
+         */
+        updateTitleCharCount: function() {
+            if (!config.title || config.title.maxLength <= 0) return;
+
+            const $counter = this.$titleInput.siblings('.yayrev-char-count').find('.yayrev-current-count');
+            if (!$counter.length) return;
+
+            const length = this.$titleInput.val().length;
+            const maxLength = config.title.maxLength;
+            const $wrapper = $counter.closest('.yayrev-char-count');
+
+            $counter.text(length);
+
+            // Add warning classes
+            $wrapper.removeClass('near-limit at-limit');
+            if (length >= maxLength) {
+                $wrapper.addClass('at-limit');
+            } else if (length >= maxLength * 0.8) {
+                $wrapper.addClass('near-limit');
+            }
+        },
+
+        /**
+         * Update content character count
+         */
+        updateContentCharCount: function() {
+            const $counter = this.$form.find('.yayrev-content-char-count');
+            if (!$counter.length) return;
+
+            const length = this.$contentTextarea.val().trim().length;
+            const minLength = config.content ? config.content.minLength : 0;
+            const maxLength = config.content ? config.content.maxLength : 0;
+
+            let text = length.toString();
+            if (maxLength > 0) {
+                text += ' / ' + maxLength;
+            }
+
+            $counter.text(text);
+
+            // Add warning classes
+            $counter.removeClass('too-short near-limit at-limit');
+
+            if (minLength > 0 && length < minLength) {
+                $counter.addClass('too-short');
+            } else if (maxLength > 0 && length >= maxLength) {
+                $counter.addClass('at-limit');
+            } else if (maxLength > 0 && length >= maxLength * 0.8) {
+                $counter.addClass('near-limit');
+            }
+        },
+
+        /**
+         * Show field error
+         */
+        showFieldError: function($field, message) {
+            let $error = $field.siblings('.yayrev-error-message');
+            if (!$error.length) {
+                $error = $('<span class="yayrev-error-message"></span>');
+                $field.after($error);
+            }
+            $error.text(message).show();
+        },
+
+        /**
+         * Hide field error
+         */
+        hideFieldError: function($field) {
+            $field.siblings('.yayrev-error-message').hide();
+        },
+
+        /**
+         * Scroll to first error
+         */
+        scrollToFirstError: function() {
+            const $firstError = this.$form.find('.yayrev-field-invalid').first();
+            if ($firstError.length) {
+                $('html, body').animate({
+                    scrollTop: $firstError.offset().top - 100
+                }, 300);
+
+                // Focus first invalid input
+                $firstError.find('input, textarea').first().focus();
+            }
+        }
+    };
+
+    // Initialize on document ready
+    $(function() {
+        YayRevForm.init();
+    });
+
+})(jQuery);

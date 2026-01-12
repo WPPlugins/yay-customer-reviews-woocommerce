@@ -27,18 +27,15 @@ class OtherPluginsMenu {
 		add_action( 'wp_ajax_yay_recommended_get_plugin_data', array( $this, 'yay_recommended_get_plugin_data' ) );
 		add_action( 'wp_ajax_yay_recommended_activate_plugin', array( $this, 'yay_recommended_activate_plugin' ) );
 		add_action( 'wp_ajax_yay_recommended_upgrade_plugin', array( $this, 'yay_recommended_upgrade_plugin' ) );
-		add_action(
-			'admin_enqueue_scripts',
-			function() {
-				$screen    = get_current_screen();
-				$screen_id = $screen ? $screen->id : '';
-				if ( ! ( $screen_id === 'yaycommerce_page_yaycommerce-other-plugins' ) ) {
-					return;
-				}
-				wp_enqueue_script( 'yaycommerce-other-plugins-script', YAYREV_PLUGIN_URL . 'src/YayCommerceMenu/assets/js/other-plugins-main.js', array(), '1.0', true );
-				wp_enqueue_style( 'yaycommerce-other-plugins-script', YAYREV_PLUGIN_URL . 'src/YayCommerceMenu/assets/css/other-plugins-main.css', array(), '1.0' );
+		add_action( 'admin_enqueue_scripts', function() {
+			$screen    = get_current_screen();
+			$screen_id = $screen ? $screen->id : '';
+			if ( ! ( $screen_id === 'yaycommerce_page_yaycommerce-other-plugins' ) ) {
+				return;
 			}
-		);
+			wp_enqueue_script( 'yaycommerce-other-plugins-script', YAYREV_PLUGIN_URL . 'src/YayCommerceMenu/assets/js/other-plugins-main.js', [], '1.0', true );
+			wp_enqueue_style( 'yaycommerce-other-plugins-script', YAYREV_PLUGIN_URL . 'src/YayCommerceMenu/assets/css/other-plugins-main.css', [], '1.0' );
+		} );
 	}
 
 	public static function render() {
@@ -99,7 +96,7 @@ class OtherPluginsMenu {
 
 	public static function get_other_plugins() {
 		return array(
-			'filebird'                  => array(
+			'filebird'          => array(
 				'slug'              => 'filebird',
 				'name'              => 'FileBird - WordPress Media Library Folders & File Manager',
 				'short_description' => 'Organize thousands of WordPress media files in folders / categories at ease.',
@@ -108,7 +105,7 @@ class OtherPluginsMenu {
 				'type'              => array( 'featured' ),
 				'version'           => 0,
 			),
-			'yaymail'                   => array(
+			'yaymail'           => array(
 				'slug'              => 'yaymail',
 				'name'              => 'YayMail - WooCommerce Email Customizer',
 				'short_description' => 'Customize WooCommerce email templates with live preview & drag and drop email builder.',
@@ -117,7 +114,7 @@ class OtherPluginsMenu {
 				'type'              => array( 'featured', 'woocommerce' ),
 				'version'           => 0,
 			),
-			'yaycurrency'               => array(
+			'yaycurrency'       => array(
 				'slug'              => 'yaycurrency',
 				'name'              => 'YayCurrency - WooCommerce Multi-Currency Switcher',
 				'short_description' => 'WooCommerce Multi-Currency made easy, powerful, and flexible.',
@@ -126,7 +123,7 @@ class OtherPluginsMenu {
 				'type'              => array( 'featured', 'woocommerce' ),
 				'version'           => 0,
 			),
-			'yayswatches'               => array(
+			'yayswatches'       => array(
 				'slug'              => 'yayswatches',
 				'name'              => 'YaySwatches - Variation Swatches for WooCommerce',
 				'short_description' => 'Optimize your variable product showcase with color swatches, image swatches, custom images, buttons, and more!',
@@ -135,7 +132,7 @@ class OtherPluginsMenu {
 				'type'              => array( 'woocommerce' ),
 				'version'           => 0,
 			),
-			'yayextra'                  => array(
+			'yayextra'          => array(
 				'slug'              => 'yayextra',
 				'name'              => 'YayExtra - WooCommerce Extra Product Options',
 				'short_description' => 'Add WooCommerce product options like personal engraving, print-on-demand items, gifts, custom canvas prints, and personalized products.',
@@ -144,7 +141,7 @@ class OtherPluginsMenu {
 				'type'              => array( 'woocommerce' ),
 				'version'           => 0,
 			),
-			'yaypricing'                => array(
+			'yaypricing'        => array(
 				'slug'              => 'yaypricing',
 				'name'              => 'YayPricing - WooCommerce Dynamic Pricing & Discounts',
 				'short_description' => 'Offer automatic pricing and discounts to design a powerful marketing strategy for your WooCommerce store.',
@@ -153,7 +150,7 @@ class OtherPluginsMenu {
 				'type'              => array( 'woocommerce' ),
 				'version'           => 0,
 			),
-			'yaysmtp'                   => array(
+			'yaysmtp'           => array(
 				'slug'              => 'yaysmtp',
 				'name'              => 'YaySMTP - Simple WP SMTP Mail',
 				'short_description' => 'Send WordPress emails successfully with WP Mail SMTP via your favorite Mailer.',
@@ -162,7 +159,7 @@ class OtherPluginsMenu {
 				'type'              => array( 'featured', 'marketing' ),
 				'version'           => 0,
 			),
-			'wp-whatsapp'               => array(
+			'wp-whatsapp'       => array(
 				'slug'              => 'wp-whatsapp',
 				'name'              => 'WP Chat App',
 				'short_description' => 'Integrate WhatsApp experience directly into your WordPress website.',
@@ -171,7 +168,7 @@ class OtherPluginsMenu {
 				'type'              => array( 'featured' ),
 				'version'           => 0,
 			),
-			'filebird-document-library' => array(
+			'filebird-document-library'          => array(
 				'slug'              => 'filebird-document-library',
 				'name'              => 'FileBird Document Library',
 				'short_description' => 'Create and publish document galleries using Gutenberg and FileBird folders.',
@@ -181,7 +178,7 @@ class OtherPluginsMenu {
 				'type'              => array( 'management' ),
 				'version'           => 0,
 			),
-			'filester'                  => array(
+			'filester'          => array(
 				'slug'              => 'filester',
 				'name'              => 'Filester - File Manager Pro',
 				'short_description' => 'Best WordPress file manager without FTP access. Clean design. No need to upgrade because this…',
@@ -190,7 +187,7 @@ class OtherPluginsMenu {
 				'type'              => array( 'management' ),
 				'version'           => 0,
 			),
-			'cf7-multi-step'            => array(
+			'cf7-multi-step'    => array(
 				'slug'              => 'cf7-multi-step',
 				'name'              => 'Multi Step for Contact Form 7',
 				'short_description' => 'Break your looooooong form into user-friendly steps.',
@@ -199,7 +196,7 @@ class OtherPluginsMenu {
 				'type'              => array( 'management' ),
 				'version'           => 0,
 			),
-			'cf7-database'              => array(
+			'cf7-database'      => array(
 				'slug'              => 'cf7-database',
 				'name'              => 'Database for Contact Form 7',
 				'short_description' => 'Automatically save all data submitted via Contact Form 7 to your database.',
@@ -208,7 +205,7 @@ class OtherPluginsMenu {
 				'type'              => array( 'management' ),
 				'version'           => 0,
 			),
-			'wp-duplicate-page'         => array(
+			'wp-duplicate-page' => array(
 				'slug'              => 'wp-duplicate-page',
 				'name'              => 'WP Duplicate Page',
 				'short_description' => 'Clone WordPress page, post, custom post types.',
@@ -217,7 +214,7 @@ class OtherPluginsMenu {
 				'type'              => array( 'management' ),
 				'version'           => 0,
 			),
-			'notibar'                   => array(
+			'notibar'           => array(
 				'slug'              => 'notibar',
 				'name'              => 'Notibar - Notification Bar for WordPress',
 				'short_description' => 'Customizer for sticky header, notification bar, alert, promo code, marketing campaign, top banner.',
@@ -226,7 +223,7 @@ class OtherPluginsMenu {
 				'type'              => array( 'marketing' ),
 				'version'           => 0,
 			),
-			'fastdup'                   => array(
+			'fastdup'           => array(
 				'slug'              => 'fastdup',
 				'name'              => 'FastDup – Fastest WordPress Migration & Duplicator',
 				'short_description' => 'Backup and migrate your WordPress sites.',
@@ -236,7 +233,7 @@ class OtherPluginsMenu {
 				'version'           => 0,
 				'type'              => array( 'management' ),
 			),
-			'ninja-gdpr-compliance'     => array(
+			'ninja-gdpr-compliance'          => array(
 				'slug'              => 'ninja-gdpr-compliance',
 				'name'              => 'GDPR CCPA Compliance & Cookie Consent Banner',
 				'short_description' => 'Protect personal user data and privacy of EU citizens.',

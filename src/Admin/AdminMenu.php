@@ -2,15 +2,9 @@
 
 namespace YayRev\Admin;
 
-use YayRev\Classes\Helpers;
-use YayRev\Models\CouponModel;
-use YayRev\Models\SettingsModel;
 use YayRev\Register\ScriptName;
-use YayRev\SingletonTrait;
 
 class AdminMenu {
-
-	use SingletonTrait;
 
 	public static $capability = 'manage_woocommerce';
 
@@ -18,8 +12,9 @@ class AdminMenu {
 
 	public static $menu_slug = 'yayrev';
 
-	protected function __construct() {
-		add_action( 'admin_menu', array( $this, 'add_yayrev_menu' ), YAYREV_MENU_PRIORITY );
+	public function register() {
+
+		add_action( 'admin_menu', array( $this, 'add_yayrev_menu' ), 10 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts' ) );
 
 		// Remove Filebird UI style
@@ -87,49 +82,21 @@ class AdminMenu {
 		wp_enqueue_script( ScriptName::PAGE_SETTINGS );
 		wp_enqueue_editor();
 
-		yayrev_maybe_init_wc_mailer();
-
-		$uneditabled_localized_data = array(
-			'nonce'                 => wp_create_nonce( 'yayrev_nonce' ),
-			'rest_nonce'            => wp_create_nonce( 'wp_rest' ),
-			'rest_url'              => esc_url_raw( rest_url() ),
-			'ajax_url'              => admin_url( 'admin-ajax.php' ),
-			'plugin_url'            => YAYREV_PLUGIN_URL,
-			'rest_base'             => YAYREV_REST_URL,
-			'image_url'             => YAYREV_PLUGIN_URL . 'assets/admin/images',
-			'currency_symbol'       => \get_woocommerce_currency_symbol(),
-			'wc_settings_url'       => admin_url( 'admin.php?page=wc-settings&tab=products' ),
-			'wc_reviews_url'        => admin_url( 'edit.php?post_type=product&page=product-reviews' ),
-			'site_title'            => get_bloginfo( 'name' ),
-			'upload_max_filesize'   => \wc_let_to_num( \ini_get( 'upload_max_filesize' ) ) / 1024,
-			'admin_email'           => get_option( 'admin_email' ),
-			'coupons'               => CouponModel::get_coupons(),
-			'wizard_completed'      => get_option( 'yayrev_wizard_completed', false ),
-			'is_wc_reviews_enabled' => \wc_reviews_enabled(),
-			'reviewed'              => get_option( 'yayrev_reviewed', false ),
-		);
-
-		$filtered_localize_data = apply_filters(
-			'yayrev_admin_localize_data',
-			array(
-				'data_settings'             => SettingsModel::get_all_settings(),
-				'wc_email_settings'         => array(),
-				'sample_email_placeholders' => array(),
-			)
-		);
-
-		$localize_data = $uneditabled_localized_data;
-
-		foreach ( $filtered_localize_data as $key => $value ) {
-			if ( ! isset( $uneditabled_localized_data[ $key ] ) ) {
-				$localize_data[ $key ] = $value;
-			}
-		}
-
 		wp_localize_script(
 			ScriptName::PAGE_SETTINGS,
-			'yayReviews',
-			$localize_data
+			'yayrevData',
+			array(
+				'urls'                 => array(
+					'images'    => YAYREV_PLUGIN_URL . 'assets/images',
+					'pluginUrl' => YAYREV_PLUGIN_URL,
+					'adminUrl'  => admin_url(),
+				),
+				'restNonce'            => wp_create_nonce( 'wp_rest' ),
+				'isOnboardingComplete' => (bool) get_option( 'yayrev_onboarding_complete', false ),
+				'isDevMode' => defined('YAYREV_DEBUG') && YAYREV_DEBUG,
+				'adminEmail' => wp_get_current_user()->user_email,
+				'hasReviewed' => (bool) get_option( 'yayrev_has_reviewed', false ),
+			)
 		);
 
 		wp_enqueue_style( ScriptName::STYLE_SETTINGS );

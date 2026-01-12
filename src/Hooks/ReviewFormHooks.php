@@ -1,0 +1,490 @@
+<?php
+namespace YayRev\Hooks;
+
+use YayRev\Contracts\SettingsInterface;
+use YayRev\Services\ReviewService;
+use YayRev\Services\ReviewDisplayService;
+use YayRev\Support\Cache;
+
+defined('ABSPATH') || exit;
+
+/**
+ * ReviewFormHooks - Hook into WooCommerce review form
+ */
+class ReviewFormHooks {
+    private SettingsInterface $settings;
+    private ReviewService $review_service;
+    private ?GeolocationService $geolocation_service = null;
+    private ReviewDisplayService $display_service;
+
+    public function __construct(SettingsInterface $settings, ReviewService $review_service, ?GeolocationService $geolocation_service = null) {
+        $this->settings = $settings;
+        $this->review_service = $review_service;
+        $this->geolocation_service = $geolocation_service;
+        $this->display_service = $display_service ?? new ReviewDisplayService($settings);
+    }
+
+    /**
+     * Register hooks
+     */
+    public function register(): void {
+        // Add custom fields to review form
+        add_action('comment_form_logged_in_after', [$this, 'render_custom_fields'], 4);
+        add_action('comment_form_before_fields', [$this, 'render_custom_fields'], 4);
+
+        // Allow empty comments when content is disabled/optional
+        add_filter('allow_empty_comment', [$this, 'maybe_allow_empty_comment'], 10, 2);
+
+        // Allow duplicate rating-only reviews (bypass WordPress duplicate check)
+        add_filter('duplicate_comment_id', [$this, 'allow_duplicate_rating_only'], 10, 2);
+
+        // Validate review before saving
+        add_filter('preprocess_comment', [$this, 'validate_review']);
+
+        // Control review approval based on plugin setting
+        add_filter('pre_comment_approved', [$this, 'set_approval_status'], 10, 2);
+
+        // Save review meta
+        add_action('comment_post', [$this, 'save_review_meta'], 10, 3);
+
+        // Add review content length attribute
+        add_filter('comment_form_field_comment', [$this, 'modify_comment_field']);
+        add_filter('comment_form_field_comment', [$this, 'render_before_comment_field'], 11);
+
+        // GDPR checkbox (render before submit button)
+        add_filter('comment_form_submit_button', [$this, 'render_gdpr_before_submit'], 4);
+
+        // Add anonymous checkbox to review form
+        add_filter('comment_form_submit_button', [$this, 'render_anonymous_checkbox'], 5);
+    }
+
+    /**
+     * Allow empty comments for reviews when content is disabled or optional
+     */
+    public function maybe_allow_empty_comment(bool $allow, array $comment_data): bool {
+        // Only for product reviews
+        if (!$this->is_review_submission($comment_data)) {
+            return $allow;
+        }
+
+        // Allow empty if content is disabled or optional
+        if (!$this->review_service->is_content_enabled() || !$this->review_service->is_content_required()) {
+            return true;
+        }
+
+        return $allow;
+    }
+
+    /**
+     * Render custom fields (title + GDPR)
+     */
+    public function render_custom_fields(): void {
+        // Only on product pages with reviews enabled
+        if (!$this->is_product_review_form()) {
+            return;
+        }
+
+        do_action('yayrev_before_custom_fields');
+
+        do_action('yayrev_after_custom_fields');
+    }
+
+    /**
+     * Render title field
+     */
+    public function render_before_comment_field(string $field): string {
+        // Only on product pages with reviews enabled
+        if (!$this->is_product_review_form()) {
+            return $field;
+        }
+
+        // Title field
+        if ($this->review_service->is_title_enabled()) {
+            ob_start();
+            $this->render_title_field();
+            $title_field_html = ob_get_clean();
+            $field = $title_field_html . $field;
+        }
+
+        return $field;
+        
+    }
+
+    /**
+     * Render title field
+     */
+    private function render_title_field(): void {
+        $args = [
+            'required' => $this->review_service->is_title_required(),
+            'max_length' => $this->review_service->get_title_max_length(),
+            'placeholder' => $this->review_service->get_title_placeholder(),
+            'value' => '',
+        ];
+
+        $args = apply_filters('yayrev_title_field_args', $args);
+
+        yayrev_get_template('review-form/title-field.php', $args);
+    }
+
+    /**
+     * Render GDPR checkbox (called separately)
+     */
+    public function render_gdpr_checkbox(): void {
+        if (!$this->review_service->is_gdpr_enabled()) {
+            return;
+        }
+
+        if (!$this->is_product_review_form()) {
+            return;
+        }
+
+        $args = [
+            'required' => $this->review_service->is_gdpr_required(),
+            'text' => $this->review_service->get_gdpr_text(),
+            'checked' => false,
+        ];
+
+        $args = apply_filters('yayrev_gdpr_checkbox_args', $args);
+
+        yayrev_get_template('review-form/gdpr-checkbox.php', $args);
+    }
+
+    /**
+     * Validate review before saving
+     */
+    public function validate_review(array $comment_data): array {
+        // Only validate product reviews
+        if (!$this->is_review_submission($comment_data)) {
+            return $comment_data;
+        }
+
+        // Handle empty content based on mode
+        $content_empty = empty(trim($comment_data['comment_content'] ?? ''));
+
+        if (!$this->review_service->is_content_enabled()) {
+            // Content disabled: inject placeholder to bypass WordPress validation
+            $comment_data['comment_content'] = ''; // Rating-only review placeholder
+        } elseif (!$this->review_service->is_content_required() && $content_empty) {
+            // Content optional and empty: inject placeholder
+            $comment_data['comment_content'] = ''; // Rating-only review placeholder
+        }
+
+        // Gather form data
+        $form_data = [
+            'title' => isset($_POST['yayrev_title']) ? sanitize_text_field(wp_unslash($_POST['yayrev_title'])) : '',
+            'content' => $comment_data['comment_content'] ?? '',
+            'gdpr_consent' => isset($_POST['yayrev_gdpr_consent']),
+        ];
+
+        do_action('yayrev_before_validate_review', $form_data, $comment_data);
+
+        // Apply custom validation filter
+        $form_data = apply_filters('yayrev_review_form_data', $form_data, $comment_data);
+
+        // Validate
+        $result = $this->review_service->validate($form_data);
+
+        if (is_wp_error($result)) {
+            // Get first error
+            $error_code = $result->get_error_code();
+            $error_message = $result->get_error_message($error_code);
+
+            wp_die(
+                '<p><strong>' . esc_html__('Error:', 'yay-customer-reviews-woocommerce') . '</strong> ' . esc_html($error_message) . '</p>',
+                esc_html__('Review Submission Error', 'yay-customer-reviews-woocommerce'),
+                [
+                    'response' => 200,
+                    'back_link' => true,
+                ]
+            );
+        }
+
+        // Apply validated filter
+        $comment_data = apply_filters('yayrev_validated_comment_data', $comment_data, $form_data);
+
+        return $comment_data;
+    }
+
+    /**
+     * Save review meta after comment is posted
+     */
+    public function save_review_meta(int $comment_id, int $comment_approved, array $comment_data): void {
+        // Only for product reviews
+        $comment = get_comment($comment_id);
+        if (!$comment || $comment->comment_type !== 'review') {
+            return;
+        }
+
+        do_action('yayrev_before_save_review', $comment_id, $_POST);
+
+        // Gather form data
+        $form_data = [
+            'title' => isset($_POST['yayrev_title']) ? sanitize_text_field(wp_unslash($_POST['yayrev_title'])) : '',
+            'gdpr_consent' => isset($_POST['yayrev_gdpr_consent']),
+        ];
+
+        // Save meta
+        $this->review_service->save_review_meta($comment_id, $form_data);
+
+        // Invalidate rating cache for this product
+        $product_id = (int) $comment->comment_post_ID;
+        Cache::delete('avg_rating_' . $product_id);
+        Cache::delete('rating_dist_' . $product_id);
+
+        do_action('yayrev_after_save_review', $comment_id, $form_data);
+    }
+
+    /**
+     * Modify comment textarea to add length attributes or hide it
+     */
+    public function modify_comment_field(string $field): string {
+        if (!$this->is_product_review_form()) {
+            return $field;
+        }
+
+        // If content is disabled, extract rating HTML and remove only textarea
+        // WooCommerce concatenates rating + textarea into single field
+        if (!$this->review_service->is_content_enabled()) {
+            return $this->extract_rating_html($field);
+        }
+
+        $min_length = $this->review_service->get_content_min_length();
+        $max_length = $this->review_service->get_content_max_length();
+        $is_required = $this->review_service->is_content_required();
+        $is_rating_required = $this->review_service->is_rating_required();
+
+        // Add data attributes for JS validation
+        $attributes = '';
+        $attributes .= sprintf(' data-content-enabled="true" data-content-required="%s"', $is_required ? 'true' : 'false');
+
+        if ($min_length > 0) {
+            $attributes .= sprintf(' data-min-length="%d"', $min_length);
+        }
+
+        if ($max_length > 0) {
+            $attributes .= sprintf(' data-max-length="%d" maxlength="%d"', $max_length, $max_length);
+        }
+
+        if (!empty($attributes)) {
+            $field = str_replace('<textarea', '<textarea' . $attributes, $field);
+        }
+
+        // Process rating field if optional (target only comment-form-rating container)
+        if (!$is_rating_required) {
+            $field = $this->make_container_optional($field, 'comment-form-rating');
+        }
+
+        // Process content field if optional (target only comment-form-comment container)
+        if (!$is_required) {
+            $field = $this->make_container_optional($field, 'comment-form-comment');
+        }
+
+        // Add helper text for optional content with min length
+        if (!$is_required && $min_length > 0) {
+            $helper_text = sprintf(
+                '<p class="yayrev-content-helper-text">%s</p>',
+                esc_html(
+                    sprintf(
+                        __('Review text is optional. If provided, it must be at least %d characters.', 'yay-customer-reviews-woocommerce'),
+                        $min_length
+                    )
+                )
+            );
+            $field = $field . $helper_text;
+        }
+
+        return $field;
+    }
+
+    /**
+     * Check if current page is product review form
+     */
+    private function is_product_review_form(): bool {
+        return is_product() && comments_open();
+    }
+
+    /**
+     * Check if this is a review submission (not a reply)
+     */
+    private function is_review_submission(array $comment_data): bool {
+        if (empty($comment_data['comment_post_ID'])) {
+            return false;
+        }
+
+        // Replies have a parent - skip validation for them
+        if (!empty($comment_data['comment_parent'])) {
+            return false;
+        }
+
+        $post = get_post($comment_data['comment_post_ID']);
+
+        return $post && $post->post_type === 'product';
+    }
+
+    /**
+     * Set review approval status based on plugin setting
+     *
+     * @param int|string $approved Current approval status (0, 1, 'spam', 'trash')
+     * @param array      $comment_data Comment data
+     * @return int|string Modified approval status
+     */
+    public function set_approval_status($approved, array $comment_data) {
+        // Only modify product reviews
+        if (!$this->is_review_submission($comment_data)) {
+            return $approved;
+        }
+
+        // Don't override spam/trash decisions
+        if ($approved === 'spam' || $approved === 'trash') {
+            return $approved;
+        }
+
+        // If plugin setting requires approval, keep WordPress decision
+        if ($this->review_service->requires_approval()) {
+            return $approved;
+        }
+
+        // Auto-approve when require_approval is disabled
+        return 1;
+    }
+
+    /**
+     * Allow duplicate rating-only reviews
+     *
+     * WordPress blocks comments with identical content. Rating-only reviews
+     * use placeholder "—" which triggers duplicate detection.
+     *
+     * @param int|null   $dupe_id Duplicate comment ID (0 if no duplicate)
+     * @param array $commentdata Comment data being submitted
+     * @return int|null Modified duplicate ID (0 to allow)
+     */
+    public function allow_duplicate_rating_only(?int $dupe_id, array $commentdata): ?int {
+        // No duplicate found, nothing to do
+        if ($dupe_id === 0) {
+            return $dupe_id;
+        }
+
+        // Only for product reviews
+        if (!$this->is_review_submission($commentdata)) {
+            return $dupe_id;
+        }
+
+        // Check if this is a rating-only review (placeholder content)
+        $content = trim($commentdata['comment_content'] ?? '');
+        if ($content === '—' || $content === '') {
+            // Allow rating-only reviews even if "duplicate"
+            return 0;
+        }
+
+        return $dupe_id;
+    }
+
+    /**
+     * Make a specific container optional (remove required attributes and asterisk)
+     *
+     * Uses preg_replace_callback to target only the specified container class,
+     * leaving other fields untouched.
+     *
+     * @param string $html Full HTML containing multiple fields
+     * @param string $container_class The container class to target (e.g., 'comment-form-rating')
+     * @return string Modified HTML with optional indicators for specified container only
+     */
+    private function make_container_optional(string $html, string $container_class): string {
+        $optional_text = __('optional', 'yay-customer-reviews-woocommerce');
+
+        // Match the specific container (div or p) with the given class
+        // Pattern captures: opening tag + content + closing tag
+        $pattern = '/(<(?:div|p)[^>]*class=["\'][^"\']*' . preg_quote($container_class, '/') . '[^"\']*["\'][^>]*>)(.*?)(<\/(?:div|p)>)/s';
+
+        return preg_replace_callback($pattern, function ($matches) use ($optional_text) {
+            $opening_tag = $matches[1];
+            $content = $matches[2];
+            $closing_tag = $matches[3];
+
+            // Remove HTML5 required attributes from content
+            $content = str_replace(' required="required"', '', $content);
+            $content = preg_replace('/\s+required(?=[>\s])/', '', $content);
+            $content = str_replace(' aria-required="true"', ' aria-required="false"', $content);
+
+            // Replace required asterisk with optional text
+            $content = preg_replace(
+                '/<span class=["\']required["\']>\s*\*\s*<\/span>/',
+                '<span class="optional">(' . esc_html($optional_text) . ')</span>',
+                $content
+            );
+            $content = preg_replace(
+                '/\s*<abbr class=["\']required["\'][^>]*>\s*\*\s*<\/abbr>/',
+                '<span class="optional">(' . esc_html($optional_text) . ')</span>',
+                $content
+            );
+
+            return $opening_tag . $content . $closing_tag;
+        }, $html) ?? $html;
+    }
+
+    /**
+     * Extract rating HTML from comment field
+     *
+     * WooCommerce concatenates rating selector + textarea into single field.
+     * This extracts only the rating portion when content is disabled.
+     *
+     * @param string $field Full comment field HTML
+     * @return string Rating HTML only (or empty if not found)
+     */
+    private function extract_rating_html(string $field): string {
+        // Pattern: extract everything before the comment-form-comment paragraph
+        // WooCommerce structure: <div class="comment-form-rating">...</div><p class="comment-form-comment">...</p>
+        if (preg_match('/^(.*?)(<p[^>]*class=["\'][^"\']*comment-form-comment[^"\']*["\'][^>]*>)/s', $field, $matches)) {
+            return trim($matches[1]);
+        }
+
+        // Fallback: try to find rating div directly
+        if (preg_match('/(<div[^>]*class=["\'][^"\']*comment-form-rating[^"\']*["\'][^>]*>.*?<\/div>)/s', $field, $matches)) {
+            return $matches[1];
+        }
+
+        // No rating found, return empty (content disabled with no rating)
+        return '';
+    }
+
+    /**
+     * Render GDPR checkbox before submit button
+     */
+    public function render_gdpr_before_submit(string $submit_button): string {
+        if (!is_product()) {
+            return $submit_button;
+        }
+
+        // Capture GDPR checkbox HTML
+        ob_start();
+        $this->render_gdpr_checkbox();
+        $gdpr_html = ob_get_clean();
+
+        return $gdpr_html . $submit_button;
+    }
+
+    /**
+     * Render anonymous checkbox on review form
+     */
+    public function render_anonymous_checkbox(string $submit_button): string {
+        // Only on product pages
+        if (!is_product()) {
+            return $submit_button;
+        }
+
+        // Check if anonymous reviews are allowed
+        if (!$this->display_service->is_anonymous_allowed()) {
+            return $submit_button;
+        }
+
+        $anonymous_text = $this->display_service->get_anonymous_text();
+
+        ob_start();
+        yayrev_get_template('review-form/anonymous-checkbox.php', [
+            'anonymous_text' => $anonymous_text,
+        ]);
+        $anonymous_html = ob_get_clean();
+
+        return $anonymous_html . $submit_button;
+    }
+}

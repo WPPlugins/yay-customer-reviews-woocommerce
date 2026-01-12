@@ -2,9 +2,9 @@
 Contributors: YayCommerce
 Tags: review reminder, email automation, customer reviews, product reviews, rewards
 Requires at least: 5.5
-Tested up to: 6.8
+Tested up to: 6.9
 Requires PHP: 7.2  
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -13,9 +13,7 @@ Automatically send follow-up emails to remind customers to rate your products. B
 
 == Description ==
 
-YayReviews is the WooCommerce advanced reviews plugin that helps you collect more customer reviews through automated reminders and rewards.
-
-It also enhances product reviews on your storefront to build trust and drive conversions:
+YayReviews is a comprehensive WooCommerce review management plugin that helps online stores **collect, manage, and display authentic customer feedback**.
 
 - Allow image upload
 - Allow video upload
@@ -24,19 +22,53 @@ It also enhances product reviews on your storefront to build trust and drive con
 - Limit min/max number of characters per review
 - Add a checkbox for terms and privacy consent before posting reviews
 
-This plugin is perfect for stores looking to polish their product ratings and gather genuine customer feedback.
+##Key Features
 
-**Key Features:**
-- 📬 Automatically send review reminder emails after purchase  
-- ⏱ Set a custom delay before sending reminders (e.g., 3 days after order completion)  
-- 🧠 Smart logic to avoid sending duplicate reminders  
-- 📝 Customizable email content and personalized with email tags  
-- 💝 Send coupons to those qualified review writers (Pro)
-- 💼 Compatible with most themes and WooCommerce setups  
-- 🔒 Lightweight and GDPR-compliant  
+📸 **Media Settings**
 
-All source code, including unminified JS/CSS, is publicly available here:
-[https://github.com/YayCommerce/yay-reviews](https://github.com/YayCommerce/yay-reviews)
+- Photo/Video Uploads: Allow customers to attach media with reviews
+- File Size Limits: Configure max image size (5MB) and video size (50MB)
+- Upload Limits: Set maximum number of images (5) and videos (2) per review
+- Video Duration Control: Limit video length (60 seconds default)
+- Media Type Selection: Choose between images only, videos only, or both
+
+🛠️ **Tools & Import**
+
+- Import from Other Platforms: Support for **Judge.me** and **Yotpo** CSV exports
+- [Custom CSV Import](https://docs.yaycommerce.com/yayreviews/how-it-works/tools): Upload WooCommerce reviews with column mapping
+- Database Management: Check database status and repair tables if needed
+- Email Tracking: Monitor email queue and delivery status
+
+📧 **Automated Review Requests**
+
+- Email Automation: Send review request emails after order completion
+- Email Templates: Editable templates with dynamic variables like customer name, order ID, product names
+- Template Preview: Desktop and mobile preview of review request emails
+- Test Email Function: Send test emails before launching campaigns
+
+📝 **Review Form Configuration**
+
+- [Advanced Rating Types](https://docs.yaycommerce.com/yayreviews/how-it-works/settings/rating-types): Create custom rating types with **6 built-in presets** (e.g. thumbs-up, thumbs-down, sad/happy emojis)
+- Star Ratings: Enable/disable and require star ratings
+- Title Field: Optional or required review titles (max 100 characters)
+- Content Requirements: Set minimum/maximum length for review text
+- GDPR Compliance: Optional privacy consent checkbox
+
+🎨 **Display Settings**
+
+- Verified Purchase Badge: Show verification status on reviews
+- Reviewer Name Format: Choose how names appear (full name, first name, etc.)
+- Avatar Style: Select between Gravatar images or initial letters
+- Review Count Display: Show total number of reviews per reviewer
+- Anonymous Reviews: Allow customers to post anonymously
+- Date Display: Show review posting dates with customizable formats
+
+💎 Premium Features (PRO)
+
+- Location Settings: Show the customer's **country with flag**
+- [Social Proof](https://docs.yaycommerce.com/yayreviews/how-it-works/settings/social-proof): Display social proof elements
+- Pinned Reviews: Highlight important reviews
+- [AI Summaries](https://docs.yaycommerce.com/yayreviews/how-it-works/ai-summaries): Automated review summaries
 
 == Installation ==
 
@@ -51,20 +83,42 @@ All source code, including unminified JS/CSS, is publicly available here:
 The free version sends one reminder email per order after a delay you define.
 
 = Can I customize the email content? =  
-Yes, you can fully customize the subject and message body using the built-in editor. It's also easy to personalize using email tags.
+Yes, it's also easy to personalize the content using email tags.
 
 = Does it support coupons as rewards for leaving reviews? =  
-Yes, YayReviews plugin supports multiple rules for sending coupons based on the submitted review quality.
+Yes, YayReviews Pro plugin supports multiple rules for sending coupons based on the quality of the submitted review.
 
 = Is it GDPR compliant? =  
-Yes. YayReviews does not collect or transmit any personal data externally. It comes with a GDPR opt-in consent option to show on the review form on the frontend.
+Yes. YayReviews does not collect or transmit any personal data externally. It includes a GDPR opt-in consent option that can be displayed on the review form on the frontend.
 
 == Screenshots ==
 
-1. Review form
-2. Review settings
+1. Increase trust and credibility with verified customer reviews
+2. Import existing reviews from other platforms to your WooCommerce store
+3. Customize rating display to match your brand, using stars or emojis
+4. Automate review collection with timed email requests
+5. Maintain quality control with approval workflows
+6. Improve WooCommerce SEO with rich snippet support
 
 == Changelog ==
+
+= Jan 9, 2026 - Version 1.0.4 =
+- New: Review AI Summary (PRO)
+- New: Reviewer location (PRO)
+- New: Social Proof (PRO)
+- New: Custom rating types with 6 built-in types in Free version (Custom type in PRO)
+- New: Multi Review Reminder for Woo Commerce (PRO)
+- New: Reviews pagination & in-app settings.
+- New: Reply review.
+- New: Edit review.
+- New: Analytics dashboard.
+- New: Tracking email opened & request clicks.
+- New: Rich Snippets/Schema for reviews.
+- New: Import reviews from CSV & other sources.
+- Updated: Admin UI.
+- Updated: Review Form validation.
+- Updated: Reward logic
+- Fixed: Conflict styles with FileBird & other plugins
 
 = Nov 29, 2025 - Version 1.0.3 =
 - Updated: Admin UI

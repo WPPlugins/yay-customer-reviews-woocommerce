@@ -23,7 +23,7 @@ class RegisterProd {
 			time(),
 			true
 		);
-		wp_set_script_translations( ScriptName::PAGE_SETTINGS, 'yay-customer-reviews-woocommerce', YAYREV_PLUGIN_PATH . 'languages' );
+		wp_set_script_translations( ScriptName::PAGE_SETTINGS, 'yay-customer-reviews-woocommerce', YAYREV_PLUGIN_DIR . 'languages' );
 		wp_script_add_data( ScriptName::PAGE_SETTINGS, 'type', 'module' );
 	}
 }

@@ -1,0 +1,5 @@
+sku,name,email,rating,title,content,date,verified,images
+SKU-001,John Smith,john@example.com,5,Amazing product!,I love this product. Great quality and fast shipping.,2026-01-05,true,https://example.com/image1.jpg
+SKU-002,Jane Doe,jane@example.com,4,Good but could be better,Nice product but sizing runs a bit small. Otherwise great quality.,2026-01-04,true,
+SKU-003,Bob Johnson,bob@example.com,5,Perfect fit,These are exactly what I was looking for. Very comfortable.,2026-01-03,false,"https://example.com/img1.jpg,https://example.com/img2.jpg"
+SKU-001,Alice Brown,alice@example.com,3,Average,It's okay. Nothing special but does the job.,2026-01-02,true,

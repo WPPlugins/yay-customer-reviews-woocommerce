@@ -1,0 +1,188 @@
+/**
+ * AI Summary Styles
+ *
+ * Displays AI-generated review summary on product pages
+ */
+
+.yayrev-ai-summary {
+    margin: 1.5rem 0;
+    padding: 1.25rem;
+    background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+    border: 1px solid #e0e7ff;
+    border-radius: 12px;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+}
+
+/* Sentiment variations */
+.yayrev-ai-summary--positive {
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    border-color: #bbf7d0;
+}
+
+.yayrev-ai-summary--negative {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    border-color: #fecaca;
+}
+
+/* Header */
+.yayrev-ai-summary__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.yayrev-ai-summary__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    border-radius: 9999px;
+}
+
+.yayrev-ai-summary__icon {
+    width: 12px;
+    height: 12px;
+}
+
+.yayrev-ai-summary__count {
+    font-size: 0.8125rem;
+    color: #64748b;
+}
+
+/* Content */
+.yayrev-ai-summary__content {
+    color: #334155;
+}
+
+.yayrev-ai-summary__text {
+    margin: 0 0 1rem;
+}
+
+/* Highlights (pros/cons) */
+.yayrev-ai-summary__highlights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.yayrev-ai-summary__pros,
+.yayrev-ai-summary__cons {
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 8px;
+}
+
+.yayrev-ai-summary__label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+}
+
+.yayrev-ai-summary__pros .yayrev-ai-summary__label {
+    color: #059669;
+}
+
+.yayrev-ai-summary__cons .yayrev-ai-summary__label {
+    color: #dc2626;
+}
+
+/* Lists */
+.yayrev-ai-summary__pros ul,
+.yayrev-ai-summary__cons ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.yayrev-ai-summary__pros li,
+.yayrev-ai-summary__cons li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+    font-size: 0.875rem;
+}
+
+.yayrev-ai-summary__check {
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+    color: #059669;
+}
+
+.yayrev-ai-summary__alert {
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+    color: #dc2626;
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .yayrev-ai-summary {
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+        border-color: #4338ca;
+        color: #e0e7ff;
+    }
+
+    .yayrev-ai-summary--positive {
+        background: linear-gradient(135deg, #052e16 0%, #064e3b 100%);
+        border-color: #047857;
+    }
+
+    .yayrev-ai-summary--negative {
+        background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 100%);
+        border-color: #b91c1c;
+    }
+
+    .yayrev-ai-summary__count {
+        color: #a5b4fc;
+    }
+
+    .yayrev-ai-summary__content {
+        color: #e2e8f0;
+    }
+
+    .yayrev-ai-summary__pros,
+    .yayrev-ai-summary__cons {
+        background: rgba(0, 0, 0, 0.2);
+    }
+
+    .yayrev-ai-summary__pros .yayrev-ai-summary__label {
+        color: #34d399;
+    }
+
+    .yayrev-ai-summary__cons .yayrev-ai-summary__label {
+        color: #f87171;
+    }
+
+    .yayrev-ai-summary__check {
+        color: #34d399;
+    }
+
+    .yayrev-ai-summary__alert {
+        color: #f87171;
+    }
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .yayrev-ai-summary {
+        padding: 1rem;
+    }
+
+    .yayrev-ai-summary__highlights {
+        grid-template-columns: 1fr;
+    }
+}
