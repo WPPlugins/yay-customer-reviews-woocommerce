@@ -20,6 +20,7 @@ $percentages = $summary['percentages'];
 $recommendation_pct = $summary['recommendation_pct'];
 $rating_type = $summary['rating_type'];
 $display_icons = $summary['display_icons'];
+$fill_percentages = $summary['fill_percentages'] ?? [];
 $levels = $summary['levels'];
 $display_mode = $rating_type['display_mode'] ?? 'progressive';
 
@@ -47,15 +48,35 @@ $primary_icon = $display_icons[$levels] ?? '⭐';
                         esc_html($icon)
                     );
                 } else {
-                    // Progressive mode: show all icons with filled/empty states
+                    // Progressive mode: show all icons with filled/partial/empty states
                     for ($i = 1; $i <= $levels; $i++) {
-                        $is_filled = $i <= $display_level;
+                        $fill_percent = $fill_percentages[$i] ?? 0;
                         $icon = $display_icons[$i] ?? '⭐';
-                        printf(
-                            '<span class="yayrev-rating-summary__star %s">%s</span>',
-                            $is_filled ? 'yayrev-rating-summary__star--filled' : 'yayrev-rating-summary__star--empty',
-                            esc_html($icon)
-                        );
+
+                        if ($fill_percent === 100) {
+                            // Fully filled
+                            printf(
+                                '<span class="yayrev-rating-summary__star yayrev-rating-summary__star--filled">%s</span>',
+                                esc_html($icon)
+                            );
+                        } elseif ($fill_percent > 0) {
+                            // Partial fill - use CSS clip technique
+                            printf(
+                                '<span class="yayrev-rating-summary__star yayrev-rating-summary__star--partial">
+                                    <span class="yayrev-star-base">%s</span>
+                                    <span class="yayrev-star-fill" style="width: %d%%;">%s</span>
+                                </span>',
+                                esc_html($icon),
+                                $fill_percent,
+                                esc_html($icon)
+                            );
+                        } else {
+                            // Empty
+                            printf(
+                                '<span class="yayrev-rating-summary__star yayrev-rating-summary__star--empty">%s</span>',
+                                esc_html($icon)
+                            );
+                        }
                     }
                 }
                 ?>
@@ -118,24 +139,7 @@ $primary_icon = $display_icons[$levels] ?? '⭐';
     <!-- Recommendation Section -->
     <div class="yayrev-rating-summary__recommend">
         <span class="yayrev-rating-summary__recommend-pct"><?php echo esc_html($recommendation_pct); ?>%</span>
-        <span class="yayrev-rating-summary__recommend-text"><?php esc_html_e('would recommend', 'yay-customer-reviews-woocommerce'); ?></span>
-    </div>
-    <?php endif; ?>
-
-    <?php if ($filter_enabled && $current_filter > 0) : ?>
-    <!-- Filter Indicator -->
-    <div class="yayrev-rating-summary__filter-indicator">
-        <span class="yayrev-rating-summary__filter-text">
-            <?php
-            printf(
-                esc_html__('Showing %s-star reviews', 'yay-customer-reviews-woocommerce'),
-                $current_filter
-            );
-            ?>
-        </span>
-        <a href="<?php echo esc_url(remove_query_arg(['rating_filter', 'rating_levels'])); ?>" class="yayrev-rating-summary__clear-filter">
-            <?php esc_html_e('Clear filter', 'yay-customer-reviews-woocommerce'); ?>
-        </a>
+        <span class="yayrev-rating-summary__recommend-text"><?php esc_html_e('of customers recommend the product', 'yay-customer-reviews-woocommerce'); ?></span>
     </div>
     <?php endif; ?>
 </div>

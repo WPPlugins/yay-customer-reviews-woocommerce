@@ -1,6 +1,7 @@
 <?php
 namespace YayRev\Hooks;
 
+use YayRev\Contracts\SettingsInterface;
 use YayRev\Services\RatingSummaryService;
 use YayRev\Repositories\ReviewRepository;
 use YayRev\Support\Cache;
@@ -11,10 +12,16 @@ defined('ABSPATH') || exit;
  * RatingSummaryHooks - Renders rating summary on product pages
  */
 class RatingSummaryHooks {
+    private SettingsInterface $settings;
     private RatingSummaryService $summary_service;
     private ReviewRepository $review_repository;
 
-    public function __construct(RatingSummaryService $summary_service, ReviewRepository $review_repository) {
+    public function __construct(
+        SettingsInterface $settings,
+        RatingSummaryService $summary_service,
+        ReviewRepository $review_repository
+    ) {
+        $this->settings = $settings;
         $this->summary_service = $summary_service;
         $this->review_repository = $review_repository;
     }
@@ -112,8 +119,54 @@ class RatingSummaryHooks {
 
                 yayrev_get_template('rating-summary/rating-summary.php', $args);
 
-                }
+                
+                // Render filter bar after rating summary
+                $this->render_filter_bar($product_id, $summary_data);
+            }
         }
+    }
+
+    /**
+     * Render filter bar below rating summary
+     */
+    private function render_filter_bar(int $product_id, array $summary): void {
+        // Check if filter bar is enabled
+        if (!$this->settings->get('filter_bar.enabled', true)) {
+            return;
+        }
+
+        // Get enabled filter criteria
+        $filter_settings = [
+            'sort_by' => (bool) $this->settings->get('filter_bar.sort_by', true),
+            'time_period' => (bool) $this->settings->get('filter_bar.time_period', true),
+            'content_length' => (bool) $this->settings->get('filter_bar.content_length', true),
+            'verified_only' => (bool) $this->settings->get('filter_bar.verified_only', true),
+            'has_media' => (bool) $this->settings->get('filter_bar.has_media', true),
+            'has_reply' => (bool) $this->settings->get('filter_bar.has_reply', true),
+        ];
+
+        // If no criteria enabled, don't render filter bar
+        if (!array_filter($filter_settings)) {
+            return;
+        }
+
+        // Parse current filter state from URL
+        $current = [
+            'ratings' => isset($_GET['ratings']) ? array_map('absint', explode(',', sanitize_text_field($_GET['ratings']))) : [],
+            'content_length' => sanitize_key($_GET['content_length'] ?? ''),
+            'time_period' => sanitize_key($_GET['time_period'] ?? ''),
+            'verified_only' => isset($_GET['verified_only']) && $_GET['verified_only'] === '1',
+            'has_media' => isset($_GET['has_media']) && $_GET['has_media'] === '1',
+            'has_reply' => isset($_GET['has_reply']) && $_GET['has_reply'] === '1',
+            'sort_by' => sanitize_key($_GET['sort_by'] ?? 'recent'),
+        ];
+
+        yayrev_get_template('review-display/filter-bar.php', [
+            'product_id' => $product_id,
+            'summary' => $summary,
+            'current' => $current,
+            'filter_settings' => $filter_settings,
+        ]);
     }
 
     /**
@@ -168,8 +221,8 @@ class RatingSummaryHooks {
         $display_level = absint($_GET['rating_filter']);
         $levels = isset($_GET['rating_levels']) ? absint($_GET['rating_levels']) : 5;
 
-        // Validate levels (only 3, 4, or 5 are supported)
-        if (!in_array($levels, [3, 4, 5], true)) {
+        // Validate levels (only 2, 3, 4, or 5 are supported)
+        if (!in_array($levels, [2, 3, 4, 5], true)) {
             $levels = 5;
         }
 
@@ -215,12 +268,24 @@ class RatingSummaryHooks {
      * Mirrors the mapping in RatingSummaryService::adjust_distribution_for_levels
      *
      * @param int $level  Display level (1 to $levels)
-     * @param int $levels Number of levels (3, 4, or 5)
+     * @param int $levels Number of levels (2, 3, 4, or 5)
      * @return array WC rating values (1-5)
      */
     private function get_wc_ratings_for_level(int $level, int $levels): array {
         if ($levels === 5) {
             return [$level];
+        }
+
+        if ($levels === 2) {
+            // Map 2 levels to 5-star: 1 → [1,2], 2 → [3,4,5]
+            switch ($level) {
+                case 1:
+                    return [1, 2];
+                case 2:
+                    return [3, 4, 5];
+                default:
+                    return [$level];
+            }
         }
 
         if ($levels === 3) {

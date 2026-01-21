@@ -326,6 +326,15 @@ class SettingsRepository implements SettingsInterface {
                 'filter_months' => 0,    // 0 = no limit
                 'filter_min_stars' => 0, // 0 = all ratings
             ],
+            'filter_bar' => [
+                'enabled' => true,           // Master toggle for entire filter bar
+                'sort_by' => true,           // Sort dropdown (recent, helpful, highest, lowest)
+                'time_period' => true,       // Time period dropdown
+                'content_length' => true,    // Content length dropdown
+                'verified_only' => true,     // Verified purchase checkbox
+                'has_media' => true,         // With photos/videos checkbox
+                'has_reply' => true,         // With store reply checkbox
+            ],
         ];
     }
 

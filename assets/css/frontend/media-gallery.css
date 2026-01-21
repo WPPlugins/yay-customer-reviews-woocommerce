@@ -150,6 +150,7 @@ body.yayrev-gallery-open {
     justify-content: center;
     padding: 60px;
     min-height: 0;
+    height: 100%;
 }
 
 /* Image Wrapper */
@@ -160,6 +161,7 @@ body.yayrev-gallery-open {
     justify-content: center;
     max-width: 100%;
     max-height: 100%;
+    height: 100%;
 }
 
 .yayrev-gallery-image-wrapper.is-loading::after {
@@ -488,6 +490,62 @@ body.yayrev-gallery-open {
 }
 
 .yayrev-gallery-review-text p:last-child {
+    margin-bottom: 0;
+}
+
+/* Store Reply - Quote Style */
+.yayrev-gallery-review-reply {
+    margin-top: 20px;
+    padding: 16px;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-left: 3px solid #6366f1;
+    border-radius: 0 8px 8px 0;
+}
+
+.yayrev-gallery-review-reply-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.yayrev-gallery-review-reply-header svg {
+    flex-shrink: 0;
+    color: #6366f1;
+}
+
+.yayrev-gallery-review-reply-author {
+    font-weight: 600;
+    color: #334155;
+}
+
+.yayrev-gallery-review-reply-date {
+    color: #94a3b8;
+}
+
+.yayrev-gallery-review-reply-date::before {
+    content: "·";
+    margin-right: 8px;
+}
+
+.yayrev-gallery-review-reply-content {
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #475569;
+    font-style: italic;
+    border: none;
+    background: none;
+}
+
+.yayrev-gallery-review-reply-content p {
+    margin: 0 0 0.75em;
+}
+
+.yayrev-gallery-review-reply-content p:last-child {
     margin-bottom: 0;
 }
 

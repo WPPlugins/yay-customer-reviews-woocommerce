@@ -206,8 +206,9 @@ class ReviewController extends WP_REST_Controller {
 
         // Get updated rating HTML
         $product_id = (int) $comment->comment_post_ID;
-        $rating = (int) get_comment_meta($review_id, 'rating', true);
-        $rating_html = $this->render_rating_html($rating, $product_id);
+        $rating = (float) get_comment_meta($review_id, 'rating', true);
+        $type = $this->rating_type_service->get_for_product($product_id);
+        $rating_html = $this->rating_type_service->render_rating_html($rating, $type);
 
         return new WP_REST_Response([
             'success' => true,
@@ -392,63 +393,4 @@ class ReviewController extends WP_REST_Controller {
         return ob_get_clean();
     }
 
-    /**
-     * Render rating HTML using custom rating type
-     */
-    private function render_rating_html(int $rating, int $product_id): string {
-        if ($rating <= 0) {
-            return '';
-        }
-
-        $type = $this->rating_type_service->get_for_product($product_id);
-        $levels = (int) ($type['levels'] ?? 5);
-        $levels = in_array($levels, [3, 4, 5], true) ? $levels : 5;
-        $display_mode = $type['display_mode'] ?? 'progressive';
-
-        // Convert WC rating to display level
-        $display_level = $this->rating_type_service->wc_rating_to_level($rating, $levels);
-
-        // Get icons and labels
-        $display_icons = $this->rating_type_service->get_display_icons($type);
-        $display_labels = $this->rating_type_service->get_display_labels($type);
-
-        $label = $display_labels[$display_level] ?? '';
-        $show_label = $type['show_label'] ?? false;
-
-        $html = '<span class="yayrev-rating yayrev-rating--' . esc_attr($type['id']) . ' yayrev-rating--' . esc_attr($display_mode) . '">';
-
-        if ($display_mode === 'single') {
-            // Single mode: show only the selected icon
-            $selected_icon = $display_icons[$display_level] ?? '⭐';
-            $html .= sprintf(
-                '<span class="yayrev-rating-icon yayrev-rating-icon--filled" title="%s" data-value="%s">%s</span>',
-                esc_attr($label),
-                esc_attr($display_level),
-                esc_html($selected_icon)
-            );
-        } else {
-            // Progressive mode: show all icons with filled/empty states
-            for ($level = 1; $level <= $levels; $level++) {
-                $is_filled = $level <= $display_level;
-                $current_icon = $display_icons[$level] ?? '⭐';
-                $current_label = $display_labels[$level] ?? '';
-
-                $html .= sprintf(
-                    '<span class="yayrev-rating-icon %s" title="%s" data-value="%s">%s</span>',
-                    $is_filled ? 'yayrev-rating-icon--filled' : 'yayrev-rating-icon--empty',
-                    esc_attr($current_label),
-                    esc_attr($level),
-                    esc_html($current_icon)
-                );
-            }
-        }
-
-        if ($show_label && $label) {
-            $html .= '<span class="yayrev-rating-label">' . esc_html($label) . '</span>';
-        }
-
-        $html .= '</span>';
-
-        return $html;
-    }
 }

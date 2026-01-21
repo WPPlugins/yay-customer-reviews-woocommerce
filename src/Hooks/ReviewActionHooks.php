@@ -36,7 +36,7 @@ class ReviewActionHooks {
         add_action('woocommerce_review_after_comment_text', [$this, 'render_store_replies'], 25);
 
         // Add edited badge to review meta
-        add_action('woocommerce_review_before_comment_meta', [$this, 'render_edited_badge'], 20);
+        add_action('yayrev_review_rating_row', [$this, 'render_edited_badge'], 20);
 
         // Enqueue assets on product pages
         add_action('wp_enqueue_scripts', [$this, 'enqueue_assets']);
@@ -302,8 +302,7 @@ class ReviewActionHooks {
      * @param int   $rating Current rating value (WC 1-5)
      */
     private function render_edit_rating_selector(array $type, int $rating): void {
-        $levels = (int) ($type['levels'] ?? 5);
-        $levels = in_array($levels, [3, 4, 5], true) ? $levels : 5;
+        $levels = $this->rating_type_service->correct_levels((int) ($type['levels'] ?? 5));
         $display_mode = $type['display_mode'] ?? 'progressive';
 
         // Get display icons and labels

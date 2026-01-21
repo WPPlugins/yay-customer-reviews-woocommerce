@@ -2,6 +2,11 @@
  * YayReviews - Review Form Styles
  */
 
+#review_form {
+    position: sticky;
+    top: 40px;
+}
+
 #review_form .optional {
     color: #666;
 }
@@ -92,7 +97,7 @@ body.theme-brandy .woocommerce p.stars.selected a.active::before {
     color: #e74c3c;
 }
 
-.woocommerce #review_form #respond .yayrev-content-helper-text {
+#review_form #respond .yayrev-content-helper-text {
     margin-bottom: 1.25rem;
 }
 

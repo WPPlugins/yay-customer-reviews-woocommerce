@@ -61,6 +61,10 @@ body:not(.theme-brandy) #reviews .yayrev-reviews-list-title {
   margin-bottom: 1rem;
 }
 
+.yayrev-reviews #review_form_wrapper #commentform {
+  gap: 1rem;
+}
+
 #review_form_wrapper #commentform .yayrev-anonymous-field > label,
 #review_form_wrapper #commentform .yayrev-gdpr-consent-field > label {
   display: inline-flex;
@@ -81,8 +85,7 @@ body:not(.theme-brandy) .commentlist {
 }
 
 body:not(.theme-brandy)
-  .woocommerce
-  #reviews
+  #reviews.yayrev-reviews
   #comments
   ol.commentlist
   li
@@ -91,28 +94,37 @@ body:not(.theme-brandy)
   padding: 1rem;
 }
 
-body:not(.theme-brandy)
-  .woocommerce
-  #reviews.yayrev-reviews
-  #comments
-  ol.commentlist
-  li,
-.wp-theme-bricks #reviews #comments ol.commentlist li {
+.yayrev-reviews .comment-form-rating {
+  display: block;
+}
+
+.yayrev-reviews .yayrev-product-media-title {
+  margin: 0 !important;
+}
+
+#reviews.yayrev-reviews #comments ol.commentlist li {
   padding-bottom: 1.5rem;
   margin-bottom: 1.5rem;
-  border-bottom: 1px solid #f5f5f5;
+  border-bottom: 1px solid var(--wp--preset--color--brandy-border, #f5f5f5);
+  border-top: none;
 }
 
 #reviews.yayrev-reviews #comments ol.commentlist li img.avatar,
 .wp-theme-bricks #reviews #comments ol.commentlist li img.avatar {
   padding: 0;
-  background: transparent;
-  border-radius: 100px;
-  height: 44px;
-  width: 44px;
   float: unset;
   position: relative;
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #6366f1;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .yayrev-reviews .commentlist .children {
@@ -131,8 +143,9 @@ body:not(.theme-brandy)
 .yayrev-reviews .comment-header__end {
   flex: 1;
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
 }
 
 .yayrev-reviews .comment-header__end .meta {
@@ -142,6 +155,12 @@ body:not(.theme-brandy)
 
 #reviews.yayrev-reviews .comment-header__end .meta {
   margin-bottom: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
 }
 
 .yayrev-reviews .comment-header__end .meta .woocommerce-review__author {
@@ -159,11 +178,15 @@ body:not(.theme-brandy)
 
 #reviews.yayrev-reviews .comment_container {
   display: block;
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 .yayrev-reviews .comment-body,
 .yayrev-reviews .comment-footer {
-  margin-top: 1rem;
+  margin-top: 0.75rem;
+  margin-left: calc(32px + 1rem);
 }
 
 .yayrev-reviews .comment-footer {
@@ -174,6 +197,13 @@ body:not(.theme-brandy)
 #reviews.yayrev-reviews .description {
   border: 0;
   padding: 0;
+}
+
+.yayrev-reviews .yayrev-rating-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 /* Review Title */
@@ -190,13 +220,13 @@ body:not(.theme-brandy)
   display: inline-flex;
   width: fit-content;
   align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  background: #ecfdf5;
+  gap: 4px;
+  padding: 0;
+  background: transparent;
   color: #047857;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  border-radius: 20px;
+  border-radius: 0;
 }
 
 .yayrev-verified-badge svg {
@@ -381,14 +411,14 @@ body:not(.theme-brandy)
   align-items: center;
   gap: 4px;
   padding: 3px 10px;
-  background: linear-gradient(135deg, #fef3c7, #fde68a);
-  color: #92400e;
+  background: var(--yayrev-pin-badge-bg, #78350f);
+  color: var(--yayrev-pin-badge-text, #fef3c7);
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   border-radius: 4px;
-  margin-bottom: 10px;
+  flex-shrink: 0;
 }
 
 .yayrev-pinned-badge::before {
@@ -397,23 +427,96 @@ body:not(.theme-brandy)
 }
 
 /* Pinned review highlight */
-.yayrev-review--pinned,
+#reviews.yayrev-reviews #comments ol.commentlist .yayrev-review--pinned,
 .comment.yayrev-review--pinned {
   position: relative;
-  border-left: 3px solid #f59e0b !important;
-  background: linear-gradient(to right, rgba(254, 243, 199, 0.15), transparent) !important;
-  padding: 15px;
+  border-left: 3px solid var(--yayrev-pin-border, #f59e0b) !important;
+  background: linear-gradient(
+      to right,
+      var(--yayrev-pin-bg, #78350f33),
+      transparent
+    ) !important;
+  padding: 1.5rem 15px;
+  border-bottom: none;
 }
 
-/* Dark mode support */
-@media (prefers-color-scheme: dark) {
-  .yayrev-pinned-badge {
-    background: linear-gradient(135deg, #78350f, #92400e);
-    color: #fef3c7;
-  }
+/* Pagination */
 
-  .yayrev-review--pinned,
-  .comment.yayrev-review--pinned {
-    background: linear-gradient(to right, rgba(120, 53, 15, 0.2), transparent) !important;
-  }
+.yayrev-reviews
+  .woocommerce-pagination
+  ul.page-numbers
+  > li
+  .page-numbers:not(.dots) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-width: 40px;
+  min-height: 40px;
+  background: rgb(242 242 242);
+  border-radius: 0.75rem;
+  color: rgb(90 109 128);
+  transition-property: background, color;
+  transition-timing-function: ease-in-out;
+  transition-duration: 0.2s;
+  text-decoration: none;
+  width: max-content;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+}
+
+.yayrev-reviews
+  .woocommerce-pagination
+  ul.page-numbers
+  > li
+  .page-numbers:not(.dots):focus,
+  .yayrev-reviews
+  .woocommerce-pagination
+  ul.page-numbers
+  > li
+  .page-numbers:not(.dots):focus-visible {
+  outline: none;
+  border: none;
+  box-shadow: none;
+}
+
+.yayrev-reviews
+  .woocommerce-pagination
+  ul.page-numbers
+  > li
+  .page-numbers.current:not(.dots),
+.yayrev-reviews
+  .woocommerce-pagination
+  ul.page-numbers
+  > li
+  .page-numbers.current-page:not(.dots),
+.yayrev-reviews
+  .woocommerce-pagination
+  ul.page-numbers
+  > li
+  .page-numbers:not(.dots):hover {
+  background: #272829 !important;
+  color: #ffffff !important;
+  border: none;
+  box-shadow: none;
+}
+
+.yayrev-reviews .woocommerce-pagination ul.page-numbers {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 0;
+  border: 0;
+}
+
+.yayrev-reviews .woocommerce-pagination ul.page-numbers:before,
+.yayrev-reviews .woocommerce-pagination ul.page-numbers::after {
+  display: none;
+}
+
+.yayrev-reviews nav.woocommerce-pagination ul li {
+  border: none;
+  float: unset;
 }

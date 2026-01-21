@@ -13,9 +13,10 @@ class RatingTypeService {
 
     /**
      * Level to WooCommerce rating mapping
-     * Maps custom levels (3, 4, or 5) to WooCommerce's 1-5 scale
+     * Maps custom levels (2, 3, 4, or 5) to WooCommerce's 1-5 scale
      */
     private const LEVEL_TO_WC_MAP = [
+        2 => [1 => 1, 2 => 5],
         3 => [1 => 1, 2 => 3, 3 => 5],
         4 => [1 => 1, 2 => 2, 3 => 4, 4 => 5],
         5 => [1 => 1, 2 => 2, 3 => 3, 4 => 4, 5 => 5],
@@ -26,6 +27,7 @@ class RatingTypeService {
      * Maps WooCommerce 1-5 ratings to custom levels
      */
     private const WC_TO_LEVEL_MAP = [
+        2 => [1 => 1, 2 => 1, 3 => 2, 4 => 2, 5 => 2],
         3 => [1 => 1, 2 => 1, 3 => 2, 4 => 3, 5 => 3],
         4 => [1 => 1, 2 => 2, 3 => 2, 4 => 3, 5 => 4],
         5 => [1 => 1, 2 => 2, 3 => 3, 4 => 4, 5 => 5],
@@ -85,21 +87,21 @@ class RatingTypeService {
             'id' => 'thumbs',
             'name' => 'Thumbs',
             'type' => 'emoji',
-            'levels' => 3,
+            'levels' => 2,
             'display_mode' => 'single',
             'icons' => [
                 1 => '👎',
                 2 => '👎',
-                3 => '😐',
+                3 => '👍',
                 4 => '👍',
                 5 => '👍',
             ],
             'labels' => [
-                1 => 'Awful',
-                2 => 'Bad',
-                3 => 'Neutral',
-                4 => 'Good',
-                5 => 'Great',
+                1 => 'Dislike',
+                2 => 'Dislike',
+                3 => 'Like',
+                4 => 'Like',
+                5 => 'Like',
             ],
             'show_label' => false,
             'is_preset' => true,
@@ -381,6 +383,10 @@ class RatingTypeService {
         wp_cache_delete("yayrev_rating_type_{$product_id}");
     }
 
+    public function correct_levels(int $levels): int {
+        return in_array($levels, [2, 3, 4, 5], true) ? $levels : 5;
+    }
+
     /**
      * Sanitize rating type data
      *
@@ -388,8 +394,7 @@ class RatingTypeService {
      * @return array Sanitized data
      */
     private function sanitize_rating_type(array $type): array {
-        $levels = (int) ($type['levels'] ?? 5);
-        $levels = in_array($levels, [3, 4, 5], true) ? $levels : 5;
+        $levels = $this->correct_levels((int) ($type['levels'] ?? 5));
 
         $display_mode = $type['display_mode'] ?? 'progressive';
         $display_mode = in_array($display_mode, ['progressive', 'single'], true) ? $display_mode : 'progressive';
@@ -771,7 +776,7 @@ class RatingTypeService {
      * @return int WooCommerce rating (1-5)
      */
     public function level_to_wc_rating(int $level, int $max_levels = 5): int {
-        $max_levels = in_array($max_levels, [3, 4, 5], true) ? $max_levels : 5;
+        $max_levels = in_array($max_levels, [2, 3, 4, 5], true) ? $max_levels : 5;
         $level = max(1, min($level, $max_levels));
 
         return self::LEVEL_TO_WC_MAP[$max_levels][$level] ?? $level;
@@ -785,7 +790,7 @@ class RatingTypeService {
      * @return int Display level (1 to $max_levels)
      */
     public function wc_rating_to_level(int $wc_rating, int $max_levels = 5): int {
-        $max_levels = in_array($max_levels, [3, 4, 5], true) ? $max_levels : 5;
+        $max_levels = in_array($max_levels, [2, 3, 4, 5], true) ? $max_levels : 5;
         $wc_rating = max(1, min($wc_rating, 5));
 
         return self::WC_TO_LEVEL_MAP[$max_levels][$wc_rating] ?? $wc_rating;
@@ -800,8 +805,7 @@ class RatingTypeService {
      * @return array Icons indexed by level (1 to levels)
      */
     public function get_display_icons(array $type): array {
-        $levels = (int) ($type['levels'] ?? 5);
-        $levels = in_array($levels, [3, 4, 5], true) ? $levels : 5;
+        $levels = $this->correct_levels((int) ($type['levels'] ?? 5));
 
         $icons = [];
         for ($level = 1; $level <= $levels; $level++) {
@@ -822,8 +826,7 @@ class RatingTypeService {
      * @return array Labels indexed by level (1 to levels)
      */
     public function get_display_labels(array $type): array {
-        $levels = (int) ($type['levels'] ?? 5);
-        $levels = in_array($levels, [3, 4, 5], true) ? $levels : 5;
+        $levels = $this->correct_levels((int) ($type['levels'] ?? 5));
 
         $labels = [];
         for ($level = 1; $level <= $levels; $level++) {
@@ -863,5 +866,129 @@ class RatingTypeService {
         $mapped_wc = self::LEVEL_TO_WC_MAP[$levels][$level] ?? $wc_rating;
 
         return $type['labels'][$mapped_wc] ?? '';
+    }
+
+    /**
+     * Get fill percentages for each level position (for fractional rating display)
+     *
+     * Converts a WooCommerce rating (1-5 scale) to fill percentages for each
+     * position in the rating display. Used for progressive mode to show
+     * partial fills (e.g., 3.4 stars shows position 4 at 40% fill).
+     *
+     * @param float $wc_rating WooCommerce rating (1-5 scale, can be decimal)
+     * @param int   $levels    Number of display levels (3, 4, or 5)
+     * @return array<int, int> Fill percentages for each position [1 => 100, 2 => 100, 3 => 40, ...]
+     */
+    public function get_fill_percentages(float $wc_rating, int $levels): array {
+        $levels = $this->correct_levels($levels);
+
+        // Convert WC rating (1-5) to level scale
+        // e.g., 3.4/5 with 5 levels = 3.4, with 3 levels = 2.04
+        $scaled = ($wc_rating / 5) * $levels;
+
+        $fills = [];
+        for ($pos = 1; $pos <= $levels; $pos++) {
+            if ($pos <= floor($scaled)) {
+                // Fully filled positions
+                $fills[$pos] = 100;
+            } elseif ($pos === (int) ceil($scaled) && $scaled > floor($scaled)) {
+                // Partial fill: get decimal part as percentage
+                $fills[$pos] = (int) round(($scaled - floor($scaled)) * 100);
+            } else {
+                // Empty positions
+                $fills[$pos] = 0;
+            }
+        }
+
+        return $fills;
+    }
+
+    /**
+     * Render rating HTML with fractional support
+     *
+     * @param float  $rating     Rating value (can be fractional like 3.7)
+     * @param array  $type       Rating type configuration
+     * @param string $css_class  Base CSS class (default: yayrev-rating)
+     * @return string HTML
+     */
+    public function render_rating_html(float $rating, array $type, string $css_class = 'yayrev-rating'): string {
+        if ($rating <= 0) {
+            return '';
+        }
+
+        $levels = $this->correct_levels((int) ($type['levels'] ?? 5));
+        $display_mode = $type['display_mode'] ?? 'progressive';
+
+        $rating_int = (int) round($rating);
+        $rating_int = max(1, min(5, $rating_int));
+
+        // Convert WC rating to display level (for single mode)
+        $display_level = $this->wc_rating_to_level($rating_int, $levels);
+
+        // Get fill percentages for each position (for progressive mode partial fill)
+        $fill_percentages = $this->get_fill_percentages($rating, $levels);
+
+        // Get the icons and labels for display
+        $display_icons = $this->get_display_icons($type);
+        $display_labels = $this->get_display_labels($type);
+
+        $show_label = $type['show_label'] ?? false;
+        $label = $display_labels[$display_level] ?? '';
+
+        $html = '<span class="' . esc_attr($css_class) . ' ' . esc_attr($css_class) . '--' . esc_attr($type['id']) . ' ' . esc_attr($css_class) . '--' . esc_attr($display_mode) . '">';
+
+        if ($display_mode === 'single') {
+            // Single mode: show only the icon matching the rounded rating
+            $selected_icon = $display_icons[$display_level] ?? '⭐';
+            $selected_label = $display_labels[$display_level] ?? '';
+            $html .= sprintf(
+                '<span class="yayrev-rating-icon yayrev-rating-icon--filled" title="%s">%s</span>',
+                esc_attr($selected_label),
+                esc_html($selected_icon)
+            );
+        } else {
+            // Progressive mode: show all icons with filled/partial/empty states
+            for ($level = 1; $level <= $levels; $level++) {
+                $fill_percent = $fill_percentages[$level] ?? 0;
+                $current_icon = $display_icons[$level] ?? '⭐';
+                $current_label = $display_labels[$level] ?? '';
+
+                if ($fill_percent === 100) {
+                    // Fully filled
+                    $html .= sprintf(
+                        '<span class="yayrev-rating-icon yayrev-rating-icon--filled" title="%s">%s</span>',
+                        esc_attr($current_label),
+                        esc_html($current_icon)
+                    );
+                } elseif ($fill_percent > 0) {
+                    // Partial fill - use CSS clip technique
+                    $html .= sprintf(
+                        '<span class="yayrev-rating-icon yayrev-rating-icon--partial" title="%s">
+                            <span class="yayrev-icon-base">%s</span>
+                            <span class="yayrev-icon-fill" style="width: %d%%;">%s</span>
+                        </span>',
+                        esc_attr($current_label),
+                        esc_html($current_icon),
+                        $fill_percent,
+                        esc_html($current_icon)
+                    );
+                } else {
+                    // Empty
+                    $html .= sprintf(
+                        '<span class="yayrev-rating-icon yayrev-rating-icon--empty" title="%s">%s</span>',
+                        esc_attr($current_label),
+                        esc_html($current_icon)
+                    );
+                }
+            }
+        }
+
+        if ($show_label && $label) {
+            $html .= '<span class="yayrev-rating-label">' . esc_html($label) . '</span>';
+        }
+
+        $html .= '</span>';
+
+        return $html;
     }
 }

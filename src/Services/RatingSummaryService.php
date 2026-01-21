@@ -67,6 +67,9 @@ class RatingSummaryService {
         // Get display icons for the rating type
         $display_icons = $this->rating_type_service->get_display_icons($rating_type);
 
+        // Get fill percentages for partial icon display (progressive mode)
+        $fill_percentages = $this->rating_type_service->get_fill_percentages($average_rating, $levels);
+
         // Convert distribution to match rating type levels if needed
         $adjusted_distribution = $this->adjust_distribution_for_levels($distribution, $levels);
         $adjusted_percentages = [];
@@ -83,6 +86,7 @@ class RatingSummaryService {
             'recommendation_pct' => $recommendation_pct,
             'rating_type' => $rating_type,
             'display_icons' => $display_icons,
+            'fill_percentages' => $fill_percentages,
             'levels' => $levels,
             'has_reviews' => $total_reviews > 0,
         ];
@@ -115,7 +119,7 @@ class RatingSummaryService {
     }
 
     /**
-     * Adjust distribution for custom rating levels (3 or 4 levels)
+     * Adjust distribution for custom rating levels (2, 3, or 4 levels)
      */
     private function adjust_distribution_for_levels(array $distribution, int $levels): array {
         if ($levels === 5) {
@@ -124,7 +128,11 @@ class RatingSummaryService {
 
         $adjusted = [];
 
-        if ($levels === 3) {
+        if ($levels === 2) {
+            // Map 5-star to 2 levels: 1-2 → 1 (negative), 3-5 → 2 (positive)
+            $adjusted[1] = ($distribution[1] ?? 0) + ($distribution[2] ?? 0);
+            $adjusted[2] = ($distribution[3] ?? 0) + ($distribution[4] ?? 0) + ($distribution[5] ?? 0);
+        } elseif ($levels === 3) {
             // Map 5-star to 3 levels: 1-2 → 1, 3 → 2, 4-5 → 3
             $adjusted[1] = ($distribution[1] ?? 0) + ($distribution[2] ?? 0);
             $adjusted[2] = $distribution[3] ?? 0;

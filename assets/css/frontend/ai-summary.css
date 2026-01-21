@@ -7,8 +7,9 @@
 .yayrev-ai-summary {
     margin: 1.5rem 0;
     padding: 1.25rem;
-    background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
-    border: 1px solid #e0e7ff;
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+    color: #e0e7ff;
+    border: 1px solid #4338ca;
     border-radius: 12px;
     font-size: 0.9375rem;
     line-height: 1.6;
@@ -16,13 +17,13 @@
 
 /* Sentiment variations */
 .yayrev-ai-summary--positive {
-    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
-    border-color: #bbf7d0;
+    background: linear-gradient(135deg, #052e16 0%, #064e3b 100%);
+    border-color: #047857;
 }
 
 .yayrev-ai-summary--negative {
-    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
-    border-color: #fecaca;
+    background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 100%);
+    border-color: #b91c1c;
 }
 
 /* Header */
@@ -56,12 +57,13 @@
 
 .yayrev-ai-summary__count {
     font-size: 0.8125rem;
-    color: #64748b;
+    color: #a5b4fc;
+    display: none;
 }
 
 /* Content */
 .yayrev-ai-summary__content {
-    color: #334155;
+    color: #e2e8f0;
 }
 
 .yayrev-ai-summary__text {
@@ -78,7 +80,7 @@
 .yayrev-ai-summary__pros,
 .yayrev-ai-summary__cons {
     padding: 0.75rem;
-    background: rgba(255, 255, 255, 0.7);
+    background: rgba(0, 0, 0, 0.2);
     border-radius: 8px;
 }
 
@@ -92,11 +94,19 @@
 }
 
 .yayrev-ai-summary__pros .yayrev-ai-summary__label {
-    color: #059669;
+    color: #34d399;
 }
 
 .yayrev-ai-summary__cons .yayrev-ai-summary__label {
-    color: #dc2626;
+    color: #f87171;
+}
+
+.yayrev-ai-summary__check {
+    color: #34d399;
+}
+
+.yayrev-ai-summary__alert {
+    color: #f87171;
 }
 
 /* Lists */
@@ -126,54 +136,6 @@
     flex-shrink: 0;
     margin-top: 0.125rem;
     color: #dc2626;
-}
-
-/* Dark mode support */
-@media (prefers-color-scheme: dark) {
-    .yayrev-ai-summary {
-        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
-        border-color: #4338ca;
-        color: #e0e7ff;
-    }
-
-    .yayrev-ai-summary--positive {
-        background: linear-gradient(135deg, #052e16 0%, #064e3b 100%);
-        border-color: #047857;
-    }
-
-    .yayrev-ai-summary--negative {
-        background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 100%);
-        border-color: #b91c1c;
-    }
-
-    .yayrev-ai-summary__count {
-        color: #a5b4fc;
-    }
-
-    .yayrev-ai-summary__content {
-        color: #e2e8f0;
-    }
-
-    .yayrev-ai-summary__pros,
-    .yayrev-ai-summary__cons {
-        background: rgba(0, 0, 0, 0.2);
-    }
-
-    .yayrev-ai-summary__pros .yayrev-ai-summary__label {
-        color: #34d399;
-    }
-
-    .yayrev-ai-summary__cons .yayrev-ai-summary__label {
-        color: #f87171;
-    }
-
-    .yayrev-ai-summary__check {
-        color: #34d399;
-    }
-
-    .yayrev-ai-summary__alert {
-        color: #f87171;
-    }
 }
 
 /* Responsive */

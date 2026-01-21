@@ -41,7 +41,7 @@ defined('ABSPATH') || exit;
 
         <?php if ($has_more) : ?>
             <div class="yayrev-my-reviews__load-more">
-                <button type="button" class="button" id="yayrev-load-more" data-page="<?php echo esc_attr($current_page); ?>">
+                <button type="button" class="button wp-block-button__link" id="yayrev-load-more" data-page="<?php echo esc_attr($current_page); ?>">
                     <?php esc_html_e('Load More', 'yay-customer-reviews-woocommerce'); ?>
                 </button>
             </div>

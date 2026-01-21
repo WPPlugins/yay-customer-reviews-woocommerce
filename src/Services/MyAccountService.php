@@ -109,8 +109,8 @@ class MyAccountService {
             'rating_type' => $rating_type_config,
             'title' => get_comment_meta($comment->comment_ID, 'review_title', true) ?: '',
             'content' => $comment->comment_content,
-            'date' => $comment->comment_date,
-            'date_formatted' => $this->format_date($comment->comment_date),
+            'date' => $comment->comment_date_gmt,
+            'date_formatted' => $this->format_date($comment->comment_date_gmt),
             'status' => $status,
             'can_edit' => $can_edit === true,
             'edit_error' => is_wp_error($can_edit) ? $can_edit->get_error_message() : null,
@@ -138,8 +138,8 @@ class MyAccountService {
         $reply = $replies[0];
         return [
             'content' => $reply->comment_content,
-            'date' => $reply->comment_date,
-            'date_formatted' => $this->format_date($reply->comment_date),
+            'date' => $reply->comment_date_gmt,
+            'date_formatted' => $this->format_date($reply->comment_date_gmt),
             'author' => $reply->comment_author,
         ];
     }
@@ -150,46 +150,7 @@ class MyAccountService {
     private function format_date(string $date): string {
         $format = $this->settings->get('display.date_format', 'relative');
 
-        switch ($format) {
-            case 'relative':
-                return $this->get_relative_date($date);
-            case 'short':
-                return date_i18n('M j, Y', strtotime($date));
-            default:
-                return date_i18n(get_option('date_format'), strtotime($date));
-        }
-    }
-
-    /**
-     * Get relative date string
-     */
-    private function get_relative_date(string $date): string {
-        $timestamp = strtotime($date);
-        $diff = time() - $timestamp;
-
-        if ($diff < 60) {
-            return __('Just now', 'yay-customer-reviews-woocommerce');
-        } elseif ($diff < 3600) {
-            $minutes = floor($diff / 60);
-            return sprintf(
-                _n('%d minute ago', '%d minutes ago', $minutes, 'yay-customer-reviews-woocommerce'),
-                $minutes
-            );
-        } elseif ($diff < 86400) {
-            $hours = floor($diff / 3600);
-            return sprintf(
-                _n('%d hour ago', '%d hours ago', $hours, 'yay-customer-reviews-woocommerce'),
-                $hours
-            );
-        } elseif ($diff < 604800) {
-            $days = floor($diff / 86400);
-            return sprintf(
-                _n('%d day ago', '%d days ago', $days, 'yay-customer-reviews-woocommerce'),
-                $days
-            );
-        } else {
-            return date_i18n('M j, Y', $timestamp);
-        }
+        return yayrev_format_date($date, $format);
     }
 
     /**
@@ -219,8 +180,7 @@ class MyAccountService {
      */
     private function get_rating_type_config(int $product_id, int $current_rating): array {
         $type = $this->rating_type_service->get_for_product($product_id);
-        $levels = (int) ($type['levels'] ?? 5);
-        $levels = in_array($levels, [3, 4, 5], true) ? $levels : 5;
+        $levels = $this->rating_type_service->correct_levels((int) ($type['levels'] ?? 5));
         $display_mode = $type['display_mode'] ?? 'progressive';
 
         // Get icons and labels
@@ -253,8 +213,7 @@ class MyAccountService {
         }
 
         $type = $this->rating_type_service->get_for_product($product_id);
-        $levels = (int) ($type['levels'] ?? 5);
-        $levels = in_array($levels, [3, 4, 5], true) ? $levels : 5;
+        $levels = $this->rating_type_service->correct_levels((int) ($type['levels'] ?? 5));
         $display_mode = $type['display_mode'] ?? 'progressive';
 
         // Convert WC rating to display level

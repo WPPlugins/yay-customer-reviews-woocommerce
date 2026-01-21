@@ -255,4 +255,8 @@ class ReviewDisplayService {
             )
         );
     }
+
+    public function should_show_review_date(): bool {
+        return (bool) $this->settings->get('display.show_review_date', true);
+    }
 }

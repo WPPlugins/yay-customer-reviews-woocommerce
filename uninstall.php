@@ -19,8 +19,8 @@ delete_transient('yayrev_activated');
 // Clear all scheduled actions
 if (function_exists('as_unschedule_all_actions')) {
     $scheduled_hooks = [
-        'yayrev_process_email_queue',
-        'yayrev_send_review_request',
+        'yayrev_process_email_queue', // TODO: consider to do not unschedule this hook
+        'yayrev_send_review_request', // TODO: consider to do not unschedule this hook
         'yayrev_anonymize_tracking_data',
         'yayrev_process_import',
         'yayrev_cleanup_import_files',

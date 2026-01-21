@@ -35,6 +35,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				?></div>
 			<div class="comment-header__end">
 				<?php
+				remove_action( 'woocommerce_review_before_comment_meta', 'woocommerce_review_display_rating', 10 );
 				/**
 				 * The woocommerce_review_before_comment_meta hook.
 				 *
@@ -49,6 +50,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 				 */
 				do_action( 'woocommerce_review_meta', $comment );
 				?>
+				<div class="yayrev-rating-row">
+					<?php do_action( 'yayrev_review_rating_row', $comment ); ?>
+				</div>
 			</div>
 		</div>
 

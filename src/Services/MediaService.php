@@ -447,11 +447,15 @@ class MediaService {
             'id' => $rating_type['id'],
             'type' => $rating_type['type'],
             'levels' => $rating_type['levels'],
+            'displayMode' => $rating_type['display_mode'] ?? 'progressive',
             'icons' => $this->rating_type_service->get_display_icons($rating_type),
             'labels' => $this->rating_type_service->get_display_labels($rating_type),
             'showLabel' => $rating_type['show_label'] ?? false,
             'displayLevel' => $display_level,
         ];
+
+        // Get store reply if exists
+        $reply_data = $this->get_store_reply_data($review_id);
 
         return [
             'id' => $review_id,
@@ -465,6 +469,33 @@ class MediaService {
             'content' => $comment->comment_content,
             'verified' => (bool) $is_verified,
             'pinned' => $is_pinned,
+            'reply' => $reply_data,
+        ];
+    }
+
+    /**
+     * Get store reply data for a review
+     */
+    private function get_store_reply_data(int $review_id): ?array {
+        $replies = get_comments([
+            'parent' => $review_id,
+            'status' => 'approve',
+            'orderby' => 'comment_date_gmt',
+            'order' => 'ASC',
+            'number' => 1,
+        ]);
+
+        if (empty($replies)) {
+            return null;
+        }
+
+        $reply = $replies[0];
+        return [
+            'id' => $reply->comment_ID,
+            // 'author' => $reply->comment_author,
+            'author' => __('Store Response', 'yay-customer-reviews-woocommerce'),
+            'content' => $reply->comment_content,
+            'date' => $this->format_review_date($reply->comment_date_gmt),
         ];
     }
 
@@ -474,64 +505,7 @@ class MediaService {
     private function format_review_date(string $date): string {
         $date_format = $this->settings->get('display.date_format', 'relative');
 
-        switch ($date_format) {
-            case 'relative':
-                return $this->get_relative_date($date);
-            case 'short':
-                return date_i18n('M j, Y', strtotime($date));
-            case 'long':
-                return date_i18n('F j, Y', strtotime($date));
-            default:
-                return date_i18n(get_option('date_format'), strtotime($date));
-        }
-    }
-
-    /**
-     * Get relative date string (e.g., "2 days ago")
-     */
-    private function get_relative_date(string $date): string {
-        $timestamp = strtotime($date);
-        $diff = time() - $timestamp;
-
-        if ($diff < 60) {
-            return __('Just now', 'yay-customer-reviews-woocommerce');
-        } elseif ($diff < 3600) {
-            $minutes = floor($diff / 60);
-            return sprintf(
-                _n('%d minute ago', '%d minutes ago', $minutes, 'yay-customer-reviews-woocommerce'),
-                $minutes
-            );
-        } elseif ($diff < 86400) {
-            $hours = floor($diff / 3600);
-            return sprintf(
-                _n('%d hour ago', '%d hours ago', $hours, 'yay-customer-reviews-woocommerce'),
-                $hours
-            );
-        } elseif ($diff < 604800) {
-            $days = floor($diff / 86400);
-            return sprintf(
-                _n('%d day ago', '%d days ago', $days, 'yay-customer-reviews-woocommerce'),
-                $days
-            );
-        } elseif ($diff < 2592000) {
-            $weeks = floor($diff / 604800);
-            return sprintf(
-                _n('%d week ago', '%d weeks ago', $weeks, 'yay-customer-reviews-woocommerce'),
-                $weeks
-            );
-        } elseif ($diff < 31536000) {
-            $months = floor($diff / 2592000);
-            return sprintf(
-                _n('%d month ago', '%d months ago', $months, 'yay-customer-reviews-woocommerce'),
-                $months
-            );
-        } else {
-            $years = floor($diff / 31536000);
-            return sprintf(
-                _n('%d year ago', '%d years ago', $years, 'yay-customer-reviews-woocommerce'),
-                $years
-            );
-        }
+        return yayrev_format_date($date, $date_format);
     }
 
     /**

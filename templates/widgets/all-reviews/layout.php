@@ -1,0 +1,69 @@
+<?php
+/**
+ * All Reviews Widget - Main Layout
+ *
+ * @var array $atts Shortcode attributes
+ * @var array $reviews Initial reviews
+ * @var int $total Total review count
+ * @var int $pages Total pages
+ * @var int $current_page Current page number
+ *
+ * @package YayReviews
+ */
+
+defined('ABSPATH') || exit;
+
+$widget_id = 'yayrev-all-reviews-' . wp_unique_id();
+?>
+
+<div id="<?php echo esc_attr($widget_id); ?>"
+     class="yayrev-widget yayrev-all-reviews-widget"
+     data-config="<?php echo esc_attr(wp_json_encode($atts)); ?>">
+
+    <?php if ($atts['show_filters']) : ?>
+        <?php yayrev_get_template('widgets/all-reviews/filters.php', [
+            'atts' => $atts,
+        ]); ?>
+    <?php endif; ?>
+
+    <div class="yayrev-widget__content">
+        <div class="yayrev-widget__header">
+            <span class="yayrev-widget__count">
+                <?php
+                printf(
+                    /* translators: %s: review count */
+                    esc_html(_n('%s review', '%s reviews', $total, 'yay-customer-reviews-woocommerce')),
+                    '<strong>' . esc_html(number_format_i18n($total)) . '</strong>'
+                );
+                ?>
+            </span>
+        </div>
+
+        <div class="yayrev-widget__reviews <?php 
+        ?>">
+            <?php if (empty($reviews)) : ?>
+                <?php yayrev_get_template('widgets/all-reviews/empty.php'); ?>
+            <?php else : ?>
+                <?php foreach ($reviews as $review) : ?>
+                    <?php yayrev_get_template('widgets/all-reviews/review-item.php', [
+                        'review'       => $review,
+                        'show_product' => $atts['show_product'],
+                    ]); ?>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+
+        <?php if ($pages > 1) : ?>
+            <?php yayrev_get_template('widgets/all-reviews/pagination.php', [
+                'total'   => $total,
+                'pages'   => $pages,
+                'current' => $current_page,
+            ]); ?>
+        <?php endif; ?>
+    </div>
+
+    <div class="yayrev-widget__loading" style="display: none;">
+        <div class="yayrev-widget__spinner"></div>
+        <span><?php esc_html_e('Loading reviews...', 'yay-customer-reviews-woocommerce'); ?></span>
+    </div>
+</div>

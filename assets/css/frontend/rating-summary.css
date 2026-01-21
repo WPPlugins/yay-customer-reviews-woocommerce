@@ -52,6 +52,24 @@
     opacity: 0.3;
 }
 
+/* Partial fill star styles (for fractional ratings like 3.4) */
+.yayrev-rating-summary__star--partial {
+    position: relative;
+    display: inline-block;
+}
+
+.yayrev-rating-summary__star--partial .yayrev-star-base {
+    opacity: 0.3;
+}
+
+.yayrev-rating-summary__star--partial .yayrev-star-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
 .yayrev-rating-summary__count {
     font-size: 0.875rem;
     color: #6b7280;
@@ -176,19 +194,6 @@ div.yayrev-rating-bar:hover {
     color: #6b7280;
 }
 
-/* Filter Indicator */
-.yayrev-rating-summary__filter-indicator {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    gap: 0.75rem;
-    padding: 0.75rem;
-    background-color: #dbeafe;
-    border-radius: 0.375rem;
-    font-size: 0.875rem;
-}
-
 .yayrev-rating-summary__filter-text {
     color: #1e40af;
     font-weight: 500;
@@ -198,6 +203,13 @@ div.yayrev-rating-bar:hover {
     color: #1e40af;
     text-decoration: underline;
     cursor: pointer;
+    background: none;
+    border: none;
+}
+
+.yayrev-rating-summary__clear-filter:hover {
+    background: none;
+    border: none;
 }
 
 /* Responsive */

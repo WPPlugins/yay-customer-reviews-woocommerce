@@ -23,10 +23,10 @@ class RatingDisplayHooks {
      */
     public function register(): void {
         // Replace star rating HTML in individual reviews
-        add_filter('woocommerce_product_get_rating_html', [$this, 'replace_rating_html'], 100, 2);
+        add_filter('woocommerce_product_get_rating_html', [$this, 'replace_rating_html'], 101, 2);
 
         // Replace average rating stars (product summary)
-        add_filter('woocommerce_get_star_rating_html', [$this, 'replace_star_rating_html'], 100, 3);
+        add_filter('woocommerce_get_star_rating_html', [$this, 'replace_star_rating_html'], 101, 3);
 
         // Replace rating field in review form
         add_action('comment_form_before_fields', [$this, 'maybe_replace_rating_field'], 5);
@@ -34,6 +34,9 @@ class RatingDisplayHooks {
 
         // Enqueue assets
         add_action('wp_enqueue_scripts', [$this, 'enqueue_assets']);
+
+        // Allow widgets/shortcodes to trigger rating styles
+        add_action('yayrev_enqueue_rating_styles', [$this, 'enqueue_assets']);
     }
 
     /**
@@ -44,7 +47,6 @@ class RatingDisplayHooks {
      * @return string Modified HTML
      */
     public function replace_rating_html(string $html, float $rating): string {
-        
         $product = yayrev_get_current_product();
 
         if (!$product) {
@@ -53,10 +55,7 @@ class RatingDisplayHooks {
 
         $type = $this->rating_type_service->get_for_product($product->get_id());
 
-        $rating_int = (int) round($rating);
-        $rating_int = max(0, min(5, $rating_int)); // Clamp to 1-5
-
-        return $this->render_rating_icons($rating_int, $type);
+        return $this->rating_type_service->render_rating_html($rating, $type);
     }
 
     /**
@@ -76,11 +75,7 @@ class RatingDisplayHooks {
 
         $type = $this->rating_type_service->get_for_product($product->get_id());
 
-        // For average rating, show filled icons up to the rounded rating
-        $rating_int = (int) round($rating);
-        $rating_int = max(1, min(5, $rating_int));
-
-        return $this->render_average_rating($rating_int, $rating, $type);
+        return $this->rating_type_service->render_rating_html($rating, $type, 'yayrev-average-rating');
     }
 
     /**
@@ -105,130 +100,13 @@ class RatingDisplayHooks {
     }
 
     /**
-     * Render rating icons for a given rating value
-     *
-     * @param int   $rating Rating value (1-5 WooCommerce rating)
-     * @param array $type   Rating type configuration
-     * @return string HTML
-     */
-    private function render_rating_icons(int $rating, array $type): string {
-
-        if ( $rating <= 0 ) {
-            return '';
-        }
-
-        $levels = (int) ($type['levels'] ?? 5);
-        $levels = in_array($levels, [3, 4, 5], true) ? $levels : 5;
-        $display_mode = $type['display_mode'] ?? 'progressive';
-
-        // Convert WC rating to display level
-        $display_level = $this->rating_type_service->wc_rating_to_level($rating, $levels);
-
-        // Get the icon and label for this level
-        $display_icons = $this->rating_type_service->get_display_icons($type);
-        $display_labels = $this->rating_type_service->get_display_labels($type);
-
-        $label = $display_labels[$display_level] ?? '';
-        $show_label = $type['show_label'] ?? false;
-
-        $html = '<span class="yayrev-rating yayrev-rating--' . esc_attr($type['id']) . ' yayrev-rating--' . esc_attr($display_mode) . '">';
-
-        if ($display_mode === 'single') {
-            // Single mode: show only the selected icon
-            $selected_icon = $display_icons[$display_level] ?? '⭐';
-            $html .= sprintf(
-                '<span class="yayrev-rating-icon yayrev-rating-icon--filled" title="%s" data-value="%s">%s</span>',
-                esc_attr($label),
-                esc_attr($display_level),
-                esc_html($selected_icon)
-            );
-        } else {
-            // Progressive mode: show all icons with filled/empty states
-            for ($level = 1; $level <= $levels; $level++) {
-                $is_filled = $level <= $display_level;
-                $current_icon = $display_icons[$level] ?? '⭐';
-                $current_label = $display_labels[$level] ?? '';
-
-                $html .= sprintf(
-                    '<span class="yayrev-rating-icon %s" title="%s" data-value="%s">%s</span>',
-                    $is_filled ? 'yayrev-rating-icon--filled' : 'yayrev-rating-icon--empty',
-                    esc_attr($current_label),
-                    esc_attr($level),
-                    esc_html($current_icon)
-                );
-            }
-        }
-
-        if ($show_label && $label) {
-            $html .= '<span class="yayrev-rating-label">' . esc_html($label) . '</span>';
-        }
-
-        $html .= '</span>';
-
-        return $html;
-    }
-
-    /**
-     * Render average rating with numeric value
-     *
-     * @param int   $rating_int Rounded rating (1-5 WooCommerce rating)
-     * @param float $rating     Actual rating
-     * @param array $type       Rating type configuration
-     * @return string HTML
-     */
-    private function render_average_rating(int $rating_int, float $rating, array $type): string {
-        $levels = (int) ($type['levels'] ?? 5);
-        $levels = in_array($levels, [3, 4, 5], true) ? $levels : 5;
-        $display_mode = $type['display_mode'] ?? 'progressive';
-
-        // Convert WC rating to display level
-        $display_level = $this->rating_type_service->wc_rating_to_level($rating_int, $levels);
-
-        // Get the icons and labels for display
-        $display_icons = $this->rating_type_service->get_display_icons($type);
-        $display_labels = $this->rating_type_service->get_display_labels($type);
-
-        $html = '<span class="yayrev-average-rating yayrev-average-rating--' . esc_attr($type['id']) . ' yayrev-average-rating--' . esc_attr($display_mode) . '">';
-
-        if ($display_mode === 'single') {
-            // Single mode: show only the icon matching the rounded average
-            $selected_icon = $display_icons[$display_level] ?? '⭐';
-            $selected_label = $display_labels[$display_level] ?? '';
-            $html .= sprintf(
-                '<span class="yayrev-rating-icon yayrev-rating-icon--filled" title="%s">%s</span>',
-                esc_attr($selected_label),
-                esc_html($selected_icon)
-            );
-        } else {
-            // Progressive mode: show all icons with filled/empty states
-            for ($level = 1; $level <= $levels; $level++) {
-                $is_filled = $level <= $display_level;
-                $current_icon = $display_icons[$level] ?? '⭐';
-                $current_label = $display_labels[$level] ?? '';
-
-                $html .= sprintf(
-                    '<span class="yayrev-rating-icon %s" title="%s">%s</span>',
-                    $is_filled ? 'yayrev-rating-icon--filled' : 'yayrev-rating-icon--empty',
-                    esc_attr($current_label),
-                    esc_html($current_icon)
-                );
-            }
-        }
-
-        $html .= '</span>';
-
-        return $html;
-    }
-
-    /**
      * Render rating selector script for comment form
      *
      * @param array $type       Rating type configuration
      * @param int   $product_id Product ID
      */
     private function render_rating_selector_script(array $type, int $product_id): void {
-        $levels = (int) ($type['levels'] ?? 5);
-        $levels = in_array($levels, [3, 4, 5], true) ? $levels : 5;
+        $levels = $this->rating_type_service->correct_levels((int) ($type['levels'] ?? 5));
         $display_mode = $type['display_mode'] ?? 'progressive';
 
         // Get display icons and labels
@@ -252,12 +130,12 @@ class RatingDisplayHooks {
             .yayrev-rating-selector {
                 display: flex;
                 gap: 0.5rem;
-                margin: 0.5rem 0;
+                margin: 0.5rem 0 0 0;
             }
 
             .yayrev-rating-option {
                 cursor: pointer;
-                padding: 0.5rem;
+                padding: 0.25rem;
                 border-radius: 0.375rem;
                 transition: all 0.2s;
                 text-align: center;
@@ -265,6 +143,10 @@ class RatingDisplayHooks {
                 display: inline-flex !important;
                 align-items: center;
                 justify-content: center;
+            }
+
+            .yayrev-reviews #review_form_wrapper #commentform .yayrev-rating-option {
+                margin-bottom: 0;
             }
 
             .yayrev-rating-option input {
@@ -314,6 +196,10 @@ class RatingDisplayHooks {
             /* Single mode: hide non-selected options after selection */
             .yayrev-rating-selector--single.yayrev-rating-selector--has-selection .yayrev-rating-option:not([aria-checked="true"]) {
                 display: none !important;
+            }
+
+            .yayrev-rating-selector--single .yayrev-rating-icon:hover {
+                transform: scale(1.1);
             }
 
             /* Single mode: show change button after selection */
@@ -518,6 +404,11 @@ class RatingDisplayHooks {
         // Add inline styles for custom rating display
         wp_add_inline_style('woocommerce-general', '
 
+            /* Support Storefront theme */
+            .theme-storefront.single-product div.product .woocommerce-product-rating {
+                margin-top: unset;
+            }
+
             /* Custom WooCommerce rating display styles */
             .yayrev-average-rating {
                 display: flex;
@@ -532,8 +423,30 @@ class RatingDisplayHooks {
                 line-height: 1;
             }
 
+            [class*="yayrev-"] img.emoji {
+                max-width: none;
+            }
+
             .yayrev-rating-icon--empty {
                 opacity: 0.3;
+            }
+
+            /* Partial fill icon styles */
+            .yayrev-rating-icon--partial {
+                position: relative;
+                display: inline-block;
+            }
+
+            .yayrev-rating-icon--partial .yayrev-icon-base {
+                opacity: 0.3;
+            }
+
+            .yayrev-rating-icon--partial .yayrev-icon-fill {
+                position: absolute;
+                left: 0;
+                top: 0;
+                overflow: hidden;
+                white-space: nowrap;
             }
 
             .yayrev-rating-label {

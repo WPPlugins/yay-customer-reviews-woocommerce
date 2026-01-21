@@ -14,6 +14,10 @@ use YayRev\Services\EmailTrackingService;
 use YayRev\Services\AnalyticsService;
 use YayRev\Services\ImportService;
 use YayRev\Services\RatingTypeService;
+use YayRev\Services\WidgetReviewService;
+use YayRev\Shortcodes\ShortcodeRegistry;
+use YayRev\Shortcodes\AllReviewsShortcode;
+use YayRev\Http\Controllers\WidgetController;
 use YayRev\Http\Controllers\SettingsController;
 use YayRev\Http\Controllers\MediaController;
 use YayRev\Http\Controllers\EmailController;
@@ -23,6 +27,7 @@ use YayRev\Http\Controllers\ImportController;
 use YayRev\Http\Controllers\ToolsController;
 use YayRev\Http\Controllers\AutomationController;
 use YayRev\Http\Controllers\RatingTypeController;
+use YayRev\Http\Controllers\ReviewFilterController;
 use YayRev\Hooks\ReviewFormHooks;
 use YayRev\Hooks\MediaUploadHooks;
 use YayRev\Hooks\ReviewDisplayHooks;
@@ -32,6 +37,7 @@ use YayRev\Hooks\ProductMetaHooks;
 use YayRev\Hooks\CategoryMetaHooks;
 use YayRev\Hooks\RatingDisplayHooks;
 use YayRev\Hooks\RatingSummaryHooks;
+use YayRev\Hooks\ReviewFilterHooks;
 use YayRev\Hooks\SchemaHooks;
 use YayRev\Hooks\ReviewEnhancedAdminHooks;
 use YayRev\Hooks\ReviewActionHooks;
@@ -116,6 +122,24 @@ class Plugin {
 
         $this->container->singleton(MediaService::class, function ($c) {
             return new MediaService($c->get(SettingsInterface::class));
+        });
+
+        // Widget Review Service
+        $this->container->singleton(WidgetReviewService::class, function ($c) {
+            return new WidgetReviewService($c->get(SettingsInterface::class));
+        });
+
+        // Shortcodes
+        $this->container->singleton(ShortcodeRegistry::class, function () {
+            return new ShortcodeRegistry();
+        });
+
+        $this->container->singleton(AllReviewsShortcode::class, function ($c) {
+            return new AllReviewsShortcode(
+                $c->get(SettingsInterface::class),
+                $c->get(WidgetReviewService::class),
+                $c->get(MediaService::class)
+            );
         });
 
         // Rating Type Service
@@ -287,8 +311,17 @@ class Plugin {
         // Rating Summary Hooks
         $this->container->singleton(RatingSummaryHooks::class, function ($c) {
             return new RatingSummaryHooks(
+                $c->get(SettingsInterface::class),
                 $c->get(RatingSummaryService::class),
                 $c->get(ReviewRepository::class)
+            );
+        });
+
+        // Review Filter Hooks (AJAX filtering)
+        $this->container->singleton(ReviewFilterHooks::class, function ($c) {
+            return new ReviewFilterHooks(
+                $c->get(SettingsInterface::class),
+                $c->get(Services\ReviewFilterService::class)
             );
         });
 
@@ -331,6 +364,23 @@ class Plugin {
             return new RatingTypeController(
                 $c->get(RatingTypeService::class)
             );
+        });
+
+        // Review Filter Service & Controller (AJAX filtering)
+        $this->container->singleton(Services\ReviewFilterService::class, function ($c) {
+            return new Services\ReviewFilterService(
+                $c->get(SettingsInterface::class)
+            );
+        });
+        $this->container->singleton(ReviewFilterController::class, function ($c) {
+            return new ReviewFilterController(
+                $c->get(Services\ReviewFilterService::class)
+            );
+        });
+
+        // Widget Controller
+        $this->container->singleton(WidgetController::class, function ($c) {
+            return new WidgetController($c->get(WidgetReviewService::class));
         });
 
         // Review Reply Service
@@ -394,6 +444,28 @@ class Plugin {
         // Load textdomain
         add_action('init', [$this, 'load_textdomain']);
 
+        // Register shortcodes
+        add_action('init', function () {
+            $this->container->get(ShortcodeRegistry::class)->register();
+        });
+
+        // Invalidate widget cache on review changes
+        add_action('comment_post', function ($comment_id) {
+            $comment = get_comment($comment_id);
+            if ($comment && $comment->comment_type === 'review') {
+                $this->container->get(WidgetReviewService::class)->invalidate_cache();
+            }
+        });
+        add_action('edit_comment', function ($comment_id) {
+            $comment = get_comment($comment_id);
+            if ($comment && $comment->comment_type === 'review') {
+                $this->container->get(WidgetReviewService::class)->invalidate_cache();
+            }
+        });
+        add_action('deleted_comment', function () {
+            $this->container->get(WidgetReviewService::class)->invalidate_cache();
+        });
+
         // Admin notices
         add_action('admin_notices', [$this, 'activation_notice']);
         add_action('admin_notices', [$this, 'migration_notice']);
@@ -440,6 +512,9 @@ class Plugin {
         // Rating summary hooks (overall ratings display)
         $this->container->get(RatingSummaryHooks::class)->register();
 
+        // Review filter hooks (AJAX filtering)
+        $this->container->get(ReviewFilterHooks::class)->register();
+
         // Schema hooks (SEO rich snippets)
         $this->container->get(SchemaHooks::class)->register();
 
@@ -466,6 +541,8 @@ class Plugin {
         $this->container->get(AutomationController::class)->register_routes();
         $this->container->get(RatingTypeController::class)->register_routes();
         $this->container->get(ReviewController::class)->register_routes();
+        $this->container->get(ReviewFilterController::class)->register_routes();
+        $this->container->get(WidgetController::class)->register_routes();
         $this->container->get(MyAccountController::class)->register_routes();
         }
 

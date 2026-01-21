@@ -15,6 +15,8 @@
  * @version 9.7.0
  */
 
+use YayRev\Http\Requests\ReviewFilterRequest;
+
 defined( 'ABSPATH' ) || exit;
 
 global $product;
@@ -26,7 +28,7 @@ if ( ! comments_open() ) {
 ?>
 <div id="reviews" class="woocommerce-Reviews yayrev-reviews">
 	<div id="comments">
-		<h2 class="woocommerce-Reviews-title">
+		<h3 class="woocommerce-Reviews-title">
 			<?php
 			$count = $product->get_review_count();
 			if ( $count && wc_review_ratings_enabled() ) {
@@ -37,7 +39,7 @@ if ( ! comments_open() ) {
 				esc_html_e( 'Reviews', 'woocommerce' );
 			}
 			?>
-		</h2>
+		</h3>
 
 		<?php do_action('yayrev_before_reviews_list'); ?>
 		<h3 class="yayrev-reviews-list-title">
@@ -45,11 +47,11 @@ if ( ! comments_open() ) {
 		</h3>
 		<?php if ( have_comments() ) : ?>
 			<ol class="commentlist">
-				<?php wp_list_comments( apply_filters( 'woocommerce_product_review_list_args', array( 'callback' => 'woocommerce_comments', 'reverse_top_level' => true ) ) ); ?>
+				<?php wp_list_comments( apply_filters( 'woocommerce_product_review_list_args', array( 'callback' => 'woocommerce_comments' ) ) ); ?>
 			</ol>
 			<?php
 			if ( get_comment_pages_count() > 1 && get_option( 'page_comments' ) ) :
-				echo '<nav class="woocommerce-pagination">';
+				echo '<nav class="woocommerce-pagination yayrev-ajax-pagination">';
 				paginate_comments_links(
 					apply_filters(
 						'woocommerce_comment_pagination_args',
@@ -63,9 +65,33 @@ if ( ! comments_open() ) {
 				echo '</nav>';
 			endif;
 			?>
-		<?php else : ?>
-			<p class="woocommerce-noreviews"><?php esc_html_e( 'There are no reviews yet.', 'woocommerce' ); ?></p>
-		<?php endif; ?>
+		<?php else :
+			$request = ReviewFilterRequest::from_url($product->get_id());
+			$have_no_reviews = ! $request;
+			$title = esc_html__('No reviews found', 'yay-customer-reviews-woocommerce');
+            if ( $have_no_reviews ) {
+				$message = esc_html__('No reviews found. Be the first to review this product.', 'yay-customer-reviews-woocommerce');
+			} else {
+				$message = esc_html__('No reviews match your current filters. Try adjusting or clearing your filters to see more reviews.', 'yay-customer-reviews-woocommerce');
+				$clear_text = esc_html__('Clear all filters', 'yay-customer-reviews-woocommerce');
+			}
+            echo sprintf(
+               '<div class="yayrev-empty-state">
+                   <div class="yayrev-empty-state__icon">
+                       <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                           <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                           <path d="M10 7v6m-3-3h6"/>
+                       </svg>
+                   </div>
+                   <h3 class="yayrev-empty-state__title">%s</h3>
+                   <p class="yayrev-empty-state__message">%s</p>
+				   %s
+               </div>',
+               $title,
+               $message,
+               $have_no_reviews ? '' : sprintf( '<button type="button" class="yayrev-empty-state__action yayrev-clear-all">%s</button>', $clear_text )
+           );
+		endif; ?>
 		<?php do_action('yayrev_after_reviews_list'); ?>
 	</div>
 
@@ -80,8 +106,8 @@ if ( ! comments_open() ) {
 					'title_reply'         => have_comments() ? esc_html__( 'Add a review', 'woocommerce' ) : sprintf( esc_html__( 'Be the first to review &ldquo;%s&rdquo;', 'woocommerce' ), get_the_title() ),
 					/* translators: %s is product title */
 					'title_reply_to'      => esc_html__( 'Leave a Reply to %s', 'woocommerce' ),
-					'title_reply_before'  => '<span id="reply-title" class="comment-reply-title" role="heading" aria-level="3">',
-					'title_reply_after'   => '</span>',
+					'title_reply_before'  => '<h3 id="reply-title" class="comment-reply-title" role="heading" aria-level="3" style="margin-bottom: 1rem;">',
+					'title_reply_after'   => '</h3>',
 					'comment_notes_after' => '',
 					'label_submit'        => esc_html__( 'Submit', 'woocommerce' ),
 					'logged_in_as'        => '',

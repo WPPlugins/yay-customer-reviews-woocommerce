@@ -314,3 +314,81 @@ if ( ! function_exists('yayrev_get_current_product') ) {
 
     }
 }
+
+if ( ! function_exists('yayrev_is_product_page') ) {
+    function yayrev_is_product_page(): bool {
+        global $wp_query, $yayrev_is_product_page;
+
+        if ( \is_product() ) {
+            return true;
+        }
+
+        return $yayrev_is_product_page || ( !\is_admin() && isset( $wp_query->query['product'] ) );
+    }
+}
+
+/**
+ * Format date according to display settings
+ *
+ * @param string $date Date string (typically from comment_date_gmt)
+ * @param string $format Date format (relative, short, long, absolute)
+ * @return string Formatted date
+ */
+function yayrev_format_date(string $date, $format = null): string {
+    if ( ! $format ) {
+        $format = yayrev_get_setting('display.date_format', 'relative');
+    }
+
+    switch ($format) {
+        case 'relative':
+            $timestamp = strtotime($date);
+            $diff = time() - $timestamp;
+
+            if ($diff < 60) {
+                return __('Just now', 'yay-customer-reviews-woocommerce');
+            } elseif ($diff < 3600) {
+                $minutes = floor($diff / 60);
+                return sprintf(
+                    _n('%d minute ago', '%d minutes ago', $minutes, 'yay-customer-reviews-woocommerce'),
+                    $minutes
+                );
+            } elseif ($diff < 86400) {
+                $hours = floor($diff / 3600);
+                return sprintf(
+                    _n('%d hour ago', '%d hours ago', $hours, 'yay-customer-reviews-woocommerce'),
+                    $hours
+                );
+            } elseif ($diff < 604800) {
+                $days = floor($diff / 86400);
+                return sprintf(
+                    _n('%d day ago', '%d days ago', $days, 'yay-customer-reviews-woocommerce'),
+                    $days
+                );
+            } elseif ($diff < 2592000) {
+                $weeks = floor($diff / 604800);
+                return sprintf(
+                    _n('%d week ago', '%d weeks ago', $weeks, 'yay-customer-reviews-woocommerce'),
+                    $weeks
+                );
+            } elseif ($diff < 31536000) {
+                $months = floor($diff / 2592000);
+                return sprintf(
+                    _n('%d month ago', '%d months ago', $months, 'yay-customer-reviews-woocommerce'),
+                    $months
+                );
+            } else {
+                $years = floor($diff / 31536000);
+                return sprintf(
+                    _n('%d year ago', '%d years ago', $years, 'yay-customer-reviews-woocommerce'),
+                    $years
+                );
+            }
+
+        case 'short':
+            return date_i18n('M j, Y', strtotime($date));
+        case 'long':
+            return date_i18n('F j, Y', strtotime($date));
+        default:
+            return date_i18n(get_option('date_format'), strtotime($date));
+    }
+}

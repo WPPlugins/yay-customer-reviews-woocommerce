@@ -107,6 +107,17 @@
 
                                 <h4 class="yayrev-gallery-review-title"></h4>
                                 <div class="yayrev-gallery-review-text"></div>
+
+                                <div class="yayrev-gallery-review-reply" style="display: none;">
+                                    <div class="yayrev-gallery-review-reply-header">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+                                        </svg>
+                                        <span class="yayrev-gallery-review-reply-author"></span>
+                                        <span class="yayrev-gallery-review-reply-date"></span>
+                                    </div>
+                                    <blockquote class="yayrev-gallery-review-reply-content"></blockquote>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -544,7 +555,7 @@
 
             // Date (respect display.show_review_date setting, already formatted by PHP)
             const $date = this.$reviewPanel.find('.yayrev-gallery-review-date');
-            const showReviewDate = window.yayrevGallerySettings?.showReviewDate !== false;
+            const showReviewDate = window.yayrevGallerySettings?.showReviewDate !== false && window.yayrevGallerySettings?.showReviewDate !== '';
             if (showReviewDate && review.date) {
                 $date.text(review.date).show();
             } else {
@@ -559,38 +570,63 @@
                 const ratingType = review.ratingType;
                 const displayLevel = ratingType.displayLevel || review.rating;
                 const levels = ratingType.levels || 5;
+                const displayMode = ratingType.displayMode || 'progressive';
                 const icons = ratingType.icons || {};
                 const labels = ratingType.labels || {};
 
-                // Render rating icons based on type
-                for (let level = 1; level <= levels; level++) {
-                    const isFilled = level <= displayLevel;
-                    const icon = icons[level] || '⭐';
-                    const label = labels[level] || '';
-                    const className = isFilled ? 'filled' : 'empty';
+                // Render rating icons based on display mode
+                if (displayMode === 'single') {
+                    // Single mode: show only the selected icon
+                    const icon = icons[displayLevel] || '⭐';
+                    const label = labels[displayLevel] || '';
 
                     if (ratingType.type === 'emoji') {
-                        // Emoji rating type
                         $rating.append(`
-                            <span class="yayrev-rating-icon yayrev-rating-icon--${className}" title="${label}">
+                            <span class="yayrev-rating-icon yayrev-rating-icon--filled" title="${label}">
                                 ${icon}
                             </span>
                         `);
                     } else if (ratingType.type === 'lucide') {
-                        // Lucide icon rating type (render as inline SVG placeholder)
                         $rating.append(`
-                            <span class="yayrev-rating-icon yayrev-rating-icon--${className} yayrev-rating-icon--lucide" data-icon="${icon}" title="${label}">
+                            <span class="yayrev-rating-icon yayrev-rating-icon--filled yayrev-rating-icon--lucide" data-icon="${icon}" title="${label}">
                                 ${icon}
                             </span>
                         `);
                     } else {
-                        // Default stars fallback
-                        const fill = isFilled ? 'currentColor' : 'none';
                         $rating.append(`
-                            <svg class="yayrev-star ${className}" width="18" height="18" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2">
+                            <svg class="yayrev-star filled" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
                                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                             </svg>
                         `);
+                    }
+                } else {
+                    // Progressive mode: show all icons with filled/empty states
+                    for (let level = 1; level <= levels; level++) {
+                        const isFilled = level <= displayLevel;
+                        const icon = icons[level] || '⭐';
+                        const label = labels[level] || '';
+                        const className = isFilled ? 'filled' : 'empty';
+
+                        if (ratingType.type === 'emoji') {
+                            $rating.append(`
+                                <span class="yayrev-rating-icon yayrev-rating-icon--${className}" title="${label}">
+                                    ${icon}
+                                </span>
+                            `);
+                        } else if (ratingType.type === 'lucide') {
+                            $rating.append(`
+                                <span class="yayrev-rating-icon yayrev-rating-icon--${className} yayrev-rating-icon--lucide" data-icon="${icon}" title="${label}">
+                                    ${icon}
+                                </span>
+                            `);
+                        } else {
+                            const fill = isFilled ? 'currentColor' : 'none';
+                            $rating.append(`
+                                <svg class="yayrev-star ${className}" width="18" height="18" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                </svg>
+                            `);
+                        }
                     }
                 }
 
@@ -641,6 +677,17 @@
 
             // Review text
             this.$reviewPanel.find('.yayrev-gallery-review-text').html(review.content);
+
+            // Store reply (quote style at the end)
+            const $reply = this.$reviewPanel.find('.yayrev-gallery-review-reply');
+            if (review.reply) {
+                $reply.find('.yayrev-gallery-review-reply-author').text(review.reply.author);
+                $reply.find('.yayrev-gallery-review-reply-date').text(review.reply.date);
+                $reply.find('.yayrev-gallery-review-reply-content').html(review.reply.content);
+                $reply.show();
+            } else {
+                $reply.hide();
+            }
         },
 
         /**

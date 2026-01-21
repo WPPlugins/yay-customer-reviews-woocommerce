@@ -19,6 +19,13 @@ class Review {
     private ?ReviewMeta $meta = null;
 
     /**
+     * Product data for widget display
+     *
+     * @var array|null
+     */
+    public ?array $product = null;
+
+    /**
      * Create Review from WP_Comment
      */
     public static function from_comment(\WP_Comment $comment): self {

@@ -25,6 +25,11 @@
      * Handle rating bar click
      */
     function handleBarClick(event) {
+        // Check if AJAX filter manager is active - let it handle the click
+        if (window.yayrevFilterManager && window.yayrevFilterManager.productId) {
+            return;
+        }
+
         const bar = event.currentTarget;
         const level = bar.dataset.level;
         const levels = bar.dataset.levels;
@@ -32,7 +37,7 @@
 
         if (!level) return;
 
-        // If already active, clear filter
+        // Legacy page-reload behavior (fallback when AJAX disabled)
         if (isActive) {
             navigateToFilter(0, 0);
         } else {

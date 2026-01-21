@@ -5,7 +5,7 @@ defined('ABSPATH') || exit;
 
 class Installer {
     private const DB_VERSION_KEY = 'yayrev_db_version';
-    private const DB_VERSION = '1.0.1';
+    private const DB_VERSION = '1.0.2';
 
     /**
      * Run installation
@@ -32,9 +32,39 @@ class Installer {
      * Run version-specific migrations
      */
     private static function run_migrations(string $from_version): void {
-        // Migration from legacy (pre-1.0.4) version
+        // Migration from legacy (pre-1.0.1) version
         if (version_compare($from_version, '1.0.1', '<') || self::has_legacy_schema()) {
             self::migrate_from_legacy();
+        }
+
+        // Migration to 1.0.2: Add custom_summary_text column
+        if (version_compare($from_version, '1.0.2', '<')) {
+            self::migrate_to_1_0_2();
+        }
+    }
+
+    /**
+     * Migration to 1.0.2: Add custom_summary_text column for admin edits
+     */
+    private static function migrate_to_1_0_2(): void {
+        global $wpdb;
+
+        $table = $wpdb->prefix . 'yayrev_review_summaries';
+
+        // Check if column already exists
+        $column_exists = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
+                 WHERE TABLE_SCHEMA = %s
+                 AND TABLE_NAME = %s
+                 AND COLUMN_NAME = 'custom_summary_text'",
+                DB_NAME,
+                $table
+            )
+        );
+
+        if (!$column_exists) {
+            $wpdb->query("ALTER TABLE {$table} ADD COLUMN custom_summary_text TEXT NULL AFTER summary_text");
         }
     }
 
@@ -119,7 +149,7 @@ class Installer {
 
         // 5. Log migration
         if (defined('WP_DEBUG') && WP_DEBUG) {
-            error_log('YayReviews: Migrated from legacy version to 1.2.0');
+            error_log('YayReviews: Migrated from legacy version to ' . self::DB_VERSION);
         }
     }
 
@@ -230,6 +260,7 @@ class Installer {
             id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
             product_id BIGINT(20) UNSIGNED NOT NULL,
             summary_text TEXT NOT NULL,
+            custom_summary_text TEXT NULL,
             pros TEXT NULL,
             cons TEXT NULL,
             review_count INT UNSIGNED NOT NULL DEFAULT 0,

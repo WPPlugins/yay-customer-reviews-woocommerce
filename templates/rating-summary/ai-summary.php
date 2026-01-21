@@ -10,7 +10,9 @@
 
 defined('ABSPATH') || exit;
 
-if (empty($summary) || empty($summary['summary_text'])) {
+// Use display_text (custom if set, else AI-generated)
+$display_text = $summary['display_text'] ?? $summary['summary_text'] ?? '';
+if (empty($summary) || empty($display_text)) {
     return;
 }
 
@@ -49,7 +51,7 @@ if (is_string($cons)) {
 
     <div class="yayrev-ai-summary__content">
         <p class="yayrev-ai-summary__text">
-            <?php echo esc_html($summary['summary_text']); ?>
+            <?php echo esc_html($display_text); ?>
         </p>
     </div>
 </div>

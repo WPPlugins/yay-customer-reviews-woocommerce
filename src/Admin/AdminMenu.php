@@ -90,6 +90,7 @@ class AdminMenu {
 					'images'    => YAYREV_PLUGIN_URL . 'assets/images',
 					'pluginUrl' => YAYREV_PLUGIN_URL,
 					'adminUrl'  => admin_url(),
+					'restUrl'   => esc_url_raw( rest_url( 'yayrev/v1' ) ),
 				),
 				'restNonce'            => wp_create_nonce( 'wp_rest' ),
 				'isOnboardingComplete' => (bool) get_option( 'yayrev_onboarding_complete', false ),

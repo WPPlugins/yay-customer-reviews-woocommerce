@@ -1,0 +1,364 @@
+<?php
+/**
+ * Widget Review Service - Handles cross-product review queries for widgets
+ *
+ * @package YayReviews
+ */
+
+namespace YayRev\Services;
+
+use YayRev\Contracts\SettingsInterface;
+use YayRev\Models\Review;
+
+defined('ABSPATH') || exit;
+
+/**
+ * WidgetReviewService class
+ */
+class WidgetReviewService {
+    /**
+     * Settings repository
+     *
+     * @var SettingsInterface
+     */
+    private SettingsInterface $settings;
+
+    /**
+     * Constructor
+     *
+     * @param SettingsInterface $settings Settings repository
+     */
+    public function __construct(SettingsInterface $settings) {
+        $this->settings = $settings;
+    }
+
+    /**
+     * Get all reviews across products with filtering
+     *
+     * @param array $args Query arguments
+     * @return array{reviews: array, total: int, pages: int, current_page: int}
+     */
+    public function get_all_reviews(array $args = []): array {
+        global $wpdb;
+
+        $defaults = [
+            'min_rating'  => 0,
+            'product_id'  => null,
+            'verified'    => null,
+            'has_media'   => null,
+            'search'      => '',
+            'orderby'     => 'comment_date_gmt',
+            'order'       => 'DESC',
+            'per_page'    => 10,
+            'page'        => 1,
+        ];
+
+        $args = wp_parse_args($args, $defaults);
+        $args = $this->sanitize_args($args);
+
+        // Build query parts
+        $where = $this->build_where_clause($args);
+        $joins = $this->build_joins($args);
+        $orderby = $this->build_orderby($args);
+
+        // Get total count (only cache when no filters applied for accuracy)
+        $has_filters = $args['min_rating'] > 0 || $args['product_id'] || $args['verified'] || $args['has_media'] || $args['search'];
+
+        if ($has_filters) {
+            // Don't cache filtered counts - always get fresh count
+            $total = (int) $wpdb->get_var(
+                "SELECT COUNT(DISTINCT c.comment_ID)
+                 FROM {$wpdb->comments} c
+                 {$joins}
+                 WHERE {$where}"
+            );
+        } else {
+            // Cache unfiltered count
+            $cache_key = 'yayrev_widget_count_all';
+            $total = get_transient($cache_key);
+
+            if (false === $total) {
+                $total = (int) $wpdb->get_var(
+                    "SELECT COUNT(DISTINCT c.comment_ID)
+                     FROM {$wpdb->comments} c
+                     {$joins}
+                     WHERE {$where}"
+                );
+                set_transient($cache_key, $total, 1800); // 30 min cache
+            }
+        }
+
+        // Calculate pagination
+        $pages = max(1, (int) ceil($total / $args['per_page']));
+        $offset = ($args['page'] - 1) * $args['per_page'];
+
+        // Get review IDs
+        $sql = $wpdb->prepare(
+            "SELECT DISTINCT c.comment_ID
+             FROM {$wpdb->comments} c
+             {$joins}
+             WHERE {$where}
+             {$orderby}
+             LIMIT %d OFFSET %d",
+            $args['per_page'],
+            $offset
+        );
+
+        $comment_ids = $wpdb->get_col($sql);
+
+        if (empty($comment_ids)) {
+            return [
+                'reviews'      => [],
+                'total'        => (int) $total,
+                'pages'        => $pages,
+                'current_page' => $args['page'],
+            ];
+        }
+
+        // Batch load comments with meta priming (single query + meta cache prime)
+        $comments = get_comments([
+            'comment__in' => array_map('intval', $comment_ids),
+            'orderby'     => 'comment__in', // Preserve original order
+            'update_comment_meta_cache' => true,
+        ]);
+
+        // Map comments to Reviews and collect product IDs
+        $reviews = [];
+        $product_ids = [];
+        foreach ($comments as $comment) {
+            if ($comment->comment_type === 'review') {
+                $review = Review::from_comment($comment);
+                $reviews[] = $review;
+                $product_ids[$review->get_product_id()] = true;
+            }
+        }
+
+        // Batch load products (single query for all products)
+        $products_data = $this->batch_get_products_data(array_keys($product_ids));
+
+        // Attach product data to reviews
+        foreach ($reviews as $review) {
+            $review->product = $products_data[$review->get_product_id()] ?? null;
+        }
+
+        return [
+            'reviews'      => $reviews,
+            'total'        => (int) $total,
+            'pages'        => $pages,
+            'current_page' => $args['page'],
+        ];
+    }
+
+    /**
+     * Search products for filter dropdown
+     *
+     * @param string $term Search term
+     * @param int $limit Max results
+     * @return array
+     */
+    public function search_products(string $term, int $limit = 20): array {
+        if (strlen($term) > 0 && strlen($term) < 2) {
+            return [];
+        }
+
+        $args = [
+            'status'  => 'publish',
+            'limit'   => $limit,
+            'orderby' => 'title',
+            'order'   => 'ASC',
+        ];
+
+        if (!empty($term)) {
+            $args['s'] = $term;
+        }
+
+        $products = wc_get_products($args);
+
+        return array_map(function ($product) {
+            return [
+                'id'    => $product->get_id(),
+                'name'  => $product->get_name(),
+                'image' => wp_get_attachment_image_url($product->get_image_id(), 'thumbnail') ?: '',
+            ];
+        }, $products);
+    }
+
+    /**
+     * Batch get product data for multiple products
+     *
+     * @param array $product_ids Product IDs
+     * @return array<int, array|null> Product data indexed by ID
+     */
+    private function batch_get_products_data(array $product_ids): array {
+        if (empty($product_ids)) {
+            return [];
+        }
+
+        // Use wc_get_products with include to batch load
+        $products = wc_get_products([
+            'include' => $product_ids,
+            'limit'   => count($product_ids),
+            'status'  => ['publish', 'private', 'draft'], // Include all to prevent missing refs
+        ]);
+
+        $data = [];
+        foreach ($products as $product) {
+            $data[$product->get_id()] = [
+                'id'    => $product->get_id(),
+                'name'  => $product->get_name(),
+                'url'   => $product->get_permalink(),
+                'image' => wp_get_attachment_image_url($product->get_image_id(), 'thumbnail') ?: '',
+            ];
+        }
+
+        // Set null for products that weren't found
+        foreach ($product_ids as $id) {
+            if (!isset($data[$id])) {
+                $data[$id] = null;
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * Sanitize query arguments
+     *
+     * @param array $args Arguments
+     * @return array
+     */
+    private function sanitize_args(array $args): array {
+        $args['min_rating'] = max(0, min(5, absint($args['min_rating'])));
+        $args['product_id'] = $args['product_id'] ? absint($args['product_id']) : null;
+        $args['per_page'] = max(1, min(50, absint($args['per_page'])));
+        $args['page'] = max(1, absint($args['page']));
+        $args['search'] = sanitize_text_field($args['search']);
+
+        // Validate orderby
+        $valid_orderby = ['comment_date_gmt', 'meta_value_num'];
+        if (!in_array($args['orderby'], $valid_orderby, true)) {
+            $args['orderby'] = 'comment_date_gmt';
+        }
+
+        // Validate order
+        $args['order'] = strtoupper($args['order']) === 'ASC' ? 'ASC' : 'DESC';
+
+        return $args;
+    }
+
+    /**
+     * Build WHERE clause for query
+     *
+     * @param array $args Arguments
+     * @return string
+     */
+    private function build_where_clause(array $args): string {
+        global $wpdb;
+
+        $where = [
+            "c.comment_type = 'review'",
+            "c.comment_approved = '1'",
+            "c.comment_parent = 0",
+        ];
+
+        // Product filter
+        if ($args['product_id']) {
+            $where[] = $wpdb->prepare("c.comment_post_ID = %d", $args['product_id']);
+        }
+
+        // Min rating filter
+        if ($args['min_rating'] > 0) {
+            $where[] = $wpdb->prepare(
+                "EXISTS (SELECT 1 FROM {$wpdb->commentmeta} rm
+                 WHERE rm.comment_id = c.comment_ID
+                 AND rm.meta_key = 'rating'
+                 AND CAST(rm.meta_value AS UNSIGNED) >= %d)",
+                $args['min_rating']
+            );
+        }
+
+        // Verified filter
+        if ($args['verified'] === true) {
+            $where[] = "EXISTS (SELECT 1 FROM {$wpdb->commentmeta} vm
+                        WHERE vm.comment_id = c.comment_ID
+                        AND vm.meta_key = 'verified'
+                        AND vm.meta_value = '1')";
+        }
+
+        // Has media filter - check both old (_yayrev_images/_yayrev_videos) and new (_yayrev_media_ids) meta keys
+        if ($args['has_media'] === true) {
+            $where[] = "(EXISTS (SELECT 1 FROM {$wpdb->commentmeta} im
+                         WHERE im.comment_id = c.comment_ID
+                         AND im.meta_key = '_yayrev_images'
+                         AND im.meta_value != '' AND im.meta_value != 'a:0:{}')
+                        OR EXISTS (SELECT 1 FROM {$wpdb->commentmeta} vm2
+                         WHERE vm2.comment_id = c.comment_ID
+                         AND vm2.meta_key = '_yayrev_videos'
+                         AND vm2.meta_value != '' AND vm2.meta_value != 'a:0:{}')
+                        OR EXISTS (SELECT 1 FROM {$wpdb->commentmeta} mm
+                         WHERE mm.comment_id = c.comment_ID
+                         AND mm.meta_key = '_yayrev_media_ids'
+                         AND mm.meta_value != '' AND mm.meta_value != 'a:0:{}'))";
+        }
+
+        // Search filter (min 3 chars)
+        if (strlen($args['search']) >= 3) {
+            $search_like = '%' . $wpdb->esc_like($args['search']) . '%';
+            $where[] = $wpdb->prepare(
+                "(c.comment_content LIKE %s OR c.comment_author LIKE %s)",
+                $search_like,
+                $search_like
+            );
+        }
+
+        return implode(' AND ', $where);
+    }
+
+    /**
+     * Build JOIN clause for query
+     *
+     * @param array $args Arguments
+     * @return string
+     */
+    private function build_joins(array $args): string {
+        global $wpdb;
+
+        $joins = '';
+
+        // Join for rating sort
+        if ($args['orderby'] === 'meta_value_num') {
+            $joins .= " LEFT JOIN {$wpdb->commentmeta} sort_meta
+                        ON c.comment_ID = sort_meta.comment_id
+                        AND sort_meta.meta_key = 'rating'";
+        }
+
+        return $joins;
+    }
+
+    /**
+     * Build ORDER BY clause
+     *
+     * @param array $args Arguments
+     * @return string
+     */
+    private function build_orderby(array $args): string {
+        if ($args['orderby'] === 'meta_value_num') {
+            return "ORDER BY CAST(sort_meta.meta_value AS UNSIGNED) {$args['order']}, c.comment_date_gmt DESC";
+        }
+
+        return "ORDER BY c.{$args['orderby']} {$args['order']}";
+    }
+
+    /**
+     * Invalidate widget review cache
+     */
+    public function invalidate_cache(): void {
+        global $wpdb;
+
+        $wpdb->query(
+            "DELETE FROM {$wpdb->options}
+             WHERE option_name LIKE '_transient_yayrev_widget_count_%'
+             OR option_name LIKE '_transient_timeout_yayrev_widget_count_%'"
+        );
+    }
+}

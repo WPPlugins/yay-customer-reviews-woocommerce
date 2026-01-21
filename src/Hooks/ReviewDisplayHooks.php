@@ -65,8 +65,9 @@ class ReviewDisplayHooks {
         // Add media to review
         add_filter('woocommerce_review_after_comment_text', [$this, 'render_review_media'], 10);
 
-        // Add verified badge
-        add_filter('woocommerce_review_before_comment_meta', [$this, 'render_verified_badge'], 10);
+        // Review rating row
+        add_action('yayrev_review_rating_row', 'woocommerce_review_display_rating', 10);
+        add_action('yayrev_review_rating_row', [$this, 'render_verified_badge'], 11);
 
         // Add product media gallery (all customer photos/videos)
         add_action('yayrev_before_reviews_list', [$this, 'render_product_media'], 30);
@@ -106,6 +107,11 @@ class ReviewDisplayHooks {
     public function custom_single_review_template( $template, $template_name ) {
         if ( $template_name === 'single-product/review.php' ) {
             $template = YAYREV_PLUGIN_DIR . 'templates/single-review.php';
+        }
+        if ( function_exists( 'brandy_get_rating_html' ) ) {
+            if ( $template_name === 'single-product/review-rating.php' ) {
+                $template = YAYREV_PLUGIN_DIR . 'templates/review-rating.php';
+            }
         }
         return $template;
     }
@@ -164,6 +170,10 @@ class ReviewDisplayHooks {
      */
     public function maybe_replace_avatar_with_initials(string $avatar, $id_or_email, int $size, string $default, string $alt, array $args): string {
 
+        if ( \is_admin() ) {
+            return $avatar;
+        }
+
         // Get comment from id_or_email
         $comment = null;
         if ($id_or_email instanceof \WP_Comment) {
@@ -180,12 +190,8 @@ class ReviewDisplayHooks {
         $meta = ReviewMeta::for_review($comment->comment_ID);
         $is_anonymous = $meta->is_anonymous();
 
-        if ($is_anonymous) {
-            return '';
-        }
-
         // Check if avatar style is initials
-        if ($this->display_service->get_avatar_style() !== 'initials') {
+        if ($this->display_service->get_avatar_style() !== 'initials' && !$is_anonymous) {
             return $avatar;
         }
 
@@ -195,13 +201,20 @@ class ReviewDisplayHooks {
         // Remove review count suffix if present (from append_review_count)
         $displayed_name = preg_replace('/\s*\(\d+\s+reviews?\)\s*$/i', '', $displayed_name);
 
-        $initial = $this->display_service->get_avatar_initial($displayed_name);
+        if ( $is_anonymous ) {
+            $initial = 'A';
+        } else{
+            $initial = $this->display_service->get_avatar_initial($displayed_name);
+        }
+
+        $avatar_size = 32;
+        $avatar_font_size = 14;
 
         // Generate initials avatar HTML
         $avatar_html = sprintf(
             '<span class="yayrev-avatar-initials" style="display:inline-flex;align-items:center;justify-content:center;width:%1$dpx;height:%1$dpx;border-radius:50%%;background-color:#6366f1;color:#fff;font-size:%2$dpx;font-weight:600;">%3$s</span>',
-            $size,
-            (int) ($size * 0.4),
+            $avatar_size,
+            $avatar_font_size,
             esc_html($initial)
         );
 
@@ -255,64 +268,7 @@ class ReviewDisplayHooks {
 
         $date_format = $this->settings->get('display.date_format', 'relative');
 
-        switch ($date_format) {
-            case 'relative':
-                return $this->get_relative_date($comment->comment_date_gmt);
-            case 'short':
-                return date_i18n('M j, Y', strtotime($comment->comment_date_gmt));
-            case 'long':
-                return date_i18n('F j, Y', strtotime($comment->comment_date_gmt));
-            default:
-                return $date;
-        }
-    }
-
-    /**
-     * Get relative date string (e.g., "2 days ago")
-     */
-    private function get_relative_date(string $date): string {
-        $timestamp = strtotime($date);
-        $diff = time() - $timestamp;
-
-        if ($diff < 60) {
-            return __('Just now', 'yay-customer-reviews-woocommerce');
-        } elseif ($diff < 3600) {
-            $minutes = floor($diff / 60);
-            return sprintf(
-                _n('%d minute ago', '%d minutes ago', $minutes, 'yay-customer-reviews-woocommerce'),
-                $minutes
-            );
-        } elseif ($diff < 86400) {
-            $hours = floor($diff / 3600);
-            return sprintf(
-                _n('%d hour ago', '%d hours ago', $hours, 'yay-customer-reviews-woocommerce'),
-                $hours
-            );
-        } elseif ($diff < 604800) {
-            $days = floor($diff / 86400);
-            return sprintf(
-                _n('%d day ago', '%d days ago', $days, 'yay-customer-reviews-woocommerce'),
-                $days
-            );
-        } elseif ($diff < 2592000) {
-            $weeks = floor($diff / 604800);
-            return sprintf(
-                _n('%d week ago', '%d weeks ago', $weeks, 'yay-customer-reviews-woocommerce'),
-                $weeks
-            );
-        } elseif ($diff < 31536000) {
-            $months = floor($diff / 2592000);
-            return sprintf(
-                _n('%d month ago', '%d months ago', $months, 'yay-customer-reviews-woocommerce'),
-                $months
-            );
-        } else {
-            $years = floor($diff / 31536000);
-            return sprintf(
-                _n('%d year ago', '%d years ago', $years, 'yay-customer-reviews-woocommerce'),
-                $years
-            );
-        }
+        return yayrev_format_date($comment->comment_date_gmt, $date_format);
     }
 
     /**
@@ -544,24 +500,12 @@ class ReviewDisplayHooks {
     }
 
     /**
-     * Check if current page is a WooCommerce product
-     * Uses global $post since pre_option filters fire before is_product() is reliable
-     */
-    private function is_product_page(): bool {
-        global $wp_query;
-        return !\is_admin() && isset( $wp_query->query['product'] );
-    }
-
-    /**
      * Override comments per page for product reviews
      *
      * @param mixed $_ Current option value.
      * @return mixed
      */
     public function filter_comments_per_page($_) {
-        if (!$this->is_product_page()) {
-            return $_;
-        }
         $per_page = (int) $this->settings->get('general.reviews_per_page', 10);
         return $per_page > 0 ? $per_page : 10;
     }
@@ -573,7 +517,7 @@ class ReviewDisplayHooks {
      * @return mixed
      */
     public function filter_page_comments($value) {
-        if ($this->is_product_page()) {
+        if (yayrev_is_product_page()) {
             return '1'; // Force enable pagination
         }
         return $value;
@@ -611,7 +555,7 @@ class ReviewDisplayHooks {
      * @return array Modified clauses
      */
     public function sort_reviews(array $clauses, $query): array {
-        if (!$this->is_product_page()) {
+        if (!yayrev_is_product_page()) {
             return $clauses;
         }
 

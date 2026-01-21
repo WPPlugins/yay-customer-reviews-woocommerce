@@ -484,8 +484,7 @@ class RatingTypeController extends WP_REST_Controller {
      * Prepare type data from request params
      */
     private function prepare_type_data(array $params): array {
-        $levels = (int) ($params['levels'] ?? 5);
-        $levels = in_array($levels, [3, 4, 5], true) ? $levels : 5;
+        $levels = $this->rating_type_service->correct_levels((int) ($params['levels'] ?? 5));
 
         $data = [
             'name' => $params['name'] ?? '',
@@ -560,7 +559,7 @@ class RatingTypeController extends WP_REST_Controller {
             ],
             'levels' => [
                 'type' => 'integer',
-                'enum' => [3, 4, 5],
+                'enum' => [2, 3, 4, 5],
                 'default' => 5,
             ],
             'icons' => [

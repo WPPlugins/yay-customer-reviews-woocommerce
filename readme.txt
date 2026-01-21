@@ -4,23 +4,24 @@ Tags: review reminder, email automation, customer reviews, product reviews, rewa
 Requires at least: 5.5
 Tested up to: 6.9
 Requires PHP: 7.2  
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Automatically send follow-up emails to remind customers to rate your products. Boost your WooCommerce store's credibility and increase sales.
+Automatically send follow-up emails to remind customers to rate your products. Boost your Woo Commerce store's credibility and increase sales.
 
 == Description ==
 
 YayReviews is a comprehensive WooCommerce review management plugin that helps online stores **collect, manage, and display authentic customer feedback**.
 
+- Send email reminders
 - Allow image upload
 - Allow video upload
 - Limit the number of images/videos per review
 - Limit filesize 
 - Limit min/max number of characters per review
-- Add a checkbox for terms and privacy consent before posting reviews
+- Add GDPR checkbox for terms and privacy consent before posting reviews
 
 ##Key Features
 
@@ -86,7 +87,7 @@ The free version sends one reminder email per order after a delay you define.
 Yes, it's also easy to personalize the content using email tags.
 
 = Does it support coupons as rewards for leaving reviews? =  
-Yes, YayReviews Pro plugin supports multiple rules for sending coupons based on the quality of the submitted review.
+Yes, YayReviews Pro plugin supports multiple rules for sending Woo Commerce coupons based on the quality of the submitted review.
 
 = Is it GDPR compliant? =  
 Yes. YayReviews does not collect or transmit any personal data externally. It includes a GDPR opt-in consent option that can be displayed on the review form on the frontend.
@@ -94,13 +95,27 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 == Screenshots ==
 
 1. Increase trust and credibility with verified customer reviews
-2. Import existing reviews from other platforms to your WooCommerce store
+2. Import existing reviews from other platforms (Yotpo, Judge.me, etc.) to your WooCommerce store
 3. Customize rating display to match your brand, using stars or emojis
 4. Automate review collection with timed email requests
 5. Maintain quality control with approval workflows
 6. Improve WooCommerce SEO with rich snippet support
 
 == Changelog ==
+
+= Jan 21, 2026 - Version 1.0.5 =
+- NEW: "All Reviews" widget/shortcode
+- Added: AJAX loading for reviews
+- Added: Filter Bar
+- Added: Edit single product summary (PRO)
+- Added: Change pinned review colors (PRO)
+- Added: Support Bricks theme
+- Updated: Layout for reviews
+- Updated: Optimize reviews pagination
+- Updated: Fractional rating display for Progressive mode
+- Fixed: Custom review type display with Brandy
+- Fixed: Small issue when loading pinned reviews
+- Fixed: Admin setup in WP multisite
 
 = Jan 9, 2026 - Version 1.0.4 =
 - New: Review AI Summary (PRO)
