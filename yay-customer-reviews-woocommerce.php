@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: YayReviews - Advanced Customer Reviews for WooCommerce
- * Plugin URI: https://yaycommerce.com/yayreviews-advanced-customer-reviews-for-woocommerce/
+ * Plugin URI: https://wordpress.org/plugins/yay-customer-reviews-woocommerce/
  * Description: Collect more customer reviews with automated reminder emails and reward incentives. It also enhances the way reviews are displayed using modern layouts, filters, and interactive features.
- * Version: 1.0.5
+ * Version: 1.0.6
  * Author: YayCommerce
  * Author URI: https://yaycommerce.com
  * License:     GPLv2 or later
@@ -20,7 +20,7 @@
 defined('ABSPATH') || exit;
 
 // Core constants
-define('YAYREV_VERSION', '1.0.5');
+define('YAYREV_VERSION', '1.0.6');
 define('YAYREV_EDITION', 'free');
 define('YAYREV_PLUGIN_FILE', __FILE__);
 define('YAYREV_PLUGIN_DIR', plugin_dir_path(__FILE__));
@@ -62,7 +62,7 @@ add_action('plugins_loaded', 'yayrev_init');
 function yayrev_wc_missing_notice() {
     ?>
     <div class="notice notice-error">
-        <p><?php esc_html_e('YayReviews requires WooCommerce to be installed and active.', 'yay-customer-reviews-woocommerce'); ?></p>
+        <p><?php printf( esc_html__('YayReviews requires %1$sWooCommerce%2$s to be installed and active.', 'yay-customer-reviews-woocommerce'), '<a href="http://localhost:10013/wp-admin/plugin-install.php?s=woocommerce&tab=search&type=term">', '</a>'); ?></p>
     </div>
     <?php
 }

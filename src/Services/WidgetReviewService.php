@@ -65,6 +65,9 @@ class WidgetReviewService {
         $has_filters = $args['min_rating'] > 0 || $args['product_id'] || $args['verified'] || $args['has_media'] || $args['search'];
 
         if ($has_filters) {
+            // Flush comment cache for fresh filter results (Redis Object Cache compatibility)
+            $this->flush_comment_cache();
+
             // Don't cache filtered counts - always get fresh count
             $total = (int) $wpdb->get_var(
                 "SELECT COUNT(DISTINCT c.comment_ID)
@@ -115,11 +118,12 @@ class WidgetReviewService {
             ];
         }
 
-        // Batch load comments with meta priming (single query + meta cache prime)
+        // Batch load comments - disable meta caching for filtered queries
         $comments = get_comments([
             'comment__in' => array_map('intval', $comment_ids),
             'orderby'     => 'comment__in', // Preserve original order
-            'update_comment_meta_cache' => true,
+            'update_comment_meta_cache' => !$has_filters,
+            'update_comment_post_cache' => !$has_filters,
         ]);
 
         // Map comments to Reviews and collect product IDs
@@ -360,5 +364,44 @@ class WidgetReviewService {
              WHERE option_name LIKE '_transient_yayrev_widget_count_%'
              OR option_name LIKE '_transient_timeout_yayrev_widget_count_%'"
         );
+    }
+
+    /**
+     * Flush comment cache for fresh filter results
+     * Required for Redis Object Cache compatibility
+     */
+    private function flush_comment_cache(): void {
+        global $wp_object_cache;
+
+        // Method 1: Flush comment-queries cache group if supported (WP 6.1+)
+        if (function_exists('wp_cache_supports') && wp_cache_supports('flush_group')) {
+            wp_cache_flush_group('comment-queries');
+            wp_cache_flush_group('comments');
+            return;
+        }
+
+        // Method 2: For Redis Object Cache plugin - use redis flush if available
+        if (
+            is_object($wp_object_cache) &&
+            method_exists($wp_object_cache, 'redis_instance') &&
+            method_exists($wp_object_cache, 'build_key')
+        ) {
+            try {
+                $redis = $wp_object_cache->redis_instance();
+                if ($redis) {
+                    // Delete keys matching comment patterns
+                    foreach (['comment-queries', 'comments'] as $group) {
+                        $prefix = $wp_object_cache->build_key('', $group);
+                        $prefix = rtrim($prefix, ':');
+                        $keys = $redis->keys($prefix . '*');
+                        if (!empty($keys)) {
+                            $redis->del($keys);
+                        }
+                    }
+                }
+            } catch (\Exception $e) {
+                // Silently fail - cache will expire naturally
+            }
+        }
     }
 }

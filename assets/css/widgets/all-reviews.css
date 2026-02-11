@@ -254,6 +254,148 @@
   gap: 1rem;
 }
 
+/* Masonry Layout */
+.yayrev-widget__reviews.yayrev-layout-masonry {
+  display: block;
+  column-width: 320px;
+  column-gap: 1rem;
+}
+
+.yayrev-layout-masonry .yayrev-widget-review {
+  break-inside: avoid;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 640px) {
+  .yayrev-widget__reviews.yayrev-layout-masonry {
+    column-width: auto;
+    column-count: 1;
+  }
+}
+
+/* Slider Layout */
+.yayrev-widget__reviews.yayrev-layout-slider {
+  display: flex;
+  gap: 1rem;
+  flex-direction: row;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.yayrev-widget__reviews.yayrev-layout-slider::-webkit-scrollbar {
+  height: 6px;
+}
+
+.yayrev-widget__reviews.yayrev-layout-slider::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.yayrev-widget__reviews.yayrev-layout-slider::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 3px;
+}
+
+.yayrev-layout-slider .yayrev-widget-review {
+  flex: 0 0 320px;
+  scroll-snap-align: start;
+}
+
+/* Slider navigation */
+.yayrev-slider-nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.yayrev-slider-prev,
+.yayrev-slider-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--yayrev-border);
+  border-radius: 50%;
+  background: var(--yayrev-bg);
+  color: var(--yayrev-text);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.yayrev-slider-prev:hover,
+.yayrev-slider-next:hover {
+  background: var(--yayrev-bg-hover, #f5f5f5);
+}
+
+.yayrev-slider-prev:disabled,
+.yayrev-slider-next:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Slider truncate long content */
+.yayrev-layout-slider .yayrev-widget-review__content {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .yayrev-layout-slider .yayrev-widget-review {
+    flex: 0 0 calc(100vw - 3rem);
+    max-width: 320px;
+  }
+}
+
+/* Review Badges (same style as product page) */
+.yayrev-widget-review__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 0.5rem;
+}
+
+.yayrev-widget-review__badge--custom {
+  background-color: var(--badge-color, #6b7280);
+  color: #fff;
+  line-height: 1.4;
+}
+
+.yayrev-widget-review__badge-icon {
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.yayrev-widget-review__badge--more {
+  background-color: #e5e7eb;
+  color: #374151;
+  cursor: pointer;
+  position: relative;
+}
+
+.yayrev-widget-review__badge--more[data-tooltip]:hover::before {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1f2937;
+  color: #fff;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
 /* @premium-end */
 
 /* Review Item */
@@ -308,6 +450,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  flex-wrap: wrap;
   gap: 1rem;
   margin-bottom: 0.75rem;
 }
@@ -466,9 +609,9 @@
   align-items: center;
   gap: 0.25rem;
   padding: 0.25rem 0.5rem;
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 500;
-  border-radius: 4px;
+  border-radius: 9999px;
 }
 
 .yayrev-widget-review__badge--verified {

@@ -43,6 +43,23 @@ body.theme-brandy .woocommerce p.stars:hover a::before {
 body.theme-brandy .woocommerce p.stars.selected a.active::before {
     content: "\e020";
 }
+
+.yayrev-reviews #review_form_wrapper #commentform * {
+    box-sizing: border-box;
+}
+
+.yayrev-reviews #review_form_wrapper #commentform {
+gap: 1rem;
+}
+
+#review_form_wrapper #commentform .yayrev-anonymous-field > label,
+#review_form_wrapper #commentform .yayrev-gdpr-consent-field > label {
+display: inline-flex;
+align-items: center;
+gap: 0.5em;
+}
+  
+
 /* Character Count */
 .yayrev-char-count {
     display: block;
@@ -75,6 +92,16 @@ body.theme-brandy .woocommerce p.stars.selected a.active::before {
 }
 
 /* Review Content Length */
+
+.comment-form-comment {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.comment-form-comment textarea {
+    width: 100%;
+}
+
 .comment-form-comment textarea[data-min-length],
 .comment-form-comment textarea[data-max-length] {
     transition: border-color 0.2s ease;

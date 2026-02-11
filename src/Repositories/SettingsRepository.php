@@ -247,6 +247,9 @@ class SettingsRepository implements SettingsInterface {
                 'show_media_gallery' => true,
                 'show_verified_badge' => true,
                 'show_location_badge' => true,
+                // Review list layout
+                'review_list_layout' => 'list', // list, grid, masonry, slider
+                'review_list_grid_columns' => 2, // 2-5 columns
                 // Reviewer name settings
                 'reviewer_name_format' => 'full', // full, first_name, first_last_initial, masked, custom
                 'reviewer_name_custom_text' => 'Verified Customer',
@@ -298,7 +301,7 @@ class SettingsRepository implements SettingsInterface {
                         'id' => 'default_review_request',
                         'name' => 'Review Request',
                         'trigger' => 'order_completed',
-                        'delay_value' => 5,
+                        'delay_value' => 7,
                         'delay_unit' => 'days', // 'days' or 'hours' (hours only in dev mode)
                         'template_id' => 'tpl_default_review_request',
                         'enabled' => true,
@@ -374,7 +377,7 @@ class SettingsRepository implements SettingsInterface {
         $rules = $this->get('automation.rules', []);
 
         if ( count($rules) > 0 ) {
-            return [ array_pop($rules) ];
+            return [ array_shift($rules) ];
         }
 
         return [];

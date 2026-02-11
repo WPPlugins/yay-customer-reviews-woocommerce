@@ -259,4 +259,19 @@ class ReviewDisplayService {
     public function should_show_review_date(): bool {
         return (bool) $this->settings->get('display.show_review_date', true);
     }
+
+    /**
+     * Get review list layout setting
+     */
+    public function get_layout(): string {
+        $layout_setting = $this->settings->get('display.review_list_layout', 'list');
+        return in_array( $layout_setting, array( 'list', 'grid' ) ) ? $layout_setting : 'list';
+    }
+
+    /**
+     * Get grid columns setting
+     */
+    public function get_grid_columns(): int {
+        return (int) $this->settings->get('display.review_list_grid_columns', 2);
+    }
 }

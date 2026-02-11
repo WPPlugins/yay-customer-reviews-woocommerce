@@ -130,9 +130,15 @@ class ReviewFilterService {
         $this->current_request = $request;
         add_filter('comments_clauses', [$this, 'apply_sql_filters'], 10, 2);
 
+        // Flush comment cache to ensure fresh results with filters
+        // wp_suspend_cache_addition only prevents writes, not reads from existing cache
+        $this->flush_comment_cache_for_product($request->product_id);
+
         // First, get total count for rewind offset calculation
         $count_args = $base_args;
         $count_args['count'] = true;
+        $count_args['update_comment_meta_cache'] = false;
+        $count_args['update_comment_post_cache'] = false;
         $total = (int) get_comments($count_args);
 
         // Calculate total pages
@@ -151,6 +157,8 @@ class ReviewFilterService {
         $args = $base_args;
         $args['number'] = $request->per_page;
         $args['offset'] = $rewind_offset;
+        $args['update_comment_meta_cache'] = false;
+        $args['update_comment_post_cache'] = false;
         $comments = get_comments($args);
 
         // Remove hook and clear request
@@ -166,7 +174,7 @@ class ReviewFilterService {
     }
 
     /**
-     * Apply SQL-level filters for content_length, has_reply, and pinned ordering
+     * Apply SQL-level filters for content_length, has_reply, and badge ordering
      *
      * @param array $clauses SQL clauses
      * @param \WP_Comment_Query $query Query object
@@ -187,12 +195,14 @@ class ReviewFilterService {
             return $clauses;
         }
 
-        // Content length filter using CHAR_LENGTH
+        // Content length filter using word count (spaces + 1)
         if ($this->current_request->content_length) {
+            $word_count_sql = "(LENGTH(TRIM({$wpdb->comments}.comment_content)) - LENGTH(REPLACE(TRIM({$wpdb->comments}.comment_content), ' ', '')) + 1)";
+
             if ($this->current_request->content_length === 'brief') {
-                $clauses['where'] .= " AND CHAR_LENGTH({$wpdb->comments}.comment_content) < 100";
+                $clauses['where'] .= " AND {$word_count_sql} < 2";
             } elseif ($this->current_request->content_length === 'detailed') {
-                $clauses['where'] .= " AND CHAR_LENGTH({$wpdb->comments}.comment_content) > 300";
+                $clauses['where'] .= " AND {$word_count_sql} > 75";
             }
         }
 
@@ -486,5 +496,48 @@ class ReviewFilterService {
         }
 
         return [$level];
+    }
+
+    /**
+     * Flush comment cache for a product to ensure fresh filter results
+     * Required for Redis Object Cache compatibility
+     *
+     * @param int $product_id Product ID
+     */
+    private function flush_comment_cache_for_product(int $product_id): void {
+        global $wp_object_cache;
+
+        // Method 1: Flush comment-queries cache group if supported (WP 6.1+)
+        if (function_exists('wp_cache_supports') && wp_cache_supports('flush_group')) {
+            wp_cache_flush_group('comment-queries');
+            return;
+        }
+
+        // Method 2: For Redis Object Cache plugin - use redis flush if available
+        if (
+            is_object($wp_object_cache) &&
+            method_exists($wp_object_cache, 'redis_instance') &&
+            method_exists($wp_object_cache, 'build_key')
+        ) {
+            try {
+                $redis = $wp_object_cache->redis_instance();
+                if ($redis) {
+                    // Delete keys matching comment-queries pattern
+                    $prefix = $wp_object_cache->build_key('', 'comment-queries');
+                    $prefix = rtrim($prefix, ':');
+                    $keys = $redis->keys($prefix . '*');
+                    if (!empty($keys)) {
+                        $redis->del($keys);
+                    }
+                }
+            } catch (\Exception $e) {
+                // Silently fail - cache will expire naturally
+            }
+            return;
+        }
+
+        // Method 3: Fallback - delete known cache patterns
+        wp_cache_delete("comments-{$product_id}", 'counts');
+        wp_cache_delete($product_id, 'comment-feed');
     }
 }

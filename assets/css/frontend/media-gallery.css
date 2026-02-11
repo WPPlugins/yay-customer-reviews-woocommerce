@@ -202,6 +202,7 @@ body.yayrev-gallery-open {
     justify-content: center;
     max-width: 100%;
     max-height: 100%;
+    height: 100%;
 }
 
 /* Gallery Video */
@@ -417,23 +418,6 @@ body.yayrev-gallery-open {
     color: #666;
 }
 
-/* Verified Badge */
-.yayrev-gallery-review-verified {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 8px;
-    background: #ecfdf5;
-    color: #047857;
-    font-size: 11px;
-    font-weight: 500;
-    border-radius: 20px;
-}
-
-.yayrev-gallery-review-verified svg {
-    flex-shrink: 0;
-}
-
 /* Badges Container */
 .yayrev-gallery-review-badges {
     display: flex;
@@ -447,26 +431,44 @@ body.yayrev-gallery-open {
     margin-bottom: 0;
 }
 
-/* Pinned/Featured Badge */
-.yayrev-gallery-review-pinned {
+/* Badge Base */
+.yayrev-gallery-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 8px;
-    background: #fef3c7;
-    color: #b45309;
-    font-size: 11px;
+    gap: 4px;
+    padding: 4px 10px;
+    font-size: 12px;
     font-weight: 500;
+    line-height: 1.4;
     border-radius: 20px;
+    background-color: var(--badge-color, #6b7280);
+    color: #fff;
 }
 
-.yayrev-gallery-review-pinned::before {
-    content: "\2605";
-    font-size: 10px;
+.yayrev-gallery-badge__icon {
+    font-size: 13px;
+    line-height: 1;
 }
 
-.yayrev-gallery-review-pinned svg {
+.yayrev-gallery-badge__label {
+    white-space: nowrap;
+}
+
+/* Verified Badge */
+.yayrev-gallery-badge--verified {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.yayrev-gallery-badge--verified svg {
     flex-shrink: 0;
+}
+
+/* Overflow Badge */
+.yayrev-gallery-badge--more {
+    background: #e5e7eb;
+    color: #374151;
+    cursor: default;
 }
 
 /* Review Title */

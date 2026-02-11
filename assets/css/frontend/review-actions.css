@@ -71,7 +71,6 @@
 /* Loading State */
 .yayrev-btn.yayrev-loading {
   position: relative;
-  color: transparent !important;
 }
 
 .yayrev-btn.yayrev-loading::after {

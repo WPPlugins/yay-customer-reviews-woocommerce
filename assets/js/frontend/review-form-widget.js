@@ -1,0 +1,742 @@
+/**
+ * YayReviews Review Form Widget
+ *
+ * Handles AJAX submission, validation, popup management, and rating selection
+ * for the review form widget.
+ *
+ * @package YayReviews
+ */
+(function() {
+    'use strict';
+
+    /**
+     * Review Form Widget Controller
+     */
+    class ReviewFormWidget {
+        constructor(container) {
+            this.container = container;
+            this.modalId = container.dataset.modalId || null;
+            this.modal = null;
+            this.form = null;
+            this.isSubmitting = false;
+            this.previousActiveElement = null;
+            this._escapeHandlerBound = false;
+
+            // Parse config with error handling
+            try {
+                this.config = JSON.parse(container.dataset.config || '{}');
+            } catch (e) {
+                console.error('YayReviews: Invalid widget config:', e);
+                this.config = {};
+            }
+
+            this.init();
+        }
+
+        /**
+         * Initialize widget
+         */
+        init() {
+            // For popup mode, move modal to body
+            if (this.modalId) {
+                this.initPopupMode();
+            } else {
+                this.form = this.container.querySelector('.yayrev-review-form__form');
+            }
+
+            if (this.form) {
+                this.bindFormEvents();
+                this.initRatingSelector();
+                this.initCharCounters();
+                this.initMediaUpload();
+            }
+        }
+
+        /**
+         * Initialize popup mode - move modal to body
+         */
+        initPopupMode() {
+            const template = this.container.querySelector('.yayrev-popup-template');
+            if (!template) return;
+
+            // Clone template content and append to body
+            const modalContent = template.content.cloneNode(true);
+            document.body.appendChild(modalContent);
+
+            // Get reference to modal
+            this.modal = document.getElementById(this.modalId);
+            if (!this.modal) return;
+
+            this.form = this.modal.querySelector('.yayrev-review-form__form');
+
+            // Bind popup events
+            this.bindPopupEvents();
+        }
+
+        /**
+         * Bind popup events
+         */
+        bindPopupEvents() {
+            // Open trigger
+            const trigger = this.container.querySelector('.yayrev-popup-trigger');
+            if (trigger) {
+                trigger.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.openPopup();
+                });
+            }
+
+            if (!this.modal) return;
+
+            // Close button
+            const closeBtn = this.modal.querySelector('.yayrev-popup-close');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => this.closePopup());
+            }
+
+            // Click overlay to close
+            this.modal.addEventListener('click', (e) => {
+                if (e.target === this.modal) {
+                    this.closePopup();
+                }
+            });
+
+            // Escape key to close (only bind once)
+            if (!this._escapeHandlerBound) {
+                this._escapeHandler = (e) => {
+                    if (e.key === 'Escape' && this.isPopupOpen()) {
+                        this.closePopup();
+                    }
+                };
+                document.addEventListener('keydown', this._escapeHandler);
+                this._escapeHandlerBound = true;
+            }
+        }
+
+        /**
+         * Open popup modal
+         */
+        openPopup() {
+            if (!this.modal) return;
+
+            this.previousActiveElement = document.activeElement;
+            this.modal.setAttribute('aria-hidden', 'false');
+            this.modal.classList.add('yayrev-popup-overlay--open');
+            document.body.classList.add('yayrev-popup-open');
+
+            // Focus first focusable element
+            requestAnimationFrame(() => {
+                const focusable = this.modal.querySelector(
+                    'button, [href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])'
+                );
+                if (focusable) focusable.focus();
+            });
+
+            // Initialize media upload if needed (lazy init)
+            this.initMediaUpload();
+
+            // Trap focus
+            this.trapFocus();
+        }
+
+        /**
+         * Close popup modal
+         */
+        closePopup() {
+            if (!this.modal) return;
+
+            this.modal.setAttribute('aria-hidden', 'true');
+            this.modal.classList.remove('yayrev-popup-overlay--open');
+            document.body.classList.remove('yayrev-popup-open');
+
+            // Restore focus
+            if (this.previousActiveElement) {
+                this.previousActiveElement.focus();
+            }
+
+            // Remove focus trap
+            this.releaseFocusTrap();
+        }
+
+        /**
+         * Check if popup is open
+         */
+        isPopupOpen() {
+            return this.modal && this.modal.getAttribute('aria-hidden') === 'false';
+        }
+
+        /**
+         * Trap focus within modal
+         */
+        trapFocus() {
+            if (!this.modal) return;
+
+            this._focusTrapHandler = (e) => {
+                if (e.key !== 'Tab') return;
+
+                const focusables = this.modal.querySelectorAll(
+                    'button:not([disabled]), [href], input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                );
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            };
+
+            document.addEventListener('keydown', this._focusTrapHandler);
+        }
+
+        /**
+         * Release focus trap
+         */
+        releaseFocusTrap() {
+            if (this._focusTrapHandler) {
+                document.removeEventListener('keydown', this._focusTrapHandler);
+                this._focusTrapHandler = null;
+            }
+        }
+
+        /**
+         * Bind form events
+         */
+        bindFormEvents() {
+            if (!this.form) return;
+
+            this.form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                this.handleSubmit();
+            });
+        }
+
+        /**
+         * Initialize rating selector using shared YayRevRatingSelector component
+         */
+        initRatingSelector() {
+            const container = this.form?.closest('.yayrev-widget, .yayrev-popup')?.querySelector('.yayrev-rating-input');
+            if (!container) return;
+
+            // Check if YayRevRatingSelector is available
+            if (typeof YayRevRatingSelector === 'undefined') {
+                console.error('YayReviews: YayRevRatingSelector not loaded');
+                return;
+            }
+
+            // Initialize the shared rating component
+            this.ratingSelector = new YayRevRatingSelector(container);
+
+            // Listen for rating changes to clear errors
+            this.ratingSelector.on('change', () => {
+                const field = container.closest('.yayrev-form-field--rating');
+                if (field) {
+                    this.clearFieldError(field);
+                }
+            });
+        }
+
+        /**
+         * Initialize character counters
+         */
+        initCharCounters() {
+            if (!this.form) return;
+
+            // Title counter
+            const titleInput = this.form.querySelector('.yayrev-title-input');
+            if (titleInput) {
+                titleInput.addEventListener('input', () => this.updateCharCount(titleInput));
+            }
+
+            // Content counter
+            const contentInput = this.form.querySelector('.yayrev-content-input');
+            if (contentInput) {
+                contentInput.addEventListener('input', () => this.updateCharCount(contentInput));
+            }
+        }
+
+        /**
+         * Update character count display
+         */
+        updateCharCount(input) {
+            const field = input.closest('.yayrev-form-field');
+            const counter = field?.querySelector('.yayrev-current-count');
+            if (!counter) return;
+
+            const length = input.value.length;
+            const maxLength = parseInt(input.dataset.maxLength, 10) || 0;
+
+            counter.textContent = length;
+
+            // Update styling
+            const wrapper = counter.closest('.yayrev-char-count');
+            if (wrapper && maxLength > 0) {
+                wrapper.classList.remove('near-limit', 'at-limit');
+                if (length >= maxLength) {
+                    wrapper.classList.add('at-limit');
+                } else if (length >= maxLength * 0.8) {
+                    wrapper.classList.add('near-limit');
+                }
+            }
+        }
+
+        /**
+         * Initialize media upload
+         */
+        initMediaUpload() {
+            // Media upload is handled by media-upload.js
+            // Trigger re-init if needed for dynamically added content
+            if (this.modal && window.YayRevMediaUpload && typeof window.YayRevMediaUpload.reinit === 'function') {
+                // Pass modal as context so it finds elements within the popup
+                window.YayRevMediaUpload.reinit(this.modal);
+            }
+        }
+
+        /**
+         * Handle form submission
+         */
+        async handleSubmit() {
+            if (this.isSubmitting) return;
+
+            // Validate form
+            if (!this.validateForm()) {
+                return;
+            }
+
+            this.isSubmitting = true;
+            this.setLoading(true);
+
+            const formData = this.collectFormData();
+
+            try {
+                const response = await fetch(this.config.ajaxUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-WP-Nonce': this.config.nonce,
+                    },
+                    body: JSON.stringify(formData),
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    this.handleSuccess(data);
+                } else {
+                    this.handleError(data.message || this.config.i18n?.error || 'Error submitting review.');
+                }
+            } catch (error) {
+                console.error('Review submission error:', error);
+                this.handleError(this.config.i18n?.error || 'Error submitting review. Please try again.');
+            } finally {
+                this.isSubmitting = false;
+                this.setLoading(false);
+            }
+        }
+
+        /**
+         * Collect form data
+         */
+        collectFormData() {
+            const data = {
+                product_id: this.config.productId,
+            };
+
+            // Rating
+            const ratingInput = this.form.querySelector('input[name="rating"]');
+            if (ratingInput) data.rating = parseInt(ratingInput.value, 10) || 0;
+
+            // Title
+            const titleInput = this.form.querySelector('input[name="title"]');
+            if (titleInput) data.title = titleInput.value.trim();
+
+            // Content
+            const contentInput = this.form.querySelector('textarea[name="content"]');
+            if (contentInput) data.content = contentInput.value.trim();
+
+            // Guest fields
+            const nameInput = this.form.querySelector('input[name="author_name"]');
+            if (nameInput) data.author_name = nameInput.value.trim();
+
+            const emailInput = this.form.querySelector('input[name="author_email"]');
+            if (emailInput) data.author_email = emailInput.value.trim();
+
+            // GDPR consent
+            const gdprInput = this.form.querySelector('input[name="gdpr_consent"]');
+            if (gdprInput) data.gdpr_consent = gdprInput.checked;
+
+            // Anonymous
+            const anonymousInput = this.form.querySelector('input[name="anonymous"]');
+            if (anonymousInput) data.anonymous = anonymousInput.checked;
+
+            // Media IDs
+            const mediaInput = this.form.querySelector('input[name="media_ids"]');
+            if (mediaInput && mediaInput.value) {
+                data.media_ids = mediaInput.value.split(',').map(id => parseInt(id.trim(), 10)).filter(Boolean);
+            }
+
+            return data;
+        }
+
+        /**
+         * Validate form
+         */
+        validateForm() {
+            let isValid = true;
+            const validation = this.config.validation || {};
+
+            // Clear previous errors
+            this.clearAllErrors();
+
+            // Rating validation
+            if (this.config.ratingRequired) {
+                const ratingInput = this.form.querySelector('input[name="rating"]');
+                if (!ratingInput || !ratingInput.value || parseInt(ratingInput.value, 10) < 1) {
+                    this.showFieldError(
+                        this.form.querySelector('.yayrev-form-field--rating'),
+                        this.config.i18n?.ratingRequired || 'Please select a rating.'
+                    );
+                    isValid = false;
+                }
+            }
+
+            // Guest name validation
+            const nameInput = this.form.querySelector('input[name="author_name"]');
+            if (nameInput && nameInput.hasAttribute('required') && !nameInput.value.trim()) {
+                this.showFieldError(
+                    nameInput.closest('.yayrev-form-field'),
+                    'Please enter your name.'
+                );
+                isValid = false;
+            }
+
+            // Guest email validation
+            const emailInput = this.form.querySelector('input[name="author_email"]');
+            if (emailInput && emailInput.hasAttribute('required')) {
+                const email = emailInput.value.trim();
+                if (!email) {
+                    this.showFieldError(
+                        emailInput.closest('.yayrev-form-field'),
+                        'Please enter your email.'
+                    );
+                    isValid = false;
+                } else if (!this.isValidEmail(email)) {
+                    this.showFieldError(
+                        emailInput.closest('.yayrev-form-field'),
+                        'Please enter a valid email address.'
+                    );
+                    isValid = false;
+                }
+            }
+
+            // Title validation
+            const titleInput = this.form.querySelector('input[name="title"]');
+            if (titleInput && validation.title?.enabled) {
+                const title = titleInput.value.trim();
+                if (validation.title.required && !title) {
+                    this.showFieldError(
+                        titleInput.closest('.yayrev-form-field'),
+                        'Please enter a review title.'
+                    );
+                    isValid = false;
+                } else if (title && validation.title.maxLength > 0 && title.length > validation.title.maxLength) {
+                    this.showFieldError(
+                        titleInput.closest('.yayrev-form-field'),
+                        `Title must be ${validation.title.maxLength} characters or less.`
+                    );
+                    isValid = false;
+                }
+            }
+
+            // Content validation
+            const contentInput = this.form.querySelector('textarea[name="content"]');
+            if (contentInput && validation.content?.enabled) {
+                const content = contentInput.value.trim();
+                if (validation.content.required && !content) {
+                    this.showFieldError(
+                        contentInput.closest('.yayrev-form-field'),
+                        'Please write a review.'
+                    );
+                    isValid = false;
+                } else if (content) {
+                    if (validation.content.minLength > 0 && content.length < validation.content.minLength) {
+                        this.showFieldError(
+                            contentInput.closest('.yayrev-form-field'),
+                            `Review must be at least ${validation.content.minLength} characters.`
+                        );
+                        isValid = false;
+                    }
+                    if (validation.content.maxLength > 0 && content.length > validation.content.maxLength) {
+                        this.showFieldError(
+                            contentInput.closest('.yayrev-form-field'),
+                            `Review must be ${validation.content.maxLength} characters or less.`
+                        );
+                        isValid = false;
+                    }
+                }
+            }
+
+            // GDPR validation
+            const gdprInput = this.form.querySelector('input[name="gdpr_consent"]');
+            if (gdprInput && validation.gdpr?.enabled && validation.gdpr.required && !gdprInput.checked) {
+                this.showFieldError(
+                    gdprInput.closest('.yayrev-form-field'),
+                    'Please agree to the privacy policy.'
+                );
+                isValid = false;
+            }
+
+            // Scroll to first error
+            if (!isValid) {
+                const firstError = this.form.querySelector('.yayrev-form-field--error');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    const input = firstError.querySelector('input, textarea, button');
+                    if (input) input.focus();
+                }
+            }
+
+            return isValid;
+        }
+
+        /**
+         * Validate email format
+         */
+        isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        /**
+         * Show field error
+         */
+        showFieldError(field, message) {
+            if (!field) return;
+
+            field.classList.add('yayrev-form-field--error');
+            const errorEl = field.querySelector('.yayrev-error-message');
+            if (errorEl) {
+                errorEl.textContent = message;
+                errorEl.style.display = 'block';
+            }
+        }
+
+        /**
+         * Clear field error
+         */
+        clearFieldError(field) {
+            if (!field) return;
+
+            field.classList.remove('yayrev-form-field--error');
+            const errorEl = field.querySelector('.yayrev-error-message');
+            if (errorEl) {
+                errorEl.textContent = '';
+                errorEl.style.display = 'none';
+            }
+        }
+
+        /**
+         * Clear all errors
+         */
+        clearAllErrors() {
+            const fields = this.form.querySelectorAll('.yayrev-form-field--error');
+            fields.forEach((field) => this.clearFieldError(field));
+
+            const generalError = this.container.querySelector('.yayrev-review-form__error') ||
+                                 this.modal?.querySelector('.yayrev-review-form__error');
+            if (generalError) {
+                generalError.textContent = '';
+                generalError.style.display = 'none';
+            }
+        }
+
+        /**
+         * Set loading state
+         */
+        setLoading(loading) {
+            const wrapper = this.modal || this.container;
+            const loadingEl = wrapper.querySelector('.yayrev-review-form__loading');
+            const bodyEl = wrapper.querySelector('.yayrev-review-form__body, .yayrev-popup__body');
+            const submitBtn = this.form?.querySelector('.yayrev-submit-button');
+
+            if (loadingEl) {
+                loadingEl.style.display = loading ? 'flex' : 'none';
+            }
+
+            if (bodyEl) {
+                bodyEl.style.opacity = loading ? '0.5' : '1';
+                bodyEl.style.pointerEvents = loading ? 'none' : 'auto';
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = loading;
+                submitBtn.textContent = loading
+                    ? (this.config.i18n?.submitting || 'Submitting...')
+                    : (this.config.i18n?.submit || 'Submit Review');
+            }
+        }
+
+        /**
+         * Handle successful submission
+         */
+        handleSuccess(data) {
+            // Save guest info to cookies if consent given
+            this.saveGuestCookies();
+
+            const wrapper = this.modal || this.container;
+            const successEl = wrapper.querySelector('.yayrev-review-form__success');
+            const bodyEl = wrapper.querySelector('.yayrev-review-form__body, .yayrev-popup__body');
+            const headerEl = wrapper.querySelector('.yayrev-review-form__header, .yayrev-popup__header');
+
+            let successMessage = '';
+            // Update success message if custom
+            if (this.config.successMsg) {
+                successMessage = this.config.successMsg;
+            } else if (data.message) {
+                successMessage = data.message;
+            }
+
+            if (successMessage) {
+                const msgEl = successEl?.querySelector('.yayrev-message__text');
+                if (msgEl) msgEl.textContent = successMessage;
+            }
+
+            // Update success subtext if custom
+            if (this.config.successSubtext) {
+                const subtextEl = successEl?.querySelector('.yayrev-message__subtext');
+                if (subtextEl) subtextEl.textContent = this.config.successSubtext;
+            }
+
+
+            // Show pending message if applicable
+            if (data.status === 'pending') {
+                const msgEl = successEl?.querySelector('.yayrev-message__text');
+                if (msgEl) msgEl.textContent = this.config.i18n?.pending || 'Thank you! Your review is pending approval.';
+            }
+
+            // Hide form, show success
+            if (bodyEl) bodyEl.style.display = 'none';
+            if (headerEl && this.modal) headerEl.style.display = 'none';
+            if (successEl) successEl.style.display = 'block';
+
+            // Redirect if configured
+            if (this.config.redirect) {
+                setTimeout(() => {
+                    window.location.href = this.config.redirect;
+                }, 2000);
+            }
+
+            // Auto-close popup after delay
+            if (this.modal && !this.config.redirect) {
+                setTimeout(() => {
+                    this.closePopup();
+                    // Optionally reload to show new review
+                    // window.location.reload();
+                }, 3000);
+            }
+        }
+
+        /**
+         * Handle error
+         */
+        handleError(message) {
+            const wrapper = this.modal || this.container;
+            const errorEl = wrapper.querySelector('.yayrev-review-form__error');
+
+            if (errorEl) {
+                errorEl.textContent = message;
+                errorEl.style.display = 'block';
+                errorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        /**
+         * Save guest name/email to cookies if consent checkbox is checked
+         * Uses same cookies as WordPress core comment form for consistency
+         */
+        saveGuestCookies() {
+            const guestFields = this.form.querySelector('.yayrev-review-form__guest-fields');
+            if (!guestFields) return;
+
+            const cookiesConsent = this.form.querySelector('input[name="wp-comment-cookies-consent"]');
+            if (!cookiesConsent || !cookiesConsent.checked) return;
+
+            const cookieHash = guestFields.dataset.cookieHash;
+            if (!cookieHash) return;
+
+            const nameInput = this.form.querySelector('input[name="author_name"]');
+            const emailInput = this.form.querySelector('input[name="author_email"]');
+
+            // Cookie expires in 1 year (same as WordPress core)
+            const expires = new Date();
+            expires.setFullYear(expires.getFullYear() + 1);
+            const expiresStr = expires.toUTCString();
+
+            // Get site path for cookie
+            const path = window.location.pathname.split('/').slice(0, -1).join('/') || '/';
+
+            if (nameInput && nameInput.value.trim()) {
+                document.cookie = `comment_author_${cookieHash}=${encodeURIComponent(nameInput.value.trim())}; expires=${expiresStr}; path=${path}; SameSite=Lax`;
+            }
+
+            if (emailInput && emailInput.value.trim()) {
+                document.cookie = `comment_author_email_${cookieHash}=${encodeURIComponent(emailInput.value.trim())}; expires=${expiresStr}; path=${path}; SameSite=Lax`;
+            }
+        }
+
+        /**
+         * Destroy widget (cleanup)
+         */
+        destroy() {
+            // Release focus trap first
+            this.releaseFocusTrap();
+
+            // Close popup if open
+            if (this.isPopupOpen()) {
+                this.closePopup();
+            }
+
+            // Remove escape key handler
+            if (this._escapeHandler) {
+                document.removeEventListener('keydown', this._escapeHandler);
+                this._escapeHandler = null;
+            }
+
+            // Remove modal from DOM
+            if (this.modal) {
+                this.modal.remove();
+                this.modal = null;
+            }
+
+            // Clear widget reference
+            if (this.container) {
+                this.container.__reviewFormWidget = null;
+            }
+        }
+    }
+
+    /**
+     * Initialize all widgets on page
+     */
+    function initWidgets() {
+        const widgets = document.querySelectorAll('.yayrev-review-form-widget');
+        widgets.forEach((container) => {
+            if (!container.__reviewFormWidget) {
+                container.__reviewFormWidget = new ReviewFormWidget(container);
+            }
+        });
+    }
+
+    // Init on DOM ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initWidgets);
+    } else {
+        initWidgets();
+    }
+
+    // Expose for external access
+    window.YayRevReviewFormWidget = ReviewFormWidget;
+    window.yayrevInitReviewFormWidgets = initWidgets;
+})();

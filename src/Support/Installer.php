@@ -5,13 +5,21 @@ defined('ABSPATH') || exit;
 
 class Installer {
     private const DB_VERSION_KEY = 'yayrev_db_version';
-    private const DB_VERSION = '1.0.2';
+    private const DB_VERSION = '1.0.8';
 
     /**
-     * Run installation
+     * Run installation (also handles upgrades on reactivation)
      */
     public static function install(): void {
+        $current_version = get_option(self::DB_VERSION_KEY, '0');
+
         self::create_tables();
+
+        // Run pending migrations before updating version
+        if (version_compare($current_version, self::DB_VERSION, '<')) {
+            self::run_migrations($current_version);
+        }
+
         self::update_db_version();
     }
 
@@ -40,6 +48,174 @@ class Installer {
         // Migration to 1.0.2: Add custom_summary_text column
         if (version_compare($from_version, '1.0.2', '<')) {
             self::migrate_to_1_0_2();
+        }
+
+        // Migration to 1.0.6: Add extended KOL fields
+        if (version_compare($from_version, '1.0.6', '<')) {
+            self::migrate_to_1_0_6();
+        }
+
+        // Migration to 1.0.8: Add recommend column to store reviews
+        if (version_compare($from_version, '1.0.8', '<')) {
+            self::migrate_to_1_0_8();
+        }
+    }
+
+    /**
+     * Migration to 1.0.6: Add extended fields to KOL registry table
+     */
+    private static function migrate_to_1_0_6(): void {
+        global $wpdb;
+        $table = $wpdb->prefix . 'yayrev_kol_registry';
+
+        // Check if columns already exist before adding
+        $columns = $wpdb->get_col("SHOW COLUMNS FROM {$table}", 0);
+
+        if (!in_array('social_handle', $columns, true)) {
+            $wpdb->query("ALTER TABLE {$table} ADD COLUMN social_handle VARCHAR(255) NULL AFTER name");
+        }
+        if (!in_array('platform', $columns, true)) {
+            $wpdb->query("ALTER TABLE {$table} ADD COLUMN platform VARCHAR(100) NULL AFTER social_handle");
+        }
+        if (!in_array('follower_count', $columns, true)) {
+            $wpdb->query("ALTER TABLE {$table} ADD COLUMN follower_count INT UNSIGNED NULL AFTER platform");
+        }
+
+        self::create_badge_tables();
+        self::seed_default_badges();
+        self::migrate_pinned_to_badges();
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.0.6 - KOL extended fields added');
+        }
+    }
+
+    /**
+     * Migration to 1.0.8: Add recommend column to store reviews table
+     */
+    private static function migrate_to_1_0_8(): void {
+        global $wpdb;
+        $table = $wpdb->prefix . 'yayrev_store_reviews';
+        $columns = $wpdb->get_col("SHOW COLUMNS FROM {$table}", 0);
+
+        if (!in_array('recommend', $columns, true)) {
+            $wpdb->query("ALTER TABLE {$table} ADD COLUMN recommend TINYINT(1) NULL DEFAULT NULL AFTER incentivized");
+        }
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.0.8 - recommend column added to store reviews');
+        }
+    }
+
+    /**
+     * Migrate pinned reviews to Highlight badge assignments
+     */
+    private static function migrate_pinned_to_badges(): void {
+        global $wpdb;
+
+        // Check if already migrated
+        if (get_option('yayrev_pinned_migrated', false)) {
+            return;
+        }
+
+        $badge_table = $wpdb->prefix . 'yayrev_badges';
+        $assignment_table = $wpdb->prefix . 'yayrev_badge_assignments';
+
+        // Get Highlight badge ID
+        $highlight_id = $wpdb->get_var(
+            "SELECT id FROM {$badge_table} WHERE slug = 'highlight' LIMIT 1"
+        );
+
+        if (!$highlight_id) {
+            // Badge table not ready yet, will be created by create_badge_tables()
+            // Migration will run on next upgrade check
+            return;
+        }
+
+        // Get all pinned reviews
+        $pinned_reviews = $wpdb->get_results(
+            "SELECT cm.comment_id, cm.meta_value as pinned_at
+             FROM {$wpdb->commentmeta} cm
+             JOIN {$wpdb->comments} c ON cm.comment_id = c.comment_ID
+             WHERE cm.meta_key = '_yayrev_pinned'
+             AND c.comment_type = 'review'"
+        );
+
+        $migrated = 0;
+        $now = current_time('mysql');
+
+        foreach ($pinned_reviews as $review) {
+            // Check if assignment already exists
+            $exists = $wpdb->get_var($wpdb->prepare(
+                "SELECT 1 FROM {$assignment_table}
+                 WHERE review_id = %d AND badge_id = %d",
+                $review->comment_id,
+                $highlight_id
+            ));
+
+            if (!$exists) {
+                // Create badge assignment
+                // Handle both Unix timestamp and date string formats
+                $assigned_at = $now;
+                if (!empty($review->pinned_at)) {
+                    if (is_numeric($review->pinned_at)) {
+                        // Unix timestamp
+                        $assigned_at = date('Y-m-d H:i:s', (int) $review->pinned_at);
+                    } elseif (strtotime($review->pinned_at) !== false) {
+                        // Date string - validate and convert
+                        $assigned_at = date('Y-m-d H:i:s', strtotime($review->pinned_at));
+                    }
+                }
+
+                $wpdb->insert($assignment_table, [
+                    'review_id' => (int) $review->comment_id,
+                    'badge_id' => (int) $highlight_id,
+                    'source' => 'manual',
+                    'is_locked' => 1,
+                    'assigned_at' => $assigned_at,
+                    'assigned_by' => null,
+                ]);
+
+                $migrated++;
+            }
+        }
+
+        // Keep old meta as backup (per validated decision)
+        // Don't delete: $wpdb->query("DELETE FROM {$wpdb->commentmeta} WHERE meta_key = '_yayrev_pinned'");
+
+        // Migrate settings
+        self::migrate_pinned_settings();
+
+        // Mark migration complete
+        update_option('yayrev_pinned_migrated', true);
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log("YayReviews: Migrated {$migrated} pinned reviews to Highlight badge");
+        }
+    }
+
+    /**
+     * Migrate pinned review settings to badge settings
+     */
+    private static function migrate_pinned_settings(): void {
+        $settings = get_option('yayrev_settings', []);
+
+        if (!is_array($settings)) {
+            $settings = [];
+        }
+
+        $reviews = $settings['reviews'] ?? [];
+        $pinned = $reviews['pinned_reviews'] ?? [];
+
+        // Initialize badge settings if not exists
+        if (!isset($reviews['badges'])) {
+            $reviews['badges'] = [
+                'enabled' => $pinned['enabled'] ?? true,
+                'max_display' => $pinned['max_display'] ?? 3,
+            ];
+
+            $settings['reviews'] = $reviews;
+            update_option('yayrev_settings', $settings);
         }
     }
 
@@ -278,6 +454,259 @@ class Installer {
         ) {$charset_collate};";
 
         dbDelta($sql_summaries);
+
+        // Store Review tables (Premium)
+        self::create_store_review_tables();
+
+        // Badge tables (Premium)
+        self::create_badge_tables();
+        self::seed_default_badges();
+    }
+
+    /**
+     * Create store review tables (Premium feature)
+     */
+    private static function create_store_review_tables(): void {
+        global $wpdb;
+
+        $charset_collate = $wpdb->get_charset_collate();
+
+        // Store Reviews table
+        $sql_store_reviews = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_store_reviews (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            vendor_id BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+            order_id BIGINT(20) UNSIGNED NULL,
+            user_id BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+            author_name VARCHAR(200) NOT NULL,
+            author_email VARCHAR(200) NOT NULL,
+            overall_rating TINYINT(1) UNSIGNED NOT NULL,
+            criteria_ratings JSON NULL,
+            title VARCHAR(255) DEFAULT '',
+            content TEXT NOT NULL,
+            status VARCHAR(20) NOT NULL DEFAULT 'pending',
+            verified_buyer TINYINT(1) NOT NULL DEFAULT 0,
+            ip_address VARCHAR(45) DEFAULT '',
+            incentivized TINYINT(1) NOT NULL DEFAULT 0,
+            recommend TINYINT(1) NULL DEFAULT NULL,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            KEY idx_vendor_id (vendor_id),
+            KEY idx_order_id (order_id),
+            KEY idx_user_id (user_id),
+            KEY idx_author_email (author_email(100)),
+            KEY idx_status (status),
+            KEY idx_overall_rating (overall_rating),
+            KEY idx_created_at (created_at)
+        ) {$charset_collate};";
+
+        dbDelta($sql_store_reviews);
+
+        // Store Review Media table
+        $sql_store_review_media = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_store_review_media (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            review_id BIGINT(20) UNSIGNED NOT NULL,
+            attachment_id BIGINT(20) UNSIGNED NOT NULL,
+            media_type VARCHAR(20) NOT NULL DEFAULT 'image',
+            sort_order TINYINT(3) UNSIGNED DEFAULT 0,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            KEY idx_review_id (review_id),
+            KEY idx_attachment_id (attachment_id)
+        ) {$charset_collate};";
+
+        dbDelta($sql_store_review_media);
+
+        // Store Review Meta table
+        $sql_store_review_meta = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_store_review_meta (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            review_id BIGINT(20) UNSIGNED NOT NULL,
+            meta_key VARCHAR(255) NOT NULL,
+            meta_value LONGTEXT NULL,
+            PRIMARY KEY (id),
+            KEY idx_review_meta (review_id, meta_key(191))
+        ) {$charset_collate};";
+
+        dbDelta($sql_store_review_meta);
+
+        // Store Review Replies table
+        $sql_store_review_replies = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_store_review_replies (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            review_id BIGINT(20) UNSIGNED NOT NULL,
+            user_id BIGINT(20) UNSIGNED NOT NULL,
+            content TEXT NOT NULL,
+            is_owner_reply TINYINT(1) NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            KEY idx_review_id (review_id)
+        ) {$charset_collate};";
+
+        dbDelta($sql_store_review_replies);
+    }
+
+    /**
+     * Create badge tables (Premium feature)
+     */
+    private static function create_badge_tables(): void {
+        global $wpdb;
+
+        $charset_collate = $wpdb->get_charset_collate();
+
+        // Badge definitions table
+        $sql_badges = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_badges (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            name VARCHAR(100) NOT NULL,
+            slug VARCHAR(100) NOT NULL,
+            icon VARCHAR(50) DEFAULT '',
+            color VARCHAR(7) DEFAULT '#000000',
+            priority TINYINT(3) UNSIGNED DEFAULT 0,
+            is_auto TINYINT(1) DEFAULT 1,
+            auto_rules JSON NULL,
+            match_type ENUM('all', 'any') DEFAULT 'all',
+            is_active TINYINT(1) DEFAULT 1,
+            is_system TINYINT(1) DEFAULT 0,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY idx_slug (slug),
+            KEY idx_priority (priority),
+            KEY idx_is_active (is_active)
+        ) {$charset_collate};";
+
+        dbDelta($sql_badges);
+
+        // Badge assignments pivot table
+        $sql_badge_assignments = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_badge_assignments (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            review_id BIGINT(20) UNSIGNED NOT NULL,
+            badge_id BIGINT(20) UNSIGNED NOT NULL,
+            source ENUM('auto', 'manual') DEFAULT 'auto',
+            is_locked TINYINT(1) DEFAULT 0,
+            assigned_at DATETIME NOT NULL,
+            assigned_by BIGINT(20) UNSIGNED NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY idx_review_badge (review_id, badge_id),
+            KEY idx_badge_id (badge_id),
+            KEY idx_source (source)
+        ) {$charset_collate};";
+
+        dbDelta($sql_badge_assignments);
+
+        // KOL registry table
+        $sql_kol_registry = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_kol_registry (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            email VARCHAR(255) NOT NULL,
+            name VARCHAR(255) DEFAULT '',
+            social_handle VARCHAR(255) NULL,
+            platform VARCHAR(100) NULL,
+            follower_count INT UNSIGNED NULL,
+            notes TEXT NULL,
+            is_active TINYINT(1) DEFAULT 1,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY idx_email (email),
+            KEY idx_is_active (is_active)
+        ) {$charset_collate};";
+
+        dbDelta($sql_kol_registry);
+    }
+
+    /**
+     * Seed default badges
+     */
+    public static function seed_default_badges(): void {
+        global $wpdb;
+
+        $table = $wpdb->prefix . 'yayrev_badges';
+        $now = current_time('mysql');
+
+        // Check if badges already exist
+        $count = $wpdb->get_var("SELECT COUNT(*) FROM {$table}");
+        if ($count > 0) {
+            return;
+        }
+
+        $defaults = [
+            [
+                'name' => 'Highlight',
+                'slug' => 'highlight',
+                'icon' => '📌',
+                'color' => '#f59e0b',
+                'priority' => 100,
+                'is_auto' => 0,
+                'auto_rules' => null,
+                'match_type' => 'all',
+                'is_system' => 1,
+            ],
+            [
+                'name' => 'KOL Review',
+                'slug' => 'kol-review',
+                'icon' => '⭐',
+                'color' => '#8b5cf6',
+                'priority' => 90,
+                'is_auto' => 1,
+                'auto_rules' => wp_json_encode(['conditions' => [['field' => 'is_kol', 'operator' => 'is', 'value' => true]]]),
+                'match_type' => 'all',
+                'is_system' => 1,
+            ],
+            [
+                'name' => 'Photo Review',
+                'slug' => 'photo-review',
+                'icon' => '📷',
+                'color' => '#10b981',
+                'priority' => 80,
+                'is_auto' => 1,
+                'auto_rules' => wp_json_encode(['conditions' => [['field' => 'has_media', 'operator' => 'is', 'value' => true]]]),
+                'match_type' => 'all',
+                'is_system' => 1,
+            ],
+            [
+                'name' => 'Most Helpful',
+                'slug' => 'most-helpful',
+                'icon' => '👍',
+                'color' => '#3b82f6',
+                'priority' => 70,
+                'is_auto' => 1,
+                'auto_rules' => wp_json_encode(['conditions' => [['field' => 'helpful_votes', 'operator' => 'at_least', 'value' => 10]]]),
+                'match_type' => 'all',
+                'is_system' => 1,
+            ],
+            [
+                'name' => 'Detailed Review',
+                'slug' => 'detailed-review',
+                'icon' => '📝',
+                'color' => '#6366f1',
+                'priority' => 60,
+                'is_auto' => 1,
+                'auto_rules' => wp_json_encode(['conditions' => [['field' => 'word_count', 'operator' => 'at_least', 'value' => 200]]]),
+                'match_type' => 'all',
+                'is_system' => 1,
+            ],
+            [
+                'name' => 'Top Rated',
+                'slug' => 'top-rated',
+                'icon' => '🌟',
+                'color' => '#eab308',
+                'priority' => 40,
+                'is_auto' => 1,
+                'auto_rules' => wp_json_encode(['conditions' => [
+                    ['field' => 'rating', 'operator' => 'is', 'value' => 5],
+                    ['field' => 'word_count', 'operator' => 'at_least', 'value' => 100],
+                ]]),
+                'match_type' => 'all',
+                'is_system' => 1,
+            ],
+        ];
+
+        foreach ($defaults as $badge) {
+            $wpdb->insert($table, array_merge($badge, [
+                'is_active' => 1,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]));
+        }
     }
 
     /**

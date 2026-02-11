@@ -1,6 +1,7 @@
 <?php
 namespace YayRev\Services;
 
+use YayRev\Models\ReviewMeta;
 use YayRev\Repositories\ReviewRepository;
 use YayRev\Repositories\EmailQueueRepository;
 use YayRev\Support\Cache;
@@ -430,7 +431,7 @@ class AnalyticsService {
                 cm.meta_value as rating
             FROM {$wpdb->comments} c
             LEFT JOIN {$wpdb->commentmeta} cm ON c.comment_ID = cm.comment_id AND cm.meta_key = 'rating'
-            WHERE c.comment_type = 'review'{$date_conditions}
+            WHERE c.comment_type = 'review'{$date_conditions} AND c.comment_approved <> 'trash'
             ORDER BY c.comment_date_gmt DESC
             LIMIT %d",
             ...$params
@@ -643,28 +644,14 @@ class AnalyticsService {
         global $wpdb;
 
         // Count reviews with media (efficient SQL COUNT)
-        $with_images = $wpdb->get_var(
+        $with_media = $wpdb->get_var(
             "SELECT COUNT(DISTINCT comment_id)
             FROM {$wpdb->commentmeta}
-            WHERE meta_key = '_yayrev_images'"
+            WHERE meta_key = '" . ReviewMeta::MEDIA_IDS . "'"
         );
-
-        $with_videos = $wpdb->get_var(
-            "SELECT COUNT(DISTINCT comment_id)
-            FROM {$wpdb->commentmeta}
-            WHERE meta_key = '_yayrev_videos'"
-        );
-
-        // Total media items - batch process with LIMIT for memory efficiency
-        $total_images = $this->count_serialized_media_items('_yayrev_images');
-        $total_videos = $this->count_serialized_media_items('_yayrev_videos');
 
         return [
-            'reviews_with_images' => (int) $with_images,
-            'reviews_with_videos' => (int) $with_videos,
-            'total_images' => $total_images,
-            'total_videos' => $total_videos,
-            'total_media' => $total_images + $total_videos,
+            'total_media' => $with_media,
         ];
     }
 

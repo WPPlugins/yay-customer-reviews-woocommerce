@@ -5,6 +5,8 @@
  * @package YayReviews
  */
 
+use YayRev\Models\ReviewMeta;
+
 defined('ABSPATH') || exit;
 
 /**
@@ -23,6 +25,33 @@ function yayrev(): YayRev\Plugin {
  */
 function yayrev_container(): YayRev\Container {
     return YayRev\Container::get_instance();
+}
+
+/**
+ * Get service instance from container
+ *
+ * Supports short names for common services or full class names.
+ * Maintains DI principle by accessing services through the container.
+ *
+ * @param string $service Service name ('media', 'review', 'settings') or full class name
+ * @return object|null Service instance or null if not found
+ */
+function yayrev_get_service(string $service) {
+    // Map short names to class names
+    $service_map = [
+        'media'    => YayRev\Services\MediaService::class,
+        'review'   => YayRev\Services\ReviewService::class,
+        'settings' => YayRev\Contracts\SettingsInterface::class,
+        'display'  => YayRev\Services\ReviewDisplayService::class,
+    ];
+
+    $class = $service_map[$service] ?? $service;
+
+    try {
+        return yayrev_container()->get($class);
+    } catch (\Exception $e) {
+        return null;
+    }
 }
 
 /**
@@ -85,10 +114,9 @@ function yayrev_get_rating_summary(int $product_id): array {
  * @return bool
  */
 function yayrev_review_has_media(int $review_id): bool {
-    $images = get_comment_meta($review_id, '_yayrev_images', true);
-    $videos = get_comment_meta($review_id, '_yayrev_videos', true);
+    $media_ids = get_comment_meta($review_id, ReviewMeta::MEDIA_IDS, true);
 
-    return !empty($images) || !empty($videos);
+    return !empty($media_ids);
 }
 
 /**
@@ -99,7 +127,7 @@ function yayrev_review_has_media(int $review_id): bool {
  * @return array
  */
 function yayrev_get_review_images(int $review_id, string $size = 'thumbnail'): array {
-    $attachment_ids = get_comment_meta($review_id, '_yayrev_images', true);
+    $attachment_ids = get_comment_meta($review_id, ReviewMeta::MEDIA_IDS, true);
 
     if (empty($attachment_ids) || !is_array($attachment_ids)) {
         return [];
@@ -128,7 +156,7 @@ function yayrev_get_review_images(int $review_id, string $size = 'thumbnail'): a
  * @return array
  */
 function yayrev_get_review_videos(int $review_id): array {
-    $attachment_ids = get_comment_meta($review_id, '_yayrev_videos', true);
+    $attachment_ids = get_comment_meta($review_id, ReviewMeta::MEDIA_IDS, true);
 
     if (empty($attachment_ids) || !is_array($attachment_ids)) {
         return [];
@@ -391,4 +419,48 @@ function yayrev_format_date(string $date, $format = null): string {
         default:
             return date_i18n(get_option('date_format'), strtotime($date));
     }
+}
+
+/**
+ * Display review form widget
+ *
+ * Helper function for theme developers to render the review form widget.
+ *
+ * @param array $args {
+ *     Optional. Widget arguments.
+ *
+ *     @type int|string $product_id       Product ID or 'auto' to auto-detect. Default 'auto'.
+ *     @type string     $mode             Display mode: 'inline' or 'popup'. Default 'inline'.
+ *     @type string     $button_text      Custom text for popup trigger button.
+ *     @type string     $button_class     Additional CSS class for popup trigger button.
+ *     @type string     $already_reviewed Behavior when user already reviewed: 'message', 'edit', 'hide'. Default 'message'.
+ *     @type string     $redirect         URL to redirect after successful submission.
+ *     @type string     $success_msg      Custom success message.
+ * }
+ * @return void
+ */
+function yayrev_review_form(array $args = []): void {
+    $defaults = [
+        'product_id'       => 'auto',
+        'mode'             => 'inline',
+        'button_text'      => '',
+        'button_class'     => '',
+        'already_reviewed' => 'message',
+        'redirect'         => '',
+        'success_msg'      => '',
+    ];
+
+    $args = wp_parse_args($args, $defaults);
+
+    // Use the shortcode
+    echo do_shortcode('[yayrev_review_form' .
+        ' product_id="' . esc_attr($args['product_id']) . '"' .
+        ' mode="' . esc_attr($args['mode']) . '"' .
+        ' button_text="' . esc_attr($args['button_text']) . '"' .
+        ' button_class="' . esc_attr($args['button_class']) . '"' .
+        ' already_reviewed="' . esc_attr($args['already_reviewed']) . '"' .
+        ' redirect="' . esc_attr($args['redirect']) . '"' .
+        ' success_msg="' . esc_attr($args['success_msg']) . '"' .
+        ']'
+    );
 }

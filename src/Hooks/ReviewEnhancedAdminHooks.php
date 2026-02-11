@@ -415,9 +415,10 @@ class ReviewEnhancedAdminHooks {
         if ($screen->id === 'product_page_product-reviews') {
             ?>
             <style>
-                .column-yayrev_title { width: 150px; }
-                .column-yayrev_media { width: 80px; text-align: center; }
-                .column-yayrev_location { width: 80px; text-align: center; }
+                .column-comment { width: 200px; }
+                .column-yayrev_title { width: 100px; }
+                .column-yayrev_media { width: 60px; text-align: center; }
+                .column-yayrev_location { width: 60px; text-align: center; }
                 .yayrev-empty-value { color: #999; }
                 .yayrev-title-cell { cursor: help; }
                 .yayrev-media-count { display: inline-block; margin-right: 4px; }

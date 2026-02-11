@@ -44,14 +44,8 @@ class EmailService {
      * @deprecated Use automation rules delay_value/delay_unit instead
      */
     public function get_delay_days(): int {
-        // Get from first enabled automation rule
-        $rules = $this->settings->get_automation_rules();
-        foreach ($rules as $rule) {
-            if (!empty($rule['enabled']) && ($rule['delay_unit'] ?? 'days') === 'days') {
-                return (int) ($rule['delay_value'] ?? 7);
-            }
-        }
-        return 7;
+        $delay_value = 7;
+        return $delay_value;
     }
 
     /**
@@ -107,16 +101,7 @@ class EmailService {
         // Get delay from first enabled automation rule, fallback to 7 days
         $rules = $this->settings->get_automation_rules();
         $delay_value = 7;
-        $delay_unit = 'days';
-        foreach ($rules as $rule) {
-            if (!empty($rule['enabled'])) {
-                $delay_value = (int) ($rule['delay_value'] ?? 7);
-                $delay_unit = $rule['delay_unit'] ?? 'days';
-                break;
-            }
-        }
-        $unit_map = ['days' => 'days', 'hours' => 'hours', 'minutes' => 'minutes'];
-        $unit_string = $unit_map[$delay_unit] ?? 'days';
+        $unit_string = 'days';
         $scheduled_at = date('Y-m-d H:i:s', strtotime("+{$delay_value} {$unit_string}"));
 
         // Create queue entry
@@ -185,7 +170,7 @@ class EmailService {
         }
 
         // Use rule-specific delay with configurable unit (hours/minutes for dev testing)
-        $delay_value = 5;
+        $delay_value = 7;
         $unit_string = 'days';
         $scheduled_at = date('Y-m-d H:i:s', strtotime("+{$delay_value} {$unit_string}"));
 
@@ -269,7 +254,7 @@ class EmailService {
     private function dispatch_email(EmailQueue $email, array $product_ids): bool {
 
         // Trigger initialization of WC_Emails
-        if ( class_exists('WC_Emails') ) {
+        if (class_exists('WC_Emails')) {
             \WC_Emails::instance();
         }
 
@@ -291,47 +276,61 @@ class EmailService {
             return false;
         }
 
-        // Look up email template from rule_id
-        $email_template_content = $this->get_template_for_email($email);
-
-        // Build email content with tracking support
-        $template = new EmailTemplate($this->settings, $this->tracking_service);
-
-        // Set queue ID for tracking pixel/links
-        if ($this->tracking_service && $email->id) {
-            $template->set_queue_id($email->id);
-        }
-
-        $placeholders = [
-            'customer_name' => $email->customer_name,
-            'store_name' => get_bloginfo('name') ?: 'Your Store',
-            'order_id'  => $order->get_id(),
-            'product_name' => implode(', ', array_map(function($product) {
-                return $product->get_name();
-            }, $products)),
+        // Prepare common email data
+        $email_data = [
+            'customer_name'   => $email->customer_name,
+            'order'           => $order,
+            'products'        => $products,
+            'review_url'      => $this->get_review_url($products[0], $order),
+            'unsubscribe_url' => $this->get_unsubscribe_url($email->customer_email),
+            'rule_id'         => $email->rule_id ?? '',
         ];
 
-        $subject = $template->get_subject($email->email_type, $placeholders, $email_template_content);
+        // Attempt YayMail rendering first (if available and template exists)
+        $content = null;
+        $used_yaymail = false;
 
-        $content = $template->render($email->email_type, [
-            'customer_name' => $email->customer_name,
-            'order' => $order,
-            'products' => $products,
-            'review_url' => $this->get_review_url($products[0], $order),
-            'unsubscribe_url' => $this->get_unsubscribe_url($email->customer_email),
-            'placeholders' => $placeholders,
-            'email_template' => $email_template_content,
-        ]);
+        if (class_exists('YayRev\\Integrations\\YayMail\\YayMailBridge')) {
+            $bridge = \YayRev\Integrations\YayMail\YayMailBridge::get_instance();
 
-        // Debug: Log tracking info
+            $rule_id = $email->rule_id ?? '';
+            if (!empty($rule_id) && $bridge->is_available()) {
+                $yaymail_email_id = $bridge->get_email_id_for_rule($rule_id);
+
+                if ($bridge->has_template($yaymail_email_id)) {
+                    $content = $bridge->render($yaymail_email_id, $email_data);
+                    $used_yaymail = !empty($content);
+                }
+            }
+        }
+
+        // Fallback to YayReviews built-in template
+        if ($content === null) {
+            $content = $this->render_legacy_template($email, $order, $products, $email_data);
+        }
+
+        if (empty($content)) {
+            return false;
+        }
+
+        // Get subject (always from YayReviews template for now)
+        $subject = $this->get_email_subject($email, $order, $products);
+
+        // Apply YayReviews tracking (works for both YayMail and legacy content)
+        if ($this->tracking_service && $email->id) {
+            $content = $this->apply_tracking($content, $email->id);
+        }
+
+        // Debug: Log email info
         if (defined('WP_DEBUG') && WP_DEBUG) {
             $has_pixel = strpos($content, 'yayrev_track=pixel') !== false;
             $has_click = strpos($content, 'yayrev_track=click') !== false;
-            yayrev_log('Email tracking URLs added', [
-                'queue_id' => $email->id,
+            yayrev_log('Email dispatch', [
+                'queue_id'           => $email->id,
+                'used_yaymail'       => $used_yaymail,
                 'has_tracking_pixel' => $has_pixel,
                 'has_click_tracking' => $has_click,
-                'tracking_enabled' => $this->settings->get('email.tracking_enabled', true),
+                'tracking_enabled'   => $this->settings->get('email.tracking_enabled', true),
             ]);
         }
 
@@ -348,6 +347,130 @@ class EmailService {
             $content,
             $headers
         );
+    }
+
+    /**
+     * Render using YayReviews built-in template (fallback when no YayMail template)
+     */
+    private function render_legacy_template(EmailQueue $email, \WC_Order $order, array $products, array $email_data): string {
+        $email_template_content = $this->get_template_for_email($email);
+
+        $template = new EmailTemplate($this->settings, $this->tracking_service);
+
+        if ($this->tracking_service && $email->id) {
+            $template->set_queue_id($email->id);
+        }
+
+        $placeholders = [
+            'customer_name' => $email->customer_name,
+            'store_name'    => get_bloginfo('name') ?: 'Your Store',
+            'order_id'      => $order->get_id(),
+            'product_name'  => implode(', ', array_map(fn($p) => $p->get_name(), $products)),
+        ];
+
+        return $template->render($email->email_type, [
+            'customer_name'   => $email->customer_name,
+            'order'           => $order,
+            'products'        => $products,
+            'review_url'      => $email_data['review_url'],
+            'unsubscribe_url' => $email_data['unsubscribe_url'],
+            'placeholders'    => $placeholders,
+            'email_template'  => $email_template_content,
+        ]);
+    }
+
+    /**
+     * Get email subject from YayReviews template
+     */
+    private function get_email_subject(EmailQueue $email, \WC_Order $order, array $products): string {
+        $email_template_content = $this->get_template_for_email($email);
+
+        $template = new EmailTemplate($this->settings, $this->tracking_service);
+
+        $placeholders = [
+            'customer_name' => $email->customer_name,
+            'store_name'    => get_bloginfo('name') ?: 'Your Store',
+            'order_id'      => $order->get_id(),
+            'product_name'  => implode(', ', array_map(fn($p) => $p->get_name(), $products)),
+        ];
+
+        return $template->get_subject($email->email_type, $placeholders, $email_template_content);
+    }
+
+    /**
+     * Apply tracking to email content (works for both YayMail and legacy)
+     */
+    private function apply_tracking(string $content, int $queue_id): string {
+        if (!$this->settings->get('email.tracking_enabled', true)) {
+            return $content;
+        }
+
+        // Add tracking pixel
+        $pixel_url = $this->tracking_service->get_pixel_url($queue_id);
+        $tracking_pixel = sprintf(
+            '<img src="%s" alt="" width="1" height="1" style="display:block;width:1px;height:1px;border:0;" />',
+            esc_url($pixel_url)
+        );
+
+        if (stripos($content, '</body>') !== false) {
+            $content = str_ireplace('</body>', $tracking_pixel . '</body>', $content);
+        } else {
+            $content .= $tracking_pixel;
+        }
+
+        // Wrap links for click tracking
+        $content = $this->wrap_links_for_tracking($content, $queue_id);
+
+        return $content;
+    }
+
+    /**
+     * Wrap links for click tracking
+     */
+    private function wrap_links_for_tracking(string $content, int $queue_id): string {
+        $pattern = '/<a\s+([^>]*?)href=["\']([^"\']+)["\']([^>]*?)>/i';
+
+        return preg_replace_callback($pattern, function ($matches) use ($queue_id) {
+            $before_href = $matches[1];
+            $url = $matches[2];
+            $after_href = $matches[3];
+
+            // Skip tracking for certain URLs
+            if (
+                strpos($url, 'yayrev_track') !== false ||
+                strpos($url, 'mailto:') === 0 ||
+                strpos($url, 'tel:') === 0 ||
+                strpos($url, '#') === 0
+            ) {
+                return $matches[0];
+            }
+
+            $link_type = $this->detect_link_type($url);
+
+            $tracked_url = $this->tracking_service->get_tracked_link(
+                $queue_id,
+                $url,
+                $link_type
+            );
+
+            return sprintf('<a %shref="%s"%s>', $before_href, esc_url($tracked_url), $after_href);
+        }, $content);
+    }
+
+    /**
+     * Detect link type for analytics
+     */
+    private function detect_link_type(string $url): string {
+        if (strpos($url, '#reviews') !== false || strpos($url, 'yayrev_order') !== false) {
+            return 'review';
+        }
+        if (strpos($url, 'yayrev_unsubscribe') !== false) {
+            return 'unsubscribe';
+        }
+        if (strpos($url, '/product/') !== false || strpos($url, '?product=') !== false) {
+            return 'product';
+        }
+        return 'general';
     }
 
     /**

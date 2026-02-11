@@ -53,6 +53,11 @@ class AllReviewsShortcode {
         'sort_default'    => 'date',
         'layout'          => 'list',
         'show_product'    => 'true',
+        'show_author'     => 'true',
+        'show_date'       => 'true',
+        'show_verified'   => 'true',
+        'show_badges'     => 'true',
+        'show_media'      => 'true',
     ];
 
     /**
@@ -174,6 +179,11 @@ class AllReviewsShortcode {
             'filter_media',
             'filter_product',
             'show_product',
+            'show_author',
+            'show_date',
+            'show_verified',
+            'show_badges',
+            'show_media',
         ];
 
         foreach ($bool_keys as $key) {
@@ -283,7 +293,6 @@ class AllReviewsShortcode {
             // Pass display settings to JS for lightbox
             wp_localize_script('yayrev-media-gallery', 'yayrevGallerySettings', [
                 'showVerifiedBadge' => (bool) $this->settings->get('display.show_verified_badge', true),
-                'showPinnedBadge'   => (bool) $this->settings->get('reviews.pinned_reviews.show_badge', true),
                 'showReviewDate'    => (bool) $this->settings->get('display.show_review_date', true),
                 'showReviewTitle'   => (bool) $this->settings->get('display.show_review_title', true),
             ]);

@@ -15,6 +15,7 @@ use YayRev\Services\AnalyticsService;
 use YayRev\Services\ImportService;
 use YayRev\Services\RatingTypeService;
 use YayRev\Services\WidgetReviewService;
+use YayRev\Services\ReviewDisplayService;
 use YayRev\Shortcodes\ShortcodeRegistry;
 use YayRev\Shortcodes\AllReviewsShortcode;
 use YayRev\Http\Controllers\WidgetController;
@@ -52,6 +53,8 @@ use YayRev\Services\SchemaService;
 use YayRev\Support\Installer;
 use YayRev\Support\Assets;
 use YayRev\Register\RegisterFacade;
+use YayRev\Integrations\YayMail\Bootstrap as YayMailBootstrap;
+
 defined('ABSPATH') || exit;
 
 class Plugin {
@@ -140,6 +143,11 @@ class Plugin {
                 $c->get(WidgetReviewService::class),
                 $c->get(MediaService::class)
             );
+        });
+
+        // Review Display Service (handles reviewer name formatting, etc.)
+        $this->container->singleton(ReviewDisplayService::class, function ($c) {
+            return new ReviewDisplayService($c->get(SettingsInterface::class));
         });
 
         // Rating Type Service
@@ -432,7 +440,13 @@ class Plugin {
             );
         });
 
-        }
+        // YayMail Integration (conditional - only loads when YayMail active)
+        $this->container->singleton(YayMailBootstrap::class, function ($c) {
+            return YayMailBootstrap::get_instance(
+                $c->get(SettingsInterface::class)
+            );
+        });
+    }
 
     /**
      * Register WordPress hooks
@@ -524,7 +538,9 @@ class Plugin {
         // My Account hooks (reviews tab)
         $this->container->get(MyAccountHooks::class)->register();
 
-        }
+        // YayMail integration (conditional - loads only when YayMail is active)
+        $this->container->get(YayMailBootstrap::class);
+    }
 
     /**
      * Register REST routes
@@ -619,7 +635,8 @@ class Plugin {
      * @return array The plugin action links
      */
     public function add_plugin_action_links( $links ) {
-		array_unshift( $links, '<a href="' . admin_url( 'admin.php?page=yayrev-settings' ) . '">' . __( 'Settings', 'yay-customer-reviews-woocommerce' ) . '</a>' );
+		array_unshift( $links, '<a href="' . admin_url( 'admin.php?page=yayrev' ) . '">' . __( 'Settings', 'yay-customer-reviews-woocommerce' ) . '</a>' );
+        array_push( $links, '<a target="_blank" href="https://yaycommerce.com/yayreviews-advanced-customer-reviews-for-woocommerce/" style="color: #43B854; font-weight: bold">' . __( 'Go Pro', 'yay-customer-reviews-woocommerce' ) . '</a>' );
 		return $links;
 	}
 

@@ -228,6 +228,11 @@
         setTimeout(function() {
             $newList.removeClass('yayrev-updated');
         }, 300);
+
+        // Reinitialize slider if present (premium feature)
+        if (window.YayRevReviewSlider) {
+            window.YayRevReviewSlider.reinit();
+        }
     }
 
     /**

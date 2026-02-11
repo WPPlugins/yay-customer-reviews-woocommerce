@@ -93,31 +93,40 @@ class RatingDisplayHooks {
 
         $type = $this->rating_type_service->get_for_product($product->get_id());
 
-        // Hide WooCommerce's default rating field via CSS and add our custom one
+        // Output shared rating component and init script in footer
         add_action('wp_footer', function() use ($type, $product) {
-            $this->render_rating_selector_script($type, $product->get_id());
+            $this->render_rating_component($type, $product->get_id());
         }, 100);
     }
 
     /**
-     * Render rating selector script for comment form
+     * Render rating component for WooCommerce comment form
+     *
+     * Uses the shared rating-input.php template and YayRevRatingSelector class.
      *
      * @param array $type       Rating type configuration
      * @param int   $product_id Product ID
      */
-    private function render_rating_selector_script(array $type, int $product_id): void {
+    private function render_rating_component(array $type, int $product_id): void {
         $levels = $this->rating_type_service->correct_levels((int) ($type['levels'] ?? 5));
-        $display_mode = $type['display_mode'] ?? 'progressive';
 
-        // Get display icons and labels
-        $display_icons = $this->rating_type_service->get_display_icons($type);
-        $display_labels = $this->rating_type_service->get_display_labels($type);
-
-        // Build level to WC rating map for this number of levels
+        // Build level to WC rating map for syncing with WC select
         $level_to_wc_map = [];
         for ($level = 1; $level <= $levels; $level++) {
             $level_to_wc_map[$level] = $this->rating_type_service->level_to_wc_rating($level, $levels);
         }
+
+        // Build rating type config for the shared component
+        $rating_type = [
+            'levels'      => $levels,
+            'displayMode' => $type['display_mode'] ?? 'progressive',
+            'icons'       => $this->rating_type_service->get_display_icons($type),
+            'labels'      => $this->rating_type_service->get_display_labels($type),
+            'showLabel'   => $type['show_label'] ?? false,
+        ];
+
+        $required = $this->settings->get('review_form.ratings_required', true);
+        $instance_id = 'wc-comment-rating-' . $product_id;
         ?>
         <style>
             /* Hide WooCommerce's default rating */
@@ -125,265 +134,75 @@ class RatingDisplayHooks {
             .comment-form-rating p.stars {
                 display: none !important;
             }
-
-            /* Custom rating selector */
-            .yayrev-rating-selector {
-                display: flex;
-                gap: 0.5rem;
-                margin: 0.5rem 0 0 0;
-            }
-
-            .yayrev-rating-option {
-                cursor: pointer;
-                padding: 0.25rem;
-                border-radius: 0.375rem;
-                transition: all 0.2s;
-                text-align: center;
-                border: 2px solid transparent;
-                display: inline-flex !important;
-                align-items: center;
-                justify-content: center;
-            }
-
-            .yayrev-reviews #review_form_wrapper #commentform .yayrev-rating-option {
+            /* Fix margin in YayRev reviews section */
+            .yayrev-reviews #review_form_wrapper #commentform .yayrev-rating-input__option {
                 margin-bottom: 0;
-            }
-
-            .yayrev-rating-option input {
-                display: none !important;
-            }
-
-            .yayrev-rating-option:focus {
-                outline: none;
-                box-shadow: none;
-            }
-
-            .yayrev-rating-selector--single .yayrev-rating-option[aria-checked="true"] {
-                background: rgba(99, 102, 241, 0.1);
-                border-color: #6366f1;
-            }
-
-            .yayrev-rating-option .yayrev-rating-icon {
-                font-size: 1.5rem;
-                display: block;
-                transition: opacity 0.15s, transform 0.15s;
-            }
-
-            .yayrev-rating-option .yayrev-rating-label {
-                display: block;
-                font-size: 0.75rem;
-                color: #666;
-                margin-top: 0.25rem;
-            }
-
-            .yayrev-rating-option input {
-                position: absolute;
-                opacity: 0;
-                pointer-events: none;
-            }
-
-            /* Progressive mode: dimmed state for unselected/unhovered */
-            .yayrev-rating-selector--progressive .yayrev-rating-option .yayrev-rating-icon {
-                opacity: 0.3;
-            }
-
-            /* Progressive mode: filled state (selected or hovered) */
-            .yayrev-rating-selector--progressive .yayrev-rating-option.yayrev-rating-option--filled .yayrev-rating-icon {
-                opacity: 1;
-                transform: scale(1.1);
-            }
-
-            /* Single mode: hide non-selected options after selection */
-            .yayrev-rating-selector--single.yayrev-rating-selector--has-selection .yayrev-rating-option:not([aria-checked="true"]) {
-                display: none !important;
-            }
-
-            .yayrev-rating-selector--single .yayrev-rating-icon:hover {
-                transform: scale(1.1);
-            }
-
-            /* Single mode: show change button after selection */
-            .yayrev-rating-selector--single .yayrev-rating-change {
-                display: none;
-                cursor: pointer;
-                padding: 0.25rem 0.5rem;
-                font-size: 0.75rem;
-                color: #6366f1;
-                background: none;
-                border: none;
-                text-decoration: underline;
-            }
-
-            .yayrev-rating-selector--single.yayrev-rating-selector--has-selection .yayrev-rating-change {
-                display: inline-block;
             }
         </style>
 
+        <template id="yayrev-wc-rating-template-<?php echo esc_attr($product_id); ?>">
+            <?php
+            yayrev_get_template('components/rating-input.php', [
+                'rating_type' => $rating_type,
+                'name'        => 'rating',
+                'required'    => $required,
+                'instance_id' => $instance_id,
+            ]);
+            ?>
+        </template>
+
         <script>
         (function() {
-            const levels = <?php echo (int) $levels; ?>;
-            const displayMode = <?php echo wp_json_encode($display_mode); ?>;
-            const displayIcons = <?php echo wp_json_encode($display_icons); ?>;
-            const displayLabels = <?php echo wp_json_encode($display_labels); ?>;
             const levelToWcMap = <?php echo wp_json_encode($level_to_wc_map); ?>;
-            const showLabel = <?php echo $type['show_label'] ? 'true' : 'false'; ?>;
-            const ratingsRequired = <?php echo $this->settings->get('review_form.ratings_required', true) ? 'true' : 'false'; ?>;
+            const templateId = 'yayrev-wc-rating-template-<?php echo esc_js($product_id); ?>';
+            const instanceId = '<?php echo esc_js($instance_id); ?>';
 
             const ratingWrapper = document.querySelector('.comment-form-rating');
             if (!ratingWrapper) return;
 
-            let selectedLevel = 0; // Track current selection for progressive mode
+            // Check if already initialized
+            if (ratingWrapper.querySelector('.yayrev-rating-input')) return;
 
-            // Create custom rating selector
-            const selector = document.createElement('div');
-            selector.className = 'yayrev-rating-selector';
-            if (displayMode === 'single') {
-                selector.classList.add('yayrev-rating-selector--single');
-            } else {
-                selector.classList.add('yayrev-rating-selector--progressive');
-            }
-            selector.setAttribute('role', 'radiogroup');
-            selector.setAttribute('aria-label', '<?php esc_attr_e('Rating', 'yay-customer-reviews-woocommerce'); ?>');
+            // Get template content
+            const template = document.getElementById(templateId);
+            if (!template) return;
 
-            for (let level = 1; level <= levels; level++) {
-                const option = document.createElement('label');
-                option.className = 'yayrev-rating-option';
-                option.setAttribute('data-level', level);
-                option.setAttribute('role', 'radio');
-                option.setAttribute('tabindex', '0');
-                option.setAttribute('aria-checked', 'false');
-
-                // Use the WC rating value for the form submission
-                const wcRating = levelToWcMap[level];
-                const input = document.createElement('input');
-                input.type = 'radio';
-                input.name = 'rating';
-                input.value = wcRating;
-                input.required = ratingsRequired;
-
-                const icon = document.createElement('span');
-                icon.className = 'yayrev-rating-icon';
-                icon.textContent = displayIcons[level] || '⭐';
-
-                option.appendChild(input);
-                option.appendChild(icon);
-
-                if (showLabel && displayLabels[level]) {
-                    const label = document.createElement('span');
-                    label.className = 'yayrev-rating-label';
-                    label.textContent = displayLabels[level];
-                    option.appendChild(label);
-                }
-
-                option.addEventListener('click', function() {
-                    selectRating(selector, option);
-                });
-
-                option.addEventListener('keydown', function(e) {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        selectRating(selector, option);
-                    }
-                    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                        navigateRating(selector, option, e.key);
-                    }
-                });
-
-                // Progressive mode: hover fills 1 to hovered level
-                if (displayMode === 'progressive') {
-                    option.addEventListener('mouseenter', function() {
-                        const hoverLevel = parseInt(option.getAttribute('data-level'), 10);
-                        updateFilledState(selector, hoverLevel);
-                    });
-                }
-
-                selector.appendChild(option);
-            }
-
-            // Progressive mode: restore to selected state on mouse leave
-            if (displayMode === 'progressive') {
-                selector.addEventListener('mouseleave', function() {
-                    updateFilledState(selector, selectedLevel);
-                });
-            }
-
-            // For single mode, add "Change" button
-            if (displayMode === 'single') {
-                const changeBtn = document.createElement('button');
-                changeBtn.type = 'button';
-                changeBtn.className = 'yayrev-rating-change';
-                changeBtn.textContent = '<?php esc_attr_e('Change', 'yay-customer-reviews-woocommerce'); ?>';
-                changeBtn.addEventListener('click', function() {
-                    // Remove has-selection class to show all options again
-                    selector.classList.remove('yayrev-rating-selector--has-selection');
-                });
-                selector.appendChild(changeBtn);
-            }
+            const content = template.content.cloneNode(true);
+            const container = content.querySelector('.yayrev-rating-input');
+            if (!container) return;
 
             // Insert after the label
             const label = ratingWrapper.querySelector('label');
-            const hasSelectorInLabel = label.querySelector('.yayrev-rating-selector');
-            const hasSelectorInWrapper = ratingWrapper.querySelector('.yayrev-rating-selector');
-            if (label && !hasSelectorInLabel) {
-                label.after(selector);
-            } else if (!hasSelectorInWrapper) {
-                ratingWrapper.prepend(selector);
+            if (label) {
+                label.after(content);
+            } else {
+                ratingWrapper.prepend(content);
             }
 
-            function selectRating(selector, option) {
-                const level = parseInt(option.getAttribute('data-level'), 10);
-                selectedLevel = level;
+            // Initialize shared rating selector
+            if (typeof YayRevRatingSelector === 'undefined') {
+                console.error('YayReviews: YayRevRatingSelector not loaded');
+                return;
+            }
 
-                selector.querySelectorAll('.yayrev-rating-option').forEach(opt => {
-                    opt.setAttribute('aria-checked', 'false');
-                    opt.querySelector('input').checked = false;
-                });
-                option.setAttribute('aria-checked', 'true');
-                option.querySelector('input').checked = true;
+            const actualContainer = document.getElementById(instanceId);
+            if (!actualContainer) return;
 
-                // For single mode, add class to hide other options
-                if (displayMode === 'single') {
-                    selector.classList.add('yayrev-rating-selector--has-selection');
-                }
+            const selector = new YayRevRatingSelector(actualContainer);
 
-                // For progressive mode, update filled state
-                if (displayMode === 'progressive') {
-                    updateFilledState(selector, level);
-                }
-
-                // Update hidden WooCommerce select for validation
-                const wcRating = option.querySelector('input').value;
+            // Sync selection to WooCommerce hidden select
+            selector.on('change', function(detail) {
+                const wcValue = levelToWcMap[detail.value];
                 const hiddenSelect = document.querySelector('select#rating');
-                if (hiddenSelect) {
-                    hiddenSelect.value = wcRating;
+                if (hiddenSelect && wcValue) {
+                    hiddenSelect.value = wcValue;
                 }
-            }
-
-            function updateFilledState(selector, upToLevel) {
-                const options = selector.querySelectorAll('.yayrev-rating-option');
-                options.forEach(opt => {
-                    const optLevel = parseInt(opt.getAttribute('data-level'), 10);
-                    if (optLevel <= upToLevel) {
-                        opt.classList.add('yayrev-rating-option--filled');
-                    } else {
-                        opt.classList.remove('yayrev-rating-option--filled');
-                    }
-                });
-            }
-
-            function navigateRating(selector, option, key) {
-                const options = Array.from(selector.querySelectorAll('.yayrev-rating-option'));
-                const currentIndex = options.indexOf(option);
-                let nextIndex;
-
-                if (key === 'ArrowRight') {
-                    nextIndex = (currentIndex + 1) % options.length;
-                } else {
-                    nextIndex = (currentIndex - 1 + options.length) % options.length;
+                // Also update hidden input value to WC rating
+                const hiddenInput = actualContainer.querySelector('input[type="hidden"]');
+                if (hiddenInput && wcValue) {
+                    hiddenInput.value = wcValue;
                 }
-
-                options[nextIndex].focus();
-            }
+            });
         })();
         </script>
         <?php
@@ -399,6 +218,24 @@ class RatingDisplayHooks {
         }
         if ( ! wp_style_is('woocommerce-general', 'enqueued') ) {
             wp_enqueue_style('woocommerce-general');
+        }
+
+        // Enqueue shared rating input component assets (for comment form)
+        if (is_product()) {
+            wp_enqueue_style(
+                'yayrev-rating-input',
+                YAYREV_PLUGIN_URL . 'assets/css/components/rating-input.css',
+                [],
+                YAYREV_VERSION
+            );
+
+            wp_enqueue_script(
+                'yayrev-rating-selector',
+                YAYREV_PLUGIN_URL . 'assets/js/components/rating-selector.js',
+                [],
+                YAYREV_VERSION,
+                true
+            );
         }
 
         // Add inline styles for custom rating display

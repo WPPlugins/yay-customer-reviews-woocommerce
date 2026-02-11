@@ -38,6 +38,9 @@ class ReviewDisplayHooks {
 
         add_filter( 'wc_get_template', [$this, 'custom_single_review_template'], 10, 2 );
 
+        // Add layout class to reviews wrapper
+        add_filter('yayrev_reviews_wrapper_class', [$this, 'add_layout_class']);
+
         // Prefetch reviewer counts before comments are rendered (prevents N+1 queries)
         add_filter('comments_array', [$this, 'prefetch_reviewer_counts_for_comments'], 10, 2);
 
@@ -88,8 +91,19 @@ class ReviewDisplayHooks {
     }
 
     /**
+     * Add layout class to reviews wrapper
+     */
+    public function add_layout_class(string $classes): string {
+        $layout = $this->display_service->get_layout();
+
+        $classes .= ' yayrev-layout-' . $layout;
+
+        return $classes;
+    }
+
+    /**
      * Alter product reviews template
-     * 
+     *
      * @param string $template The template file that was found.
      * @return string The template file that should be used.
      */
@@ -106,7 +120,13 @@ class ReviewDisplayHooks {
 
     public function custom_single_review_template( $template, $template_name ) {
         if ( $template_name === 'single-product/review.php' ) {
-            $template = YAYREV_PLUGIN_DIR . 'templates/single-review.php';
+            // Use card template for grid/masonry/slider layouts
+            $layout = $this->display_service->get_layout();
+            if ( in_array( $layout, [ 'grid', 'masonry', 'slider' ], true ) ) {
+                $template = YAYREV_PLUGIN_DIR . 'templates/single-review-card.php';
+            } else {
+                $template = YAYREV_PLUGIN_DIR . 'templates/single-review.php';
+            }
         }
         if ( function_exists( 'brandy_get_rating_html' ) ) {
             if ( $template_name === 'single-product/review-rating.php' ) {
@@ -456,6 +476,18 @@ class ReviewDisplayHooks {
             ');
         }
 
+        // Layout styles (grid, masonry, slider)
+        $layout = $this->display_service->get_layout();
+        if ($layout !== 'list') {
+            wp_enqueue_style(
+                'yayrev-review-layouts',
+                YAYREV_PLUGIN_URL . 'assets/css/frontend/review-layouts.css',
+                ['yayrev-review-display'],
+                YAYREV_VERSION
+            );
+
+            }
+
         // Gallery styles and scripts (if media is enabled)
         if ($this->media_service->is_enabled()) {
             wp_enqueue_style(
@@ -492,7 +524,6 @@ class ReviewDisplayHooks {
             // Pass display settings to JS for lightbox
             wp_localize_script('yayrev-media-gallery', 'yayrevGallerySettings', [
                 'showVerifiedBadge' => (bool) $this->settings->get('display.show_verified_badge', true),
-                'showPinnedBadge' => (bool) $this->settings->get('reviews.pinned_reviews.show_badge', true),
                 'showReviewDate' => (bool) $this->settings->get('display.show_review_date', true),
                 'showReviewTitle' => (bool) $this->settings->get('display.show_review_title', true),
             ]);

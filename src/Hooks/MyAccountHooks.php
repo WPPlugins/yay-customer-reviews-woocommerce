@@ -121,17 +121,35 @@ class MyAccountHooks {
             return;
         }
 
+        // Shared rating input component
         wp_enqueue_style(
-            'yayrev-my-account-reviews',
-            YAYREV_PLUGIN_URL . 'assets/css/frontend/my-account-reviews.css',
+            'yayrev-rating-input',
+            YAYREV_PLUGIN_URL . 'assets/css/components/rating-input.css',
             [],
             YAYREV_VERSION
         );
 
         wp_enqueue_script(
+            'yayrev-rating-selector',
+            YAYREV_PLUGIN_URL . 'assets/js/components/rating-selector.js',
+            [],
+            YAYREV_VERSION,
+            true
+        );
+
+        // My Account reviews styles
+        wp_enqueue_style(
+            'yayrev-my-account-reviews',
+            YAYREV_PLUGIN_URL . 'assets/css/frontend/my-account-reviews.css',
+            ['yayrev-rating-input'],
+            YAYREV_VERSION
+        );
+
+        // My Account reviews script (depends on rating selector)
+        wp_enqueue_script(
             'yayrev-my-account-reviews',
             YAYREV_PLUGIN_URL . 'assets/js/frontend/my-account-reviews.js',
-            ['jquery'],
+            ['jquery', 'yayrev-rating-selector'],
             YAYREV_VERSION,
             true
         );
@@ -146,6 +164,7 @@ class MyAccountHooks {
                 'noMoreReviews' => __('No more reviews', 'yay-customer-reviews-woocommerce'),
                 'error' => __('Failed to load reviews', 'yay-customer-reviews-woocommerce'),
                 'edit' => __('Edit', 'yay-customer-reviews-woocommerce'),
+                'change' => __('Change', 'yay-customer-reviews-woocommerce'),
                 'cancel' => __('Cancel', 'yay-customer-reviews-woocommerce'),
                 'saveChanges' => __('Save Changes', 'yay-customer-reviews-woocommerce'),
                 'saving' => __('Saving...', 'yay-customer-reviews-woocommerce'),

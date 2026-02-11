@@ -93,17 +93,7 @@
 
                                 <div class="yayrev-gallery-review-rating"></div>
 
-                                <div class="yayrev-gallery-review-badges">
-                                    <div class="yayrev-gallery-review-verified" style="display: none;">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-                                        </svg>
-                                        <span>${yayrevGalleryI18n?.verified || 'Verified Purchase'}</span>
-                                    </div>
-                                    <div class="yayrev-gallery-review-pinned" style="display: none;">
-                                        <span>${yayrevGalleryI18n?.featured || 'Featured'}</span>
-                                    </div>
-                                </div>
+                                <div class="yayrev-gallery-review-badges"></div>
 
                                 <h4 class="yayrev-gallery-review-title"></h4>
                                 <div class="yayrev-gallery-review-text"></div>
@@ -292,7 +282,17 @@
          * Load media data from container
          */
         loadMediaFromContainer: function($container, dataSelector) {
-            const $dataScript = $container.siblings(dataSelector);
+            // First try siblings (for hero containers)
+            let $dataScript = $container.siblings(dataSelector);
+
+            // If not found, look within the closest card/review/media container
+            if (!$dataScript.length) {
+                const $card = $container.closest('.yayrev-review-card, .yayrev-widget-review, .yayrev-store-review, .yayrev-store-media, [id^="li-comment-"]');
+                if ($card.length) {
+                    $dataScript = $card.find(dataSelector);
+                }
+            }
+
             if ($dataScript.length) {
                 try {
                     this.mediaItems = JSON.parse($dataScript.text());
@@ -648,22 +648,34 @@
                 }
             }
 
-            // Verified badge (respect display.show_verified_badge setting)
-            const $verified = this.$reviewPanel.find('.yayrev-gallery-review-verified');
+            // Badges (verified + custom badges from badge system)
+            const $badges = this.$reviewPanel.find('.yayrev-gallery-review-badges');
+            $badges.empty();
+
+            // Add verified badge if enabled and verified
             const showVerifiedBadge = window.yayrevGallerySettings?.showVerifiedBadge;
             if (showVerifiedBadge && review.verified) {
-                $verified.show();
-            } else {
-                $verified.hide();
+                $badges.append(`
+                    <span class="yayrev-gallery-badge yayrev-gallery-badge--verified">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                        </svg>
+                        <span>${yayrevGalleryI18n?.verified || 'Verified Purchase'}</span>
+                    </span>
+                `);
             }
 
-            // Pinned badge (respect reviews.pinned_reviews.show_badge setting)
-            const $pinned = this.$reviewPanel.find('.yayrev-gallery-review-pinned');
-            const showPinnedBadge = window.yayrevGallerySettings?.showPinnedBadge;
-            if (showPinnedBadge && review.pinned) {
-                $pinned.show();
-            } else {
-                $pinned.hide();
+            // Add custom badges from badge system (show ALL badges in lightbox - no limit)
+            if (review.badges && Array.isArray(review.badges) && review.badges.length > 0) {
+                review.badges.forEach(badge => {
+                    const icon = badge.icon ? `<span class="yayrev-gallery-badge__icon">${badge.icon}</span>` : '';
+                    $badges.append(`
+                        <span class="yayrev-gallery-badge" style="--badge-color: ${badge.color || '#6b7280'};" title="${badge.name}">
+                            ${icon}
+                            <span class="yayrev-gallery-badge__label">${badge.name}</span>
+                        </span>
+                    `);
+                });
             }
 
             // Title (respect display.show_review_title setting)

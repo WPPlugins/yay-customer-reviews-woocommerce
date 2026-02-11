@@ -25,7 +25,6 @@ class ShortcodeRegistry {
      */
     public function register(): void {
         $this->add('yayrev_all_reviews', AllReviewsShortcode::class);
-
         foreach ($this->shortcodes as $tag => $class) {
             add_shortcode($tag, [$this->resolve($class), 'render']);
         }

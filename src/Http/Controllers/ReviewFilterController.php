@@ -138,7 +138,7 @@ class ReviewFilterController {
             ? $this->filter_service->render_pagination_html($result['total'], $result['pages'], $result['current_page'])
             : '';
 
-        return new WP_REST_Response([
+        $response = new WP_REST_Response([
             'success' => true,
             'data' => [
                 'html' => $html,
@@ -149,5 +149,12 @@ class ReviewFilterController {
                 'filters_applied' => $dto->get_active_filters(),
             ],
         ], 200);
+
+        // Prevent object cache plugins from caching filtered results
+        $response->header('Cache-Control', 'no-cache, no-store, must-revalidate');
+        $response->header('Pragma', 'no-cache');
+        $response->header('Expires', '0');
+
+        return $response;
     }
 }

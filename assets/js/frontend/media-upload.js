@@ -307,6 +307,53 @@
          */
         hideError: function() {
             this.$errorMessage.hide();
+        },
+
+        /**
+         * Reinitialize for dynamically added content (popup mode)
+         * Supports optional context parameter to scope selectors
+         *
+         * @param {jQuery|HTMLElement|string} context - Optional context to search within
+         */
+        reinit: function(context) {
+            if (!config.enabled) return;
+
+            // Reset state
+            this.files = [];
+            this.dataTransfer = new DataTransfer();
+
+            // Find elements (scoped to context if provided)
+            const $ctx = context ? $(context) : $(document);
+            this.$uploadArea = $ctx.find('#yayrev-upload-area').length
+                ? $ctx.find('#yayrev-upload-area')
+                : $('#yayrev-upload-area');
+            this.$fileInput = $ctx.find('#yayrev_media').length
+                ? $ctx.find('#yayrev_media')
+                : $('#yayrev_media');
+            this.$previewContainer = $ctx.find('#yayrev-preview-container').length
+                ? $ctx.find('#yayrev-preview-container')
+                : $('#yayrev-preview-container');
+            this.$previewGrid = $ctx.find('#yayrev-preview-grid').length
+                ? $ctx.find('#yayrev-preview-grid')
+                : $('#yayrev-preview-grid');
+            this.$errorMessage = $ctx.find('#yayrev-media-error').length
+                ? $ctx.find('#yayrev-media-error')
+                : $('#yayrev-media-error');
+
+            if (!this.$uploadArea.length) return;
+
+            // Unbind previous handlers to avoid duplicates
+            this.$uploadArea.find('.yayrev-upload-dropzone').off('click');
+            this.$fileInput.off('change');
+            this.$uploadArea.off('dragover dragenter dragleave dragend drop');
+
+            // Rebind events
+            this.bindEvents();
+
+            // Clear previews
+            this.$previewGrid.empty();
+            this.$previewContainer.hide();
+            this.hideError();
         }
     };
 
@@ -314,5 +361,8 @@
     $(function() {
         YayRevMediaUpload.init();
     });
+
+    // Expose to window for external access (popup mode, dynamic content)
+    window.YayRevMediaUpload = YayRevMediaUpload;
 
 })(jQuery);

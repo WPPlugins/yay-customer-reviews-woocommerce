@@ -142,6 +142,37 @@ class WidgetController {
                 'default' => 'date',
                 'enum'    => ['date', 'rating', 'helpful'],
             ],
+            // Display control attributes
+            'show_product' => [
+                'type'              => 'boolean',
+                'default'           => true,
+                'sanitize_callback' => 'rest_sanitize_boolean',
+            ],
+            'show_author' => [
+                'type'              => 'boolean',
+                'default'           => true,
+                'sanitize_callback' => 'rest_sanitize_boolean',
+            ],
+            'show_date' => [
+                'type'              => 'boolean',
+                'default'           => true,
+                'sanitize_callback' => 'rest_sanitize_boolean',
+            ],
+            'show_verified' => [
+                'type'              => 'boolean',
+                'default'           => true,
+                'sanitize_callback' => 'rest_sanitize_boolean',
+            ],
+            'show_badges' => [
+                'type'              => 'boolean',
+                'default'           => true,
+                'sanitize_callback' => 'rest_sanitize_boolean',
+            ],
+            'show_media' => [
+                'type'              => 'boolean',
+                'default'           => true,
+                'sanitize_callback' => 'rest_sanitize_boolean',
+            ],
         ];
     }
 
@@ -193,7 +224,7 @@ class WidgetController {
             $result['current_page']
         );
 
-        return new WP_REST_Response([
+        $response = new WP_REST_Response([
             'success' => true,
             'data'    => [
                 'html'            => $reviews_html,
@@ -203,6 +234,13 @@ class WidgetController {
                 'current_page'    => $result['current_page'],
             ],
         ], 200);
+
+        // Prevent object cache plugins from caching filtered results
+        $response->header('Cache-Control', 'no-cache, no-store, must-revalidate');
+        $response->header('Pragma', 'no-cache');
+        $response->header('Expires', '0');
+
+        return $response;
     }
 
     /**
@@ -258,8 +296,13 @@ class WidgetController {
         $html = '';
         foreach ($reviews as $review) {
             $html .= yayrev_get_template_html('widgets/all-reviews/review-item.php', [
-                'review'       => $review,
-                'show_product' => $request->get_param('show_product') ?? true,
+                'review'        => $review,
+                'show_product'  => $request->get_param('show_product') ?? true,
+                'show_author'   => $request->get_param('show_author') ?? true,
+                'show_date'     => $request->get_param('show_date') ?? true,
+                'show_verified' => $request->get_param('show_verified') ?? true,
+                'show_badges'   => $request->get_param('show_badges') ?? true,
+                'show_media'    => $request->get_param('show_media') ?? true,
             ]);
         }
 

@@ -25,8 +25,9 @@ if ( ! comments_open() ) {
 	return;
 }
 
+$wrapper_class = apply_filters('yayrev_reviews_wrapper_class', 'woocommerce-Reviews yayrev-reviews');
 ?>
-<div id="reviews" class="woocommerce-Reviews yayrev-reviews">
+<div id="reviews" class="<?php echo esc_attr($wrapper_class); ?>">
 	<div id="comments">
 		<h3 class="woocommerce-Reviews-title">
 			<?php

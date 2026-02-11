@@ -4,6 +4,11 @@
  *
  * @var YayRev\Models\Review $review Review object
  * @var bool $show_product Whether to show product info
+ * @var bool $show_author Whether to show author info
+ * @var bool $show_date Whether to show review date
+ * @var bool $show_verified Whether to show verified badge
+ * @var bool $show_badges Whether to show review badges
+ * @var bool $show_media Whether to show media attachments
  *
  * @package YayReviews
  */
@@ -39,6 +44,7 @@ $reviewer_email = $review->get_author_email();
 $review_count = $show_review_count ? $display_service->get_reviewer_review_count($reviewer_email) : 0;
 
 $show_review_date = $display_service->should_show_review_date();
+
 ?>
 
 <article class="yayrev-widget-review" data-review-id="<?php echo esc_attr($review_id); ?>">
@@ -59,16 +65,22 @@ $show_review_date = $display_service->should_show_review_date();
         </div>
     <?php endif; ?>
 
+    <?php ?>
+
     <header class="yayrev-widget-review__header">
+        <?php if ($show_author || ($show_review_date && $show_date)) : ?>
         <div class="yayrev-widget-review__author">
-            <?php if ($avatar_style === 'gravatar' && !$is_anonymous) : ?>
-                <?php echo get_avatar($reviewer_email, 40, '', '', ['class' => 'yayrev-widget-review__avatar']); ?>
-            <?php elseif ($avatar_style === 'initials') : ?>
-                <span class="yayrev-widget-review__avatar yayrev-widget-review__avatar--initials">
-                    <?php echo esc_html($display_service->get_avatar_initial($reviewer_name)); ?>
-                </span>
+            <?php if ($show_author): ?>
+                <?php if ($avatar_style === 'gravatar' && !$is_anonymous) : ?>
+                    <?php echo get_avatar($reviewer_email, 40, '', '', ['class' => 'yayrev-widget-review__avatar']); ?>
+                <?php elseif ($avatar_style === 'initials') : ?>
+                    <span class="yayrev-widget-review__avatar yayrev-widget-review__avatar--initials">
+                        <?php echo esc_html($display_service->get_avatar_initial($reviewer_name)); ?>
+                    </span>
+                <?php endif; ?>
             <?php endif; ?>
             <div class="yayrev-widget-review__author-info">
+                <?php if ($show_author): ?>
                 <span class="yayrev-widget-review__author-name">
                     <?php echo esc_html($reviewer_name); ?>
                     <?php if ($show_review_count && $review_count > 0 && !$is_anonymous) : ?>
@@ -77,13 +89,15 @@ $show_review_date = $display_service->should_show_review_date();
                         </span>
                     <?php endif; ?>
                 </span>
-                <?php if ($show_review_date) : ?>
+                <?php endif;?>
+                <?php if ($show_review_date && $show_date) : ?>
                     <time class="yayrev-widget-review__date" datetime="<?php echo esc_attr($review->get_date()); ?>">
                         <?php echo esc_html(yayrev_format_date($review->get_date())); ?>
                     </time>
                 <?php endif; ?>
             </div>
         </div>
+        <?php endif; ?>
 
         <?php if ($rating > 0) : ?>
             <div class="yayrev-widget-review__rating" aria-label="<?php echo esc_attr(sprintf(__('Rated %d out of 5', 'yay-customer-reviews-woocommerce'), $rating)); ?>">
@@ -92,7 +106,7 @@ $show_review_date = $display_service->should_show_review_date();
         <?php endif; ?>
     </header>
 
-    <?php if ($show_verified_badge && yayrev_is_verified_review($review_id)) : ?>
+    <?php if ($show_verified && $show_verified_badge && yayrev_is_verified_review($review_id)) : ?>
     <footer class="yayrev-widget-review__footer">
             <span class="yayrev-widget-review__badge yayrev-widget-review__badge--verified">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
@@ -113,8 +127,8 @@ $show_review_date = $display_service->should_show_review_date();
         <?php echo wp_kses_post($review->get_content()); ?>
     </div>
 
-    <?php if ($media_enabled) :
-    // Get media from both old (_yayrev_images) and new (_yayrev_media_ids) meta keys
+    <?php if ($show_media && $media_enabled) :
+    // Get media from meta keys
     $images = yayrev_get_review_images($review_id, 'thumbnail');
     $media_ids = $meta ? $meta->get_media_ids() : [];
 
@@ -150,44 +164,9 @@ $show_review_date = $display_service->should_show_review_date();
     }
 
     if (!empty($all_media)) :
-        // Prepare media data for lightbox JSON
+        // Use centralized MediaService for consistent lightbox data
+        $lightbox_media = $media_service->get_review_media($review_id, true);
         $placeholder_svg = 'data:image/svg+xml,' . rawurlencode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#1a1a2e" width="100" height="100"/><polygon fill="#fff" points="40,30 40,70 70,50" opacity="0.8"/></svg>');
-
-        // Build rating type data for lightbox
-        $wc_rating = (int) $rating;
-        $display_level = $rating_type_service->wc_rating_to_level($wc_rating, $rating_type['levels']);
-        $rating_type_data = [
-            'id'          => $rating_type['id'],
-            'type'        => $rating_type['type'],
-            'levels'      => $rating_type['levels'],
-            'displayMode' => $rating_type['display_mode'] ?? 'progressive',
-            'icons'       => $rating_type_service->get_display_icons($rating_type),
-            'labels'      => $rating_type_service->get_display_labels($rating_type),
-            'showLabel'   => $rating_type['show_label'] ?? false,
-            'displayLevel' => $display_level,
-        ];
-
-        $lightbox_media = [];
-        foreach ($all_media as $item) {
-            $is_video = !empty($item['is_video']);
-            $lightbox_media[] = [
-                'type'      => $is_video ? 'video' : 'image',
-                'url'       => $item['full'],
-                'thumbnail' => $is_video ? $placeholder_svg : $item['url'],
-                'alt'       => $item['alt'] ?? '',
-                'full'      => $item['full'],
-                'review'    => [
-                    'author'     => $review->get_author(),
-                    'rating'     => $wc_rating,
-                    'ratingType' => $rating_type_data,
-                    'content'    => wp_strip_all_tags($review->get_content()),
-                    'date'       => wp_date(get_option('date_format'), strtotime($review->get_date())),
-                    'avatar'     => ['type' => 'gravatar', 'url' => get_avatar_url($review->get_author_email(), ['size' => 40])],
-                    'verified'   => yayrev_is_verified_review($review_id),
-                    'pinned'     => false,
-                ],
-            ];
-        }
     ?>
         <div class="yayrev-review-media yayrev-widget-review__media" data-review-id="<?php echo esc_attr($review_id); ?>">
             <div class="yayrev-media-thumbnails">

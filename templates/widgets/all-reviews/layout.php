@@ -48,6 +48,11 @@ $widget_id = 'yayrev-all-reviews-' . wp_unique_id();
                     <?php yayrev_get_template('widgets/all-reviews/review-item.php', [
                         'review'       => $review,
                         'show_product' => $atts['show_product'],
+                        'show_author'  => $atts['show_author'] ?? true,
+                        'show_date'    => $atts['show_date'] ?? true,
+                        'show_verified' => $atts['show_verified'] ?? true,
+                        'show_badges'  => $atts['show_badges'] ?? true,
+                        'show_media'   => $atts['show_media'] ?? true,
                     ]); ?>
                 <?php endforeach; ?>
             <?php endif; ?>

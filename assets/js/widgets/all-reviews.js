@@ -365,7 +365,13 @@
         has_media: this.elements.media?.checked || null,
         search: this.elements.search?.value?.trim() || '',
         sort: this.elements.sort?.value || this.config.sort_default || 'date',
+        // Display control attributes from shortcode config
         show_product: this.config.show_product ?? true,
+        show_author: this.config.show_author ?? true,
+        show_date: this.config.show_date ?? true,
+        show_verified: this.config.show_verified ?? true,
+        show_badges: this.config.show_badges ?? true,
+        show_media: this.config.show_media ?? true,
       };
     }
 
@@ -423,6 +429,11 @@
       // Update reviews
       if (this.elements.reviews) {
         this.elements.reviews.innerHTML = data.html;
+
+        // Reinitialize slider if present (premium feature)
+        if (window.YayRevWidgetSlider && this.elements.reviews.classList.contains('yayrev-layout-slider')) {
+          window.YayRevWidgetSlider.reinit(this.container);
+        }
       }
 
       // Update pagination

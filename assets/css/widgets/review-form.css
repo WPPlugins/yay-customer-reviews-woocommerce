@@ -1,0 +1,640 @@
+/**
+ * Review Form Widget Styles
+ *
+ * @package YayReviews
+ */
+
+/* ==========================================================================
+   CSS Variables
+   ========================================================================== */
+
+.yayrev-review-form-widget,
+.yayrev-popup-overlay {
+    --yayrev-primary: var(--wp--preset--color--brandy-primary,#111111);
+    --yayrev-primary-hover: var(--wp--preset--color--brandy-primary,#111111);
+    --yayrev-text: var(--wp--preset--color--brandy-foreground, #272829);
+    --yayrev-text-muted: var(--wp--preset--color--brandy-muted-foreground, #5A6D80);
+    --yayrev-border: var(--wp--preset--color--brandy-border, #E3E3E5);
+    --yayrev-bg: #ffffff;
+    --yayrev-bg-secondary: #f9fafb;
+    --yayrev-radius: 8px;
+    --yayrev-radius-lg: 12px;
+    --yayrev-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --yayrev-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --yayrev-error: #ef4444;
+    --yayrev-success: #22c55e;
+    --yayrev-star: #fbbf24;
+    --yayrev-transition: 0.2s ease;
+
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    color: var(--yayrev-text);
+    line-height: 1.5;
+    box-sizing: border-box;
+}
+
+.yayrev-review-form-widget *,
+.yayrev-popup-overlay * {
+    box-sizing: border-box;
+}
+
+/* ==========================================================================
+   Inline Mode Container
+   ========================================================================== */
+
+.yayrev-review-form--inline {
+    background: var(--yayrev-bg);
+    border: 1px solid var(--yayrev-border);
+    border-radius: var(--yayrev-radius-lg);
+    padding: 1.5rem;
+    max-width: 600px;
+}
+
+.yayrev-review-form__header {
+    margin-bottom: 1.5rem;
+}
+
+.yayrev-review-form__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--yayrev-text);
+    margin: 0 0 0.75rem;
+}
+
+.yayrev-review-form__product {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: var(--yayrev-bg-secondary);
+    border-radius: var(--yayrev-radius);
+}
+
+.yayrev-review-form__product img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.yayrev-review-form__product-name {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--yayrev-text);
+}
+
+/* ==========================================================================
+   Popup Trigger Button
+   ========================================================================== */
+
+.yayrev-popup-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--yayrev-bg);
+    background: var(--yayrev-primary);
+    border: none;
+    border-radius: var(--yayrev-radius);
+    cursor: pointer;
+    transition: background-color var(--yayrev-transition), transform 0.1s ease;
+    text-decoration: none;
+}
+
+.yayrev-popup-trigger:hover {
+    background: var(--yayrev-primary-hover);
+    color: var(--yayrev-bg);
+}
+
+.yayrev-popup-trigger:active {
+    transform: scale(0.98);
+}
+
+.yayrev-popup-trigger svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Popup Modal Overlay
+   ========================================================================== */
+
+.yayrev-popup-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.yayrev-popup-overlay--open {
+    display: flex;
+    opacity: 1;
+}
+
+body.yayrev-popup-open {
+    overflow: hidden;
+}
+
+/* ==========================================================================
+   Popup Modal
+   ========================================================================== */
+
+.yayrev-popup {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    background: var(--yayrev-bg);
+    border-radius: var(--yayrev-radius-lg);
+    box-shadow: var(--yayrev-shadow-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    animation: yayrev-popup-in 0.3s ease;
+}
+
+@keyframes yayrev-popup-in {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.yayrev-popup__header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--yayrev-border);
+    flex-shrink: 0;
+}
+
+.yayrev-popup__title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--yayrev-text);
+    margin: 0 0 0.75rem;
+}
+
+.yayrev-popup__product {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.yayrev-popup__product img {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.yayrev-popup__product-name {
+    font-size: 0.875rem;
+    color: var(--yayrev-text-muted);
+}
+
+.yayrev-popup__body {
+    padding: 1.5rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+/* Close Button */
+.yayrev-popup-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--yayrev-text-muted);
+    transition: background-color var(--yayrev-transition), color var(--yayrev-transition);
+    z-index: 1;
+    padding: 0;
+}
+
+.yayrev-popup-close:hover {
+    background: var(--yayrev-bg-secondary);
+    color: var(--yayrev-text);
+}
+
+.yayrev-popup-close:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--yayrev-primary);
+}
+
+.yayrev-popup-close svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* ==========================================================================
+   Form Fields
+   ========================================================================== */
+
+.yayrev-review-form__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.yayrev-review-form__form .yayrev-form-field {
+    margin: 0;
+}
+
+.yayrev-review-form__form .yayrev-form-field label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--yayrev-text);
+}
+
+.yayrev-review-form__form .yayrev-form-field label .required {
+    color: var(--yayrev-error);
+    margin-left: 2px;
+}
+
+.yayrev-review-form__form .yayrev-form-field label .optional {
+    font-weight: 400;
+    color: var(--yayrev-text-muted);
+}
+
+/* Guest Fields */
+.yayrev-review-form__guest-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+/* Input Fields */
+.yayrev-review-form__form .yayrev-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+    color: var(--yayrev-text);
+    background: var(--yayrev-bg);
+    border: 1px solid var(--yayrev-border);
+    border-radius: var(--yayrev-radius);
+    transition: border-color var(--yayrev-transition), box-shadow var(--yayrev-transition);
+}
+
+/* Character Counter */
+.yayrev-review-form__form .yayrev-char-count {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--yayrev-text-muted);
+    text-align: right;
+    margin-top: 0.25rem;
+}
+
+.yayrev-review-form__form .yayrev-char-count.near-limit {
+    color: #d97706;
+}
+
+.yayrev-review-form__form .yayrev-char-count.at-limit {
+    color: var(--yayrev-error);
+}
+
+/* Hint Text */
+.yayrev-review-form__form .yayrev-hint {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--yayrev-text-muted);
+    margin-top: 0.25rem;
+}
+
+/* ==========================================================================
+   Rating Field (styles in rating-input.css)
+   ========================================================================== */
+
+.yayrev-review-form__form .yayrev-form-field--rating {
+    margin-bottom: 0.5rem;
+}
+
+/* ==========================================================================
+   Checkbox Fields
+   ========================================================================== */
+
+.yayrev-review-form__form .yayrev-checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.yayrev-review-form__form .yayrev-checkbox {
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.125rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    accent-color: var(--yayrev-primary);
+}
+
+.yayrev-review-form__form .yayrev-checkbox-text {
+    color: var(--yayrev-text);
+}
+
+.yayrev-review-form__form .yayrev-checkbox-text a {
+    color: var(--yayrev-primary);
+    text-decoration: none;
+}
+
+.yayrev-review-form__form .yayrev-checkbox-text a:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================================================
+   Submit Button
+   ========================================================================== */
+
+.yayrev-review-form__form .yayrev-form-field--submit {
+    margin-top: 0.5rem;
+}
+
+.yayrev-review-form__form .yayrev-submit-button {
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--yayrev-bg);
+    background: var(--yayrev-primary);
+    border: none;
+    border-radius: var(--yayrev-radius);
+    cursor: pointer;
+    transition: background-color var(--yayrev-transition), transform 0.1s ease;
+}
+
+.yayrev-review-form__form .yayrev-submit-button:hover:not(:disabled) {
+    background: var(--yayrev-primary-hover);
+    color: white;
+}
+
+.yayrev-review-form__form .yayrev-submit-button:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.yayrev-review-form__form .yayrev-submit-button:disabled {
+    background: var(--yayrev-text-muted);
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ==========================================================================
+   Error States
+   ========================================================================== */
+
+.yayrev-review-form__form .yayrev-form-field--error .yayrev-input {
+    border-color: var(--yayrev-error);
+}
+
+.yayrev-review-form__form .yayrev-error-message {
+    font-size: 0.8125rem;
+    color: var(--yayrev-error);
+}
+
+.yayrev-review-form__form .yayrev-review-form__error {
+    padding: 0.75rem 1rem;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: var(--yayrev-radius);
+    color: var(--yayrev-error);
+    font-size: 0.875rem;
+}
+
+/* ==========================================================================
+   Loading State
+   ========================================================================== */
+
+.yayrev-review-form__form .yayrev-review-form__loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+    gap: 1rem;
+    color: var(--yayrev-text-muted);
+}
+
+.yayrev-review-form__form .yayrev-review-form__spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--yayrev-border);
+    border-top-color: var(--yayrev-primary);
+    border-radius: 50%;
+    animation: yayrev-spin 0.8s linear infinite;
+}
+
+@keyframes yayrev-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ==========================================================================
+   Success/Message States
+   ========================================================================== */
+
+.yayrev-review-form__form .yayrev-review-form__success {
+    padding: 1rem;
+}
+
+.yayrev-review-form__form .yayrev-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 2rem 1rem;
+}
+
+.yayrev-review-form__form .yayrev-message__icon {
+    margin-bottom: 1rem;
+}
+
+.yayrev-review-form__form .yayrev-message__icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.yayrev-review-form__form .yayrev-message--success .yayrev-message__icon {
+    color: var(--yayrev-success);
+}
+
+.yayrev-review-form__form .yayrev-message--login-required .yayrev-message__icon,
+.yayrev-review-form__form .yayrev-message--purchase-required .yayrev-message__icon {
+    color: var(--yayrev-primary);
+}
+
+.yayrev-review-form__form .yayrev-message--already-reviewed .yayrev-message__icon,
+.yayrev-review-form__form .yayrev-message--already-reviewed-edit .yayrev-message__icon {
+    color: var(--yayrev-text-muted);
+}
+
+.yayrev-review-form__form .yayrev-message--error .yayrev-message__icon {
+    color: var(--yayrev-error);
+}
+
+.yayrev-review-form__form .yayrev-message__content {
+    max-width: 320px;
+}
+
+.yayrev-review-form__form .yayrev-message__text {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--yayrev-text);
+    margin: 0 0 0.5rem;
+}
+
+.yayrev-review-form__form .yayrev-message__subtext {
+    font-size: 0.875rem;
+    color: var(--yayrev-text-muted);
+    margin: 0;
+}
+
+.yayrev-review-form__form .yayrev-message__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--yayrev-bg);
+    background: var(--yayrev-primary);
+    border: none;
+    border-radius: var(--yayrev-radius);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--yayrev-transition);
+}
+
+.yayrev-review-form__form .yayrev-message__action:hover {
+    background: var(--yayrev-primary-hover);
+    color: var(--yayrev-bg);
+}
+
+/* ==========================================================================
+   Media Upload Integration
+   ========================================================================== */
+
+.yayrev-review-form__form .yayrev-form-field--media {
+    margin-top: 0.5rem;
+}
+
+.yayrev-review-form__form .yayrev-media-upload-wrapper {
+    margin-top: 0.5rem;
+}
+
+.yayrev-popup .yayrev-form-field:last-child {
+    margin-bottom: 12px;
+}
+.yayrev-popup .yayrev-media-upload-field {
+    margin-bottom: 0;
+}
+
+.yayrev-popup .yayrev-rating-input {
+    width: 100%;
+}
+
+/* ==========================================================================
+   Responsive Design
+   ========================================================================== */
+
+/* Tablet and below */
+@media (max-width: 768px) {
+    .yayrev-popup {
+        max-width: 100%;
+        max-height: 100vh;
+        border-radius: 0;
+    }
+
+    .yayrev-popup-overlay {
+        padding: 0;
+    }
+
+    .yayrev-popup__body {
+        padding: 1.25rem;
+    }
+
+    .yayrev-review-form--inline {
+        padding: 1.25rem;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .yayrev-review-form__guest-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .yayrev-review-form__title {
+        font-size: 1.125rem;
+    }
+
+    .yayrev-popup__header {
+        padding: 1rem 1.25rem;
+        padding-right: 3rem;
+    }
+
+    .yayrev-popup__body {
+        padding: 1rem 1.25rem;
+    }
+
+    .yayrev-popup-close {
+        top: 0.75rem;
+        right: 0.75rem;
+    }
+
+    .yayrev-submit-button {
+        padding: 0.75rem 1rem;
+        font-size: 0.9375rem;
+    }
+
+    .yayrev-popup-trigger {
+        padding: 0.625rem 1rem;
+        font-size: 0.875rem;
+    }
+
+    .yayrev-review-form__form .yayrev-message {
+        padding: 1.5rem 1rem;
+    }
+
+    .yayrev-review-form__form .yayrev-message__icon svg {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* ==========================================================================
+   Print Styles
+   ========================================================================== */
+
+@media print {
+    .yayrev-popup-overlay {
+        display: none !important;
+    }
+
+    .yayrev-popup-trigger {
+        display: none !important;
+    }
+}

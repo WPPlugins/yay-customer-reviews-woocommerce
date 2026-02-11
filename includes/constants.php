@@ -160,3 +160,34 @@ if (!defined('YAYREV_GEMINI_MODEL')) {
 if (!defined('YAYREV_GEMINI_TIMEOUT')) {
     define('YAYREV_GEMINI_TIMEOUT', 30);
 }
+
+/**
+ * Store Reviews configuration (Premium)
+ */
+if (!defined('YAYREV_STORE_REVIEW_CRITERIA_MAX')) {
+    define('YAYREV_STORE_REVIEW_CRITERIA_MAX', 5);
+}
+
+if (!defined('YAYREV_STORE_REVIEW_TITLE_MAX_LENGTH')) {
+    define('YAYREV_STORE_REVIEW_TITLE_MAX_LENGTH', 255);
+}
+
+if (!defined('YAYREV_STORE_REVIEW_CACHE_TTL')) {
+    define('YAYREV_STORE_REVIEW_CACHE_TTL', 3600); // 1 hour
+}
+
+if (!defined('YAYREV_STORE_REVIEW_TABLE')) {
+    define('YAYREV_STORE_REVIEW_TABLE', 'yayrev_store_reviews');
+}
+
+if (!defined('YAYREV_STORE_REVIEW_MEDIA_TABLE')) {
+    define('YAYREV_STORE_REVIEW_MEDIA_TABLE', 'yayrev_store_review_media');
+}
+
+if (!defined('YAYREV_STORE_REVIEW_META_TABLE')) {
+    define('YAYREV_STORE_REVIEW_META_TABLE', 'yayrev_store_review_meta');
+}
+
+if (!defined('YAYREV_STORE_REVIEW_REPLIES_TABLE')) {
+    define('YAYREV_STORE_REVIEW_REPLIES_TABLE', 'yayrev_store_review_replies');
+}

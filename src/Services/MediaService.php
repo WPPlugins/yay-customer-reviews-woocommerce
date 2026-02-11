@@ -405,8 +405,9 @@ class MediaService {
         $rating = get_comment_meta($review_id, 'rating', true);
         $title = get_comment_meta($review_id, ReviewMeta::TITLE, true);
         $is_verified = get_comment_meta($review_id, 'verified', true);
-        $is_pinned = (bool) get_comment_meta($review_id, '_yayrev_pinned', true);
 
+        // Get review badges
+        $badges = [];
         // Format author name according to display settings (handles anonymous, name format)
         $formatted_author = $this->display_service->get_review_display_name($review_id);
 
@@ -468,7 +469,7 @@ class MediaService {
             'title' => $title ?: '',
             'content' => $comment->comment_content,
             'verified' => (bool) $is_verified,
-            'pinned' => $is_pinned,
+            'badges' => $badges,
             'reply' => $reply_data,
         ];
     }

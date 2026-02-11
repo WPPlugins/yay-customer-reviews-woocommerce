@@ -4,7 +4,7 @@ Tags: review reminder, email automation, customer reviews, product reviews, rewa
 Requires at least: 5.5
 Tested up to: 6.9
 Requires PHP: 7.2  
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -102,6 +102,16 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 6. Improve WooCommerce SEO with rich snippet support
 
 == Changelog ==
+
+= Feb 12, 2026 - Version 1.0.6 =
+- New: Review Badges (PRO)
+- New: Review Form widget (PRO)
+- New: Reviews layout: masonry & slider (PRO)
+- New: Shop review (PRO)
+- New: Import reviews from CusRev
+- New: Integrate with YayMail
+- Updated: Highlight Review is now included in badges
+- Fixed: Minor bugs
 
 = Jan 21, 2026 - Version 1.0.5 =
 - NEW: "All Reviews" widget/shortcode

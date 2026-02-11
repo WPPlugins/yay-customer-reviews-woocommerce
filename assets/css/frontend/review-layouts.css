@@ -1,0 +1,568 @@
+/**
+ * Review List Layout Styles
+ * Grid, Masonry, and Slider layouts for product reviews
+ */
+
+ #reviews.yayrev-reviews #comments ol.commentlist::after, #reviews.yayrev-reviews #comments ol.commentlist::before {
+  display: none !important;
+ }
+
+/* ==========================================================================
+   Grid Layout (auto-fit with min 200px)
+   ========================================================================== */
+
+.yayrev-layout-grid .commentlist {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  list-style: none;
+  padding: 0;
+}
+
+.yayrev-layout-grid .commentlist li.review {
+  border-bottom: none;
+  border: 1px solid var(--yayrev-border-color, #e5e7eb);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin: 0;
+  background: var(--yayrev-card-bg, #fff);
+}
+
+.yayrev-layout-grid .commentlist li.review .comment_container {
+  display: flex;
+  flex-direction: column;
+}
+
+.yayrev-layout-grid .commentlist li.review img.avatar {
+  margin-bottom: 0.5rem;
+}
+
+/* ==========================================================================
+   Masonry Layout (CSS Columns with auto width)
+   ========================================================================== */
+#reviews.yayrev-reviews.yayrev-layout-masonry #comments ol.commentlist li[data-layout="card"] {
+  margin-block-end: 1rem;
+}
+
+.yayrev-layout-masonry .commentlist {
+  column-width: 200px;
+  column-gap: 1.5rem;
+  list-style: none;
+  padding: 0;
+}
+
+.yayrev-layout-masonry .commentlist li.review {
+  break-inside: avoid;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--yayrev-border-color, #e5e7eb);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  background: var(--yayrev-card-bg, #fff);
+}
+
+/* Masonry single column on mobile */
+@media (max-width: 640px) {
+  .yayrev-layout-masonry .commentlist {
+    column-width: auto;
+    column-count: 1;
+  }
+}
+
+/* ==========================================================================
+   Slider Layout
+   ========================================================================== */
+
+.yayrev-layout-slider {
+  position: relative;
+}
+
+.yayrev-layout-slider .commentlist {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.5rem 0 !important;
+  list-style: none !important;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.yayrev-layout-slider .commentlist::-webkit-scrollbar {
+  height: 6px;
+}
+
+.yayrev-layout-slider .commentlist::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.yayrev-layout-slider .commentlist::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 3px;
+}
+
+.yayrev-layout-slider .commentlist li.review {
+  flex: 0 0 300px;
+  scroll-snap-align: start;
+  border: 1px solid var(--yayrev-border-color, #e5e7eb);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin: 0;
+  background: var(--yayrev-card-bg, #fff);
+}
+
+/* Slider navigation */
+.yayrev-slider-nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.yayrev-slider-prev,
+.yayrev-slider-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--yayrev-border-color, #e5e7eb);
+  border-radius: 50%;
+  background: var(--yayrev-card-bg, #fff);
+  color: var(--yayrev-text-color, #374151);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.yayrev-slider-prev:hover,
+.yayrev-slider-next:hover {
+  background: var(--yayrev-hover-bg, #f3f4f6);
+  border-color: var(--yayrev-hover-border, #d1d5db);
+}
+
+.yayrev-slider-prev:disabled,
+.yayrev-slider-next:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive slider item width */
+@media (max-width: 640px) {
+  .yayrev-layout-slider .commentlist li.review {
+    flex: 0 0 calc(100vw - 4rem);
+    max-width: 300px;
+  }
+}
+
+/* ==========================================================================
+   Common Layout Adjustments
+   ========================================================================== */
+
+/* Reset WooCommerce default styles for non-list layouts */
+.yayrev-layout-grid .commentlist li.review,
+.yayrev-layout-masonry .commentlist li.review,
+.yayrev-layout-slider .commentlist li.review {
+  border-bottom: none;
+  padding-bottom: 1rem;
+}
+
+/* Ensure proper review content display in cards */
+.yayrev-layout-grid .commentlist .comment-text,
+.yayrev-layout-masonry .commentlist .comment-text,
+.yayrev-layout-slider .commentlist .comment-text {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Star rating alignment */
+.yayrev-layout-grid .star-rating,
+.yayrev-layout-masonry .star-rating,
+.yayrev-layout-slider .star-rating {
+  margin-bottom: 0.5rem;
+}
+
+/* Review description in card layout */
+.yayrev-layout-grid .commentlist .description,
+.yayrev-layout-masonry .commentlist .description,
+.yayrev-layout-slider .commentlist .description {
+  margin-top: 0.5rem;
+}
+
+/* ==========================================================================
+   Review Card Template Styles (yayrev-review-card)
+   ========================================================================== */
+
+#reviews.yayrev-reviews #comments ol.commentlist li[data-layout="card"] {
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+
+/* Card Container */
+.yayrev-review-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--yayrev-card-bg, #fff);
+  border: 1px solid var(--yayrev-border-color, #e5e7eb);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.yayrev-review-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+/* Hero Image Section */
+.yayrev-review-card__hero {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--yayrev-muted-bg, #f3f4f6);
+  border-radius: 0.625rem 0.625rem 0 0;
+  margin: 0;
+}
+
+.yayrev-review-card__hero-img {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  border-radius: 0;
+}
+
+.yayrev-review-card__hero-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.yayrev-review-card__hero-img:hover img {
+  transform: scale(1.05);
+}
+
+/* Media count badge */
+.yayrev-review-card__media-count {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  backdrop-filter: blur(4px);
+}
+
+/* Video thumbnail */
+.yayrev-review-card__hero .yayrev-video-thumb {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--yayrev-muted-bg, #1f2937);
+}
+
+.yayrev-review-card__hero .yayrev-play-icon {
+  color: #fff;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* Card Body */
+.yayrev-review-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+}
+
+/* Row Layout */
+.yayrev-review-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.yayrev-review-card__row:not(:last-child) {
+  margin-bottom: 0.375rem;
+}
+
+.yayrev-review-card__author {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Author Name */
+.yayrev-review-card__name {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--yayrev-heading-color, #111827);
+}
+
+/* Verified Badge */
+.yayrev-review-card__verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: #10b981;
+}
+
+.yayrev-review-card__verified svg {
+  flex-shrink: 0;
+}
+
+/* Star Rating */
+.yayrev-review-card__stars {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.yayrev-review-card__star {
+  flex-shrink: 0;
+}
+
+.yayrev-review-card__star--filled {
+  color: #fbbf24;
+}
+
+.yayrev-review-card__star--empty {
+  color: var(--yayrev-muted-color, #d1d5db);
+}
+
+/* Date */
+.yayrev-review-card__date {
+  font-size: 0.75rem;
+  color: var(--yayrev-muted-color, #9ca3af);
+}
+
+/* @premium-start */
+/* Badges Row */
+.yayrev-review-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 0.5rem;
+}
+
+.yayrev-review-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--badge-color, #6b7280);
+  color: #fff;
+  line-height: 1.4;
+}
+
+.yayrev-review-card__badge-icon {
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.yayrev-review-card__badge--more {
+  position: relative;
+  background-color: #e5e7eb;
+  color: #374151;
+  cursor: pointer;
+}
+
+.yayrev-review-card__badge--more[data-tooltip]:hover::before {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1f2937;
+  color: #fff;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+/* @premium-end */
+
+/* Title */
+.yayrev-review-card__title {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--yayrev-heading-color, #111827);
+  margin: 0.5rem 0 0.25rem;
+  line-height: 1.4;
+}
+
+/* Review Text */
+.yayrev-review-card__text {
+  flex: 1;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--yayrev-text-color, #4b5563);
+  margin-top: 0.75rem;
+}
+
+.yayrev-review-card__text p {
+  margin: 0;
+}
+
+.yayrev-review-card__text p + p {
+  margin-top: 0.5rem;
+}
+
+.yayrev-review-card__text strong,
+.yayrev-review-card__text b {
+  color: var(--yayrev-heading-color, #111827);
+}
+
+/* Additional Media Thumbnails */
+.yayrev-review-card__thumbs {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.yayrev-review-card__thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.375rem;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--yayrev-muted-bg, #f3f4f6);
+  border: 1px solid var(--yayrev-border-color, #e5e7eb);
+  flex-shrink: 0;
+  transition: border-color 0.2s ease;
+}
+
+.yayrev-review-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.2s ease;
+}
+
+.yayrev-review-card__thumb:hover img {
+  opacity: 0.8;
+}
+
+.yayrev-review-card__thumb .yayrev-video-thumb {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--yayrev-muted-bg, #374151);
+}
+
+.yayrev-review-card__thumb .yayrev-play-icon {
+  color: #fff;
+}
+
+.yayrev-review-card__thumb--more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--yayrev-muted-bg, #e5e7eb);
+  color: var(--yayrev-text-color, #4b5563);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Hide media data script */
+.yayrev-media-data {
+  display: none;
+}
+
+/* Card without media - add top padding */
+.yayrev-review-card:not(.yayrev-review-card--has-media) .yayrev-review-card__body {
+  padding-top: 1.25rem;
+}
+
+/* Truncate long content in slider cards */
+.yayrev-layout-slider .yayrev-review-card__text {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Grid card equal heights */
+.yayrev-layout-grid .yayrev-review-card,
+.yayrev-layout-grid .yayrev-review-card {
+  height: 100%;
+}
+
+/* Masonry - allow natural height */
+.yayrev-layout-masonry .yayrev-review-card {
+  height: auto;
+}
+
+/* ==========================================================================
+   Pending Review Card Styles
+   ========================================================================== */
+
+.yayrev-review-card--pending {
+  opacity: 0.85;
+  border-style: dashed;
+}
+
+/* ==========================================================================
+   Card Layout - Action Buttons & Store Replies
+   ========================================================================== */
+
+/* Action buttons in card */
+.yayrev-review-card .yayrev-action-buttons {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--yayrev-border-color, #e5e7eb);
+}
+
+.yayrev-review-card .yayrev-btn {
+  font-size: 0.75rem;
+  padding: 0.375rem 0.625rem;
+}
+
+/* Store replies in card */
+.yayrev-review-card .yayrev-store-replies {
+  margin-top: 0.75rem;
+  padding-left: 0.75rem;
+  border-left-width: 2px;
+}
+
+.yayrev-review-card .yayrev-store-reply {
+  padding: 0.625rem;
+  font-size: 0.8125rem;
+}
+
+.yayrev-review-card .yayrev-reply-badge {
+  font-size: 0.625rem;
+  padding: 0.1875rem 0.5rem;
+}
+
+/* Forms in card */
+.yayrev-review-card .yayrev-form {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+}
+
+.yayrev-review-card .yayrev-form-header h4 {
+  font-size: 0.8125rem;
+}
+
+.yayrev-review-card .yayrev-textarea {
+  min-height: 80px;
+  font-size: 0.8125rem;
+}

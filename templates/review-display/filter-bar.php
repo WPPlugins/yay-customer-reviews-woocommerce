@@ -54,8 +54,8 @@ $time_options = [
 
 $length_options = [
     '' => __('Any Length', 'yay-customer-reviews-woocommerce'),
-    'brief' => __('Brief (<100 chars)', 'yay-customer-reviews-woocommerce'),
-    'detailed' => __('Detailed (>300 chars)', 'yay-customer-reviews-woocommerce'),
+    'brief' => __('Brief (<25 words)', 'yay-customer-reviews-woocommerce'),
+    'detailed' => __('Detailed (>75 words)', 'yay-customer-reviews-woocommerce'),
 ];
 
 $has_active = !empty($current['ratings']) ||

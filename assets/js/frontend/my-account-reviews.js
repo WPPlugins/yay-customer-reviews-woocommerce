@@ -27,9 +27,6 @@
 
             // Save edit
             $(document).on('click', '.yayrev-edit-save', this.saveEdit.bind(this));
-
-            // Star rating selection
-            $(document).on('click', '.yayrev-edit-star', this.selectRating.bind(this));
         },
 
         // ==================== PAGINATION ====================
@@ -113,15 +110,16 @@
 
             if (review.can_edit) {
                 const rt = review.rating_type || { levels: 5, display_mode: 'progressive', icons: {}, labels: {}, current_level: review.rating };
+                const instanceId = 'edit-rating-' + review.id;
                 editForm = `
-                    <div class="yayrev-my-review__edit-form" style="display: none;" data-rating-type='${JSON.stringify(rt)}'>
+                    <div class="yayrev-my-review__edit-form" style="display: none;"
+                         data-rating-type='${JSON.stringify(rt)}'
+                         data-current-level="${rt.current_level}"
+                         data-wc-rating="${review.rating}">
                         <div class="yayrev-edit-rating">
                             <label>${this.config.i18n?.rating || 'Rating'}</label>
-                            <div class="yayrev-edit-stars yayrev-edit-stars--${rt.display_mode}" data-rating="${rt.current_level}" data-levels="${rt.levels}">
-                                ${this.renderEditStars(rt)}
-                            </div>
+                            ${this.renderRatingInput(rt, instanceId)}
                             <input type="hidden" name="rating" value="${review.rating}">
-                            <input type="hidden" name="rating_level" value="${rt.current_level}">
                         </div>
                         <div class="yayrev-edit-content">
                             <label>${this.config.i18n?.review || 'Review'}</label>
@@ -181,19 +179,61 @@
             return stars;
         },
 
-        renderEditStars: function(ratingType) {
+        /**
+         * Render the shared rating input component HTML
+         * Mirrors the PHP template: components/rating-input.php
+         */
+        renderRatingInput: function(ratingType, instanceId) {
             const levels = ratingType.levels || 5;
-            const currentLevel = ratingType.current_level || 5;
+            const displayMode = ratingType.display_mode || 'progressive';
             const icons = ratingType.icons || {};
             const labels = ratingType.labels || {};
+            const showLabel = ratingType.show_label || false;
 
-            let stars = '';
+            let options = '';
             for (let i = 1; i <= levels; i++) {
-                const icon = icons[i] || '★';
+                const icon = icons[i] || '⭐';
                 const label = labels[i] || '';
-                stars += `<span class="yayrev-edit-star ${i <= currentLevel ? 'active' : ''}" data-value="${i}" title="${this.escapeHtml(label)}">${this.escapeHtml(icon)}</span>`;
+                const ariaLabel = label || `Rating ${i} of ${levels}`;
+                options += `
+                    <button type="button"
+                            class="yayrev-rating-input__option"
+                            data-value="${i}"
+                            data-label="${this.escapeHtml(label)}"
+                            role="radio"
+                            tabindex="${i === 1 ? '0' : '-1'}"
+                            aria-checked="false"
+                            aria-label="${this.escapeHtml(ariaLabel)}">
+                        <span class="yayrev-rating-input__icon">${this.escapeHtml(icon)}</span>
+                    </button>`;
             }
-            return stars;
+
+            let changeBtn = '';
+            if (displayMode === 'single') {
+                changeBtn = `<button type="button" class="yayrev-rating-input__change" style="display: none;">${this.config.i18n?.change || 'Change'}</button>`;
+            }
+
+            let labelEl = '';
+            if (showLabel) {
+                labelEl = `<span class="yayrev-rating-input__selected-label" aria-live="polite"></span>`;
+            }
+
+            return `
+                <div class="yayrev-rating-input yayrev-rating-input--${displayMode}"
+                     id="${instanceId}"
+                     data-levels="${levels}"
+                     data-display-mode="${displayMode}"
+                     data-icons='${JSON.stringify(icons)}'
+                     data-labels='${JSON.stringify(labels)}'
+                     data-show-label="${showLabel}"
+                     role="radiogroup"
+                     aria-label="Rating">
+                    ${options}
+                    ${changeBtn}
+                    <input type="hidden" name="rating_level" value="" required>
+                </div>
+                ${labelEl}
+            `;
         },
 
         renderStoreReply: function(reply) {
@@ -256,9 +296,45 @@
         showEditForm: function(e) {
             e.preventDefault();
             const $review = $(e.currentTarget).closest('.yayrev-my-review');
+            const $form = $review.find('.yayrev-my-review__edit-form');
+
             $review.find('.yayrev-my-review__display').hide();
-            $review.find('.yayrev-my-review__edit-form').slideDown(200);
+            $form.slideDown(200);
             $review.find('.yayrev-my-review__edit-btn').hide();
+
+            // Initialize rating selector if not already done
+            this.initEditRatingSelector($form);
+        },
+
+        /**
+         * Initialize the shared rating selector for edit form
+         */
+        initEditRatingSelector: function($form) {
+            const container = $form.find('.yayrev-rating-input')[0];
+            if (!container || container._yayrevSelector) return;
+
+            if (typeof YayRevRatingSelector === 'undefined') {
+                console.error('YayReviews: YayRevRatingSelector not loaded');
+                return;
+            }
+
+            const selector = new YayRevRatingSelector(container);
+            container._yayrevSelector = selector;
+
+            // Set initial value from data attribute
+            const currentLevel = parseInt($form.data('current-level')) || 0;
+            if (currentLevel > 0) {
+                selector.setValue(currentLevel);
+            }
+
+            // Sync to WC rating hidden input
+            const ratingType = $form.data('rating-type') || {};
+            const levels = ratingType.levels || 5;
+
+            selector.on('change', function(detail) {
+                const wcRating = this.levelToWcRating(detail.value, levels);
+                $form.find('input[name="rating"]').val(wcRating);
+            }.bind(this));
         },
 
         hideEditForm: function(e) {
@@ -268,41 +344,6 @@
                 $review.find('.yayrev-my-review__display').show();
                 $review.find('.yayrev-my-review__edit-btn').show();
             });
-        },
-
-        selectRating: function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            const $star = $(e.currentTarget);
-            const $container = $star.closest('.yayrev-edit-stars');
-            const $form = $star.closest('.yayrev-my-review__edit-form');
-            const level = parseInt($star.data('value'));
-            const levels = parseInt($container.data('levels')) || 5;
-
-            // Update visual state based on display mode
-            const displayMode = $container.hasClass('yayrev-edit-stars--single') ? 'single' : 'progressive';
-
-            $container.find('.yayrev-edit-star').each(function(index) {
-                const $this = $(this);
-                const starValue = parseInt($this.data('value'));
-
-                if (displayMode === 'single') {
-                    // Single mode: only the selected icon is active
-                    $this.toggleClass('active', starValue === level);
-                } else {
-                    // Progressive mode: all icons up to selected are active
-                    $this.toggleClass('active', index < level);
-                }
-            });
-
-            // Convert level to WC rating (1-5)
-            const wcRating = this.levelToWcRating(level, levels);
-
-            // Update hidden inputs
-            $form.find('input[name="rating"]').val(wcRating);
-            $form.find('input[name="rating_level"]').val(level);
-            $container.data('rating', level);
         },
 
         /**

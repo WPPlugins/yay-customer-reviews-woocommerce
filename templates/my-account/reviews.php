@@ -98,32 +98,30 @@ function yayrev_render_my_account_review(array $review): void {
         <!-- Edit Mode (hidden by default) -->
         <?php if ($review['can_edit']) :
             $rt = $review['rating_type'];
-            $levels = $rt['levels'] ?? 5;
             $current_level = $rt['current_level'] ?? $review['rating'];
-            $icons = $rt['icons'] ?? [];
-            $labels = $rt['labels'] ?? [];
+            $rating_type_config = [
+                'levels'      => $rt['levels'] ?? 5,
+                'displayMode' => $rt['display_mode'] ?? 'progressive',
+                'icons'       => $rt['icons'] ?? [],
+                'labels'      => $rt['labels'] ?? [],
+                'showLabel'   => $rt['show_label'] ?? false,
+            ];
         ?>
-            <div class="yayrev-my-review__edit-form" style="display: none;" data-rating-type="<?php echo esc_attr(wp_json_encode($rt)); ?>">
+            <div class="yayrev-my-review__edit-form" style="display: none;"
+                 data-rating-type="<?php echo esc_attr(wp_json_encode($rt)); ?>"
+                 data-current-level="<?php echo esc_attr($current_level); ?>"
+                 data-wc-rating="<?php echo esc_attr($review['rating']); ?>">
                 <div class="yayrev-edit-rating">
                     <label><?php esc_html_e('Rating', 'yay-customer-reviews-woocommerce'); ?></label>
-                    <div class="yayrev-edit-stars yayrev-edit-stars--<?php echo esc_attr($rt['display_mode'] ?? 'progressive'); ?>" data-rating="<?php echo esc_attr($current_level); ?>" data-levels="<?php echo esc_attr($levels); ?>">
-                        <?php for ($i = 1; $i <= $levels; $i++) :
-                            $icon = $icons[$i] ?? '★';
-                            $label = $labels[$i] ?? '';
-                            $is_active = false;
-                            $display_mode = $rt['display_mode'] ?? 'progressive';
-                            if ( $display_mode === 'single' && $i === $current_level ) {
-                                $is_active = true;
-                            }
-                            if ( $display_mode === 'progressive' && $i <= $current_level ) {
-                                $is_active = true;
-                            }
-                        ?>
-                            <span class="yayrev-edit-star <?php echo $is_active ? 'active' : ''; ?>" data-value="<?php echo $i; ?>" title="<?php echo esc_attr($label); ?>"><?php echo esc_html($icon); ?></span>
-                        <?php endfor; ?>
-                    </div>
+                    <?php
+                    yayrev_get_template('components/rating-input.php', [
+                        'rating_type' => $rating_type_config,
+                        'name'        => 'rating_level',
+                        'required'    => true,
+                        'instance_id' => 'edit-rating-' . $review['id'],
+                    ]);
+                    ?>
                     <input type="hidden" name="rating" value="<?php echo esc_attr($review['rating']); ?>">
-                    <input type="hidden" name="rating_level" value="<?php echo esc_attr($current_level); ?>">
                 </div>
                 <div class="yayrev-edit-content">
                     <label for="yayrev-edit-content-<?php echo esc_attr($review['id']); ?>"><?php esc_html_e('Review', 'yay-customer-reviews-woocommerce'); ?></label>

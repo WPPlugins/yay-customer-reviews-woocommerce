@@ -15,6 +15,7 @@ class ImportJob {
     public const SOURCE_LOOX = 'loox';
     public const SOURCE_STAMPED = 'stamped';
     public const SOURCE_GENERIC = 'generic';
+    public const SOURCE_CUSREV = 'cusrev';
 
     public string $source = self::SOURCE_GENERIC;
     public string $file_path = '';
@@ -116,6 +117,7 @@ class ImportJob {
             self::SOURCE_LOOX => 'Loox',
             self::SOURCE_STAMPED => 'Stamped.io',
             self::SOURCE_GENERIC => __('Generic CSV', 'yay-customer-reviews-woocommerce'),
+            self::SOURCE_CUSREV => 'CusRev',
         ];
 
         return $labels[$this->source] ?? $this->source;
@@ -182,6 +184,10 @@ class ImportJob {
             self::SOURCE_GENERIC => [
                 'label' => __('Generic CSV', 'yay-customer-reviews-woocommerce'),
                 'description' => __('Import from custom CSV format', 'yay-customer-reviews-woocommerce'),
+            ],
+            self::SOURCE_CUSREV => [
+                'label' => 'CusRev',
+                'description' => __('Import reviews exported from CusRev', 'yay-customer-reviews-woocommerce'),
             ],
         ];
     }

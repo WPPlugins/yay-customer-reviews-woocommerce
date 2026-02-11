@@ -7,6 +7,8 @@ use YayRev\Import\ReviewParserInterface;
 use YayRev\Import\YotpoParser;
 use YayRev\Import\JudgemeParser;
 use YayRev\Import\GenericParser;
+use YayRev\Import\CusRevParser;
+use YayRev\Models\ReviewMeta;
 use WP_Error;
 
 defined('ABSPATH') || exit;
@@ -36,6 +38,9 @@ class ImportService {
 
             case ImportJob::SOURCE_JUDGEME:
                 return new JudgemeParser($options);
+
+            case ImportJob::SOURCE_CUSREV:
+                return new CusRevParser($options);               
 
             case ImportJob::SOURCE_GENERIC:
             default:
@@ -177,9 +182,9 @@ class ImportService {
             'product_id' => ['product_id', 'product id', 'productid', 'id'],
             'product_sku' => ['sku', 'product_sku', 'product sku', 'productsku'],
             'product_handle' => ['handle', 'slug', 'product_handle', 'product_slug'],
-            'author_name' => ['name', 'author', 'reviewer', 'author_name', 'reviewer_name', 'customer_name', 'customer'],
+            'author_name' => ['name', 'author', 'reviewer', 'author_name', 'reviewer_name', 'customer_name', 'customer', 'display_name'],
             'author_email' => ['email', 'author_email', 'reviewer_email', 'customer_email', 'mail'],
-            'rating' => ['rating', 'stars', 'score', 'star_rating'],
+            'rating' => ['rating', 'stars', 'score', 'star_rating', 'review_score'],
             'title' => ['title', 'review_title', 'headline', 'subject'],
             'content' => ['content', 'body', 'review', 'text', 'comment', 'review_body', 'review_content', 'description'],
             'date' => ['date', 'created_at', 'review_date', 'created', 'timestamp', 'datetime'],
@@ -379,6 +384,15 @@ class ImportService {
             return false; // Skip duplicates
         }
 
+        // Resolve parent review (if this row is a reply)
+        if (!empty($data['parent_source_id']) && $data['parent_source_id'] !== '0') {
+            $parent_comment_id = $this->resolve_parent_comment_id($job, $data);
+            if (!$parent_comment_id) {
+                return false; // Skip reply if parent not found
+            }
+            $data['comment_parent'] = $parent_comment_id;
+        }
+
         // Create review
         $review_id = $this->create_review($product_id, $data, $job);
 
@@ -386,26 +400,68 @@ class ImportService {
             return 'Failed to create review';
         }
 
+        // Map source review ID to new comment ID for later replies
+        $this->store_source_review_mapping($job, $data['source_id'] ?? '', $review_id);
+
         return true;
+    }
+
+    /**
+     * Resolve parent comment ID for reply 
+     */
+    private function resolve_parent_comment_id(ImportJob $job, array $data): ?int {
+        $parent_source_id = trim((string) ($data['parent_source_id'] ?? ''));
+        if ($parent_source_id === '' || $parent_source_id === '0') {
+            return null;
+        }
+
+        $map = $this->get_source_review_map($job);
+        if (isset($map[$parent_source_id])) {
+            return (int) $map[$parent_source_id];
+        }
+
+        return null;
+    }
+
+    /**
+     * Get the source review ID map from job options.
+     */
+    private function get_source_review_map(ImportJob $job): array {
+        $map = $job->options['source_review_map'] ?? [];
+        return is_array($map) ? $map : [];
+    }
+
+    /**
+     * Store a source review ID -> comment ID.
+     */
+    private function store_source_review_mapping(ImportJob $job, string $source_id, int $comment_id): void {
+        $source_id = trim($source_id);
+        if ($source_id === '') {
+            return;
+        }
+
+        $map = $this->get_source_review_map($job);
+        $map[$source_id] = $comment_id;
+        $job->options['source_review_map'] = $map;
     }
 
     /**
      * Find product by various identifiers
      */
     private function find_product(array $data): ?int {
-        // Try product ID
-        if (!empty($data['product_id'])) {
-            $product = wc_get_product((int) $data['product_id']);
-            if ($product && $product->get_id()) {
-                return $product->get_id();
-            }
-        }
-
         // Try SKU
         if (!empty($data['product_sku'])) {
             $product_id = wc_get_product_id_by_sku($data['product_sku']);
             if ($product_id) {
                 return $product_id;
+            }
+        }
+                
+        // Try product ID
+        if (!empty($data['product_id'])) {
+            $product = wc_get_product((int) $data['product_id']);
+            if ($product && $product->get_id()) {
+                return $product->get_id();
             }
         }
 
@@ -471,6 +527,11 @@ class ImportService {
             'comment_approved' => 1,
             'comment_type' => 'review',
         ];
+
+        // Set comment parent for reply reviews
+        if (!empty($data['comment_parent'])) {
+            $comment_data['comment_parent'] = (int) $data['comment_parent'];
+        }
 
         // Insert comment
         $comment_id = wp_insert_comment($comment_data);
@@ -538,7 +599,7 @@ class ImportService {
         }
 
         if (!empty($attachment_ids)) {
-            update_comment_meta($comment_id, '_yayrev_images', $attachment_ids);
+            update_comment_meta($comment_id, ReviewMeta::MEDIA_IDS, $attachment_ids);
         }
     }
 
