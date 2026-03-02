@@ -18,11 +18,20 @@ class ReviewMeta {
     public const REWARD_DATE = '_yayrev_reward_date';
     public const IMPORTED = '_yayrev_imported';
     public const IMPORT_SOURCE = '_yayrev_import_source';
+    /** @deprecated 1.0.9 Use HELPFUL_YES, HELPFUL_NO, HELPFUL_SCORE instead */
     public const HELPFUL_VOTES = '_yayrev_helpful_votes';
+    public const HELPFUL_YES = '_yayrev_helpful_yes';
+    public const HELPFUL_NO = '_yayrev_helpful_no';
+    public const HELPFUL_SCORE = '_yayrev_helpful_score';
     public const COUNTRY_CODE = '_yayrev_country_code';
     public const COUNTRY_NAME = '_yayrev_country_name';
     public const REVIEWER_IP_HASH = '_yayrev_reviewer_ip_hash';
     public const IS_ANONYMOUS = '_yayrev_is_anonymous';
+    public const PURCHASE_ORDER_ID = '_yayrev_purchase_order_id';
+    public const PURCHASE_ORDER_ITEM_ID = '_yayrev_purchase_order_item_id';
+    public const PURCHASE_VARIATION_ID = '_yayrev_purchase_variation_id';
+    public const PURCHASE_ATTRIBUTES = '_yayrev_purchase_attributes';
+    public const PURCHASE_ATTRIBUTES_LABEL = '_yayrev_purchase_attributes_label';
 
     private int $review_id;
     private array $meta_cache = [];
@@ -164,6 +173,31 @@ class ReviewMeta {
         return $this->set(self::HELPFUL_VOTES, $votes);
     }
 
+    // Helpful yes/no/score (Premium voting)
+    public function get_helpful_yes(): int {
+        return (int) $this->get(self::HELPFUL_YES, 0);
+    }
+
+    public function set_helpful_yes(int $count): bool {
+        return $this->set(self::HELPFUL_YES, $count);
+    }
+
+    public function get_helpful_no(): int {
+        return (int) $this->get(self::HELPFUL_NO, 0);
+    }
+
+    public function set_helpful_no(int $count): bool {
+        return $this->set(self::HELPFUL_NO, $count);
+    }
+
+    public function get_helpful_score(): int {
+        return (int) $this->get(self::HELPFUL_SCORE, 0);
+    }
+
+    public function set_helpful_score(int $score): bool {
+        return $this->set(self::HELPFUL_SCORE, $score);
+    }
+
     // Location
     public function get_country_code(): string {
         return (string) $this->get(self::COUNTRY_CODE, '');
@@ -204,6 +238,16 @@ class ReviewMeta {
             return $this->set(self::IS_ANONYMOUS, 1);
         }
         return $this->delete(self::IS_ANONYMOUS);
+    }
+
+    // Purchase
+    public function set_purchase_meta(array $data): bool {
+        $this->set(self::PURCHASE_ORDER_ID, (int) ($data['order_id'] ?? 0));
+        $this->set(self::PURCHASE_ORDER_ITEM_ID, (int) ($data['order_item_id'] ?? 0));
+        $this->set(self::PURCHASE_VARIATION_ID, (int) ($data['variation_id'] ?? 0));
+        $this->set(self::PURCHASE_ATTRIBUTES, $data['attributes'] ?? []);
+        $this->set(self::PURCHASE_ATTRIBUTES_LABEL, sanitize_text_field($data['attributes_label'] ?? ''));
+        return true;
     }
 
     /**
@@ -269,10 +313,18 @@ class ReviewMeta {
             'imported' => $this->is_imported(),
             'import_source' => $this->get_import_source(),
             'helpful_votes' => $this->get_helpful_votes(),
+            'helpful_yes' => $this->get_helpful_yes(),
+            'helpful_no' => $this->get_helpful_no(),
+            'helpful_score' => $this->get_helpful_score(),
             'country_code' => $this->get_country_code(),
             'country_name' => $this->get_country_name(),
             'location_display' => $this->get_location_display(),
             'is_anonymous' => $this->is_anonymous(),
+            'purchase_order_id' => (int) $this->get(self::PURCHASE_ORDER_ID, 0),
+            'purchase_order_item_id' => (int) $this->get(self::PURCHASE_ORDER_ITEM_ID, 0),
+            'purchase_variation_id' => (int) $this->get(self::PURCHASE_VARIATION_ID, 0),
+            'purchase_attributes' => $this->get(self::PURCHASE_ATTRIBUTES, []),
+            'purchase_attributes_label' => (string) $this->get(self::PURCHASE_ATTRIBUTES_LABEL, ''),
         ];
     }
 }

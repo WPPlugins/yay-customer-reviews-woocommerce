@@ -71,6 +71,8 @@ class ReviewDisplayHooks {
         // Review rating row
         add_action('yayrev_review_rating_row', 'woocommerce_review_display_rating', 10);
         add_action('yayrev_review_rating_row', [$this, 'render_verified_badge'], 11);
+        // Review variation attributes
+        add_action('yayrev_review_after_rating_row', [$this, 'render_variation_attributes'], 10);
 
         // Add product media gallery (all customer photos/videos)
         add_action('yayrev_before_reviews_list', [$this, 'render_product_media'], 30);
@@ -134,6 +136,23 @@ class ReviewDisplayHooks {
             }
         }
         return $template;
+    }
+
+    /**
+     * Render purchased variation attributes under rating row
+     */
+    public function render_variation_attributes($comment): void {
+        $comment_id = is_object($comment) ? (int) $comment->comment_ID : (int) $comment;
+        if ($comment_id <= 0) {
+            return;
+        }
+
+        $attributes_label = get_comment_meta( $comment_id, ReviewMeta::PURCHASE_ATTRIBUTES_LABEL, true );
+        if (!empty($attributes_label)) : ?>
+            <div class="yayrev-review-variation-attributes">
+                <?php echo esc_html($attributes_label); ?>
+            </div>
+        <?php endif;
     }
 
     /**

@@ -405,6 +405,7 @@ class MediaService {
         $rating = get_comment_meta($review_id, 'rating', true);
         $title = get_comment_meta($review_id, ReviewMeta::TITLE, true);
         $is_verified = get_comment_meta($review_id, 'verified', true);
+        $variation_attributes = get_comment_meta($review_id, ReviewMeta::PURCHASE_ATTRIBUTES_LABEL, true);
 
         // Get review badges
         $badges = [];
@@ -471,6 +472,7 @@ class MediaService {
             'verified' => (bool) $is_verified,
             'badges' => $badges,
             'reply' => $reply_data,
+            'variationAttributes' => (string) $variation_attributes,
         ];
     }
 

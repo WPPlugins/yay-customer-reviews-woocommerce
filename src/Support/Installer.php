@@ -5,7 +5,7 @@ defined('ABSPATH') || exit;
 
 class Installer {
     private const DB_VERSION_KEY = 'yayrev_db_version';
-    private const DB_VERSION = '1.0.8';
+    private const DB_VERSION = '1.0.9';
 
     /**
      * Run installation (also handles upgrades on reactivation)
@@ -59,6 +59,11 @@ class Installer {
         if (version_compare($from_version, '1.0.8', '<')) {
             self::migrate_to_1_0_8();
         }
+
+        // Migration to 1.0.9: Helpful voting meta key migration
+        if (version_compare($from_version, '1.0.9', '<')) {
+            self::migrate_to_1_0_9();
+        }
     }
 
     /**
@@ -104,6 +109,45 @@ class Installer {
 
         if (defined('WP_DEBUG') && WP_DEBUG) {
             error_log('YayReviews: Migrated to 1.0.8 - recommend column added to store reviews');
+        }
+    }
+
+    /**
+     * Migration to 1.0.9: Migrate helpful vote meta keys for new voting system
+     * Treats existing _yayrev_helpful_votes count as "yes" votes (legacy was upvote-only)
+     * Does NOT seed score=0 for all reviews (LEFT JOIN used in sort query instead)
+     */
+    private static function migrate_to_1_0_9(): void {
+        global $wpdb;
+
+        // Pre-fetch already-migrated review IDs to avoid N+1 queries
+        $migrated_ids = array_map('intval', $wpdb->get_col(
+            "SELECT comment_id FROM {$wpdb->commentmeta} WHERE meta_key = '_yayrev_helpful_yes'"
+        ));
+
+        // Migrate existing _yayrev_helpful_votes to new split keys
+        $existing = $wpdb->get_results(
+            "SELECT comment_id, meta_value FROM {$wpdb->commentmeta}
+             WHERE meta_key = '_yayrev_helpful_votes'
+             AND meta_value > 0"
+        );
+
+        foreach ($existing as $row) {
+            $review_id = (int) $row->comment_id;
+            $yes_count = (int) $row->meta_value;
+
+            // Skip if already migrated (idempotent)
+            if (in_array($review_id, $migrated_ids, true)) {
+                continue;
+            }
+
+            update_comment_meta($review_id, '_yayrev_helpful_yes', $yes_count);
+            update_comment_meta($review_id, '_yayrev_helpful_no', 0);
+            update_comment_meta($review_id, '_yayrev_helpful_score', $yes_count);
+        }
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.0.9 - helpful vote meta keys consolidated');
         }
     }
 
@@ -461,6 +505,9 @@ class Installer {
         // Badge tables (Premium)
         self::create_badge_tables();
         self::seed_default_badges();
+
+        // Vote table (Premium)
+        self::create_vote_table();
     }
 
     /**
@@ -611,6 +658,32 @@ class Installer {
         ) {$charset_collate};";
 
         dbDelta($sql_kol_registry);
+    }
+
+    /**
+     * Create review votes table (Premium feature)
+     * Guest dedup: UNIQUE KEY on (review_id, ip_hash) at DB level
+     * Logged-in dedup: application level in VoteRepository (MySQL lacks partial indexes)
+     */
+    private static function create_vote_table(): void {
+        global $wpdb;
+
+        $charset_collate = $wpdb->get_charset_collate();
+
+        $sql = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_review_votes (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            review_id BIGINT(20) UNSIGNED NOT NULL,
+            user_id BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+            ip_hash VARCHAR(64) NOT NULL DEFAULT '',
+            vote_type TINYINT(1) NOT NULL DEFAULT 1,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY  (id),
+            UNIQUE KEY unique_ip_vote (review_id, ip_hash),
+            KEY idx_review_id (review_id),
+            KEY idx_user_ip (user_id, ip_hash)
+        ) {$charset_collate};";
+
+        dbDelta($sql);
     }
 
     /**

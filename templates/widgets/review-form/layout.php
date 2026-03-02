@@ -13,6 +13,8 @@
  * @var \YayRev\Services\ReviewService     $review_service   Review service instance
  * @var \YayRev\Services\ReviewDisplayService $display_service Display service instance
  * @var \YayRev\Services\MediaService         $media_service   Media service instance
+ * @var array                                 $purchase_options  Purchase variation options
+ * @var bool                                  $purchase_required Whether purchase selection is required
  *
  * @package YayReviews
  */
@@ -46,6 +48,8 @@ defined('ABSPATH') || exit;
             'review_service'  => $review_service,
             'display_service' => $display_service,
             'media_service'   => $media_service,
+            'purchase_options'  => $purchase_options,
+            'purchase_required' => $purchase_required,
         ]);
         ?>
     </div>

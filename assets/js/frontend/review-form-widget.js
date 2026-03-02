@@ -47,6 +47,7 @@
             if (this.form) {
                 this.bindFormEvents();
                 this.initRatingSelector();
+                this.initPurchaseSelector();
                 this.initCharCounters();
                 this.initMediaUpload();
             }
@@ -240,6 +241,69 @@
         }
 
         /**
+         * Initialize purchase variation selector
+         */
+        initPurchaseSelector() {
+            if (!this.form) return;
+
+            const purchaseSelect = this.form.querySelector('select[name="yayrev_purchase_order_item_id"]');
+            if (!purchaseSelect) return;
+
+            const detailsEl = purchaseSelect.closest('.yayrev-purchase-variation')?.querySelector('.yayrev-variation-details');
+
+            purchaseSelect.addEventListener('change', () => {
+                // Clear field error on change
+                const field = purchaseSelect.closest('.yayrev-purchase-variation-field');
+                if (field) this.clearFieldError(field);
+
+                // Update variation details preview
+                if (!detailsEl) return;
+
+                const selected = purchaseSelect.options[purchaseSelect.selectedIndex];
+                const imageEl = detailsEl.querySelector('.yayrev-variation-details-image img');
+                const nameEl = detailsEl.querySelector('.yayrev-variation-details-name');
+                const attrsEl = detailsEl.querySelector('.yayrev-variation-details-attributes');
+
+                if (purchaseSelect.value) {
+                    const productName = selected.dataset.productName || '';
+                    const attributesLabel = selected.dataset.attributesLabel || '';
+                    const imageUrl = selected.dataset.imageUrl || '';
+
+                    detailsEl.classList.remove('is-empty');
+                    if (nameEl) nameEl.textContent = productName;
+
+                    if (attrsEl) {
+                        if (attributesLabel) {
+                            attrsEl.textContent = attributesLabel;
+                            attrsEl.style.display = '';
+                        } else {
+                            attrsEl.textContent = '';
+                            attrsEl.style.display = 'none';
+                        }
+                    }
+
+                    if (imageEl) {
+                        if (imageUrl) {
+                            imageEl.src = imageUrl;
+                            imageEl.style.display = '';
+                        } else {
+                            imageEl.src = '';
+                            imageEl.style.display = 'none';
+                        }
+                    }
+                } else {
+                    detailsEl.classList.add('is-empty');
+                    if (nameEl) nameEl.textContent = '';
+                    if (attrsEl) { attrsEl.textContent = ''; attrsEl.style.display = 'none'; }
+                    if (imageEl) { imageEl.src = ''; imageEl.style.display = 'none'; }
+                }
+            });
+
+            // Initialize as empty
+            if (detailsEl) detailsEl.classList.add('is-empty');
+        }
+
+        /**
          * Initialize character counters
          */
         initCharCounters() {
@@ -372,6 +436,12 @@
             const anonymousInput = this.form.querySelector('input[name="anonymous"]');
             if (anonymousInput) data.anonymous = anonymousInput.checked;
 
+            // Purchase variation
+            const purchaseSelect = this.form.querySelector('select[name="yayrev_purchase_order_item_id"]');
+            if (purchaseSelect && purchaseSelect.value) {
+                data.order_item_id = parseInt(purchaseSelect.value, 10);
+            }
+
             // Media IDs
             const mediaInput = this.form.querySelector('input[name="media_ids"]');
             if (mediaInput && mediaInput.value) {
@@ -398,6 +468,19 @@
                     this.showFieldError(
                         this.form.querySelector('.yayrev-form-field--rating'),
                         this.config.i18n?.ratingRequired || 'Please select a rating.'
+                    );
+                    isValid = false;
+                }
+            }
+
+            // Purchase variation validation
+            const purchaseSelect = this.form.querySelector('select[name="yayrev_purchase_order_item_id"]');
+            if (purchaseSelect) {
+                const isRequired = purchaseSelect.hasAttribute('required') || purchaseSelect.dataset.required === 'true';
+                if (isRequired && !purchaseSelect.value) {
+                    this.showFieldError(
+                        purchaseSelect.closest('.yayrev-purchase-variation-field'),
+                        purchaseSelect.dataset.requiredMessage || 'Please select the purchased variation.'
                     );
                     isValid = false;
                 }
@@ -494,7 +577,7 @@
                 const firstError = this.form.querySelector('.yayrev-form-field--error');
                 if (firstError) {
                     firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    const input = firstError.querySelector('input, textarea, button');
+                    const input = firstError.querySelector('input, select, textarea, button');
                     if (input) input.focus();
                 }
             }

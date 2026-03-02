@@ -34,6 +34,8 @@
             this.$contentTextarea = this.$form.find('textarea[name="comment"]');
             this.$gdprCheckbox = $('#yayrev_gdpr_consent');
             this.$submitBtn = this.$form.find('input[type="submit"], button[type="submit"]');
+            this.$purchaseSelect = this.$form.find('.yayrev-purchase-variation-select');
+            this.$variationDetails = this.$form.find('.yayrev-variation-details');
 
             // Remove required attribute from textarea if content is optional/disabled
             if (config.content && (config.content.enabled === false || config.content.required === false)) {
@@ -42,6 +44,7 @@
 
             this.bindEvents();
             this.initCharCounters();
+            this.updateVariationDetails();
         },
 
         /**
@@ -78,6 +81,14 @@
             if (this.$gdprCheckbox.length && config.gdpr && config.gdpr.enabled) {
                 this.$gdprCheckbox.on('change', function() {
                     self.validateGdpr();
+                });
+            }
+
+            // Purchased variation dropdown events
+            if (this.$purchaseSelect.length) {
+                this.$purchaseSelect.on('change', function() {
+                    self.updateVariationDetails();
+                    self.validatePurchaseSelection(true);
                 });
             }
 
@@ -233,6 +244,75 @@
         },
 
         /**
+         * Validate purchased variation selection
+         */
+        validatePurchaseSelection: function(showError) {
+            if (!this.$purchaseSelect || !this.$purchaseSelect.length) return true;
+
+            var isRequired = this.$purchaseSelect.is('[data-required="true"]') ||
+                this.$purchaseSelect.is('[required]');
+            if (!isRequired) return true;
+
+            var value = this.$purchaseSelect.val();
+            var $field = this.$purchaseSelect.closest('.yayrev-purchase-variation-field');
+            var $error = $field.find('.yayrev-error-message');
+            var message = this.$purchaseSelect.data('required-message') ||
+                'Please select the purchased variation.';
+
+            if (!value) {
+                if (showError) {
+                    $field.addClass('yayrev-field-invalid').removeClass('yayrev-field-valid');
+                    $error.text(message).show();
+                }
+                return false;
+            }
+
+            $field.removeClass('yayrev-field-invalid').addClass('yayrev-field-valid');
+            $error.hide();
+            return true;
+        },
+
+        /**
+         * Update variation details
+         */
+        updateVariationDetails: function() {
+            if (!this.$variationDetails || !this.$variationDetails.length || !this.$purchaseSelect.length) {
+                return;
+            }
+
+            var $selected = this.$purchaseSelect.find('option:selected');
+            var $image = this.$variationDetails.find('.yayrev-variation-details-image img');
+            var $name = this.$variationDetails.find('.yayrev-variation-details-name');
+            var $attributes = this.$variationDetails.find('.yayrev-variation-details-attributes');
+
+            if (this.$purchaseSelect.val()) {
+                var productName = $selected.data('product-name') || '';
+                var attributesLabel = $selected.data('attributes-label') || '';
+                var imageUrl = $selected.data('image-url') || '';
+
+                this.$variationDetails.removeClass('is-empty');
+                $name.text(productName);
+
+                if (attributesLabel) {
+                    $attributes.text(attributesLabel).show();
+                } else {
+                    $attributes.text('').hide();
+                }
+
+                if (imageUrl) {
+                    $image.attr('src', imageUrl).show();
+                } else {
+                    $image.attr('src', '').hide();
+                }
+            } else {
+                this.$variationDetails.addClass('is-empty');
+                $name.text('');
+                $attributes.text('').hide();
+                $image.attr('src', '').hide();
+            }
+        },
+
+        /**
          * Validate all fields
          */
         validateAll: function() {
@@ -257,6 +337,11 @@
                 if (!this.validateGdpr()) {
                     isValid = false;
                 }
+            }
+
+            // Validate purchased variation selection
+            if (!this.validatePurchaseSelection(true)) {
+                isValid = false;
             }
 
             return isValid;

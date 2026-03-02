@@ -127,7 +127,7 @@
 
 /* Criteria Section */
 .yayrev-store-review-form .yayrev-criteria-section {
-    background: #ffffff;
+    background: var(--yayrev-bg, #F8FAFC);
     border-radius: 12px;
     padding: 20px;
 }

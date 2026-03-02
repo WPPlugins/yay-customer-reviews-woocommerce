@@ -1,10 +1,10 @@
 === YayReviews - Advanced Customer Reviews for WooCommerce ===
 Contributors: YayCommerce
 Tags: review reminder, email automation, customer reviews, product reviews, rewards
-Requires at least: 5.5
+Requires at least: 4.7
 Tested up to: 6.9
-Requires PHP: 7.2  
-Stable tag: 1.0.6
+Requires PHP: 5.4  
+Stable tag: 1.0.7
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -102,6 +102,14 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 6. Improve WooCommerce SEO with rich snippet support
 
 == Changelog ==
+
+= Mar 02, 2026 - Version 1.0.7 =
+- New: Review Vote/Helpful (PRO)
+- New: Same country filter (PRO)
+- New: Review purchase selection
+- New: Fr translations
+- Updated: Improve emoji performance
+- Fixed: Other plugins installation
 
 = Feb 12, 2026 - Version 1.0.6 =
 - New: Review Badges (PRO)

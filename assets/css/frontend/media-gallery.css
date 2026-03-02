@@ -464,6 +464,13 @@ body.yayrev-gallery-open {
     flex-shrink: 0;
 }
 
+/* Review Variation Attributes */
+.yayrev-gallery-review-variation-attributes {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 16px;
+}
+
 /* Overflow Badge */
 .yayrev-gallery-badge--more {
     background: #e5e7eb;

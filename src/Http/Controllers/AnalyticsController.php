@@ -217,6 +217,13 @@ class AnalyticsController {
                 ],
             ],
         ]);
+
+        // Helpful vote stats (premium)
+        register_rest_route(self::NAMESPACE, '/analytics/helpful-votes', [
+            'methods'             => WP_REST_Server::READABLE,
+            'callback'            => [$this, 'get_vote_stats'],
+            'permission_callback' => [$this, 'check_admin_permission'],
+        ]);
     }
 
     /**
@@ -224,6 +231,13 @@ class AnalyticsController {
      */
     public function check_admin_permission(): bool {
         return current_user_can('manage_woocommerce');
+    }
+
+    /**
+     * Get helpful vote stats
+     */
+    public function get_vote_stats(): WP_REST_Response {
+        return new WP_REST_Response($this->analytics_service->get_vote_stats());
     }
 
     /**

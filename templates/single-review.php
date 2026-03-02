@@ -53,6 +53,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<div class="yayrev-rating-row">
 					<?php do_action( 'yayrev_review_rating_row', $comment ); ?>
 				</div>
+				<?php do_action( 'yayrev_review_after_rating_row', $comment ); ?>
 			</div>
 		</div>
 

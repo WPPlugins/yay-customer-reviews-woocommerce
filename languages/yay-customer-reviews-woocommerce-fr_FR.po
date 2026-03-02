@@ -1,0 +1,3480 @@
+# Copyright (C) 2026 YayCommerce
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: YayReviews Pro 1.0.6\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/yay-customer-reviews-woocommerce\n"
+"Last-Translator: YayCommerce <support@yaycommerce.com>\n"
+"Language-Team: French\n"
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-02-18T03:27:09+00:00\n"
+"PO-Revision-Date: 2026-02-18 10:30+0000\n"
+"X-Generator: Claude Code\n"
+"X-Domain: yay-customer-reviews-woocommerce\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. Plugin Name of the plugin
+msgid "YayReviews Pro - Advanced Customer Reviews for WooCommerce"
+msgstr ""
+
+#. Plugin URI of the plugin
+msgid "https://yaycommerce.com/downloads/yayreviews-advanced-customer-reviews-for-woocommerce/"
+msgstr ""
+
+#. Description of the plugin
+msgid "Collect more customer reviews with automated reminder emails and reward incentives. It also enhances the way reviews are displayed using modern layouts, filters, and interactive features."
+msgstr ""
+
+#. Author of the plugin
+msgid "YayCommerce"
+msgstr ""
+
+#. Author URI of the plugin
+msgid "https://yaycommerce.com"
+msgstr ""
+
+#: includes/functions.php:376
+#: src/Premium/Hooks/SocialProofHooks.php:82
+msgid "Just now"
+msgstr "À l'instant"
+
+#: includes/functions.php:380
+msgid "%d minute ago"
+msgid_plural "%d minutes ago"
+msgstr[0] "Il y a %d minute"
+msgstr[1] "Il y a %d minutes"
+
+#: includes/functions.php:386
+msgid "%d hour ago"
+msgid_plural "%d hours ago"
+msgstr[0] "Il y a %d heure"
+msgstr[1] "Il y a %d heures"
+
+#: includes/functions.php:392
+msgid "%d day ago"
+msgid_plural "%d days ago"
+msgstr[0] "Il y a %d jour"
+msgstr[1] "Il y a %d jours"
+
+#: includes/functions.php:398
+msgid "%d week ago"
+msgid_plural "%d weeks ago"
+msgstr[0] "Il y a %d semaine"
+msgstr[1] "Il y a %d semaines"
+
+#: includes/functions.php:404
+msgid "%d month ago"
+msgid_plural "%d months ago"
+msgstr[0] "Il y a %d mois"
+msgstr[1] "Il y a %d mois"
+
+#: includes/functions.php:410
+msgid "%d year ago"
+msgid_plural "%d years ago"
+msgstr[0] "Il y a %d an"
+msgstr[1] "Il y a %d ans"
+
+#: src/Admin/AdminMenu.php:40
+msgid "YayReviews Settings"
+msgstr "Paramètres YayReviews"
+
+#: src/Admin/AdminMenu.php:41
+#: src/YayCommerceMenu/RegisterMenu.php:175
+msgid "YayReviews"
+msgstr "YayReviews"
+
+#: src/Hooks/CategoryMetaHooks.php:43
+#: src/Hooks/CategoryMetaHooks.php:66
+#: src/Hooks/ProductMetaHooks.php:55
+msgid "Rating Type"
+msgstr "Type de notation"
+
+#: src/Hooks/CategoryMetaHooks.php:45
+#: src/Hooks/CategoryMetaHooks.php:71
+msgid "Inherit from parent"
+msgstr "Hériter du parent"
+
+#: src/Hooks/CategoryMetaHooks.php:52
+#: src/Hooks/CategoryMetaHooks.php:79
+msgid "Select the rating display style for products in this category."
+msgstr "Sélectionnez le style d'affichage de la notation pour les produits de cette catégorie."
+
+#: src/Hooks/EmailSchedulerHooks.php:235
+msgid "Invalid unsubscribe link."
+msgstr "Lien de désabonnement invalide."
+
+#: src/Hooks/EmailSchedulerHooks.php:236
+msgid "Error"
+msgstr "Erreur"
+
+#: src/Hooks/EmailSchedulerHooks.php:261
+msgid "Unsubscribed"
+msgstr "Désabonné"
+
+#: src/Hooks/EmailSchedulerHooks.php:320
+msgid "Successfully Unsubscribed"
+msgstr "Désabonnement réussi"
+
+#: src/Hooks/EmailSchedulerHooks.php:322
+msgid "You have been unsubscribed from review request emails."
+msgstr "Vous avez été désabonné des e-mails de demande d'avis."
+
+#: src/Hooks/EmailSchedulerHooks.php:326
+msgid "You will no longer receive review request emails from us."
+msgstr "Vous ne recevrez plus d'e-mails de demande d'avis de notre part."
+
+#: src/Hooks/EmailSchedulerHooks.php:329
+msgid "Return to Store"
+msgstr "Retourner à la boutique"
+
+#: src/Hooks/MyAccountHooks.php:77
+#: src/Hooks/MyAccountHooks.php:83
+#: templates/my-account/reviews.php:17
+msgid "My Reviews"
+msgstr "Mes avis"
+
+#: src/Hooks/MyAccountHooks.php:162
+#: src/Premium/Hooks/BadgeAdminHooks.php:624
+#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:97
+#: src/Shortcodes/AllReviewsShortcode.php:347
+msgid "Loading..."
+msgstr "Chargement…"
+
+#: src/Hooks/MyAccountHooks.php:163
+#: templates/my-account/reviews.php:45
+msgid "Load More"
+msgstr "Charger plus"
+
+#: src/Hooks/MyAccountHooks.php:164
+#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:99
+msgid "No more reviews"
+msgstr "Plus aucun avis"
+
+#: src/Hooks/MyAccountHooks.php:165
+msgid "Failed to load reviews"
+msgstr "Échec du chargement des avis"
+
+#: src/Hooks/MyAccountHooks.php:166
+#: src/Hooks/ReviewActionHooks.php:71
+#: templates/my-account/reviews.php:159
+msgid "Edit"
+msgstr "Modifier"
+
+#: src/Hooks/MyAccountHooks.php:167
+#: templates/components/rating-input.php:55
+msgid "Change"
+msgstr "Modifier"
+
+#: src/Hooks/MyAccountHooks.php:168
+#: src/Hooks/ReviewActionHooks.php:133
+#: src/Hooks/ReviewActionHooks.php:161
+#: templates/my-account/reviews.php:135
+msgid "Cancel"
+msgstr "Annuler"
+
+#: src/Hooks/MyAccountHooks.php:169
+#: src/Hooks/ReviewActionHooks.php:136
+#: src/Hooks/ReviewActionHooks.php:286
+#: templates/my-account/reviews.php:136
+msgid "Save Changes"
+msgstr "Enregistrer les modifications"
+
+#: src/Hooks/MyAccountHooks.php:170
+#: src/Hooks/ReviewActionHooks.php:284
+msgid "Saving..."
+msgstr "Enregistrement…"
+
+#: src/Hooks/MyAccountHooks.php:171
+msgid "Review updated successfully"
+msgstr "Avis mis à jour avec succès"
+
+#: src/Hooks/MyAccountHooks.php:172
+msgid "Failed to save review"
+msgstr "Échec de l'enregistrement de l'avis"
+
+#: src/Hooks/MyAccountHooks.php:173
+msgid "Review content is required"
+msgstr "Le contenu de l'avis est requis"
+
+#: src/Hooks/MyAccountHooks.php:174
+#: src/Hooks/ReviewActionHooks.php:115
+#: src/Import/GenericParser.php:179
+#: templates/components/rating-input.php:35
+#: templates/my-account/reviews.php:115
+msgid "Rating"
+msgstr "Note"
+
+#: src/Hooks/MyAccountHooks.php:175
+#: src/Hooks/ReviewActionHooks.php:121
+#: templates/my-account/reviews.php:127
+msgid "Review"
+msgstr "Avis"
+
+#: src/Hooks/MyAccountHooks.php:176
+#: templates/my-account/reviews.php:149
+msgid "Published"
+msgstr "Publié"
+
+#: src/Hooks/MyAccountHooks.php:177
+#: templates/my-account/reviews.php:150
+msgid "Pending Approval"
+msgstr "En attente d'approbation"
+
+#: src/Hooks/MyAccountHooks.php:178
+#: templates/my-account/reviews.php:151
+#: templates/store-reviews/vendor-dashboard.php:63
+msgid "Spam"
+msgstr "Spam"
+
+#: src/Hooks/MyAccountHooks.php:179
+#: templates/my-account/reviews.php:210
+msgid "Your reward is being processed"
+msgstr "Votre récompense est en cours de traitement"
+
+#: src/Hooks/MyAccountHooks.php:180
+#: templates/my-account/reviews.php:214
+msgid "This coupon has expired"
+msgstr "Ce coupon a expiré"
+
+#: src/Hooks/MyAccountHooks.php:181
+#: templates/my-account/reviews.php:218
+msgid "You have already used this coupon"
+msgstr "Vous avez déjà utilisé ce coupon"
+
+#: src/Hooks/ProductMetaHooks.php:45
+msgid "Inherit from category"
+msgstr "Hériter de la catégorie"
+
+#: src/Hooks/ProductMetaHooks.php:56
+msgid "Select the rating display style for this product."
+msgstr "Sélectionnez le style d'affichage de la notation pour ce produit."
+
+#: src/Hooks/RatingSummaryHooks.php:375
+msgid "Showing all reviews"
+msgstr "Affichage de tous les avis"
+
+#: src/Hooks/RatingSummaryHooks.php:376
+msgid "Showing %s-star reviews"
+msgstr "Affichage des avis %s étoiles"
+
+#: src/Hooks/RatingSummaryHooks.php:377
+msgid "Clear filter"
+msgstr "Effacer le filtre"
+
+#: src/Hooks/ReviewActionHooks.php:83
+msgid "Reply"
+msgstr "Répondre"
+
+#: src/Hooks/ReviewActionHooks.php:111
+#: templates/widgets/review-form/messages.php:89
+msgid "Edit Your Review"
+msgstr "Modifier votre avis"
+
+#: src/Hooks/ReviewActionHooks.php:146
+msgid "Reply to Review"
+msgstr "Répondre à l'avis"
+
+#: src/Hooks/ReviewActionHooks.php:155
+msgid "Write your reply..."
+msgstr "Écrivez votre réponse…"
+
+#: src/Hooks/ReviewActionHooks.php:164
+#: src/Hooks/ReviewActionHooks.php:287
+msgid "Post Reply"
+msgstr "Publier la réponse"
+
+#: src/Hooks/ReviewActionHooks.php:198
+#: src/Http/Controllers/ReviewController.php:374
+#: src/Services/MediaService.php:508
+#: templates/review-display/store-reply.php:17
+#: templates/store-reviews/single-review.php:202
+msgid "Store Response"
+msgstr "Réponse de la boutique"
+
+#. translators: %s: Date when review was edited
+#: src/Hooks/ReviewActionHooks.php:231
+msgid "Edited on %s"
+msgstr "Modifié le %s"
+
+#: src/Hooks/ReviewActionHooks.php:241
+msgid "Edited"
+msgstr "Modifié"
+
+#: src/Hooks/ReviewActionHooks.php:285
+msgid "Posting..."
+msgstr "Publication…"
+
+#: src/Hooks/ReviewActionHooks.php:288
+#: src/Premium/Hooks/BadgeAdminHooks.php:628
+msgid "An error occurred. Please try again."
+msgstr "Une erreur est survenue. Veuillez réessayer."
+
+#: src/Hooks/ReviewActionHooks.php:289
+msgid "Discard changes?"
+msgstr "Abandonner les modifications ?"
+
+#: src/Hooks/ReviewDisplayHooks.php:576
+#: src/Import/GenericParser.php:199
+#: src/Shortcodes/AllReviewsShortcode.php:295
+#: templates/review-display/filter-bar.php:148
+#: templates/review-display/verified-badge.php:20
+msgid "Verified Purchase"
+msgstr "Achat vérifié"
+
+#: src/Hooks/ReviewDisplayHooks.php:577
+#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:109
+#: src/Shortcodes/AllReviewsShortcode.php:296
+msgid "Featured"
+msgstr "Mis en avant"
+
+#: src/Hooks/ReviewDisplayHooks.php:578
+#: src/Shortcodes/AllReviewsShortcode.php:297
+msgid "Customer Photos & Videos"
+msgstr "Photos et vidéos des clients"
+
+#: src/Hooks/ReviewEnhancedAdminHooks.php:54
+msgid "Title"
+msgstr "Titre"
+
+#: src/Hooks/ReviewEnhancedAdminHooks.php:55
+msgid "Media"
+msgstr "Médias"
+
+#: src/Hooks/ReviewEnhancedAdminHooks.php:56
+msgid "Location"
+msgstr "Localisation"
+
+#: src/Hooks/ReviewEnhancedAdminHooks.php:122
+#: src/Hooks/ReviewEnhancedAdminHooks.php:372
+msgid "%d image"
+msgid_plural "%d images"
+msgstr[0] "%d image"
+msgstr[1] "%d images"
+
+#: src/Hooks/ReviewEnhancedAdminHooks.php:130
+#: src/Hooks/ReviewEnhancedAdminHooks.php:375
+msgid "%d video"
+msgid_plural "%d videos"
+msgstr[0] "%d vidéo"
+msgstr[1] "%d vidéos"
+
+#: src/Hooks/ReviewEnhancedAdminHooks.php:258
+#: src/Import/GenericParser.php:184
+#: templates/review-form/title-field.php:23
+#: templates/store-reviews/form-shortcode.php:142
+#: templates/store-reviews/form.php:95
+#: templates/widgets/review-form/form.php:107
+msgid "Review Title"
+msgstr "Titre de l'avis"
+
+#: src/Hooks/ReviewEnhancedAdminHooks.php:270
+msgid "Review Media"
+msgstr "Médias de l'avis"
+
+#: src/Hooks/ReviewEnhancedAdminHooks.php:283
+msgid "Reviewer Location"
+msgstr "Localisation de l'évaluateur"
+
+#: src/Hooks/ReviewEnhancedAdminHooks.php:299
+msgid "No title provided for this review."
+msgstr "Aucun titre fourni pour cet avis."
+
+#: src/Hooks/ReviewEnhancedAdminHooks.php:348
+msgid "View video"
+msgstr "Voir la vidéo"
+
+#: src/Hooks/ReviewEnhancedAdminHooks.php:361
+msgid "View full size"
+msgstr "Voir en taille réelle"
+
+#: src/Hooks/ReviewEnhancedAdminHooks.php:391
+msgid "No location data for this review."
+msgstr "Aucune donnée de localisation pour cet avis."
+
+#: src/Hooks/ReviewFilterHooks.php:95
+#: templates/widgets/all-reviews/layout.php:75
+msgid "Loading reviews..."
+msgstr "Chargement des avis…"
+
+#: src/Hooks/ReviewFilterHooks.php:96
+msgid "Error loading reviews. Please try again."
+msgstr "Erreur lors du chargement des avis. Veuillez réessayer."
+
+#: src/Hooks/ReviewFilterHooks.php:97
+msgid "Try Again"
+msgstr "Réessayer"
+
+#: src/Hooks/ReviewFilterHooks.php:98
+msgid "No reviews match your filters."
+msgstr "Aucun avis ne correspond à vos filtres."
+
+#: src/Hooks/ReviewFilterHooks.php:99
+msgid "Showing %d reviews"
+msgstr "Affichage de %d avis"
+
+#: src/Hooks/ReviewFilterHooks.php:100
+msgid "Showing %d of %d reviews"
+msgstr "Affichage de %d sur %d avis"
+
+#: src/Hooks/ReviewFilterHooks.php:101
+#: src/Services/ReviewFilterService.php:380
+#: templates/review-display/filter-bar.php:174
+#: templates/reviews-section.php:77
+#: templates/widgets/all-reviews/empty.php:22
+msgid "Clear all filters"
+msgstr "Effacer tous les filtres"
+
+#: src/Hooks/ReviewFilterHooks.php:102
+msgid "%d filter applied"
+msgstr "%d filtre appliqué"
+
+#: src/Hooks/ReviewFilterHooks.php:103
+msgid "%d filters applied"
+msgstr "%d filtres appliqués"
+
+#: src/Hooks/ReviewFormHooks.php:196
+msgid "Error:"
+msgstr "Erreur :"
+
+#: src/Hooks/ReviewFormHooks.php:197
+msgid "Review Submission Error"
+msgstr "Erreur de soumission de l'avis"
+
+#: src/Hooks/ReviewFormHooks.php:310
+#: src/Services/ReviewService.php:290
+msgid "Review text is optional. If provided, it must be at least %d characters."
+msgstr "Le texte de l'avis est facultatif. S'il est fourni, il doit contenir au moins %d caractères."
+
+#: src/Hooks/ReviewFormHooks.php:415
+#: templates/review-form/media-upload.php:43
+#: templates/review-form/title-field.php:27
+#: templates/widgets/review-form/form.php:111
+#: templates/widgets/review-form/form.php:141
+msgid "optional"
+msgstr "facultatif"
+
+#: src/Http/Controllers/AutomationController.php:191
+#: src/Http/Controllers/SettingsController.php:112
+#: src/Premium/Http/Controllers/AISummaryController.php:244
+#: src/Premium/Http/Controllers/RewardController.php:129
+msgid "Settings updated successfully."
+msgstr "Paramètres mis à jour avec succès."
+
+#: src/Http/Controllers/AutomationController.php:217
+#: src/Http/Controllers/AutomationController.php:300
+#: src/Http/Controllers/AutomationController.php:355
+msgid "Rule not found."
+msgstr "Règle introuvable."
+
+#: src/Http/Controllers/AutomationController.php:235
+msgid "Maximum of 5 rules reached. Delete a rule to add a new one."
+msgstr "Maximum de 5 règles atteint. Supprimez une règle pour en ajouter une nouvelle."
+
+#: src/Http/Controllers/AutomationController.php:263
+msgid "Invalid rule data."
+msgstr "Données de règle invalides."
+
+#: src/Http/Controllers/AutomationController.php:273
+msgid "Failed to create rule."
+msgstr "Échec de la création de la règle."
+
+#: src/Http/Controllers/AutomationController.php:283
+msgid "Rule created successfully."
+msgstr "Règle créée avec succès."
+
+#: src/Http/Controllers/AutomationController.php:329
+msgid "Failed to update rule."
+msgstr "Échec de la mise à jour de la règle."
+
+#: src/Http/Controllers/AutomationController.php:339
+msgid "Rule updated successfully."
+msgstr "Règle mise à jour avec succès."
+
+#: src/Http/Controllers/AutomationController.php:370
+msgid "Failed to delete rule."
+msgstr "Échec de la suppression de la règle."
+
+#: src/Http/Controllers/AutomationController.php:379
+msgid "Rule deleted successfully."
+msgstr "Règle supprimée avec succès."
+
+#: src/Http/Controllers/AutomationController.php:395
+msgid "How was your order, {customer_name}?"
+msgstr "Comment était votre commande, {customer_name} ?"
+
+#: src/Http/Controllers/AutomationController.php:396
+msgid "We'd love your feedback!"
+msgstr "Nous aimerions avoir votre avis !"
+
+#: src/Http/Controllers/AutomationController.php:397
+msgid "Thank you for your recent purchase. We'd love to hear what you think about your order."
+msgstr "Merci pour votre achat récent. Nous aimerions savoir ce que vous pensez de votre commande."
+
+#: src/Http/Controllers/AutomationController.php:475
+#: src/Http/Controllers/AutomationController.php:496
+msgid "Template not found."
+msgstr "Modèle introuvable."
+
+#: src/Http/Controllers/AutomationController.php:518
+msgid "Template updated successfully."
+msgstr "Modèle mis à jour avec succès."
+
+#: src/Http/Controllers/AutomationController.php:574
+#: src/Premium/Http/Controllers/KOLController.php:143
+#: src/Premium/Http/Controllers/KOLController.php:181
+msgid "Invalid email address."
+msgstr "Adresse e-mail invalide."
+
+#: src/Http/Controllers/AutomationController.php:614
+msgid "Failed to send test email."
+msgstr "Échec de l'envoi de l'e-mail de test."
+
+#: src/Http/Controllers/AutomationController.php:621
+msgid "Test email sent successfully."
+msgstr "E-mail de test envoyé avec succès."
+
+#: src/Http/Controllers/AutomationController.php:726
+#: src/Premium/Services/RewardService.php:455
+msgid "Your Review Reward"
+msgstr "Votre récompense d'avis"
+
+#: src/Http/Controllers/AutomationController.php:760
+#: src/Integrations/YayMail/Emails/RewardEmail.php:173
+#: src/Integrations/YayMail/templates/emails/reward.php:55
+#: src/Premium/Services/RewardService.php:480
+msgid "Your coupon code:"
+msgstr "Votre code promo :"
+
+#: src/Http/Controllers/AutomationController.php:767
+#: src/Premium/Services/RewardService.php:487
+msgid "off your next order"
+msgstr "sur votre prochaine commande"
+
+#. translators: %s: Expiry date shortcode
+#. translators: %s: Expiry date
+#: src/Http/Controllers/AutomationController.php:777
+#: src/Integrations/YayMail/Emails/RewardEmail.php:201
+#: src/Integrations/YayMail/templates/emails/reward.php:79
+#: src/Premium/Services/RewardService.php:498
+msgid "Valid until: %s"
+msgstr "Valide jusqu'au : %s"
+
+#: src/Http/Controllers/AutomationController.php:788
+#: src/Integrations/YayMail/Emails/RewardEmail.php:217
+#: src/Integrations/YayMail/templates/emails/reward.php:89
+#: src/Premium/Services/RewardService.php:510
+msgid "Shop Now"
+msgstr "Acheter maintenant"
+
+#: src/Http/Controllers/EmailController.php:203
+#: src/Http/Controllers/EmailController.php:238
+msgid "Email not found."
+msgstr "E-mail introuvable."
+
+#: src/Http/Controllers/EmailController.php:226
+msgid "Email sent successfully."
+msgstr "E-mail envoyé avec succès."
+
+#: src/Http/Controllers/EmailController.php:242
+msgid "Email cannot be cancelled."
+msgstr "L'e-mail ne peut pas être annulé."
+
+#: src/Http/Controllers/EmailController.php:249
+msgid "Email cancelled."
+msgstr "E-mail annulé."
+
+#: src/Http/Controllers/EmailController.php:261
+msgid "Failed to delete email."
+msgstr "Échec de la suppression de l'e-mail."
+
+#: src/Http/Controllers/EmailController.php:266
+msgid "Email deleted."
+msgstr "E-mail supprimé."
+
+#: src/Http/Controllers/EmailController.php:289
+msgid "Email scheduled successfully."
+msgstr "E-mail programmé avec succès."
+
+#: src/Http/Controllers/ImportController.php:161
+#: src/Premium/Http/Controllers/KOLController.php:241
+#: src/Services/ImportService.php:59
+msgid "No file uploaded."
+msgstr "Aucun fichier téléversé."
+
+#: src/Http/Controllers/ImportController.php:187
+msgid "Import job created and processing started."
+msgstr "Tâche d'importation créée et traitement démarré."
+
+#: src/Http/Controllers/ImportController.php:236
+#: src/Http/Controllers/ImportController.php:281
+#: src/Services/ImportService.php:684
+msgid "Import job not found."
+msgstr "Tâche d'importation introuvable."
+
+#: src/Http/Controllers/ImportController.php:249
+msgid "Failed to cancel import job."
+msgstr "Échec de l'annulation de la tâche d'importation."
+
+#: src/Http/Controllers/ImportController.php:254
+msgid "Import job cancelled."
+msgstr "Tâche d'importation annulée."
+
+#: src/Http/Controllers/ImportController.php:265
+msgid "Failed to delete import job."
+msgstr "Échec de la suppression de la tâche d'importation."
+
+#: src/Http/Controllers/ImportController.php:270
+msgid "Import job deleted."
+msgstr "Tâche d'importation supprimée."
+
+#: src/Http/Controllers/ImportController.php:286
+msgid "Cannot update mapping for a job that has already started."
+msgstr "Impossible de modifier le mappage pour une tâche déjà démarrée."
+
+#: src/Http/Controllers/ImportController.php:291
+msgid "Column mapping is only available for custom CSV imports."
+msgstr "Le mappage des colonnes est disponible uniquement pour les importations CSV personnalisées."
+
+#: src/Http/Controllers/ImportController.php:297
+msgid "Invalid column mapping provided."
+msgstr "Mappage de colonnes invalide fourni."
+
+#: src/Http/Controllers/ImportController.php:307
+msgid "Failed to update column mapping."
+msgstr "Échec de la mise à jour du mappage des colonnes."
+
+#: src/Http/Controllers/ImportController.php:312
+msgid "Column mapping updated."
+msgstr "Mappage des colonnes mis à jour."
+
+#: src/Http/Controllers/ImportController.php:330
+msgid "Import processing started."
+msgstr "Traitement de l'importation démarré."
+
+#: src/Http/Controllers/ImportController.php:378
+msgid "Sample file not found."
+msgstr "Fichier d'exemple introuvable."
+
+#: src/Http/Controllers/MediaController.php:124
+#: src/Http/Controllers/MediaController.php:237
+#: src/Http/Controllers/ReviewController.php:156
+#: src/Http/Controllers/ReviewController.php:267
+#: src/Premium/Hooks/BadgeAdminHooks.php:231
+#: src/Premium/Http/Controllers/BadgeController.php:340
+#: src/Premium/Http/Controllers/BadgeController.php:419
+#: src/Services/ReviewReplyService.php:61
+#: src/Services/ReviewReplyService.php:179
+msgid "Review not found."
+msgstr "Avis introuvable."
+
+#: src/Http/Controllers/MediaController.php:155
+#: src/Http/Controllers/RatingTypeController.php:475
+#: src/Http/Controllers/RatingTypeController.php:619
+#: src/Premium/Http/Controllers/AISummaryController.php:260
+#: src/Premium/Http/Controllers/AISummaryController.php:334
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:168
+msgid "Product not found."
+msgstr "Produit introuvable."
+
+#: src/Http/Controllers/MediaController.php:247
+msgid "Media does not belong to this review."
+msgstr "Ce média n'appartient pas à cet avis."
+
+#: src/Http/Controllers/MediaController.php:256
+msgid "Media deleted successfully."
+msgstr "Média supprimé avec succès."
+
+#: src/Http/Controllers/RatingTypeController.php:273
+#: src/Http/Controllers/RatingTypeController.php:319
+#: src/Http/Controllers/RatingTypeController.php:359
+#: src/Http/Controllers/RatingTypeController.php:450
+#: src/Http/Controllers/RatingTypeController.php:512
+#: src/Http/Controllers/RatingTypeController.php:562
+#: src/Http/Controllers/RatingTypeController.php:591
+msgid "Rating type not found."
+msgstr "Type de notation introuvable."
+
+#: src/Http/Controllers/RatingTypeController.php:293
+msgid "Name is required."
+msgstr "Le nom est requis."
+
+#: src/Http/Controllers/RatingTypeController.php:303
+msgid "Rating type created successfully."
+msgstr "Type de notation créé avec succès."
+
+#: src/Http/Controllers/RatingTypeController.php:327
+msgid "Cannot modify built-in presets. Duplicate it first."
+msgstr "Impossible de modifier les préréglages intégrés. Dupliquez-les d'abord."
+
+#: src/Http/Controllers/RatingTypeController.php:337
+msgid "Failed to update rating type."
+msgstr "Échec de la mise à jour du type de notation."
+
+#: src/Http/Controllers/RatingTypeController.php:344
+msgid "Rating type updated successfully."
+msgstr "Type de notation mis à jour avec succès."
+
+#: src/Http/Controllers/RatingTypeController.php:367
+msgid "Cannot delete built-in presets."
+msgstr "Impossible de supprimer les préréglages intégrés."
+
+#: src/Http/Controllers/RatingTypeController.php:376
+msgid "Failed to delete rating type."
+msgstr "Échec de la suppression du type de notation."
+
+#: src/Http/Controllers/RatingTypeController.php:382
+msgid "Rating type deleted successfully."
+msgstr "Type de notation supprimé avec succès."
+
+#: src/Http/Controllers/RatingTypeController.php:398
+msgid "Failed to duplicate rating type."
+msgstr "Échec de la duplication du type de notation."
+
+#: src/Http/Controllers/RatingTypeController.php:405
+msgid "Rating type duplicated successfully."
+msgstr "Type de notation dupliqué avec succès."
+
+#: src/Http/Controllers/RatingTypeController.php:462
+msgid "Global default updated successfully."
+msgstr "Valeur par défaut globale mise à jour avec succès."
+
+#. translators: %d is the number of products assigned
+#: src/Http/Controllers/RatingTypeController.php:573
+msgid "%d product assigned."
+msgid_plural "%d products assigned."
+msgstr[0] "%d produit assigné."
+msgstr[1] "%d produits assignés."
+
+#. translators: %d is the number of categories assigned
+#: src/Http/Controllers/RatingTypeController.php:602
+msgid "%d category assigned."
+msgid_plural "%d categories assigned."
+msgstr[0] "%d catégorie assignée."
+msgstr[1] "%d catégories assignées."
+
+#: src/Http/Controllers/RatingTypeController.php:625
+msgid "Product unassigned."
+msgstr "Produit désassigné."
+
+#: src/Http/Controllers/RatingTypeController.php:640
+msgid "Category not found."
+msgstr "Catégorie introuvable."
+
+#: src/Http/Controllers/RatingTypeController.php:646
+msgid "Category unassigned."
+msgstr "Catégorie désassignée."
+
+#: src/Http/Controllers/ReviewController.php:188
+msgid "No data to update."
+msgstr "Aucune donnée à mettre à jour."
+
+#: src/Http/Controllers/ReviewController.php:215
+msgid "Review updated successfully."
+msgstr "Avis mis à jour avec succès."
+
+#: src/Http/Controllers/ReviewController.php:248
+msgid "Reply posted successfully."
+msgstr "Réponse publiée avec succès."
+
+#: src/Http/Controllers/SettingsController.php:101
+msgid "No settings provided."
+msgstr "Aucun paramètre fourni."
+
+#: src/Http/Controllers/SettingsController.php:126
+msgid "Settings group not found."
+msgstr "Groupe de paramètres introuvable."
+
+#: src/Http/Controllers/SettingsController.php:145
+msgid "Settings reset to defaults."
+msgstr "Paramètres réinitialisés aux valeurs par défaut."
+
+#: src/Http/Controllers/SettingsController.php:185
+msgid "Onboarding completed successfully."
+msgstr "Configuration initiale terminée avec succès."
+
+#: src/Http/Controllers/ToolsController.php:115
+msgid "Action Scheduler is not available. Please install WooCommerce."
+msgstr "Action Scheduler n'est pas disponible. Veuillez installer WooCommerce."
+
+#: src/Http/Controllers/ToolsController.php:220
+msgid "Database tables have been repaired/recreated."
+msgstr "Les tables de la base de données ont été réparées/recréées."
+
+#: src/Http/Controllers/WidgetController.php:191
+msgid "Too many requests. Please try again later."
+msgstr "Trop de requêtes. Veuillez réessayer plus tard."
+
+#: src/Import/GenericParser.php:76
+msgid "Column mapping is required for custom CSV import."
+msgstr "Le mappage des colonnes est requis pour l'importation CSV personnalisée."
+
+#. translators: 1: field name, 2: column name
+#: src/Import/GenericParser.php:86
+msgid "Mapped column \"%2$s\" for field \"%1$s\" not found in CSV headers."
+msgstr "La colonne mappée « %2$s » pour le champ « %1$s » est introuvable dans les en-têtes CSV."
+
+#: src/Import/GenericParser.php:99
+msgid "At least one product identifier (ID, SKU, or Slug) must be mapped."
+msgstr "Au moins un identifiant de produit (ID, SKU ou Slug) doit être mappé."
+
+#: src/Import/GenericParser.php:104
+msgid "Rating column must be mapped."
+msgstr "La colonne de notation doit être mappée."
+
+#: src/Import/GenericParser.php:154
+msgid "Product ID"
+msgstr "ID du produit"
+
+#: src/Import/GenericParser.php:156
+msgid "WooCommerce product ID"
+msgstr "ID de produit WooCommerce"
+
+#: src/Import/GenericParser.php:159
+msgid "Product SKU"
+msgstr "SKU du produit"
+
+#: src/Import/GenericParser.php:161
+msgid "Product SKU to match"
+msgstr "SKU du produit à associer"
+
+#: src/Import/GenericParser.php:164
+msgid "Product Slug"
+msgstr "Slug du produit"
+
+#: src/Import/GenericParser.php:166
+msgid "Product URL slug"
+msgstr "Slug d'URL du produit"
+
+#: src/Import/GenericParser.php:169
+msgid "Reviewer Name"
+msgstr "Nom de l'évaluateur"
+
+#: src/Import/GenericParser.php:171
+msgid "Name of the reviewer"
+msgstr "Nom de l'évaluateur"
+
+#: src/Import/GenericParser.php:174
+msgid "Reviewer Email"
+msgstr "E-mail de l'évaluateur"
+
+#: src/Import/GenericParser.php:176
+msgid "Email of the reviewer"
+msgstr "E-mail de l'évaluateur"
+
+#: src/Import/GenericParser.php:181
+msgid "Star rating (1-5)"
+msgstr "Note en étoiles (1-5)"
+
+#: src/Import/GenericParser.php:186
+msgid "Review headline/title"
+msgstr "Titre de l'avis"
+
+#: src/Import/GenericParser.php:189
+msgid "Review Content"
+msgstr "Contenu de l'avis"
+
+#: src/Import/GenericParser.php:191
+msgid "Main review text"
+msgstr "Texte principal de l'avis"
+
+#: src/Import/GenericParser.php:194
+msgid "Date"
+msgstr "Date"
+
+#: src/Import/GenericParser.php:196
+msgid "Review date"
+msgstr "Date de l'avis"
+
+#: src/Import/GenericParser.php:201
+msgid "Is verified purchase (true/false)"
+msgstr "Achat vérifié (vrai/faux)"
+
+#: src/Import/GenericParser.php:204
+msgid "Image URLs"
+msgstr "URLs des images"
+
+#: src/Import/GenericParser.php:206
+msgid "Comma-separated image URLs"
+msgstr "URLs des images séparées par des virgules"
+
+#: src/Integrations/YayMail/Elements/ProductCardsElement.php:41
+msgid "YayReviews Product Cards"
+msgstr "Cartes de produits YayReviews"
+
+#: src/Integrations/YayMail/Elements/ProductCardsElement.php:63
+msgid "Section background"
+msgstr "Arrière-plan de la section"
+
+#: src/Integrations/YayMail/Elements/ProductCardsElement.php:71
+msgid "Card background"
+msgstr "Arrière-plan de la carte"
+
+#: src/Integrations/YayMail/Elements/ProductCardsElement.php:79
+msgid "Card border color"
+msgstr "Couleur de bordure de la carte"
+
+#: src/Integrations/YayMail/Elements/ProductCardsElement.php:86
+msgid "Card border radius"
+msgstr "Rayon de bordure de la carte"
+
+#: src/Integrations/YayMail/Elements/ProductCardsElement.php:96
+msgid "Product name color"
+msgstr "Couleur du nom du produit"
+
+#: src/Integrations/YayMail/Elements/ProductCardsElement.php:104
+msgid "Link color"
+msgstr "Couleur du lien"
+
+#: src/Integrations/YayMail/Elements/ProductCardsElement.php:112
+msgid "Link text"
+msgstr "Texte du lien"
+
+#: src/Integrations/YayMail/Elements/ProductCardsElement.php:113
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:239
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:275
+#: src/Integrations/YayMail/templates/elements/product-cards.php:30
+#: src/Services/EmailTemplate.php:516
+msgid "Write a review"
+msgstr "Écrire un avis"
+
+#: src/Integrations/YayMail/Elements/ProductCardsElement.php:119
+msgid "Image size (px)"
+msgstr "Taille de l'image (px)"
+
+#: src/Integrations/YayMail/Elements/ProductCardsElement.php:128
+msgid "Image border radius"
+msgstr "Rayon de bordure de l'image"
+
+#: src/Integrations/YayMail/Elements/ProductCardsElement.php:137
+msgid "Show product image"
+msgstr "Afficher l'image du produit"
+
+#: src/Integrations/YayMail/Elements/StarRatingElement.php:40
+msgid "YayReviews Star Rating"
+msgstr "Notation par étoiles YayReviews"
+
+#: src/Integrations/YayMail/Elements/StarRatingElement.php:62
+msgid "Background color"
+msgstr "Couleur d'arrière-plan"
+
+#: src/Integrations/YayMail/Elements/StarRatingElement.php:69
+msgid "Alignment"
+msgstr "Alignement"
+
+#: src/Integrations/YayMail/Elements/StarRatingElement.php:72
+msgid "Left"
+msgstr "Gauche"
+
+#: src/Integrations/YayMail/Elements/StarRatingElement.php:73
+msgid "Center"
+msgstr "Centre"
+
+#: src/Integrations/YayMail/Elements/StarRatingElement.php:74
+msgid "Right"
+msgstr "Droite"
+
+#: src/Integrations/YayMail/Elements/StarRatingElement.php:81
+msgid "Number of stars"
+msgstr "Nombre d'étoiles"
+
+#: src/Integrations/YayMail/Elements/StarRatingElement.php:90
+msgid "Star size (px)"
+msgstr "Taille des étoiles (px)"
+
+#: src/Integrations/YayMail/Elements/StarRatingElement.php:100
+msgid "Star color"
+msgstr "Couleur des étoiles"
+
+#: src/Integrations/YayMail/Elements/StarRatingElement.php:107
+msgid "Star spacing (px)"
+msgstr "Espacement des étoiles (px)"
+
+#: src/Integrations/YayMail/Elements/StarRatingElement.php:117
+msgid "Prompt text"
+msgstr "Texte d'invite"
+
+#: src/Integrations/YayMail/Elements/StarRatingElement.php:118
+#: templates/emails/review-request.php:41
+msgid "How would you rate your purchase?"
+msgstr "Comment évalueriez-vous votre achat ?"
+
+#: src/Integrations/YayMail/Elements/StarRatingElement.php:125
+msgid "Prompt text color"
+msgstr "Couleur du texte d'invite"
+
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:77
+#: src/Models/EmailQueue.php:151
+msgid "Review Request"
+msgstr "Demande d'avis"
+
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:141
+#: src/Integrations/YayMail/templates/emails/review-request.php:36
+#: src/Services/EmailTemplate.php:101
+msgid "How was your purchase?"
+msgstr "Comment était votre achat ?"
+
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:173
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:57
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:142
+#: src/Integrations/YayMail/templates/emails/review-request.php:57
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:65
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:71
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:299
+#: templates/emails/review-request.php:63
+#: templates/store-reviews/reviews-list.php:163
+#: templates/widgets/review-form/layout.php:29
+#: templates/widgets/review-form/popup.php:26
+#: templates/widgets/review-form/popup.php:70
+msgid "Write a Review"
+msgstr "Écrire un avis"
+
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:188
+msgid "It only takes a minute and helps us improve!"
+msgstr "Cela ne prend qu'une minute et nous aide à nous améliorer !"
+
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:190
+#: src/Integrations/YayMail/templates/emails/review-request.php:65
+msgid "Unsubscribe from review requests"
+msgstr "Se désabonner des demandes d'avis"
+
+#. translators: %s: Customer name shortcode
+#. translators: %s: Customer name
+#. translators: %s is customer name
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:223
+#: src/Integrations/YayMail/Emails/RewardEmail.php:251
+#: src/Integrations/YayMail/templates/emails/review-request.php:43
+#: src/Integrations/YayMail/templates/emails/reward.php:42
+#: templates/store-reviews/emails/store-review-request.php:24
+msgid "Hi %s,"
+msgstr "Bonjour %s,"
+
+#. translators: %s: Store name shortcode
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:232
+msgid "Thank you for your recent purchase from %s!"
+msgstr "Merci pour votre achat récent chez %s !"
+
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:238
+msgid "We'd love to hear your thoughts on the products you received. Your feedback helps other customers and helps us improve."
+msgstr "Nous aimerions connaître votre avis sur les produits que vous avez reçus. Vos commentaires aident les autres clients et nous aident à nous améliorer."
+
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:241
+#: templates/store-reviews/form.php:154
+msgid "Order:"
+msgstr "Commande :"
+
+#: src/Integrations/YayMail/Emails/RewardEmail.php:72
+msgid "Review Reward"
+msgstr "Récompense d'avis"
+
+#: src/Integrations/YayMail/Emails/RewardEmail.php:133
+#: src/Integrations/YayMail/templates/emails/reward.php:35
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:282
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:147
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:330
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:387
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:130
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:586
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:346
+#: templates/widgets/review-form/messages.php:49
+msgid "Thank you for your review!"
+msgstr "Merci pour votre avis !"
+
+#. translators: %s: Reward amount shortcode
+#. translators: %s: Reward amount
+#: src/Integrations/YayMail/Emails/RewardEmail.php:181
+#: src/Integrations/YayMail/templates/emails/reward.php:65
+msgid "Save %s on your next purchase"
+msgstr "Économisez %s sur votre prochain achat"
+
+#: src/Integrations/YayMail/Emails/RewardEmail.php:257
+msgid "Thank you for taking the time to share your feedback! We really appreciate it."
+msgstr "Merci d'avoir pris le temps de partager votre avis ! Nous l'apprécions vraiment."
+
+#: src/Integrations/YayMail/Emails/RewardEmail.php:260
+msgid "As a token of our appreciation, here is a special reward for your next purchase:"
+msgstr "En guise de remerciement, voici une récompense spéciale pour votre prochain achat :"
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:37
+msgid "Product name(s) from order"
+msgstr "Nom(s) du/des produit(s) de la commande"
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:43
+msgid "Number of products to review"
+msgstr "Nombre de produits à évaluer"
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:49
+msgid "Review page URL"
+msgstr "URL de la page d'avis"
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:55
+msgid "Review link with custom text"
+msgstr "Lien d'avis avec texte personnalisé"
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:64
+msgid "Simple product list (names)"
+msgstr "Liste simple de produits (noms)"
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:70
+msgid "Product cards with images"
+msgstr "Cartes de produits avec images"
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:76
+msgid "Star rating icons"
+msgstr "Icônes de notation par étoiles"
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:107
+msgid "Sample Product, Another Product"
+msgstr "Produit exemple, Autre produit"
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:164
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:253
+#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:125
+#: src/Integrations/YayMail/templates/elements/product-cards.php:45
+msgid "Sample Product"
+msgstr "Produit exemple"
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:165
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:254
+#: src/Integrations/YayMail/templates/elements/product-cards.php:49
+msgid "Another Product"
+msgstr "Autre produit"
+
+#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:41
+msgid "Reward/discount amount (e.g., \"$10\" or \"10%\")"
+msgstr "Montant de la récompense/remise (ex. : « 10 € » ou « 10 % »)"
+
+#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:47
+msgid "Reward coupon code"
+msgstr "Code promo de récompense"
+
+#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:53
+msgid "Reward expiry date"
+msgstr "Date d'expiration de la récompense"
+
+#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:59
+msgid "Name of the reviewed product"
+msgstr "Nom du produit évalué"
+
+#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:65
+msgid "Reward type (percent or fixed)"
+msgstr "Type de récompense (pourcentage ou fixe)"
+
+#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:135
+msgid "percent"
+msgstr "pourcentage"
+
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:38
+msgid "Customer first name"
+msgstr "Prénom du client"
+
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:44
+msgid "Order ID/number"
+msgstr "Numéro de commande"
+
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:50
+msgid "Store name"
+msgstr "Nom de la boutique"
+
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:56
+msgid "Shop page URL"
+msgstr "URL de la page boutique"
+
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:62
+msgid "Unsubscribe URL (raw)"
+msgstr "URL de désabonnement (brute)"
+
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:68
+msgid "Unsubscribe link with text"
+msgstr "Lien de désabonnement avec texte"
+
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:70
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:151
+#: templates/store-reviews/emails/store-review-request.php:103
+msgid "Unsubscribe"
+msgstr "Se désabonner"
+
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:101
+msgid "John"
+msgstr "Jean"
+
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:103
+msgid "Customer"
+msgstr "Client"
+
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:120
+msgid "Your Store"
+msgstr "Votre boutique"
+
+#: src/Integrations/YayMail/templates/emails/review-request.php:44
+#: src/Integrations/YayMail/templates/emails/reward.php:43
+msgid "there"
+msgstr "bonjour"
+
+#: src/Integrations/YayMail/templates/emails/review-request.php:50
+msgid "We'd love to hear your thoughts on your recent purchase. Your feedback helps us improve!"
+msgstr "Nous aimerions connaître votre avis sur votre achat récent. Vos commentaires nous aident à nous améliorer !"
+
+#: src/Integrations/YayMail/templates/emails/reward.php:49
+msgid "Thank you for taking the time to share your feedback! As a token of our appreciation, here is a special reward for your next purchase:"
+msgstr "Merci d'avoir pris le temps de partager votre avis ! En guise de remerciement, voici une récompense spéciale pour votre prochain achat :"
+
+#. translators: %s: search WooCommerce plugin link
+#: src/License/LicenseHandler.php:84
+msgid "%1$s license key is required. %2$sPlease enter your license key to start using the plugin%3$s."
+msgstr "La clé de licence %1$s est requise. %2$sVeuillez entrer votre clé de licence pour commencer à utiliser le plugin%3$s."
+
+#: src/License/views/not-activate-license-notification.php:3
+msgid "Please activate your license for access to premium features and automatic updates"
+msgstr "Veuillez activer votre licence pour accéder aux fonctionnalités premium et aux mises à jour automatiques"
+
+#: src/Models/EmailQueue.php:136
+#: src/Models/ImportJob.php:100
+#: src/Premium/Models/RewardClaim.php:84
+#: templates/store-reviews/vendor-dashboard.php:45
+#: templates/store-reviews/vendor-dashboard.php:62
+msgid "Pending"
+msgstr "En attente"
+
+#: src/Models/EmailQueue.php:137
+msgid "Scheduled"
+msgstr "Programmé"
+
+#: src/Models/EmailQueue.php:138
+#: src/Premium/Models/RewardClaim.php:85
+#: src/Services/AnalyticsService.php:1246
+msgid "Sent"
+msgstr "Envoyé"
+
+#: src/Models/EmailQueue.php:139
+#: src/Models/ImportJob.php:103
+msgid "Failed"
+msgstr "Échoué"
+
+#: src/Models/EmailQueue.php:140
+#: src/Models/ImportJob.php:104
+#: src/Premium/Models/RewardClaim.php:88
+msgid "Cancelled"
+msgstr "Annulé"
+
+#: src/Models/ImportJob.php:101
+msgid "Processing"
+msgstr "En cours de traitement"
+
+#: src/Models/ImportJob.php:102
+msgid "Completed"
+msgstr "Terminé"
+
+#: src/Models/ImportJob.php:119
+#: src/Models/ImportJob.php:185
+msgid "Generic CSV"
+msgstr "CSV générique"
+
+#: src/Models/ImportJob.php:170
+msgid "Import reviews exported from Yotpo"
+msgstr "Importer les avis exportés depuis Yotpo"
+
+#: src/Models/ImportJob.php:174
+msgid "Import reviews exported from Judge.me"
+msgstr "Importer les avis exportés depuis Judge.me"
+
+#: src/Models/ImportJob.php:178
+msgid "Import reviews exported from Loox"
+msgstr "Importer les avis exportés depuis Loox"
+
+#: src/Models/ImportJob.php:182
+msgid "Import reviews exported from Stamped.io"
+msgstr "Importer les avis exportés depuis Stamped.io"
+
+#: src/Models/ImportJob.php:186
+msgid "Import from custom CSV format"
+msgstr "Importer depuis un format CSV personnalisé"
+
+#: src/Models/ImportJob.php:190
+msgid "Import reviews exported from CusRev"
+msgstr "Importer les avis exportés depuis CusRev"
+
+#: src/Plugin.php:1162
+msgid "Thank you for installing YayReviews! %sGet started%s"
+msgstr "Merci d'avoir installé YayReviews ! %sCommencer%s"
+
+#: src/Plugin.php:1185
+msgid "YayReviews:"
+msgstr "YayReviews :"
+
+#: src/Plugin.php:1186
+msgid "Database migrated to new version. Email queue was reset. Please reconfigure your settings."
+msgstr "Base de données migrée vers la nouvelle version. La file d'attente des e-mails a été réinitialisée. Veuillez reconfigurer vos paramètres."
+
+#: src/Plugin.php:1188
+msgid "Go to Settings"
+msgstr "Aller aux paramètres"
+
+#: src/Plugin.php:1209
+msgid "Settings"
+msgstr "Paramètres"
+
+#: src/Plugin.php:1222
+msgid "Docs"
+msgstr "Documentation"
+
+#: src/Plugin.php:1223
+msgid "Support"
+msgstr "Assistance"
+
+#: src/Premium/Admin/Tools/RetroactiveGeolocation.php:51
+msgid "All reviews already have location data."
+msgstr "Tous les avis disposent déjà de données de localisation."
+
+#: src/Premium/Admin/Tools/RetroactiveGeolocation.php:71
+msgid "Started processing %d reviews. This will run in the background."
+msgstr "Traitement de %d avis démarré. Cela s'exécutera en arrière-plan."
+
+#: src/Premium/Admin/Tools/RetroactiveGeolocation.php:118
+msgid "Geolocation process stopped."
+msgstr "Processus de géolocalisation arrêté."
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:75
+#: src/Premium/Hooks/BadgeAdminHooks.php:82
+#: src/Premium/Hooks/BadgeAdminHooks.php:133
+msgid "Badges"
+msgstr "Badges"
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:117
+msgid "Manage badges"
+msgstr "Gérer les badges"
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:160
+#: src/Premium/Hooks/BadgeAdminHooks.php:622
+msgid "No badges assigned"
+msgstr "Aucun badge attribué"
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:166
+msgid "Add badge:"
+msgstr "Ajouter un badge :"
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:168
+msgid "Select a badge..."
+msgstr "Sélectionner un badge…"
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:184
+#: src/Premium/Hooks/BadgeAdminHooks.php:625
+msgid "Add"
+msgstr "Ajouter"
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:219
+#: src/Premium/Hooks/BadgeAdminHooks.php:262
+#: src/Premium/Hooks/BadgeAdminHooks.php:288
+msgid "Permission denied."
+msgstr "Permission refusée."
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:226
+#: src/Premium/Hooks/BadgeAdminHooks.php:269
+#: src/Premium/Hooks/BadgeAdminHooks.php:294
+#: src/Services/GeminiClient.php:322
+#: src/Services/ProxyClient.php:186
+msgid "Invalid request."
+msgstr "Requête invalide."
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:235
+#: src/Premium/Http/Controllers/BadgeController.php:347
+msgid "Cannot assign badge to a trashed or spam review."
+msgstr "Impossible d'attribuer un badge à un avis supprimé ou marqué comme spam."
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:240
+#: src/Premium/Http/Controllers/BadgeController.php:144
+#: src/Premium/Http/Controllers/BadgeController.php:197
+#: src/Premium/Http/Controllers/BadgeController.php:229
+#: src/Premium/Http/Controllers/BadgeController.php:260
+#: src/Premium/Http/Controllers/BadgeController.php:355
+msgid "Badge not found."
+msgstr "Badge introuvable."
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:247
+#: src/Premium/Http/Controllers/BadgeController.php:375
+msgid "Badge assigned successfully."
+msgstr "Badge attribué avec succès."
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:251
+#: src/Premium/Http/Controllers/BadgeController.php:369
+msgid "Failed to assign badge."
+msgstr "Échec de l'attribution du badge."
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:275
+#: src/Premium/Http/Controllers/BadgeController.php:405
+msgid "Badge removed successfully."
+msgstr "Badge retiré avec succès."
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:277
+#: src/Premium/Http/Controllers/BadgeController.php:399
+msgid "Failed to remove badge."
+msgstr "Échec du retrait du badge."
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:619
+msgid "Manage Badges"
+msgstr "Gérer les badges"
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:620
+msgid "Assigned Badges"
+msgstr "Badges attribués"
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:621
+msgid "Available Badges"
+msgstr "Badges disponibles"
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:623
+msgid "All badges assigned"
+msgstr "Tous les badges attribués"
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:626
+msgid "Remove"
+msgstr "Retirer"
+
+#: src/Premium/Hooks/BadgeAdminHooks.php:627
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:329
+#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:105
+#: src/Shortcodes/AllReviewsShortcode.php:292
+#: templates/store-reviews/reviews-list.php:164
+#: templates/widgets/review-form/popup.php:61
+msgid "Close"
+msgstr "Fermer"
+
+#: src/Premium/Hooks/RewardHooks.php:203
+msgid "You earned a %s discount! Your coupon code %s has been sent to your email."
+msgstr "Vous avez obtenu une remise de %s ! Votre code promo %s a été envoyé par e-mail."
+
+#: src/Premium/Hooks/RewardHooks.php:214
+msgid "Your coupon code %s has been sent to your email."
+msgstr "Votre code promo %s a été envoyé par e-mail."
+
+#: src/Premium/Hooks/SocialProofHooks.php:83
+#: src/Premium/StoreReviews/Services/StoreReviewDisplayService.php:272
+#: templates/store-reviews/single-review.php:212
+msgid "ago"
+msgstr "il y a"
+
+#: src/Premium/Http/Controllers/AISummaryController.php:270
+msgid "No summary available for this product."
+msgstr "Aucun résumé disponible pour ce produit."
+
+#: src/Premium/Http/Controllers/AISummaryController.php:291
+msgid "Summary deleted."
+msgstr "Résumé supprimé."
+
+#: src/Premium/Http/Controllers/AISummaryController.php:308
+#: src/Premium/Services/AISummaryService.php:264
+msgid "Failed to update summary."
+msgstr "Échec de la mise à jour du résumé."
+
+#: src/Premium/Http/Controllers/AISummaryController.php:316
+msgid "Summary updated."
+msgstr "Résumé mis à jour."
+
+#: src/Premium/Http/Controllers/AISummaryController.php:317
+msgid "Reverted to AI summary."
+msgstr "Revenu au résumé IA."
+
+#: src/Premium/Http/Controllers/AISummaryController.php:344
+msgid "Failed to generate summary."
+msgstr "Échec de la génération du résumé."
+
+#: src/Premium/Http/Controllers/AISummaryController.php:353
+msgid "Summary returned from cache."
+msgstr "Résumé récupéré du cache."
+
+#: src/Premium/Http/Controllers/AISummaryController.php:354
+msgid "Summary generated successfully."
+msgstr "Résumé généré avec succès."
+
+#: src/Premium/Http/Controllers/AISummaryController.php:376
+#: src/Premium/Services/AISummaryService.php:393
+msgid "API key is required for BYOK mode."
+msgstr "La clé API est requise pour le mode BYOK."
+
+#: src/Premium/Http/Controllers/BadgeController.php:166
+msgid "Badge name is required."
+msgstr "Le nom du badge est requis."
+
+#: src/Premium/Http/Controllers/BadgeController.php:175
+msgid "Failed to create badge."
+msgstr "Échec de la création du badge."
+
+#: src/Premium/Http/Controllers/BadgeController.php:182
+msgid "Badge created successfully."
+msgstr "Badge créé avec succès."
+
+#: src/Premium/Http/Controllers/BadgeController.php:206
+msgid "Failed to update badge."
+msgstr "Échec de la mise à jour du badge."
+
+#: src/Premium/Http/Controllers/BadgeController.php:215
+msgid "Badge updated successfully."
+msgstr "Badge mis à jour avec succès."
+
+#: src/Premium/Http/Controllers/BadgeController.php:238
+msgid "Failed to delete badge."
+msgstr "Échec de la suppression du badge."
+
+#: src/Premium/Http/Controllers/BadgeController.php:244
+msgid "Badge deleted successfully."
+msgstr "Badge supprimé avec succès."
+
+#: src/Premium/Http/Controllers/BadgeController.php:267
+msgid "Badge does not have auto-assign rules."
+msgstr "Le badge n'a pas de règles d'attribution automatique."
+
+#: src/Premium/Http/Controllers/BadgeController.php:295
+msgid "No conditions specified."
+msgstr "Aucune condition spécifiée."
+
+#: src/Premium/Http/Controllers/BadgeController.php:317
+msgid "Badges reset to defaults."
+msgstr "Badges réinitialisés aux valeurs par défaut."
+
+#: src/Premium/Http/Controllers/BadgeController.php:332
+#: src/Premium/Http/Controllers/BadgeController.php:390
+msgid "Review ID and Badge ID are required."
+msgstr "L'ID de l'avis et l'ID du badge sont requis."
+
+#: src/Premium/Http/Controllers/KOLController.php:117
+#: src/Premium/Http/Controllers/KOLController.php:174
+#: src/Premium/Http/Controllers/KOLController.php:213
+msgid "KOL not found."
+msgstr "KOL introuvable."
+
+#: src/Premium/Http/Controllers/KOLController.php:136
+msgid "Email is required."
+msgstr "L'adresse e-mail est requise."
+
+#: src/Premium/Http/Controllers/KOLController.php:152
+msgid "Failed to create KOL. Email may already exist."
+msgstr "Échec de la création du KOL. L'adresse e-mail existe peut-être déjà."
+
+#: src/Premium/Http/Controllers/KOLController.php:159
+msgid "KOL created successfully."
+msgstr "KOL créé avec succès."
+
+#: src/Premium/Http/Controllers/KOLController.php:190
+msgid "Failed to update KOL."
+msgstr "Échec de la mise à jour du KOL."
+
+#: src/Premium/Http/Controllers/KOLController.php:199
+msgid "KOL updated successfully."
+msgstr "KOL mis à jour avec succès."
+
+#: src/Premium/Http/Controllers/KOLController.php:222
+msgid "Failed to delete KOL."
+msgstr "Échec de la suppression du KOL."
+
+#: src/Premium/Http/Controllers/KOLController.php:228
+msgid "KOL deleted successfully."
+msgstr "KOL supprimé avec succès."
+
+#: src/Premium/Http/Controllers/KOLController.php:253
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:348
+#: src/Services/ImportService.php:66
+msgid "Invalid file type. Please upload a CSV file."
+msgstr "Type de fichier invalide. Veuillez téléverser un fichier CSV."
+
+#: src/Premium/Http/Controllers/KOLController.php:263
+msgid "Import complete: %d imported, %d skipped."
+msgstr "Importation terminée : %d importé(s), %d ignoré(s)."
+
+#: src/Premium/Http/Controllers/RewardController.php:155
+#: src/Premium/Http/Controllers/RewardController.php:232
+#: src/Premium/Http/Controllers/RewardController.php:282
+#: src/Premium/Http/Controllers/RewardController.php:331
+msgid "Reward not found."
+msgstr "Récompense introuvable."
+
+#: src/Premium/Http/Controllers/RewardController.php:172
+msgid "Maximum of 10 rewards reached. Delete a reward to add a new one."
+msgstr "Maximum de 10 récompenses atteint. Supprimez une récompense pour en ajouter une nouvelle."
+
+#: src/Premium/Http/Controllers/RewardController.php:196
+msgid "Invalid reward data."
+msgstr "Données de récompense invalides."
+
+#: src/Premium/Http/Controllers/RewardController.php:206
+msgid "Failed to create reward."
+msgstr "Échec de la création de la récompense."
+
+#: src/Premium/Http/Controllers/RewardController.php:216
+msgid "Reward created successfully."
+msgstr "Récompense créée avec succès."
+
+#: src/Premium/Http/Controllers/RewardController.php:257
+msgid "Failed to update reward."
+msgstr "Échec de la mise à jour de la récompense."
+
+#: src/Premium/Http/Controllers/RewardController.php:267
+msgid "Reward updated successfully."
+msgstr "Récompense mise à jour avec succès."
+
+#: src/Premium/Http/Controllers/RewardController.php:297
+msgid "Failed to delete reward."
+msgstr "Échec de la suppression de la récompense."
+
+#: src/Premium/Http/Controllers/RewardController.php:306
+msgid "Reward deleted successfully."
+msgstr "Récompense supprimée avec succès."
+
+#: src/Premium/Http/Controllers/RewardController.php:322
+msgid "Invalid direction. Use \"up\" or \"down\"."
+msgstr "Direction invalide. Utilisez « up » ou « down »."
+
+#: src/Premium/Http/Controllers/RewardController.php:341
+msgid "Cannot move reward further in that direction."
+msgstr "Impossible de déplacer la récompense davantage dans cette direction."
+
+#: src/Premium/Http/Controllers/RewardController.php:351
+msgid "Reward reordered successfully."
+msgstr "Récompense réordonnée avec succès."
+
+#: src/Premium/Http/Controllers/RewardController.php:381
+msgid "Deleted Reward"
+msgstr "Récompense supprimée"
+
+#: src/Premium/Http/Controllers/RewardController.php:454
+#: src/Premium/Services/RewardService.php:381
+msgid "Thanks for your review! Here's your reward"
+msgstr "Merci pour votre avis ! Voici votre récompense"
+
+#: src/Premium/Http/Controllers/RewardController.php:455
+msgid "You earned a reward!"
+msgstr "Vous avez gagné une récompense !"
+
+#: src/Premium/Http/Controllers/RewardController.php:456
+msgid "Hi {customer_name}, thanks for reviewing {product_name}. Use code {coupon_code} for {discount} off your next order. Valid for {expires_days} days."
+msgstr "Bonjour {customer_name}, merci d'avoir évalué {product_name}. Utilisez le code {coupon_code} pour bénéficier de {discount} de réduction sur votre prochaine commande. Valable {expires_days} jours."
+
+#: src/Premium/Models/Reward.php:100
+#: src/Premium/Models/Reward.php:133
+msgid "Fixed Discount"
+msgstr "Remise fixe"
+
+#: src/Premium/Models/Reward.php:101
+#: src/Premium/Models/Reward.php:132
+msgid "Percentage Discount"
+msgstr "Remise en pourcentage"
+
+#: src/Premium/Models/Reward.php:102
+#: src/Premium/Models/Reward.php:120
+#: src/Premium/Models/Reward.php:134
+msgid "Free Shipping"
+msgstr "Livraison gratuite"
+
+#: src/Premium/Models/Reward.php:143
+msgid "Any review"
+msgstr "Tout avis"
+
+#: src/Premium/Models/Reward.php:144
+msgid "Review with photo"
+msgstr "Avis avec photo"
+
+#: src/Premium/Models/Reward.php:145
+msgid "Review with video"
+msgstr "Avis avec vidéo"
+
+#: src/Premium/Models/Reward.php:146
+msgid "Review with photo or video"
+msgstr "Avis avec photo ou vidéo"
+
+#: src/Premium/Models/Reward.php:147
+msgid "Minimum rating"
+msgstr "Note minimale"
+
+#: src/Premium/Models/Reward.php:148
+msgid "Verified purchase only"
+msgstr "Achat vérifié uniquement"
+
+#: src/Premium/Models/RewardClaim.php:86
+#: src/Services/MyAccountService.php:337
+msgid "Used"
+msgstr "Utilisé"
+
+#: src/Premium/Models/RewardClaim.php:87
+#: src/Services/MyAccountService.php:325
+#: src/Services/MyAccountService.php:347
+msgid "Expired"
+msgstr "Expiré"
+
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:156
+msgid "Too many submissions. Please try again later."
+msgstr "Trop de soumissions. Veuillez réessayer plus tard."
+
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:186
+msgid "Rating must be between 1 and %d."
+msgstr "La note doit être comprise entre 1 et %d."
+
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:200
+msgid "You cannot review this product."
+msgstr "Vous ne pouvez pas évaluer ce produit."
+
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:211
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:166
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:409
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:592
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:352
+msgid "Please enter a valid email address."
+msgstr "Veuillez entrer une adresse e-mail valide."
+
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:238
+msgid "Failed to save review."
+msgstr "Échec de l'enregistrement de l'avis."
+
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:283
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:331
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:131
+msgid "Thank you! Your review is pending approval."
+msgstr "Merci ! Votre avis est en attente d'approbation."
+
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:326
+msgid "Guest"
+msgstr "Invité"
+
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:80
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:92
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:153
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:207
+#: templates/widgets/review-form/messages.php:53
+#: templates/widgets/review-form/messages.php:54
+msgid "You have already reviewed this product."
+msgstr "Vous avez déjà évalué ce produit."
+
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:150
+#: templates/widgets/review-form/messages.php:50
+#: templates/widgets/review-form/messages.php:94
+msgid "Your feedback helps other customers make informed decisions."
+msgstr "Votre avis aide les autres clients à faire des choix éclairés."
+
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:156
+msgid "Edit Reviews"
+msgstr "Modifier les avis"
+
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:187
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:170
+#: templates/store-reviews/reviews-list.php:174
+#: templates/widgets/review-form/messages.php:51
+msgid "Please log in to write a review."
+msgstr "Veuillez vous connecter pour écrire un avis."
+
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:197
+#: templates/widgets/review-form/messages.php:52
+msgid "Only verified buyers can review this product."
+msgstr "Seuls les acheteurs vérifiés peuvent évaluer ce produit."
+
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:325
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:386
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:585
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:345
+#: templates/store-reviews/form-shortcode.php:238
+#: templates/store-reviews/form.php:167
+#: templates/widgets/review-form/layout.php:55
+#: templates/widgets/review-form/popup.php:96
+msgid "Submitting..."
+msgstr "Envoi en cours…"
+
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:326
+#: templates/store-reviews/form-shortcode.php:233
+#: templates/store-reviews/form.php:162
+#: templates/widgets/review-form/form.php:222
+msgid "Submit Review"
+msgstr "Envoyer l'avis"
+
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:327
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:389
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:588
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:348
+msgid "Please select a rating."
+msgstr "Veuillez sélectionner une note."
+
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:328
+msgid "Error submitting review. Please try again."
+msgstr "Erreur lors de l'envoi de l'avis. Veuillez réessayer."
+
+#: src/Premium/Services/AISummaryService.php:145
+msgid "Minimum %d reviews required for AI summary."
+msgstr "Minimum %d avis requis pour le résumé IA."
+
+#: src/Premium/Services/AISummaryService.php:169
+msgid "AI client not available. Please configure API settings."
+msgstr "Client IA non disponible. Veuillez configurer les paramètres de l'API."
+
+#: src/Premium/Services/AISummaryService.php:251
+msgid "No AI summary exists for this product."
+msgstr "Aucun résumé IA n'existe pour ce produit."
+
+#: src/Premium/Services/AISummaryService.php:412
+msgid "AI client not available."
+msgstr "Client IA non disponible."
+
+#: src/Premium/Services/RewardService.php:76
+msgid "Invalid review."
+msgstr "Avis invalide."
+
+#: src/Premium/Services/RewardService.php:81
+msgid "Reward already claimed for this review."
+msgstr "Récompense déjà réclamée pour cet avis."
+
+#: src/Premium/Services/RewardService.php:88
+msgid "No active rewards available."
+msgstr "Aucune récompense active disponible."
+
+#: src/Premium/Services/RewardService.php:109
+msgid "Review does not meet reward conditions."
+msgstr "L'avis ne remplit pas les conditions de la récompense."
+
+#: src/Premium/Services/RewardService.php:135
+msgid "Failed to create claim record."
+msgstr "Échec de la création de l'enregistrement de réclamation."
+
+#: src/Premium/Services/RewardService.php:162
+msgid "Review must be from verified purchase."
+msgstr "L'avis doit provenir d'un achat vérifié."
+
+#: src/Premium/Services/RewardService.php:171
+msgid "Review must have at least %d stars."
+msgstr "L'avis doit avoir au moins %d étoiles."
+
+#: src/Premium/Services/RewardService.php:182
+msgid "Review must have at least %d characters."
+msgstr "L'avis doit contenir au moins %d caractères."
+
+#: src/Premium/Services/RewardService.php:198
+msgid "Review must include a photo or video."
+msgstr "L'avis doit inclure une photo ou une vidéo."
+
+#: src/Premium/Services/RewardService.php:212
+msgid "Reward only available for first review."
+msgstr "Récompense disponible uniquement pour le premier avis."
+
+#: src/Premium/Services/RewardService.php:220
+msgid "This product is not eligible for this reward."
+msgstr "Ce produit n'est pas éligible à cette récompense."
+
+#: src/Premium/Services/RewardService.php:229
+msgid "This product category is not eligible for this reward."
+msgstr "Cette catégorie de produit n'est pas éligible à cette récompense."
+
+#: src/Premium/Services/RewardService.php:258
+msgid "Review reward \"%s\" for %s"
+msgstr "Récompense d'avis « %s » pour %s"
+
+#: src/Premium/Services/RewardService.php:292
+msgid "Failed to create coupon."
+msgstr "Échec de la création du coupon."
+
+#: src/Premium/Services/RewardService.php:422
+msgid "Hi {customer_name}, thanks for reviewing {product_name}. Use code {coupon_code} for {discount} off your next order."
+msgstr "Bonjour {customer_name}, merci d'avoir évalué {product_name}. Utilisez le code {coupon_code} pour bénéficier de {discount} de réduction sur votre prochaine commande."
+
+#: src/Premium/Services/SocialProofService.php:222
+#: templates/store-reviews/single-review.php:68
+#: templates/store-reviews/vendor-dashboard.php:117
+msgid "Verified Buyer"
+msgstr "Acheteur vérifié"
+
+#: src/Premium/Services/SocialProofService.php:241
+msgid "Rated %d stars"
+msgstr "Noté %d étoiles"
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:98
+msgid "Something went wrong"
+msgstr "Une erreur est survenue"
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:106
+#: src/Shortcodes/AllReviewsShortcode.php:293
+#: templates/store-reviews/reviews-list.php:123
+msgid "Previous"
+msgstr "Précédent"
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:107
+#: src/Shortcodes/AllReviewsShortcode.php:294
+#: templates/store-reviews/reviews-list.php:124
+msgid "Next"
+msgstr "Suivant"
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:108
+#: templates/widgets/all-reviews/review-item.php:152
+msgid "Verified purchase"
+msgstr "Achat vérifié"
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:110
+msgid "All Media"
+msgstr "Tous les médias"
+
+#. translators: %s is store name
+#: src/Premium/StoreReviews/Hooks/StoreReviewEmailHooks.php:137
+msgid "How was your experience with %s?"
+msgstr "Comment était votre expérience avec %s ?"
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:59
+msgid "Invalid review link. Please use the link from your email."
+msgstr "Lien d'avis invalide. Veuillez utiliser le lien reçu par e-mail."
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:60
+msgid "Invalid Link"
+msgstr "Lien invalide"
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:69
+msgid "This review link has expired or is invalid."
+msgstr "Ce lien d'avis a expiré ou est invalide."
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:70
+msgid "Link Expired"
+msgstr "Lien expiré"
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:81
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:221
+#: src/Services/EmailService.php:79
+#: src/Services/EmailService.php:162
+msgid "Order not found."
+msgstr "Commande introuvable."
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:82
+msgid "Order Not Found"
+msgstr "Commande introuvable"
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:91
+msgid "You are not authorized to review this order."
+msgstr "Vous n'êtes pas autorisé à évaluer cette commande."
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:92
+msgid "Unauthorized"
+msgstr "Non autorisé"
+
+#. translators: 1: Number of days, 2: Date
+#. translators: 1: Number of days, 2: Date when user can review again
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:113
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:206
+msgid "Thank you for your previous review! You can submit another review in %1$d day (on %2$s)."
+msgid_plural "Thank you for your previous review! You can submit another review in %1$d days (on %2$s)."
+msgstr[0] "Merci pour votre avis précédent ! Vous pourrez soumettre un nouvel avis dans %1$d jour (le %2$s)."
+msgstr[1] "Merci pour votre avis précédent ! Vous pourrez soumettre un nouvel avis dans %1$d jours (le %2$s)."
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:122
+msgid "Review Cooldown"
+msgstr "Délai entre les avis"
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:127
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:186
+#: templates/store-reviews/reviews-list.php:179
+msgid "You have already reviewed this store. Thank you for your feedback!"
+msgstr "Vous avez déjà évalué cette boutique. Merci pour votre retour !"
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:128
+msgid "Already Reviewed"
+msgstr "Déjà évalué"
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:137
+msgid "Store reviews are currently disabled."
+msgstr "Les avis de la boutique sont actuellement désactivés."
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:138
+msgid "Reviews Disabled"
+msgstr "Avis désactivés"
+
+#. translators: %s is store name
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:165
+#: templates/store-reviews/form.php:27
+msgid "Review %s"
+msgstr "Évaluer %s"
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:203
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:276
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:393
+msgid "Security check failed. Please refresh the page and try again."
+msgstr "Vérification de sécurité échouée. Veuillez rafraîchir la page et réessayer."
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:214
+msgid "Invalid submission. Your session may have expired."
+msgstr "Soumission invalide. Votre session a peut-être expiré."
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:388
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:587
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:347
+#: templates/widgets/review-form/messages.php:55
+msgid "Something went wrong. Please try again."
+msgstr "Une erreur est survenue. Veuillez réessayer."
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:390
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:177
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:589
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:349
+#: src/Services/ReviewService.php:103
+#: src/Services/ReviewService.php:285
+msgid "Please write a review."
+msgstr "Veuillez écrire un avis."
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:391
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:593
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:353
+#: src/Services/MediaService.php:666
+msgid "File is too large."
+msgstr "Le fichier est trop volumineux."
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:392
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:594
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:354
+msgid "Invalid file type."
+msgstr "Type de fichier invalide."
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:393
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:595
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:355
+msgid "Maximum number of files reached."
+msgstr "Nombre maximal de fichiers atteint."
+
+#: src/Premium/StoreReviews/Hooks/VendorDashboardHooks.php:82
+#: src/Premium/StoreReviews/Hooks/VendorDashboardHooks.php:119
+#: src/Premium/StoreReviews/Hooks/VendorDashboardHooks.php:164
+#: templates/store-reviews/vendor-dashboard.php:22
+msgid "Store Reviews"
+msgstr "Avis de la boutique"
+
+#: src/Premium/StoreReviews/Hooks/VendorDashboardHooks.php:185
+msgid "You do not have permission to view this page."
+msgstr "Vous n'avez pas la permission de consulter cette page."
+
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewController.php:521
+msgid "(Main Store)"
+msgstr "(Boutique principale)"
+
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewController.php:570
+msgid "Unknown"
+msgstr "Inconnu"
+
+#. translators: %s: Store name
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewController.php:630
+#: src/Services/ReviewReplyService.php:277
+msgid "%s responded to your review"
+msgstr "%s a répondu à votre avis"
+
+#. translators: 1: Author name, 2: Store name, 3: Reply content
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewController.php:636
+msgid ""
+"Hi %1$s,\n"
+"\n"
+"%2$s has responded to your review:\n"
+"\n"
+"\"%3$s\"\n"
+"\n"
+"Thank you for your feedback!\n"
+"\n"
+"%2$s"
+msgstr ""
+"Bonjour %1$s,\n"
+"\n"
+"%2$s a répondu à votre avis :\n"
+"\n"
+"« %3$s »\n"
+"\n"
+"Merci pour votre retour !\n"
+"\n"
+"%2$s"
+
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:150
+msgid "Failed to generate feed file"
+msgstr "Échec de la génération du fichier de flux"
+
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:330
+msgid "No file uploaded"
+msgstr "Aucun fichier téléversé"
+
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:339
+msgid "File upload error"
+msgstr "Erreur de téléversement du fichier"
+
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:360
+msgid "Failed to read file"
+msgstr "Échec de la lecture du fichier"
+
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:382
+msgid "Row %d: Invalid column count"
+msgstr "Ligne %d : nombre de colonnes invalide"
+
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:433
+msgid "Row %d: Failed to save"
+msgstr "Ligne %d : échec de l'enregistrement"
+
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewSettingsController.php:252
+msgid "Test Customer"
+msgstr "Client test"
+
+#. translators: 1: Customer name, 2: Store name, 3: Review URL
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewSettingsController.php:273
+msgid ""
+"Hi %1$s,\n"
+"\n"
+"Thank you for your recent purchase from %2$s. We'd love to hear about your experience!\n"
+"\n"
+"Please take a moment to leave us a review:\n"
+"%3$s\n"
+"\n"
+"Thank you!"
+msgstr ""
+"Bonjour %1$s,\n"
+"\n"
+"Merci pour votre achat récent chez %2$s. Nous aimerions connaître votre expérience !\n"
+"\n"
+"Prenez un moment pour nous laisser un avis :\n"
+"%3$s\n"
+"\n"
+"Merci !"
+
+#. translators: %s: Email address
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewSettingsController.php:294
+msgid "Test email sent to %s"
+msgstr "E-mail de test envoyé à %s"
+
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewSettingsController.php:559
+msgid "Email subject is too short"
+msgstr "L'objet de l'e-mail est trop court"
+
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewSettingsController.php:573
+msgid "At least one rating criterion must be enabled"
+msgstr "Au moins un critère de notation doit être activé"
+
+#: src/Premium/StoreReviews/Models/StoreReviewReply.php:135
+msgid "Store Owner"
+msgstr "Propriétaire de la boutique"
+
+#: src/Premium/StoreReviews/Services/StoreReviewDisplayService.php:338
+#: src/Services/ReviewDisplayService.php:253
+msgid "%d review"
+msgid_plural "%d reviews"
+msgstr[0] "%d avis"
+msgstr[1] "%d avis"
+
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:49
+msgid "You must have purchased from this store to leave a review."
+msgstr "Vous devez avoir effectué un achat dans cette boutique pour laisser un avis."
+
+#. translators: 1: Number of days, 2: Date
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:66
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:304
+msgid "You can submit another review in %1$d day (on %2$s)."
+msgid_plural "You can submit another review in %1$d days (on %2$s)."
+msgstr[0] "Vous pourrez soumettre un nouvel avis dans %1$d jour (le %2$s)."
+msgstr[1] "Vous pourrez soumettre un nouvel avis dans %1$d jours (le %2$s)."
+
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:79
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:316
+msgid "You have already reviewed this store."
+msgstr "Vous avez déjà évalué cette boutique."
+
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:90
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:416
+msgid "A review has already been submitted with this email address."
+msgstr "Un avis a déjà été soumis avec cette adresse e-mail."
+
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:121
+msgid "Failed to save review. Please try again."
+msgstr "Échec de l'enregistrement de l'avis. Veuillez réessayer."
+
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:151
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:283
+msgid "You must be logged in to submit a review."
+msgstr "Vous devez être connecté pour soumettre un avis."
+
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:160
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:403
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:590
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:350
+msgid "Please enter your name."
+msgstr "Veuillez entrer votre nom."
+
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:164
+msgid "Please enter your email address."
+msgstr "Veuillez entrer votre adresse e-mail."
+
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:172
+msgid "Please provide a rating between 1 and 5 stars."
+msgstr "Veuillez fournir une note entre 1 et 5 étoiles."
+
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:183
+#: src/Services/ReviewService.php:114
+msgid "Review must be at least %d characters."
+msgstr "L'avis doit contenir au moins %d caractères."
+
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:194
+msgid "Rating for %s must be between 1 and 5."
+msgstr "La note pour %s doit être comprise entre 1 et 5."
+
+#: src/Premium/StoreReviews/Services/StoreSchemaService.php:201
+#: src/Services/ImportService.php:522
+#: src/Services/SchemaService.php:116
+msgid "Anonymous"
+msgstr "Anonyme"
+
+#: src/Premium/StoreReviews/Services/StoreSchemaService.php:378
+msgid "No schema generated (no reviews available)"
+msgstr "Aucun schéma généré (aucun avis disponible)"
+
+#: src/Premium/StoreReviews/Services/StoreSchemaService.php:384
+msgid "Organization name is required"
+msgstr "Le nom de l'organisation est requis"
+
+#: src/Premium/StoreReviews/Services/StoreSchemaService.php:388
+msgid "AggregateRating is required"
+msgstr "AggregateRating est requis"
+
+#: src/Premium/StoreReviews/Services/StoreSchemaService.php:396
+msgid "Rating value must be between 1 and 5"
+msgstr "La valeur de la note doit être comprise entre 1 et 5"
+
+#: src/Premium/StoreReviews/Services/StoreSchemaService.php:400
+msgid "Review count must be at least 1"
+msgstr "Le nombre d'avis doit être d'au moins 1"
+
+#: src/Premium/StoreReviews/Services/TrustpilotImportService.php:58
+msgid "Trustpilot API credentials not configured"
+msgstr "Identifiants API Trustpilot non configurés"
+
+#. translators: 1: Number imported, 2: Number skipped
+#: src/Premium/StoreReviews/Services/TrustpilotImportService.php:134
+msgid "Imported %1$d reviews, skipped %2$d duplicates"
+msgstr "%1$d avis importé(s), %2$d doublons ignorés"
+
+#: src/Premium/StoreReviews/Services/TrustpilotImportService.php:197
+msgid "Invalid API key"
+msgstr "Clé API invalide"
+
+#: src/Premium/StoreReviews/Services/TrustpilotImportService.php:204
+msgid "Business unit not found"
+msgstr "Unité commerciale introuvable"
+
+#. translators: %d: HTTP status code
+#: src/Premium/StoreReviews/Services/TrustpilotImportService.php:213
+#: src/Premium/StoreReviews/Services/TrustpilotImportService.php:470
+msgid "API error: %d"
+msgstr "Erreur API : %d"
+
+#: src/Premium/StoreReviews/Services/TrustpilotImportService.php:443
+msgid "API credentials not configured"
+msgstr "Identifiants API non configurés"
+
+#: src/Premium/StoreReviews/Services/VendorRatingMigrationService.php:36
+msgid "Dokan Seller Ratings"
+msgstr "Notes des vendeurs Dokan"
+
+#: src/Premium/StoreReviews/Services/VendorRatingMigrationService.php:48
+msgid "WCFM Marketplace Reviews"
+msgstr "Avis de la marketplace WCFM"
+
+#: src/Premium/StoreReviews/Services/VendorRatingMigrationService.php:156
+#: src/Premium/StoreReviews/Services/VendorRatingMigrationService.php:259
+msgid "Review %d: %s"
+msgstr "Avis %d : %s"
+
+#: src/Premium/StoreReviews/Services/VendorRatingMigrationService.php:189
+msgid "WCFM reviews table not found"
+msgstr "Table des avis WCFM introuvable"
+
+#: src/Premium/StoreReviews/Services/VendorRatingMigrationService.php:386
+msgid "No migrated reviews found for this source."
+msgstr "Aucun avis migré trouvé pour cette source."
+
+#: src/Premium/StoreReviews/Services/VendorRatingMigrationService.php:400
+msgid "Successfully deleted %d migrated reviews."
+msgstr "%d avis migrés supprimés avec succès."
+
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:172
+#: templates/store-reviews/reviews-list.php:176
+#: templates/widgets/review-form/messages.php:72
+msgid "Log In"
+msgstr "Se connecter"
+
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:229
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:326
+#: templates/store-reviews/reviews-list.php:183
+msgid "Only customers who have made a purchase can write a review."
+msgstr "Seuls les clients ayant effectué un achat peuvent écrire un avis."
+
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:231
+#: templates/store-reviews/reviews-list.php:185
+msgid "Browse Products"
+msgstr "Parcourir les produits"
+
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:386
+msgid "Guest reviews are not allowed."
+msgstr "Les avis des invités ne sont pas autorisés."
+
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:591
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:351
+msgid "Please enter your email."
+msgstr "Veuillez entrer votre e-mail."
+
+#: src/Services/AnalyticsService.php:229
+msgid "Selected Period"
+msgstr "Période sélectionnée"
+
+#: src/Services/AnalyticsService.php:232
+msgid "Previous Period"
+msgstr "Période précédente"
+
+#: src/Services/AnalyticsService.php:250
+msgid "This Year"
+msgstr "Cette année"
+
+#: src/Services/AnalyticsService.php:251
+#: src/Services/AnalyticsService.php:255
+msgid "Previous Year"
+msgstr "Année précédente"
+
+#: src/Services/AnalyticsService.php:256
+#: src/Services/AnalyticsService.php:260
+#: src/Services/AnalyticsService.php:263
+msgid "%d"
+msgstr "%d"
+
+#: src/Services/AnalyticsService.php:277
+msgid "This Month"
+msgstr "Ce mois"
+
+#: src/Services/AnalyticsService.php:278
+#: src/Services/AnalyticsService.php:286
+msgid "Previous Month"
+msgstr "Mois précédent"
+
+#: src/Services/AnalyticsService.php:304
+msgid "This Week"
+msgstr "Cette semaine"
+
+#: src/Services/AnalyticsService.php:305
+#: src/Services/AnalyticsService.php:313
+msgid "Previous Week"
+msgstr "Semaine précédente"
+
+#: src/Services/AnalyticsService.php:458
+#: src/Services/MyAccountService.php:117
+msgid "Unknown Product"
+msgstr "Produit inconnu"
+
+#: src/Services/AnalyticsService.php:1251
+msgid "Opened"
+msgstr "Ouvert"
+
+#: src/Services/AnalyticsService.php:1258
+msgid "Clicked"
+msgstr "Cliqué"
+
+#: src/Services/AnalyticsService.php:1265
+msgid "Reviewed"
+msgstr "Évalué"
+
+#: src/Services/EmailService.php:74
+msgid "Email system is disabled."
+msgstr "Le système d'e-mail est désactivé."
+
+#: src/Services/EmailService.php:84
+msgid "Email already scheduled for this order."
+msgstr "E-mail déjà programmé pour cette commande."
+
+#: src/Services/EmailService.php:90
+#: src/Services/EmailService.php:173
+msgid "Invalid customer email."
+msgstr "E-mail du client invalide."
+
+#: src/Services/EmailService.php:95
+#: src/Services/EmailService.php:178
+msgid "Customer has unsubscribed from review emails."
+msgstr "Le client s'est désabonné des e-mails d'avis."
+
+#: src/Services/EmailService.php:101
+#: src/Services/EmailService.php:184
+msgid "Order has no reviewable products."
+msgstr "La commande n'a aucun produit à évaluer."
+
+#: src/Services/EmailService.php:107
+#: src/Services/EmailService.php:190
+msgid "Customer has already reviewed all products."
+msgstr "Le client a déjà évalué tous les produits."
+
+#: src/Services/EmailService.php:157
+msgid "Email system or rule is disabled."
+msgstr "Le système d'e-mail ou la règle est désactivé(e)."
+
+#: src/Services/EmailService.php:167
+msgid "Email already scheduled for this rule."
+msgstr "E-mail déjà programmé pour cette règle."
+
+#: src/Services/EmailService.php:235
+msgid "Email not found in queue."
+msgstr "E-mail introuvable dans la file d'attente."
+
+#: src/Services/EmailService.php:239
+msgid "Email cannot be sent."
+msgstr "L'e-mail ne peut pas être envoyé."
+
+#: src/Services/EmailService.php:245
+msgid "Customer has unsubscribed."
+msgstr "Le client s'est désabonné."
+
+#: src/Services/EmailService.php:252
+msgid "All products already reviewed."
+msgstr "Tous les produits ont déjà été évalués."
+
+#: src/Services/EmailService.php:267
+msgid "Failed to send email."
+msgstr "Échec de l'envoi de l'e-mail."
+
+#: src/Services/EmailTemplate.php:74
+msgid "How was your recent purchase, {customer_name}?"
+msgstr "Comment était votre achat récent, {customer_name} ?"
+
+#: src/Services/GeminiClient.php:37
+#: src/Services/ProxyClient.php:41
+msgid "No reviews provided."
+msgstr "Aucun avis fourni."
+
+#: src/Services/GeminiClient.php:45
+msgid "API key not configured."
+msgstr "Clé API non configurée."
+
+#: src/Services/GeminiClient.php:62
+msgid "API key is required."
+msgstr "La clé API est requise."
+
+#: src/Services/GeminiClient.php:98
+msgid "Connection successful."
+msgstr "Connexion réussie."
+
+#: src/Services/GeminiClient.php:256
+msgid "Failed to parse API response."
+msgstr "Échec de l'analyse de la réponse API."
+
+#: src/Services/GeminiClient.php:266
+msgid "No response generated."
+msgstr "Aucune réponse générée."
+
+#: src/Services/GeminiClient.php:276
+msgid "Empty response from API."
+msgstr "Réponse vide de l'API."
+
+#: src/Services/GeminiClient.php:296
+msgid "Invalid response format."
+msgstr "Format de réponse invalide."
+
+#: src/Services/GeminiClient.php:317
+#: src/Services/ProxyClient.php:212
+msgid "Unknown error."
+msgstr "Erreur inconnue."
+
+#: src/Services/GeminiClient.php:326
+msgid "Invalid API key."
+msgstr "Clé API invalide."
+
+#: src/Services/GeminiClient.php:330
+msgid "API key lacks permission."
+msgstr "La clé API n'a pas les permissions nécessaires."
+
+#: src/Services/GeminiClient.php:334
+msgid "Model not found."
+msgstr "Modèle introuvable."
+
+#: src/Services/GeminiClient.php:338
+msgid "API quota exceeded. Check your Google Cloud billing or try a different model."
+msgstr "Quota API dépassé. Vérifiez la facturation de votre Google Cloud ou essayez un autre modèle."
+
+#: src/Services/GeminiClient.php:342
+msgid "Gemini API server error."
+msgstr "Erreur du serveur API Gemini."
+
+#: src/Services/GeminiClient.php:346
+msgid "Gemini API temporarily unavailable."
+msgstr "API Gemini temporairement indisponible."
+
+#: src/Services/ImportService.php:83
+msgid "Failed to save uploaded file."
+msgstr "Échec de l'enregistrement du fichier téléversé."
+
+#: src/Services/ImportService.php:90
+msgid "CSV file is empty or invalid."
+msgstr "Le fichier CSV est vide ou invalide."
+
+#: src/Services/ImportService.php:101
+msgid "CSV headers do not match expected format for this source."
+msgstr "Les en-têtes CSV ne correspondent pas au format attendu pour cette source."
+
+#: src/Services/ImportService.php:119
+msgid "Failed to create import job."
+msgstr "Échec de la création de la tâche d'importation."
+
+#: src/Services/ImportService.php:278
+#: src/Services/ImportService.php:698
+msgid "Invalid column mapping."
+msgstr "Mappage de colonnes invalide."
+
+#: src/Services/ImportService.php:688
+msgid "Job has already been started or completed."
+msgstr "La tâche a déjà été démarrée ou terminée."
+
+#: src/Services/MediaService.php:147
+#: src/Services/MediaService.php:234
+msgid "Media upload is disabled."
+msgstr "Le téléversement de médias est désactivé."
+
+#: src/Services/MediaService.php:166
+msgid "File type \"%s\" is not allowed."
+msgstr "Le type de fichier « %s » n'est pas autorisé."
+
+#: src/Services/MediaService.php:174
+msgid "Image uploads are not allowed."
+msgstr "Le téléversement d'images n'est pas autorisé."
+
+#: src/Services/MediaService.php:183
+msgid "Maximum %d images allowed."
+msgstr "Maximum %d images autorisées."
+
+#: src/Services/MediaService.php:190
+msgid "Image \"%s\" exceeds %dMB limit."
+msgstr "L'image « %s » dépasse la limite de %d Mo."
+
+#: src/Services/MediaService.php:198
+msgid "Video uploads are not allowed."
+msgstr "Le téléversement de vidéos n'est pas autorisé."
+
+#: src/Services/MediaService.php:207
+msgid "Maximum %d videos allowed."
+msgstr "Maximum %d vidéos autorisées."
+
+#: src/Services/MediaService.php:214
+msgid "Video \"%s\" exceeds %dMB limit."
+msgstr "La vidéo « %s » dépasse la limite de %d Mo."
+
+#: src/Services/MediaService.php:665
+msgid "This file type is not allowed."
+msgstr "Ce type de fichier n'est pas autorisé."
+
+#: src/Services/MediaService.php:667
+msgid "Too many files selected."
+msgstr "Trop de fichiers sélectionnés."
+
+#: src/Services/MediaService.php:668
+msgid "Too many images selected."
+msgstr "Trop d'images sélectionnées."
+
+#: src/Services/MediaService.php:669
+msgid "Too many videos selected."
+msgstr "Trop de vidéos sélectionnées."
+
+#: src/Services/MediaService.php:670
+msgid "Video is too long."
+msgstr "La vidéo est trop longue."
+
+#: src/Services/MediaService.php:671
+msgid "Upload failed. Please try again."
+msgstr "Échec du téléversement. Veuillez réessayer."
+
+#: src/Services/MyAccountService.php:355
+msgid "Active"
+msgstr "Actif"
+
+#: src/Services/ProxyClient.php:159
+msgid "Invalid response from server (HTTP %d). Check proxy URL configuration. Response: %s"
+msgstr "Réponse invalide du serveur (HTTP %d). Vérifiez la configuration de l'URL du proxy. Réponse : %s"
+
+#: src/Services/ProxyClient.php:190
+msgid "Invalid or expired license key."
+msgstr "Clé de licence invalide ou expirée."
+
+#: src/Services/ProxyClient.php:194
+msgid "License not valid for this domain."
+msgstr "Licence non valide pour ce domaine."
+
+#: src/Services/ProxyClient.php:198
+msgid "Daily summary limit reached. Add your own API key for unlimited summaries."
+msgstr "Limite quotidienne de résumés atteinte. Ajoutez votre propre clé API pour des résumés illimités."
+
+#: src/Services/ProxyClient.php:202
+msgid "Server error. Please try again later."
+msgstr "Erreur du serveur. Veuillez réessayer plus tard."
+
+#: src/Services/ProxyClient.php:206
+msgid "Service temporarily unavailable."
+msgstr "Service temporairement indisponible."
+
+#. translators: %s: number of reviews
+#: src/Services/RatingSummaryService.php:172
+#: templates/rating-summary/ai-summary.php:45
+#: templates/rating-summary/rating-summary.php:88
+msgid "Based on %s review"
+msgid_plural "Based on %s reviews"
+msgstr[0] "Basé sur %s avis"
+msgstr[1] "Basé sur %s avis"
+
+#: src/Services/RatingSummaryService.php:187
+msgid "%d%% would recommend"
+msgstr "%d%% recommanderaient ce produit"
+
+#: src/Services/ReviewFilterService.php:378
+#: src/Shortcodes/AllReviewsShortcode.php:348
+#: templates/reviews-section.php:72
+#: templates/widgets/all-reviews/empty.php:16
+msgid "No reviews found"
+msgstr "Aucun avis trouvé"
+
+#: src/Services/ReviewFilterService.php:379
+#: templates/reviews-section.php:76
+msgid "No reviews match your current filters. Try adjusting or clearing your filters to see more reviews."
+msgstr "Aucun avis ne correspond à vos filtres actuels. Essayez d'ajuster ou d'effacer vos filtres pour voir plus d'avis."
+
+#: src/Services/ReviewFilterService.php:415
+#: templates/store-reviews/reviews-list.php:116
+#: templates/widgets/all-reviews/pagination.php:15
+msgid "Reviews pagination"
+msgstr "Pagination des avis"
+
+#: src/Services/ReviewReplyService.php:56
+msgid "Review editing is disabled."
+msgstr "La modification des avis est désactivée."
+
+#: src/Services/ReviewReplyService.php:68
+msgid "You must be logged in to edit your review."
+msgstr "Vous devez être connecté pour modifier votre avis."
+
+#: src/Services/ReviewReplyService.php:80
+msgid "You can only edit your own reviews."
+msgstr "Vous ne pouvez modifier que vos propres avis."
+
+#: src/Services/ReviewReplyService.php:85
+msgid "Cannot edit review after store has replied."
+msgstr "Impossible de modifier l'avis après la réponse de la boutique."
+
+#: src/Services/ReviewReplyService.php:96
+msgid "Edit window has expired. Reviews can only be edited within %d hours."
+msgstr "La période de modification a expiré. Les avis ne peuvent être modifiés que dans les %d heures."
+
+#: src/Services/ReviewReplyService.php:126
+msgid "Review content cannot be empty."
+msgstr "Le contenu de l'avis ne peut pas être vide."
+
+#: src/Services/ReviewReplyService.php:141
+msgid "Rating must be between 1 and 5."
+msgstr "La note doit être comprise entre 1 et 5."
+
+#: src/Services/ReviewReplyService.php:174
+msgid "You do not have permission to reply to reviews."
+msgstr "Vous n'avez pas la permission de répondre aux avis."
+
+#: src/Services/ReviewReplyService.php:184
+msgid "Reply content cannot be empty."
+msgstr "Le contenu de la réponse ne peut pas être vide."
+
+#: src/Services/ReviewReplyService.php:207
+msgid "Failed to create reply."
+msgstr "Échec de la création de la réponse."
+
+#: src/Services/ReviewReplyService.php:272
+msgid "your purchase"
+msgstr "votre achat"
+
+#. translators: 1: Customer name, 2: Store name, 3: Product name, 4: Review content, 5: Reply content, 6: Product URL
+#: src/Services/ReviewReplyService.php:283
+msgid ""
+"Hi %1$s,\n"
+"\n"
+"%2$s has responded to your review on %3$s.\n"
+"\n"
+"Your review:\n"
+"\"%4$s\"\n"
+"\n"
+"Store response:\n"
+"\"%5$s\"\n"
+"\n"
+"View the conversation: %6$s\n"
+"\n"
+"Thank you for your feedback!\n"
+"\n"
+"%2$s"
+msgstr ""
+"Bonjour %1$s,\n"
+"\n"
+"%2$s a répondu à votre avis sur %3$s.\n"
+"\n"
+"Votre avis :\n"
+"« %4$s »\n"
+"\n"
+"Réponse de la boutique :\n"
+"« %5$s »\n"
+"\n"
+"Voir la conversation : %6$s\n"
+"\n"
+"Merci pour votre retour !\n"
+"\n"
+"%2$s"
+
+#: src/Services/ReviewService.php:67
+#: src/Services/ReviewService.php:283
+msgid "Please enter a review title."
+msgstr "Veuillez entrer un titre pour l'avis."
+
+#: src/Services/ReviewService.php:76
+msgid "Review title must be %d characters or less."
+msgstr "Le titre de l'avis doit contenir %d caractères ou moins."
+
+#: src/Services/ReviewService.php:125
+msgid "Review must be %d characters or less."
+msgstr "L'avis doit contenir %d caractères ou moins."
+
+#: src/Services/ReviewService.php:145
+msgid "Please agree to the privacy policy before submitting."
+msgstr "Veuillez accepter la politique de confidentialité avant de soumettre."
+
+#: src/Services/ReviewService.php:199
+msgid "Summarize your review in a few words"
+msgstr "Résumez votre avis en quelques mots"
+
+#: src/Services/ReviewService.php:221
+msgid "I agree that my review and personal data will be stored and processed."
+msgstr "J'accepte que mon avis et mes données personnelles soient stockés et traités."
+
+#: src/Services/ReviewService.php:284
+msgid "Review title is too long."
+msgstr "Le titre de l'avis est trop long."
+
+#: src/Services/ReviewService.php:286
+msgid "Review is too short."
+msgstr "L'avis est trop court."
+
+#: src/Services/ReviewService.php:287
+msgid "Review is too long."
+msgstr "L'avis est trop long."
+
+#: src/Services/ReviewService.php:294
+msgid "Please agree to the privacy policy."
+msgstr "Veuillez accepter la politique de confidentialité."
+
+#: src/Shortcodes/AllReviewsShortcode.php:349
+msgid "Error loading reviews"
+msgstr "Erreur lors du chargement des avis"
+
+#: src/Shortcodes/AllReviewsShortcode.php:350
+msgid "Retry"
+msgstr "Réessayer"
+
+#: src/Shortcodes/AllReviewsShortcode.php:351
+msgid "Search products..."
+msgstr "Rechercher des produits…"
+
+#: src/Shortcodes/AllReviewsShortcode.php:352
+msgid "Type at least 2 characters..."
+msgstr "Saisissez au moins 2 caractères…"
+
+#: src/Shortcodes/AllReviewsShortcode.php:353
+msgid "Searching..."
+msgstr "Recherche…"
+
+#: src/Shortcodes/AllReviewsShortcode.php:354
+msgid "No products found"
+msgstr "Aucun produit trouvé"
+
+#: src/Shortcodes/AllReviewsShortcode.php:355
+msgid "Search failed"
+msgstr "Échec de la recherche"
+
+#: src/Support/Activator.php:15
+msgid "YayReviews requires PHP 7.4 or higher."
+msgstr "YayReviews nécessite PHP 7.4 ou supérieur."
+
+#: src/YayCommerceMenu/OtherPluginsMenu.php:54
+msgid "Other Plugins"
+msgstr "Autres plugins"
+
+#: src/YayCommerceMenu/OtherPluginsMenu.php:254
+#: src/YayCommerceMenu/OtherPluginsMenu.php:303
+#: src/YayCommerceMenu/OtherPluginsMenu.php:351
+msgid "Nonce is invalid"
+msgstr "Le nonce est invalide"
+
+#: src/YayCommerceMenu/OtherPluginsMenu.php:272
+msgid "Get data success"
+msgstr "Données récupérées avec succès"
+
+#: src/YayCommerceMenu/OtherPluginsMenu.php:280
+#: src/YayCommerceMenu/OtherPluginsMenu.php:324
+#: src/YayCommerceMenu/OtherPluginsMenu.php:434
+msgid "Error exception."
+msgstr "Exception d'erreur."
+
+#: src/YayCommerceMenu/OtherPluginsMenu.php:289
+#: src/YayCommerceMenu/OtherPluginsMenu.php:333
+#: src/YayCommerceMenu/OtherPluginsMenu.php:443
+msgid "Error."
+msgstr "Erreur."
+
+#: src/YayCommerceMenu/OtherPluginsMenu.php:317
+msgid "Activate success"
+msgstr "Activation réussie"
+
+#: src/YayCommerceMenu/OtherPluginsMenu.php:400
+msgid "Install success"
+msgstr "Installation réussie"
+
+#: src/YayCommerceMenu/OtherPluginsMenu.php:424
+msgid "Update success"
+msgstr "Mise à jour réussie"
+
+#: src/YayCommerceMenu/RegisterMenu.php:80
+msgid "Help"
+msgstr "Aide"
+
+#: src/YayCommerceMenu/RegisterMenu.php:117
+msgid "Licenses"
+msgstr "Licences"
+
+#: src/YayCommerceMenu/RegisterMenu.php:126
+msgid "Other plugins"
+msgstr "Autres plugins"
+
+#. translators: %s: Plugin name and version.
+#: src/YayCommerceMenu/views/other-plugins-content.php:78
+#: src/YayCommerceMenu/views/other-plugins-content.php:86
+msgctxt "plugin"
+msgid "Install %s now"
+msgstr "Installer %s maintenant"
+
+#: src/YayCommerceMenu/views/other-plugins-content.php:79
+#: src/YayCommerceMenu/views/other-plugins-content.php:87
+msgid "Install Now"
+msgstr "Installer maintenant"
+
+#: src/YayCommerceMenu/views/other-plugins-content.php:93
+msgctxt "plugin"
+msgid "Cannot Install"
+msgstr "Impossible d'installer"
+
+#. translators: %s: Plugin name and version.
+#: src/YayCommerceMenu/views/other-plugins-content.php:110
+#: src/YayCommerceMenu/views/other-plugins-content.php:121
+msgctxt "plugin"
+msgid "Update %s now"
+msgstr "Mettre à jour %s maintenant"
+
+#: src/YayCommerceMenu/views/other-plugins-content.php:112
+#: src/YayCommerceMenu/views/other-plugins-content.php:123
+msgid "Update Now"
+msgstr "Mettre à jour maintenant"
+
+#: src/YayCommerceMenu/views/other-plugins-content.php:129
+msgctxt "plugin"
+msgid "Cannot Update"
+msgstr "Impossible de mettre à jour"
+
+#: src/YayCommerceMenu/views/other-plugins-content.php:146
+msgctxt "plugin"
+msgid "Activated"
+msgstr "Activé"
+
+#: src/YayCommerceMenu/views/other-plugins-content.php:151
+msgid "Activate"
+msgstr "Activer"
+
+#. translators: %s: Plugin name.
+#: src/YayCommerceMenu/views/other-plugins-content.php:153
+msgctxt "plugin"
+msgid "Activate %s"
+msgstr "Activer %s"
+
+#: src/YayCommerceMenu/views/other-plugins-content.php:164
+msgid "Network Activate"
+msgstr "Activer sur le réseau"
+
+#. translators: %s: Plugin name.
+#: src/YayCommerceMenu/views/other-plugins-content.php:166
+msgctxt "plugin"
+msgid "Network Activate %s"
+msgstr "Activer %s sur le réseau"
+
+#: src/YayCommerceMenu/views/other-plugins-content.php:179
+msgctxt "plugin"
+msgid "Cannot Activate"
+msgstr "Impossible d'activer"
+
+#: src/YayCommerceMenu/views/other-plugins-content.php:185
+msgctxt "plugin"
+msgid "Installed"
+msgstr "Installé"
+
+#: src/YayCommerceMenu/views/other-plugins-content.php:215
+msgid "This plugin doesn&#8217;t work with your versions of WordPress and PHP."
+msgstr "Ce plugin ne fonctionne pas avec vos versions de WordPress et PHP."
+
+#. translators: 1: URL to WordPress Updates screen, 2: URL to Update PHP page.
+#: src/YayCommerceMenu/views/other-plugins-content.php:219
+msgid "<a href=\"%1$s\">Please update WordPress</a>, and then <a href=\"%2$s\">learn more about updating PHP</a>."
+msgstr "<a href=\"%1$s\">Veuillez mettre à jour WordPress</a>, puis <a href=\"%2$s\">en savoir plus sur la mise à jour de PHP</a>."
+
+#. translators: %s: URL to WordPress Updates screen.
+#: src/YayCommerceMenu/views/other-plugins-content.php:227
+#: src/YayCommerceMenu/views/other-plugins-content.php:243
+msgid "<a href=\"%s\">Please update WordPress</a>."
+msgstr "<a href=\"%s\">Veuillez mettre à jour WordPress</a>."
+
+#. translators: %s: URL to Update PHP page.
+#: src/YayCommerceMenu/views/other-plugins-content.php:233
+#: src/YayCommerceMenu/views/other-plugins-content.php:252
+msgid "<a href=\"%s\">Learn more about updating PHP</a>."
+msgstr "<a href=\"%s\">En savoir plus sur la mise à jour de PHP</a>."
+
+#: src/YayCommerceMenu/views/other-plugins-content.php:239
+msgid "This plugin doesn&#8217;t work with your version of WordPress."
+msgstr "Ce plugin ne fonctionne pas avec votre version de WordPress."
+
+#: src/YayCommerceMenu/views/other-plugins-content.php:248
+msgid "This plugin doesn&#8217;t work with your version of PHP."
+msgstr "Ce plugin ne fonctionne pas avec votre version de PHP."
+
+#: templates/components/rating-input.php:48
+msgid "Rating %d of %d"
+msgstr "Note %d sur %d"
+
+#: templates/emails/review-request.php:52
+msgid "Products from your order:"
+msgstr "Produits de votre commande :"
+
+#: templates/emails/review-request.php:69
+#: templates/store-reviews/emails/store-review-request.php:96
+msgid "It only takes a minute and means a lot to us!"
+msgstr "Cela ne prend qu'une minute et compte beaucoup pour nous !"
+
+#: templates/my-account/reviews.php:21
+msgid "You haven't written any reviews yet."
+msgstr "Vous n'avez pas encore écrit d'avis."
+
+#: templates/my-account/reviews.php:23
+msgid "Start Shopping"
+msgstr "Commencer vos achats"
+
+#: templates/my-account/reviews.php:30
+msgid "You have written %d review"
+msgid_plural "You have written %d reviews"
+msgstr[0] "Vous avez écrit %d avis"
+msgstr[1] "Vous avez écrit %d avis"
+
+#: templates/my-account/reviews.php:192
+msgid "off"
+msgstr "de réduction"
+
+#: templates/my-account/reviews.php:203
+msgid "Expires: %s"
+msgstr "Expire le : %s"
+
+#: templates/rating-summary/ai-summary.php:39
+msgid "AI Summary"
+msgstr "Résumé IA"
+
+#: templates/rating-summary/rating-summary.php:96
+msgid "Rating distribution"
+msgstr "Distribution des notes"
+
+#: templates/rating-summary/rating-summary.php:111
+msgid "Filter by %d-star reviews (%d reviews)"
+msgstr "Filtrer par avis %d étoiles (%d avis)"
+
+#: templates/rating-summary/rating-summary.php:142
+msgid "of customers recommend the product"
+msgstr "des clients recommandent ce produit"
+
+#: templates/review-display/filter-bar.php:42
+msgid "Most Recent"
+msgstr "Plus récent"
+
+#: templates/review-display/filter-bar.php:44
+#: templates/store-reviews/reviews-list.php:76
+msgid "Highest Rated"
+msgstr "Mieux noté"
+
+#: templates/review-display/filter-bar.php:45
+#: templates/store-reviews/reviews-list.php:79
+msgid "Lowest Rated"
+msgstr "Moins bien noté"
+
+#: templates/review-display/filter-bar.php:49
+msgid "All Time"
+msgstr "Toutes périodes"
+
+#: templates/review-display/filter-bar.php:50
+msgid "Past Month"
+msgstr "Dernier mois"
+
+#: templates/review-display/filter-bar.php:51
+msgid "Past 6 Months"
+msgstr "6 derniers mois"
+
+#: templates/review-display/filter-bar.php:52
+msgid "Past Year"
+msgstr "Dernière année"
+
+#: templates/review-display/filter-bar.php:56
+msgid "Any Length"
+msgstr "Toute longueur"
+
+#: templates/review-display/filter-bar.php:57
+msgid "Brief (<25 words)"
+msgstr "Bref (< 25 mots)"
+
+#: templates/review-display/filter-bar.php:58
+msgid "Detailed (>75 words)"
+msgstr "Détaillé (> 75 mots)"
+
+#: templates/review-display/filter-bar.php:70
+msgid "Filter reviews"
+msgstr "Filtrer les avis"
+
+#: templates/review-display/filter-bar.php:74
+msgid "Filter & Sort"
+msgstr "Filtrer et trier"
+
+#: templates/review-display/filter-bar.php:82
+msgid "Filters active"
+msgstr "Filtres actifs"
+
+#: templates/review-display/filter-bar.php:92
+#: templates/widgets/all-reviews/filters.php:108
+msgid "Sort by"
+msgstr "Trier par"
+
+#: templates/review-display/filter-bar.php:108
+msgid "Time"
+msgstr "Période"
+
+#: templates/review-display/filter-bar.php:124
+msgid "Length"
+msgstr "Longueur"
+
+#: templates/review-display/filter-bar.php:140
+msgid "Show only"
+msgstr "Afficher uniquement"
+
+#: templates/review-display/filter-bar.php:156
+msgid "With Photos/Videos"
+msgstr "Avec photos/vidéos"
+
+#: templates/review-display/filter-bar.php:164
+msgid "With Store Reply"
+msgstr "Avec réponse de la boutique"
+
+#: templates/review-display/filter-bar.php:175
+msgid "Same Country Reviews"
+msgstr "Avis du même pays"
+
+#: templates/review-display/product-media.php:31
+#: templates/store-reviews/store-media.php:31
+msgid "Customer photos & videos (%d)"
+msgstr "Photos et vidéos des clients (%d)"
+
+#: templates/review-display/product-media.php:36
+#: templates/store-reviews/store-media.php:36
+msgid "Customer videos (%d)"
+msgstr "Vidéos des clients (%d)"
+
+#: templates/review-display/product-media.php:41
+#: templates/store-reviews/store-media.php:41
+msgid "Customer photos (%d)"
+msgstr "Photos des clients (%d)"
+
+#: templates/review-display/product-media.php:49
+#: templates/store-reviews/store-media.php:49
+msgid "See all"
+msgstr "Tout voir"
+
+#. translators: %s: anonymous display text
+#: templates/review-form/anonymous-checkbox.php:27
+#: templates/widgets/review-form/form.php:214
+msgid "Post this review anonymously (your name will be shown as \"%s\")"
+msgstr "Publier cet avis de façon anonyme (votre nom sera affiché comme « %s »)"
+
+#: templates/review-form/media-upload.php:22
+msgid "Images: up to %d files, max %dMB each"
+msgstr "Images : jusqu'à %d fichiers, max %d Mo chacun"
+
+#: templates/review-form/media-upload.php:30
+msgid "Videos: up to %d files, max %dMB each, %d sec max"
+msgstr "Vidéos : jusqu'à %d fichiers, max %d Mo chacun, %d sec max"
+
+#: templates/review-form/media-upload.php:42
+msgid "Add Photos/Videos"
+msgstr "Ajouter des photos/vidéos"
+
+#: templates/review-form/media-upload.php:56
+msgid "Drag & drop files here or"
+msgstr "Glissez-déposez vos fichiers ici ou"
+
+#: templates/review-form/media-upload.php:57
+msgid "browse"
+msgstr "parcourir"
+
+#: templates/reviews-section.php:74
+msgid "No reviews found. Be the first to review this product."
+msgstr "Aucun avis trouvé. Soyez le premier à évaluer ce produit."
+
+#: templates/single-review-card.php:122
+#: templates/store-reviews/single-review.php:72
+msgid "Verified"
+msgstr "Vérifié"
+
+#: templates/store-reviews/emails/store-review-request.php:31
+msgid "Thank you for your recent order! We hope everything arrived safely and met your expectations."
+msgstr "Merci pour votre commande récente ! Nous espérons que tout est arrivé en bon état et a répondu à vos attentes."
+
+#: templates/store-reviews/emails/store-review-request.php:35
+msgid "We would love to hear about your shopping experience. Your feedback helps us improve and helps other customers make informed decisions."
+msgstr "Nous aimerions connaître votre expérience d'achat. Vos commentaires nous aident à nous améliorer et aident les autres clients à faire des choix éclairés."
+
+#: templates/store-reviews/emails/store-review-request.php:44
+msgid "How would you rate your experience?"
+msgstr "Comment évalueriez-vous votre expérience ?"
+
+#: templates/store-reviews/emails/store-review-request.php:63
+msgid "Share Your Experience"
+msgstr "Partagez votre expérience"
+
+#: templates/store-reviews/emails/store-review-request.php:78
+msgid "Order Reference:"
+msgstr "Référence de commande :"
+
+#: templates/store-reviews/emails/store-review-request.php:82
+msgid "Order Date:"
+msgstr "Date de commande :"
+
+#: templates/store-reviews/emails/store-review-request.php:87
+msgid "Store:"
+msgstr "Boutique :"
+
+#: templates/store-reviews/emails/store-review-request.php:101
+msgid "Don't want to receive these emails?"
+msgstr "Vous ne souhaitez plus recevoir ces e-mails ?"
+
+#: templates/store-reviews/form-shortcode.php:40
+msgid "Share your experience with %s"
+msgstr "Partagez votre expérience avec %s"
+
+#: templates/store-reviews/form-shortcode.php:60
+msgid "Your Name"
+msgstr "Votre nom"
+
+#: templates/store-reviews/form-shortcode.php:65
+msgid "Enter your name"
+msgstr "Entrez votre nom"
+
+#: templates/store-reviews/form-shortcode.php:70
+msgid "Email Address"
+msgstr "Adresse e-mail"
+
+#: templates/store-reviews/form-shortcode.php:75
+msgid "Enter your email"
+msgstr "Entrez votre e-mail"
+
+#: templates/store-reviews/form-shortcode.php:76
+msgid "Your email will not be published."
+msgstr "Votre e-mail ne sera pas publié."
+
+#: templates/store-reviews/form-shortcode.php:84
+#: templates/store-reviews/form.php:43
+msgid "Overall Rating"
+msgstr "Note globale"
+
+#: templates/store-reviews/form-shortcode.php:94
+#: templates/store-reviews/form.php:50
+msgid "star"
+msgid_plural "stars"
+msgstr[0] "étoile"
+msgstr[1] "étoiles"
+
+#: templates/store-reviews/form-shortcode.php:108
+#: templates/store-reviews/form.php:64
+msgid "Rate specific aspects (optional)"
+msgstr "Notez des aspects spécifiques (facultatif)"
+
+#: templates/store-reviews/form-shortcode.php:146
+msgid "Summarize your experience"
+msgstr "Résumez votre expérience"
+
+#: templates/store-reviews/form-shortcode.php:153
+#: templates/store-reviews/form.php:104
+#: templates/widgets/review-form/form.php:137
+msgid "Your Review"
+msgstr "Votre avis"
+
+#: templates/store-reviews/form-shortcode.php:158
+msgid "Share your experience..."
+msgstr "Partagez votre expérience…"
+
+#: templates/store-reviews/form-shortcode.php:159
+#: templates/store-reviews/form.php:109
+msgid "characters"
+msgstr "caractères"
+
+#: templates/store-reviews/form-shortcode.php:166
+msgid "Would you recommend this store?"
+msgstr "Recommanderiez-vous cette boutique ?"
+
+#: templates/store-reviews/form-shortcode.php:175
+msgid "Yes"
+msgstr "Oui"
+
+#: templates/store-reviews/form-shortcode.php:184
+msgid "No"
+msgstr "Non"
+
+#: templates/store-reviews/form-shortcode.php:194
+#: templates/store-reviews/form.php:114
+msgid "Add Photos/Videos (optional)"
+msgstr "Ajouter des photos/vidéos (facultatif)"
+
+#: templates/store-reviews/form-shortcode.php:205
+msgid "Drag & drop or click to upload"
+msgstr "Glissez-déposez ou cliquez pour téléverser"
+
+#. translators: 1: max files, 2: max image size in MB, 3: max video size in MB
+#: templates/store-reviews/form-shortcode.php:210
+#: templates/store-reviews/form.php:131
+msgid "Max %1$d files. Images up to %2$dMB, videos up to %3$dMB."
+msgstr "Max %1$d fichiers. Images jusqu'à %2$d Mo, vidéos jusqu'à %3$d Mo."
+
+#. translators: 1: max files, 2: max image size in MB
+#: templates/store-reviews/form-shortcode.php:217
+#: templates/store-reviews/form.php:139
+msgid "Max %1$d files. Images up to %2$dMB."
+msgstr "Max %1$d fichiers. Images jusqu'à %2$d Mo."
+
+#: templates/store-reviews/form-shortcode.php:249
+#: templates/store-reviews/form.php:178
+msgid "Thank You!"
+msgstr "Merci !"
+
+#: templates/store-reviews/form-shortcode.php:250
+#: templates/store-reviews/form.php:179
+msgid "Your review has been submitted successfully."
+msgstr "Votre avis a été soumis avec succès."
+
+#: templates/store-reviews/form.php:29
+msgid "Share your shopping experience to help other customers."
+msgstr "Partagez votre expérience d'achat pour aider les autres clients."
+
+#: templates/store-reviews/form.php:98
+msgid "Summarize your experience in a few words"
+msgstr "Résumez votre expérience en quelques mots"
+
+#: templates/store-reviews/form.php:108
+msgid "What did you like or dislike? How was the shipping and customer service?"
+msgstr "Qu'avez-vous aimé ou pas aimé ? Comment était la livraison et le service client ?"
+
+#: templates/store-reviews/form.php:125
+msgid "Drag & drop files or click to upload"
+msgstr "Glissez-déposez des fichiers ou cliquez pour téléverser"
+
+#: templates/store-reviews/form.php:181
+msgid "Continue Shopping"
+msgstr "Continuer vos achats"
+
+#: templates/store-reviews/rating-summary.php:26
+msgid "Customer Reviews for %s"
+msgstr "Avis clients pour %s"
+
+#: templates/store-reviews/rating-summary.php:42
+msgid "Based on %d review"
+msgid_plural "Based on %d reviews"
+msgstr[0] "Basé sur %d avis"
+msgstr[1] "Basé sur %d avis"
+
+#: templates/store-reviews/reviews-list.php:66
+msgid "Sort reviews"
+msgstr "Trier les avis"
+
+#: templates/store-reviews/reviews-list.php:70
+msgid "Newest First"
+msgstr "Plus récent en premier"
+
+#: templates/store-reviews/reviews-list.php:73
+msgid "Oldest First"
+msgstr "Plus ancien en premier"
+
+#: templates/store-reviews/reviews-list.php:84
+#: templates/widgets/all-reviews/filters.php:61
+msgid "Filter by rating"
+msgstr "Filtrer par note"
+
+#: templates/store-reviews/reviews-list.php:88
+#: templates/store-reviews/vendor-dashboard.php:60
+msgid "All"
+msgstr "Tous"
+
+#: templates/store-reviews/reviews-list.php:147
+msgid "No reviews yet. Be the first to share your experience!"
+msgstr "Aucun avis pour le moment. Soyez le premier à partager votre expérience !"
+
+#: templates/store-reviews/reviews-list.php:155
+msgid "Have you shopped with us?"
+msgstr "Avez-vous fait vos achats chez nous ?"
+
+#: templates/store-reviews/reviews-list.php:181
+msgid "Thank you for your previous review! You can submit another review soon."
+msgstr "Merci pour votre avis précédent ! Vous pourrez soumettre un nouvel avis bientôt."
+
+#: templates/store-reviews/single-review.php:92
+msgid "This reviewer received an incentive for this review."
+msgstr "Cet évaluateur a reçu une incitation pour cet avis."
+
+#: templates/store-reviews/single-review.php:175
+#: templates/widgets/all-reviews/review-item.php:227
+msgid "Review image"
+msgstr "Image de l'avis"
+
+#: templates/store-reviews/single-review.php:206
+msgid "User"
+msgstr "Utilisateur"
+
+#: templates/store-reviews/vendor-dashboard.php:25
+msgid "Managing reviews for: %s"
+msgstr "Gestion des avis pour : %s"
+
+#: templates/store-reviews/vendor-dashboard.php:34
+msgid "Average Rating"
+msgstr "Note moyenne"
+
+#: templates/store-reviews/vendor-dashboard.php:41
+msgid "Total Reviews"
+msgstr "Total des avis"
+
+#: templates/store-reviews/vendor-dashboard.php:50
+msgid "Would Recommend"
+msgstr "Recommanderaient"
+
+#: templates/store-reviews/vendor-dashboard.php:61
+msgid "Approved"
+msgstr "Approuvé"
+
+#: templates/store-reviews/vendor-dashboard.php:123
+msgid "Order #%d"
+msgstr "Commande n°%d"
+
+#: templates/store-reviews/vendor-dashboard.php:136
+msgid "Approve"
+msgstr "Approuver"
+
+#: templates/store-reviews/vendor-dashboard.php:142
+msgid "Set Pending"
+msgstr "Mettre en attente"
+
+#: templates/store-reviews/vendor-dashboard.php:148
+msgid "Mark Spam"
+msgstr "Marquer comme spam"
+
+#: templates/store-reviews/vendor-dashboard.php:154
+msgid "Are you sure you want to delete this review?"
+msgstr "Êtes-vous sûr de vouloir supprimer cet avis ?"
+
+#: templates/store-reviews/vendor-dashboard.php:155
+msgid "Delete"
+msgstr "Supprimer"
+
+#: templates/store-reviews/vendor-dashboard.php:165
+msgid "No reviews found."
+msgstr "Aucun avis trouvé."
+
+#: templates/widgets/all-reviews/empty.php:19
+msgid "Try adjusting your filters or search term."
+msgstr "Essayez d'ajuster vos filtres ou votre terme de recherche."
+
+#: templates/widgets/all-reviews/filters.php:30
+msgid "Search reviews"
+msgstr "Rechercher des avis"
+
+#: templates/widgets/all-reviews/filters.php:35
+msgid "Search reviews..."
+msgstr "Rechercher des avis…"
+
+#: templates/widgets/all-reviews/filters.php:48
+msgid "Filter by product"
+msgstr "Filtrer par produit"
+
+#: templates/widgets/all-reviews/filters.php:52
+#: templates/widgets/all-reviews/filters.php:53
+msgid "All products"
+msgstr "Tous les produits"
+
+#: templates/widgets/all-reviews/filters.php:65
+msgid "All ratings"
+msgstr "Toutes les notes"
+
+#: templates/widgets/all-reviews/filters.php:92
+msgid "Verified only"
+msgstr "Vérifiés uniquement"
+
+#: templates/widgets/all-reviews/filters.php:101
+msgid "With photos/videos"
+msgstr "Avec photos/vidéos"
+
+#: templates/widgets/all-reviews/filters.php:112
+msgid "Most recent"
+msgstr "Plus récent"
+
+#: templates/widgets/all-reviews/filters.php:115
+msgid "Highest rated"
+msgstr "Mieux noté"
+
+#. translators: %s: review count
+#: templates/widgets/all-reviews/layout.php:35
+msgid "%s review"
+msgid_plural "%s reviews"
+msgstr[0] "%s avis"
+msgstr[1] "%s avis"
+
+#: templates/widgets/all-reviews/pagination.php:20
+msgid "Previous page"
+msgstr "Page précédente"
+
+#: templates/widgets/all-reviews/pagination.php:59
+msgid "Next page"
+msgstr "Page suivante"
+
+#: templates/widgets/all-reviews/review-item.php:68
+msgid "Review for:"
+msgstr "Avis pour :"
+
+#: templates/widgets/all-reviews/review-item.php:140
+msgid "Rated %d out of 5"
+msgstr "Noté %d sur 5"
+
+#: templates/widgets/review-form/form.php:41
+msgid "Name"
+msgstr "Nom"
+
+#: templates/widgets/review-form/form.php:55
+msgid "Email"
+msgstr "E-mail"
+
+#: templates/widgets/review-form/form.php:76
+msgid "Save my name and email in this browser for the next time I review."
+msgstr "Enregistrer mon nom et mon e-mail dans ce navigateur pour mon prochain avis."
+
+#: templates/widgets/review-form/form.php:87
+msgid "Your Rating"
+msgstr "Votre note"
+
+#: templates/widgets/review-form/form.php:165
+msgid "If provided, review must be at least %d characters."
+msgstr "S'il est fourni, l'avis doit contenir au moins %d caractères."
+
+#: templates/widgets/review-form/form.php:178
+msgid "Photos & Videos"
+msgstr "Photos et vidéos"
+
+#: templates/widgets/review-form/messages.php:77
+msgid "Buy Now"
+msgstr "Acheter maintenant"
+
+#: yay-customer-reviews-woocommerce.php:64
+msgid "YayReviews requires %1$sWooCommerce%2$s to be installed and active."
+msgstr "YayReviews nécessite que %1$sWooCommerce%2$s soit installé et activé."
+
+#. translators: General label for customer reviews section
+msgid "Customer reviews"
+msgstr "Avis clients"
+

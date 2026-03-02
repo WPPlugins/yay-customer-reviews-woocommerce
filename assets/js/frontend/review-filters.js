@@ -24,6 +24,7 @@
         verifiedOnly: false,
         hasMedia: false,
         hasReply: false,
+        sameCountry: false,
         sortBy: 'recent',
         page: 1,
         filteredTotal: null // Total reviews matching current filters (null = no filter active)
@@ -55,6 +56,7 @@
         state.verifiedOnly = params.get('verified_only') === '1';
         state.hasMedia = params.get('has_media') === '1';
         state.hasReply = params.get('has_reply') === '1';
+        state.sameCountry = params.get('same_country') === '1';
         state.sortBy = params.get('sort_by') || 'recent';
         state.page = parseInt(params.get('page'), 10) || 1;
     }
@@ -86,6 +88,9 @@
         }
         if (state.hasReply) {
             params.set('has_reply', '1');
+        }
+        if (state.sameCountry) {
+            params.set('same_country', '1');
         }
         if (state.sortBy !== 'recent') {
             params.set('sort_by', state.sortBy);
@@ -123,6 +128,7 @@
             verified_only: state.verifiedOnly,
             has_media: state.hasMedia,
             has_reply: state.hasReply,
+            same_country: state.sameCountry,
             sort_by: state.sortBy,
             page: state.page,
             per_page: config.perPage || 10
@@ -233,6 +239,9 @@
         if (window.YayRevReviewSlider) {
             window.YayRevReviewSlider.reinit();
         }
+
+        // Notify other widgets (vote buttons, etc.) that DOM was replaced
+        document.dispatchEvent(new CustomEvent('yayrev:reviews_updated'));
     }
 
     /**
@@ -326,6 +335,7 @@
             $filterBar.find('[data-filter="verified_only"]').prop('checked', state.verifiedOnly);
             $filterBar.find('[data-filter="has_media"]').prop('checked', state.hasMedia);
             $filterBar.find('[data-filter="has_reply"]').prop('checked', state.hasReply);
+            $filterBar.find('[data-filter="same_country"]').prop('checked', state.sameCountry);
 
             // Clear all button visibility
             var hasActiveFilters = state.ratings.length > 0 ||
@@ -334,6 +344,7 @@
                 state.verifiedOnly ||
                 state.hasMedia ||
                 state.hasReply ||
+                state.sameCountry ||
                 state.sortBy !== 'recent';
 
             $filterBar.find('.yayrev-clear-all').toggle(hasActiveFilters);
@@ -409,6 +420,7 @@
             verifiedOnly: false,
             hasMedia: false,
             hasReply: false,
+            sameCountry: false,
             sortBy: 'recent',
             page: "last",
             filteredTotal: null
@@ -456,6 +468,12 @@
 
         $(document).on('change', '[data-filter="has_reply"]', function() {
             state.hasReply = $(this).is(':checked');
+            state.page = 'last';
+            debouncedFetch();
+        });
+
+        $(document).on('change', '[data-filter="same_country"]', function() {
+            state.sameCountry = $(this).is(':checked');
             state.page = 'last';
             debouncedFetch();
         });
@@ -577,7 +595,8 @@
             state.timePeriod ||
             state.verifiedOnly ||
             state.hasMedia ||
-            state.hasReply;
+            state.hasReply ||
+            state.sameCountry;
 
         if (hasActiveFilters && !config.initialFiltersApplied) {
             fetchReviews();

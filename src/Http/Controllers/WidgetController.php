@@ -214,6 +214,7 @@ class WidgetController {
             'order'       => 'DESC',
             'per_page'    => $request->get_param('per_page'),
             'page'        => $request->get_param('page'),
+            'sort'        => $sort,
         ]);
 
         // Render HTML

@@ -44,7 +44,7 @@ $wrapper_class = apply_filters('yayrev_reviews_wrapper_class', 'woocommerce-Revi
 
 		<?php do_action('yayrev_before_reviews_list'); ?>
 		<h3 class="yayrev-reviews-list-title">
-			<?php esc_html_e( 'Customer reviews', 'woocommerce' ); ?>
+			<?php esc_html_e( 'Customer reviews', 'yay-customer-reviews-woocommerce' ); ?>
 		</h3>
 		<?php if ( have_comments() ) : ?>
 			<ol class="commentlist">

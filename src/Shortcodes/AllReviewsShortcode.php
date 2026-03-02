@@ -112,6 +112,7 @@ class AllReviewsShortcode {
             'page'        => $url_filters['page'],
             'orderby'     => $this->get_orderby($effective_sort),
             'order'       => 'DESC',
+            'sort'        => $effective_sort,
         ]);
 
         // Render template

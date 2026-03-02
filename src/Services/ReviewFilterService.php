@@ -3,7 +3,7 @@ namespace YayRev\Services;
 
 use YayRev\Contracts\SettingsInterface;
 use YayRev\Http\Requests\ReviewFilterRequest;
-
+use YayRev\Models\ReviewMeta;
 defined('ABSPATH') || exit;
 
 /**
@@ -134,36 +134,45 @@ class ReviewFilterService {
         // wp_suspend_cache_addition only prevents writes, not reads from existing cache
         $this->flush_comment_cache_for_product($request->product_id);
 
-        // First, get total count for rewind offset calculation
-        $count_args = $base_args;
-        $count_args['count'] = true;
-        $count_args['update_comment_meta_cache'] = false;
-        $count_args['update_comment_post_cache'] = false;
-        $total = (int) get_comments($count_args);
+        try {
+            // First, get total count for rewind offset calculation
+            $count_args = $base_args;
+            $count_args['count'] = true;
+            $count_args['update_comment_meta_cache'] = false;
+            $count_args['update_comment_post_cache'] = false;
+            $total = (int) get_comments($count_args);
 
-        // Calculate total pages
-        $total_pages = max(1, (int) ceil($total / $request->per_page));
+            // Re-add helpful sort filter — it self-removes after the count query above,
+            // but the data query below still needs it for correct ordering
+            if ($request->sort_by === 'helpful') {
+                add_filter('comments_clauses', [$this, 'helpful_sort_clauses'], 11, 2);
+            }
 
-        // Handle go_to_last: when filter changes, show last page (newest reviews)
-        $current_page = $request->go_to_last ? $total_pages : $request->page;
-        $current_page = min($current_page, $total_pages); // Clamp to valid range
+            // Calculate total pages
+            $total_pages = max(1, (int) ceil($total / $request->per_page));
 
-        // Calculate rewind pagination: page 1 shows oldest, last page shows newest
-        // Rewind page N maps to normal page (total_pages - N + 1)
-        $actual_page = $total_pages - $current_page + 1;
-        $rewind_offset = max(0, ($actual_page - 1) * $request->per_page);
+            // Handle go_to_last: when filter changes, show last page (newest reviews)
+            $current_page = $request->go_to_last ? $total_pages : $request->page;
+            $current_page = min($current_page, $total_pages); // Clamp to valid range
 
-        // Get comments with rewind offset
-        $args = $base_args;
-        $args['number'] = $request->per_page;
-        $args['offset'] = $rewind_offset;
-        $args['update_comment_meta_cache'] = false;
-        $args['update_comment_post_cache'] = false;
-        $comments = get_comments($args);
+            // Calculate rewind pagination: page 1 shows oldest, last page shows newest
+            // Rewind page N maps to normal page (total_pages - N + 1)
+            $actual_page = $total_pages - $current_page + 1;
+            $rewind_offset = max(0, ($actual_page - 1) * $request->per_page);
 
-        // Remove hook and clear request
-        remove_filter('comments_clauses', [$this, 'apply_sql_filters'], 10);
-        $this->current_request = null;
+            // Get comments with rewind offset
+            $args = $base_args;
+            $args['number'] = $request->per_page;
+            $args['offset'] = $rewind_offset;
+            $args['update_comment_meta_cache'] = false;
+            $args['update_comment_post_cache'] = false;
+            $comments = get_comments($args);
+        } finally {
+            // Guarantee filter cleanup even on exception
+            remove_filter('comments_clauses', [$this, 'apply_sql_filters'], 10);
+            remove_filter('comments_clauses', [$this, 'helpful_sort_clauses'], 11);
+            $this->current_request = null;
+        }
 
         return [
             'comments' => $comments,
@@ -227,9 +236,9 @@ class ReviewFilterService {
     private function apply_sort(array $args, string $sort_by): array {
         switch ($sort_by) {
             case 'helpful':
-                $args['orderby'] = 'meta_value_num';
-                $args['meta_key'] = '_yayrev_helpful_votes';
-                $args['order'] = 'DESC';
+                // LEFT JOIN so reviews without votes still appear (sorted to bottom)
+                // Priority 11: runs after apply_sql_filters (priority 10) to ensure orderby is set last
+                add_filter('comments_clauses', [$this, 'helpful_sort_clauses'], 11, 2);
                 break;
             case 'highest':
                 $args['orderby'] = 'meta_value_num';
@@ -246,6 +255,18 @@ class ReviewFilterService {
                 $args['order'] = 'DESC';
         }
         return $args;
+    }
+
+    /**
+     * Modify SQL clauses to LEFT JOIN helpful_score for inclusive sort
+     * Unvoted reviews get COALESCE'd to 0, secondary sort by date
+     * Self-removing: only applies once per query
+     */
+    public function helpful_sort_clauses(array $clauses, \WP_Comment_Query $query): array {
+
+        remove_filter('comments_clauses', [$this, 'helpful_sort_clauses'], 11);
+
+        return $clauses;
     }
 
     /**
@@ -277,7 +298,7 @@ class ReviewFilterService {
         // Has media
         if ($request->has_media) {
             $meta_query[] = [
-                'key' => '_yayrev_media_ids',
+                'key' => ReviewMeta::MEDIA_IDS,
                 'compare' => 'EXISTS',
             ];
         }

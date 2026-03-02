@@ -18,6 +18,8 @@ class AnalyticsService {
     private ?MediaService $media_service;
     /** @var object|null RewardRepository (premium only) */
     private $reward_repo = null;
+    /** @var object|null VoteRepository (premium only) */
+    private $vote_repo = null;
 
     public function __construct(
         ReviewRepository $review_repo,
@@ -37,6 +39,94 @@ class AnalyticsService {
      */
     public function set_reward_repo($repo): void {
         $this->reward_repo = $repo;
+    }
+
+    /**
+     * Set vote repository (premium only)
+     * @param object $repo VoteRepository instance
+     */
+    public function set_vote_repo($repo): void {
+        $this->vote_repo = $repo;
+    }
+
+    /**
+     * Get helpful voting statistics
+     *
+     * @return array{total_votes: int, total_yes: int, total_no: int, avg_score: float, top_voted: array}
+     */
+    public function get_vote_stats(): array {
+        if (!$this->vote_repo) {
+            return [
+                'total_votes' => 0,
+                'total_yes'   => 0,
+                'total_no'    => 0,
+                'avg_score'   => 0,
+                'top_voted'   => [],
+            ];
+        }
+
+        return Cache::remember('yayrev_vote_stats', function () {
+            global $wpdb;
+            $table = $this->vote_repo->get_table_name();
+
+            $stats = $wpdb->get_row(
+                "SELECT
+                    COUNT(*) as total_votes,
+                    SUM(CASE WHEN vote_type = 1 THEN 1 ELSE 0 END) as total_yes,
+                    SUM(CASE WHEN vote_type = 0 THEN 1 ELSE 0 END) as total_no
+                 FROM {$table}"
+            );
+
+            $avg_score = (float) $wpdb->get_var(
+                "SELECT AVG(score) FROM (
+                    SELECT review_id,
+                        SUM(CASE WHEN vote_type = 1 THEN 1 ELSE -1 END) as score
+                    FROM {$table}
+                    GROUP BY review_id
+                ) as scores"
+            );
+
+            $top_voted = $wpdb->get_results(
+                "SELECT v.review_id,
+                    SUM(CASE WHEN v.vote_type = 1 THEN 1 ELSE 0 END) as yes_count,
+                    SUM(CASE WHEN v.vote_type = 0 THEN 1 ELSE 0 END) as no_count,
+                    COUNT(*) as total,
+                    c.comment_content,
+                    c.comment_author,
+                    c.comment_post_ID as product_id
+                 FROM {$table} v
+                 JOIN {$wpdb->comments} c ON v.review_id = c.comment_ID
+                 GROUP BY v.review_id
+                 ORDER BY yes_count DESC
+                 LIMIT 5"
+            );
+
+            // Preload products to prevent N+1 queries
+            $product_ids = wp_list_pluck($top_voted, 'product_id');
+            $this->preload_products($product_ids);
+
+            $enriched = [];
+            foreach ($top_voted as $row) {
+                $product = wc_get_product((int) $row->product_id); // Uses preloaded cache
+                $enriched[] = [
+                    'review_id'    => (int) $row->review_id,
+                    'yes_count'    => (int) $row->yes_count,
+                    'no_count'     => (int) $row->no_count,
+                    'total'        => (int) $row->total,
+                    'author'       => $row->comment_author,
+                    'excerpt'      => wp_trim_words($row->comment_content, 15),
+                    'product_name' => $product ? $product->get_name() : 'Unknown',
+                ];
+            }
+
+            return [
+                'total_votes' => (int) ($stats->total_votes ?? 0),
+                'total_yes'   => (int) ($stats->total_yes ?? 0),
+                'total_no'    => (int) ($stats->total_no ?? 0),
+                'avg_score'   => round($avg_score, 1),
+                'top_voted'   => $enriched,
+            ];
+        }, YAYREV_ANALYTICS_CACHE_TTL);
     }
 
     /**
@@ -431,7 +521,7 @@ class AnalyticsService {
                 cm.meta_value as rating
             FROM {$wpdb->comments} c
             LEFT JOIN {$wpdb->commentmeta} cm ON c.comment_ID = cm.comment_id AND cm.meta_key = 'rating'
-            WHERE c.comment_type = 'review'{$date_conditions} AND c.comment_approved <> 'trash'
+            WHERE c.comment_type = 'review'{$date_conditions} AND c.comment_approved <> 'trash' AND c.comment_approved <> 'spam'
             ORDER BY c.comment_date_gmt DESC
             LIMIT %d",
             ...$params

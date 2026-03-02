@@ -111,6 +111,7 @@ $current_sort = $filters['sort'] ?: $atts['sort_default'];
                 <option value="rating" <?php selected($current_sort, 'rating'); ?>>
                     <?php esc_html_e('Highest rated', 'yay-customer-reviews-woocommerce'); ?>
                 </option>
+                <?php ?>
             </select>
         </div>
     </div>

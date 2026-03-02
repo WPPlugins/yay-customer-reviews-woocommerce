@@ -61,6 +61,11 @@ class RateLimiter {
     /**
      * Check and record in one call
      *
+     * Note: This has a small TOCTOU window — two concurrent requests can both pass
+     * is_limited() before either calls hit(), allowing up to 2× the limit in a burst.
+     * Acceptable for transient-backed WordPress environments with typical traffic.
+     * For high-concurrency environments, use an atomic backend (Redis INCR).
+     *
      * @param string $action Action identifier
      * @param string $identifier User/IP identifier
      * @param int $max_attempts Maximum attempts allowed
@@ -121,12 +126,17 @@ class RateLimiter {
      * @return string
      */
     public static function get_client_ip(): string {
-        $ip_keys = [
-            'HTTP_CF_CONNECTING_IP', // Cloudflare
-            'HTTP_X_FORWARDED_FOR',
-            'HTTP_X_REAL_IP',
-            'REMOTE_ADDR',
-        ];
+        // Only trust proxy headers when explicitly opted-in (site behind Cloudflare/load balancer)
+        $ip_keys = ['REMOTE_ADDR'];
+
+        if (defined('YAYREV_TRUST_PROXY_HEADERS') && YAYREV_TRUST_PROXY_HEADERS) {
+            $ip_keys = [
+                'HTTP_CF_CONNECTING_IP', // Cloudflare
+                'HTTP_X_FORWARDED_FOR',
+                'HTTP_X_REAL_IP',
+                'REMOTE_ADDR',
+            ];
+        }
 
         foreach ($ip_keys as $key) {
             if (!empty($_SERVER[$key])) {

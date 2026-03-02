@@ -42,7 +42,11 @@ body:not(.theme-brandy)
 body:not(.theme-brandy)
   .yayrev-reviews.woocommerce-Reviews
   form
-  input[type="password"] {
+  input[type="password"], 
+  body:not(.theme-brandy)
+  .yayrev-reviews.woocommerce-Reviews
+  form
+  select {
   padding: 10px;
   border-radius: 6px;
   border: 1px solid #d3dce5;
@@ -65,7 +69,12 @@ body:not(.theme-brandy) #reviews .yayrev-reviews-list-title {
   margin-bottom: 1rem;
 }
 
+body:not(.theme-brandy) .yayrev-purchase-variation {
+    margin-bottom: 1rem;
+}
+
 body:not(.theme-brandy) .yayrev-review-title-field label,
+body:not(.theme-brandy) .yayrev-purchase-variation-field label,
 body:not(.theme-brandy) .yayrev-media-upload-field label,
 body:not(.theme-brandy) .comment-form-rating label,
 body:not(.theme-brandy) .comment-form-comment label {
@@ -213,6 +222,10 @@ body:not(.theme-brandy)
   display: flex;
   align-items: center;
   gap: 0.75rem;
+}
+
+.yayrev-review-variation-attributes {
+  color: #666 ;
 }
 
 /* Review Title */
@@ -441,10 +454,10 @@ body:not(.theme-brandy)
   position: relative;
   border-left: 3px solid var(--yayrev-pin-border, #f59e0b) !important;
   background: linear-gradient(
-      to right,
-      var(--yayrev-pin-bg, #78350f33),
-      transparent
-    ) !important;
+    to right,
+    var(--yayrev-pin-bg, #78350f33),
+    transparent
+  ) !important;
   padding: 1.5rem 15px;
   border-bottom: none;
 }
@@ -480,7 +493,7 @@ body:not(.theme-brandy)
   ul.page-numbers
   > li
   .page-numbers:not(.dots):focus,
-  .yayrev-reviews
+.yayrev-reviews
   .woocommerce-pagination
   ul.page-numbers
   > li

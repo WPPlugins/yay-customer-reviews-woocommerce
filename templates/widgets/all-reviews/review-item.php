@@ -200,4 +200,6 @@ $show_review_date = $display_service->should_show_review_date();
     <?php endif; ?>
     <?php endif; // $media_enabled ?>
 
+    <?php ?>
+
 </article>

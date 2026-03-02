@@ -54,6 +54,17 @@ if (!defined('YAYREV_RATE_LIMIT_TRACKING_WINDOW')) {
 }
 
 /**
+ * Vote rate limiting defaults (Premium)
+ */
+if (!defined('YAYREV_RATE_LIMIT_VOTE')) {
+    define('YAYREV_RATE_LIMIT_VOTE', 30); // 30 votes per window
+}
+
+if (!defined('YAYREV_RATE_LIMIT_VOTE_WINDOW')) {
+    define('YAYREV_RATE_LIMIT_VOTE_WINDOW', 3600); // 1 hour
+}
+
+/**
  * Media upload limits
  */
 if (!defined('YAYREV_MAX_IMAGE_SIZE')) {
@@ -128,10 +139,18 @@ if (!defined('YAYREV_DEFAULT_REVIEW_MAX_LENGTH')) {
 }
 
 /**
+ * Trust proxy headers (X-Forwarded-For, CF-Connecting-IP) for client IP detection.
+ * Enable only if site is behind a trusted reverse proxy or Cloudflare.
+ */
+if (!defined('YAYREV_TRUST_PROXY_HEADERS')) {
+    define('YAYREV_TRUST_PROXY_HEADERS', false);
+}
+
+/**
  * Debug mode
  */
 if (!defined('YAYREV_DEBUG')) {
-    define('YAYREV_DEBUG', true);
+    define('YAYREV_DEBUG', defined('WP_DEBUG') && WP_DEBUG);
 }
 
 /**
@@ -190,4 +209,11 @@ if (!defined('YAYREV_STORE_REVIEW_META_TABLE')) {
 
 if (!defined('YAYREV_STORE_REVIEW_REPLIES_TABLE')) {
     define('YAYREV_STORE_REVIEW_REPLIES_TABLE', 'yayrev_store_review_replies');
+}
+
+/**
+ * Review votes table (Premium)
+ */
+if (!defined('YAYREV_REVIEW_VOTES_TABLE')) {
+    define('YAYREV_REVIEW_VOTES_TABLE', 'yayrev_review_votes');
 }

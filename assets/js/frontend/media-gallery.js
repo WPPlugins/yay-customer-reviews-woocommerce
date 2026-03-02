@@ -95,6 +95,8 @@
 
                                 <div class="yayrev-gallery-review-badges"></div>
 
+                                <div class="yayrev-gallery-review-variation-attributes"></div>
+
                                 <h4 class="yayrev-gallery-review-title"></h4>
                                 <div class="yayrev-gallery-review-text"></div>
 
@@ -676,6 +678,14 @@
                         </span>
                     `);
                 });
+            }
+
+            // Variation attributes
+            const $variationAttributes = this.$reviewPanel.find('.yayrev-gallery-review-variation-attributes');
+            if (review.variationAttributes) {
+                $variationAttributes.text(review.variationAttributes).show();
+            } else {
+                $variationAttributes.hide();
             }
 
             // Title (respect display.show_review_title setting)

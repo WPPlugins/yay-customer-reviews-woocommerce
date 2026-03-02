@@ -33,17 +33,25 @@ $filter_settings = $filter_settings ?? [
     'verified_only' => true,
     'has_media' => true,
     'has_reply' => true,
-];
+    ];
 
 // Check if any boolean filter is enabled
-$has_boolean_filters = $filter_settings['verified_only'] || $filter_settings['has_media'] || $filter_settings['has_reply'];
+$has_boolean_filters = $filter_settings['verified_only'] || $filter_settings['has_media'] || $filter_settings['has_reply']
+    ;
 
 $sort_options = [
     'recent' => __('Most Recent', 'yay-customer-reviews-woocommerce'),
-    // 'helpful' => __('Most Helpful', 'yay-customer-reviews-woocommerce'), //TODO: implement later
     'highest' => __('Highest Rated', 'yay-customer-reviews-woocommerce'),
     'lowest' => __('Lowest Rated', 'yay-customer-reviews-woocommerce'),
 ];
+
+// Show "Most Helpful" only when helpful voting is enabled
+if (yayrev_get_setting('reviews.helpful_voting.enabled', true)) {
+    // Insert after 'recent' to keep logical ordering
+    $sort_options = array_slice($sort_options, 0, 1, true)
+        + ['helpful' => __('Most Helpful', 'yay-customer-reviews-woocommerce')]
+        + array_slice($sort_options, 1, null, true);
+}
 
 $time_options = [
     '' => __('All Time', 'yay-customer-reviews-woocommerce'),
@@ -164,6 +172,7 @@ $has_active = !empty($current['ratings']) ||
                     <span><?php esc_html_e('With Store Reply', 'yay-customer-reviews-woocommerce'); ?></span>
                 </label>
                 <?php endif; ?>
+                <?php ?>
             </div>
         </div>
         <?php endif; ?>

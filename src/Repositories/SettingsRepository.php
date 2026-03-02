@@ -337,6 +337,7 @@ class SettingsRepository implements SettingsInterface {
                 'verified_only' => true,     // Verified purchase checkbox
                 'has_media' => true,         // With photos/videos checkbox
                 'has_reply' => true,         // With store reply checkbox
+                'same_country' => true,      // My country reviews checkbox
             ],
         ];
     }

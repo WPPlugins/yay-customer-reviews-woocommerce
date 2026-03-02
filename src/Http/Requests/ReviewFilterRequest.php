@@ -29,7 +29,8 @@ class ReviewFilterRequest {
         // Always return that it has filters
         return true;
         $filter_params = ['ratings', 'content_length', 'time_period',
-                          'verified_only', 'has_media', 'has_reply', 'sort_by'];
+                          'verified_only', 'has_media', 'has_reply',
+                          'sort_by'];
         foreach ($filter_params as $param) {
             if (!empty($_GET[$param])) {
                 return true;

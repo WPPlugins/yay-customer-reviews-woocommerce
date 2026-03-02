@@ -3,6 +3,7 @@ namespace YayRev\Hooks;
 
 use YayRev\Contracts\SettingsInterface;
 use YayRev\Services\ReviewService;
+use YayRev\Services\ReviewPurchaseService;
 use YayRev\Services\ReviewDisplayService;
 use YayRev\Support\Cache;
 
@@ -14,14 +15,16 @@ defined('ABSPATH') || exit;
 class ReviewFormHooks {
     private SettingsInterface $settings;
     private ReviewService $review_service;
+    private ReviewPurchaseService $purchase_service;
     private ?GeolocationService $geolocation_service = null;
     private ReviewDisplayService $display_service;
 
-    public function __construct(SettingsInterface $settings, ReviewService $review_service, ?GeolocationService $geolocation_service = null) {
+    public function __construct(SettingsInterface $settings, ReviewService $review_service, ReviewPurchaseService $purchase_service, ?GeolocationService $geolocation_service = null) {
         $this->settings = $settings;
         $this->review_service = $review_service;
+        $this->purchase_service = $purchase_service;
         $this->geolocation_service = $geolocation_service;
-        $this->display_service = $display_service ?? new ReviewDisplayService($settings);
+        $this->display_service = new ReviewDisplayService($settings);
     }
 
     /**
@@ -85,6 +88,8 @@ class ReviewFormHooks {
         }
 
         do_action('yayrev_before_custom_fields');
+
+        $this->render_purchase_variation_field();
 
         do_action('yayrev_after_custom_fields');
     }
@@ -185,19 +190,10 @@ class ReviewFormHooks {
         $result = $this->review_service->validate($form_data);
 
         if (is_wp_error($result)) {
-            // Get first error
-            $error_code = $result->get_error_code();
-            $error_message = $result->get_error_message($error_code);
-
-            wp_die(
-                '<p><strong>' . esc_html__('Error:', 'yay-customer-reviews-woocommerce') . '</strong> ' . esc_html($error_message) . '</p>',
-                esc_html__('Review Submission Error', 'yay-customer-reviews-woocommerce'),
-                [
-                    'response' => 200,
-                    'back_link' => true,
-                ]
-            );
+            $this->die_with_validation_error($result->get_error_message());
         }
+
+        $this->validate_purchase_selection($comment_data);
 
         // Apply validated filter
         $comment_data = apply_filters('yayrev_validated_comment_data', $comment_data, $form_data);
@@ -225,6 +221,22 @@ class ReviewFormHooks {
 
         // Save meta
         $this->review_service->save_review_meta($comment_id, $form_data);
+
+        $order_item_id = isset($_POST['yayrev_purchase_order_item_id'])
+            ? absint(wp_unslash($_POST['yayrev_purchase_order_item_id']))
+            : 0;
+        if ($order_item_id > 0) {
+            $user_id = (int) $comment->user_id;
+            if ($user_id <= 0) {
+                $user_id = get_current_user_id();
+            }
+            $this->purchase_service->save_purchase_meta(
+                $comment_id,
+                $order_item_id,
+                (int) $comment->comment_post_ID,
+                $user_id
+            );
+        }
 
         // Invalidate rating cache for this product
         $product_id = (int) $comment->comment_post_ID;
@@ -319,6 +331,97 @@ class ReviewFormHooks {
         $post = get_post($comment_data['comment_post_ID']);
 
         return $post && $post->post_type === 'product';
+    }
+
+    /**
+     * Render purchased variation dropdown field
+     */
+    private function render_purchase_variation_field(): void {
+        if (!is_user_logged_in()) {
+            return;
+        }
+
+        global $product;
+        if (!$product) {
+            return;
+        }
+
+        $user_id = get_current_user_id();
+        $product_id = (int) $product->get_id();
+        if ($user_id <= 0 || $product_id <= 0) {
+            return;
+        }
+
+        $options = $this->purchase_service->get_purchased_variation_options($product_id, $user_id);
+        $required = $this->purchase_service->is_purchase_dropdown_required($options, $product_id, $user_id);
+
+        $selected = isset($_POST['yayrev_purchase_order_item_id'])
+            ? absint(wp_unslash($_POST['yayrev_purchase_order_item_id']))
+            : 0;
+
+        $args = [
+            'options' => $options,
+            'selected' => $selected,
+            'required' => $required,
+            'label' => __('Select your purchased variation', 'yay-customer-reviews-woocommerce'),
+            'placeholder' => __('Select a purchased variation', 'yay-customer-reviews-woocommerce'),
+            'required_message' => __('Please select the purchased variation for this review.', 'yay-customer-reviews-woocommerce'),
+        ];
+
+        $args = apply_filters('yayrev_purchase_variation_field_args', $args, $product_id, $user_id);
+
+        yayrev_get_template('review-form/purchase-variation.php', $args);
+    }
+
+    /**
+     * Validate purchased variation selection
+     */
+    private function validate_purchase_selection(array $comment_data): void {
+        $user_id = get_current_user_id();
+        if ($user_id <= 0) {
+            return;
+        }
+
+        $product_id = (int) ($comment_data['comment_post_ID'] ?? 0);
+        if ($product_id <= 0) {
+            return;
+        }
+
+        $order_item_id = isset($_POST['yayrev_purchase_order_item_id'])
+            ? absint(wp_unslash($_POST['yayrev_purchase_order_item_id']))
+            : 0;
+
+        $options = $this->purchase_service->get_purchased_variation_options($product_id, $user_id);
+        $required = $this->purchase_service->is_purchase_dropdown_required($options, $product_id, $user_id);
+
+        if ($required && $order_item_id === 0) {
+            $this->die_with_validation_error(
+                __('Please select the purchased variation for this review.', 'yay-customer-reviews-woocommerce')
+            );
+        }
+
+        if ($order_item_id > 0) {
+            $result = $this->purchase_service->validate_purchase_selection($order_item_id, $product_id, $user_id);
+            if (is_wp_error($result)) {
+                $error_code = $result->get_error_code();
+                $error_message = $result->get_error_message($error_code);
+                $this->die_with_validation_error($error_message);
+            }
+        }
+    }
+
+    /**
+     * Stop submission with a validation message
+     */
+    private function die_with_validation_error(string $message): void {
+        wp_die(
+            '<p><strong>' . esc_html__('Error:', 'yay-customer-reviews-woocommerce') . '</strong> ' . esc_html($message) . '</p>',
+            esc_html__('Review Submission Error', 'yay-customer-reviews-woocommerce'),
+            [
+                'response' => 200,
+                'back_link' => true,
+            ]
+        );
     }
 
     /**

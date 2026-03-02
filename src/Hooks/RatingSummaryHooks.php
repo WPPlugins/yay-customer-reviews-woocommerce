@@ -143,6 +143,7 @@ class RatingSummaryHooks {
             'verified_only' => (bool) $this->settings->get('filter_bar.verified_only', true),
             'has_media' => (bool) $this->settings->get('filter_bar.has_media', true),
             'has_reply' => (bool) $this->settings->get('filter_bar.has_reply', true),
+            'same_country' => (bool) $this->settings->get('filter_bar.same_country', true),
         ];
 
         // If no criteria enabled, don't render filter bar
@@ -158,6 +159,7 @@ class RatingSummaryHooks {
             'verified_only' => isset($_GET['verified_only']) && $_GET['verified_only'] === '1',
             'has_media' => isset($_GET['has_media']) && $_GET['has_media'] === '1',
             'has_reply' => isset($_GET['has_reply']) && $_GET['has_reply'] === '1',
+            'same_country' => isset($_GET['same_country']) && $_GET['same_country'] === '1',
             'sort_by' => sanitize_key($_GET['sort_by'] ?? 'recent'),
         ];
 

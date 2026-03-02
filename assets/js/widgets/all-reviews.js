@@ -460,6 +460,9 @@
       }
 
       this.currentPage = data.current_page;
+
+      // Notify other widgets (vote buttons, etc.) that DOM was replaced
+      document.dispatchEvent(new CustomEvent('yayrev:reviews_updated'));
     }
 
     /**

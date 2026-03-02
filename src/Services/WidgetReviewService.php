@@ -51,6 +51,7 @@ class WidgetReviewService {
             'order'       => 'DESC',
             'per_page'    => 10,
             'page'        => 1,
+            'sort'        => 'date',
         ];
 
         $args = wp_parse_args($args, $defaults);
@@ -244,6 +245,12 @@ class WidgetReviewService {
             $args['orderby'] = 'comment_date_gmt';
         }
 
+        // Validate sort (original sort intent — needed to distinguish rating vs helpful)
+        $valid_sorts = ['date', 'rating', 'helpful'];
+        if (!in_array($args['sort'], $valid_sorts, true)) {
+            $args['sort'] = 'date';
+        }
+
         // Validate order
         $args['order'] = strtoupper($args['order']) === 'ASC' ? 'ASC' : 'DESC';
 
@@ -329,8 +336,9 @@ class WidgetReviewService {
 
         $joins = '';
 
-        // Join for rating sort
-        if ($args['orderby'] === 'meta_value_num') {
+        if ($args['sort'] === 'helpful') {
+            } elseif ($args['orderby'] === 'meta_value_num') {
+            // Join for rating sort
             $joins .= " LEFT JOIN {$wpdb->commentmeta} sort_meta
                         ON c.comment_ID = sort_meta.comment_id
                         AND sort_meta.meta_key = 'rating'";

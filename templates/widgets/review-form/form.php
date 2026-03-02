@@ -6,11 +6,13 @@
  * @var array                                 $config          JS config for the form
  * @var bool                                  $show_title      Show title field (from admin settings)
  * @var bool                                  $show_media      Show media upload (from admin settings)
- * @var bool                                  $is_guest        Is the current user a guest
- * @var bool                                  $guest_allowed   Are guest reviews allowed
- * @var \YayRev\Services\ReviewService        $review_service  Review service instance
- * @var \YayRev\Services\ReviewDisplayService $display_service Display service instance
- * @var \YayRev\Services\MediaService         $media_service   Media service instance
+ * @var bool                                  $is_guest          Is the current user a guest
+ * @var bool                                  $guest_allowed     Are guest reviews allowed
+ * @var \YayRev\Services\ReviewService        $review_service    Review service instance
+ * @var \YayRev\Services\ReviewDisplayService $display_service   Display service instance
+ * @var \YayRev\Services\MediaService         $media_service     Media service instance
+ * @var array                                 $purchase_options  Purchase variation options
+ * @var bool                                  $purchase_required Whether purchase selection is required
  *
  * @package YayReviews
  */
@@ -23,6 +25,18 @@ $rating_type = $config['ratingType'];
 
 <form class="yayrev-review-form__form" method="post" novalidate>
     <input type="hidden" name="product_id" value="<?php echo esc_attr($product->get_id()); ?>">
+
+    <?php // Purchase variation selector (variable products, logged-in users) ?>
+    <?php if (!empty($purchase_options)) :
+        yayrev_get_template('review-form/purchase-variation.php', [
+            'options'          => $purchase_options,
+            'selected'         => 0,
+            'required'         => $purchase_required,
+            'label'            => __('Which purchase are you reviewing?', 'yay-customer-reviews-woocommerce'),
+            'placeholder'      => __('Select your purchase...', 'yay-customer-reviews-woocommerce'),
+            'required_message' => __('Please select the purchased variation.', 'yay-customer-reviews-woocommerce'),
+        ]);
+    endif; ?>
 
     <?php // Guest name/email fields ?>
     <?php if ($is_guest && $guest_allowed) :

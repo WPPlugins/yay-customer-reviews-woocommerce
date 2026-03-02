@@ -8,6 +8,7 @@ use YayRev\Repositories\ReviewRepository;
 use YayRev\Repositories\EmailQueueRepository;
 use YayRev\Repositories\ImportRepository;
 use YayRev\Services\ReviewService;
+use YayRev\Services\ReviewPurchaseService;
 use YayRev\Services\MediaService;
 use YayRev\Services\EmailService;
 use YayRev\Services\EmailTrackingService;
@@ -123,6 +124,10 @@ class Plugin {
             );
         });
 
+        $this->container->singleton(ReviewPurchaseService::class, function () {
+            return new ReviewPurchaseService();
+        });
+
         $this->container->singleton(MediaService::class, function ($c) {
             return new MediaService($c->get(SettingsInterface::class));
         });
@@ -172,6 +177,7 @@ class Plugin {
             return new ReviewFormHooks(
                 $c->get(SettingsInterface::class),
                 $c->get(ReviewService::class),
+                $c->get(ReviewPurchaseService::class),
                 );
         });
 
@@ -480,6 +486,11 @@ class Plugin {
             $this->container->get(WidgetReviewService::class)->invalidate_cache();
         });
 
+        // Invalidate purchase dropdown cache when order status changes
+        add_action('woocommerce_order_status_changed', function ($order_id, $old_status, $new_status) {
+            $this->container->get(ReviewPurchaseService::class)->invalidate_cache_purchase_dropdown((int) $order_id, (string) $new_status);
+        }, 10, 3);
+
         // Admin notices
         add_action('admin_notices', [$this, 'activation_notice']);
         add_action('admin_notices', [$this, 'migration_notice']);
@@ -487,6 +498,17 @@ class Plugin {
         // Plugin action links
         add_filter( 'plugin_action_links_' . YAYREV_PLUGIN_BASENAME, array( $this, 'add_plugin_action_links' ) );
 		add_filter( 'plugin_row_meta', array( $this, 'add_plugin_author_links' ), 10, 2 );
+
+        // Disable WordPress emoji scripts and styles
+        if ( apply_filters( 'yayrev_should_disable_wp_emoji_scripts_and_styles', true ) ) {
+            remove_action('wp_head', 'print_emoji_detection_script', 7);
+            remove_action('admin_print_scripts', 'print_emoji_detection_script');
+            remove_action('wp_print_styles', 'print_emoji_styles');
+            remove_action('admin_print_styles', 'print_emoji_styles');
+            remove_filter('the_content_feed', 'wp_staticize_emoji');
+            remove_filter('comment_text_rss', 'wp_staticize_emoji');
+            remove_filter('wp_mail', 'wp_staticize_emoji_for_email');
+        }
 
         $this->container->get(RegisterFacade::class)->register();
         $this->container->get(AdminMenu::class)->register();
