@@ -65,14 +65,14 @@ class ReviewEnhancedAdminHooks {
      */
     public function render_title_column(\WP_Comment $comment): void {
         if ($comment->comment_type !== 'review') {
-            echo '—';
+            echo '-';
             return;
         }
 
         $title = get_comment_meta($comment->comment_ID, ReviewMeta::TITLE, true);
 
         if (empty($title)) {
-            echo '<span class="yayrev-empty-value">—</span>';
+            echo '<span class="yayrev-empty-value">-</span>';
             return;
         }
 
@@ -91,14 +91,14 @@ class ReviewEnhancedAdminHooks {
      */
     public function render_media_column(\WP_Comment $comment): void {
         if ($comment->comment_type !== 'review') {
-            echo '—';
+            echo '-';
             return;
         }
 
         $media_ids = get_comment_meta($comment->comment_ID, ReviewMeta::MEDIA_IDS, true);
 
         if (empty($media_ids) || !is_array($media_ids)) {
-            echo '<span class="yayrev-empty-value">—</span>';
+            echo '<span class="yayrev-empty-value">-</span>';
             return;
         }
 
@@ -133,7 +133,7 @@ class ReviewEnhancedAdminHooks {
         }
 
         if (empty($output)) {
-            echo '<span class="yayrev-empty-value">—</span>';
+            echo '<span class="yayrev-empty-value">-</span>';
             return;
         }
 
@@ -145,7 +145,7 @@ class ReviewEnhancedAdminHooks {
      */
     public function render_location_column(\WP_Comment $comment): void {
         if ($comment->comment_type !== 'review') {
-            echo '—';
+            echo '-';
             return;
         }
 
@@ -153,7 +153,7 @@ class ReviewEnhancedAdminHooks {
         $country_name = get_comment_meta($comment->comment_ID, ReviewMeta::COUNTRY_NAME, true);
 
         if (empty($country_code)) {
-            echo '<span class="yayrev-empty-value">—</span>';
+            echo '<span class="yayrev-empty-value">-</span>';
             return;
         }
 

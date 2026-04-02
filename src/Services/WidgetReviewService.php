@@ -44,6 +44,7 @@ class WidgetReviewService {
         $defaults = [
             'min_rating'  => 0,
             'product_id'  => null,
+            'product_ids' => null,
             'verified'    => null,
             'has_media'   => null,
             'search'      => '',
@@ -63,7 +64,7 @@ class WidgetReviewService {
         $orderby = $this->build_orderby($args);
 
         // Get total count (only cache when no filters applied for accuracy)
-        $has_filters = $args['min_rating'] > 0 || $args['product_id'] || $args['verified'] || $args['has_media'] || $args['search'];
+        $has_filters = $args['min_rating'] > 0 || $args['product_id'] || $args['product_ids'] || $args['verified'] || $args['has_media'] || $args['search'];
 
         if ($has_filters) {
             // Flush comment cache for fresh filter results (Redis Object Cache compatibility)
@@ -235,6 +236,7 @@ class WidgetReviewService {
     private function sanitize_args(array $args): array {
         $args['min_rating'] = max(0, min(5, absint($args['min_rating'])));
         $args['product_id'] = $args['product_id'] ? absint($args['product_id']) : null;
+        $args['product_ids'] = !empty($args['product_ids']) ? array_map('absint', array_filter((array) $args['product_ids'])) : null;
         $args['per_page'] = max(1, min(50, absint($args['per_page'])));
         $args['page'] = max(1, absint($args['page']));
         $args['search'] = sanitize_text_field($args['search']);
@@ -245,7 +247,7 @@ class WidgetReviewService {
             $args['orderby'] = 'comment_date_gmt';
         }
 
-        // Validate sort (original sort intent — needed to distinguish rating vs helpful)
+        // Validate sort (original sort intent - needed to distinguish rating vs helpful)
         $valid_sorts = ['date', 'rating', 'helpful'];
         if (!in_array($args['sort'], $valid_sorts, true)) {
             $args['sort'] = 'date';
@@ -272,8 +274,11 @@ class WidgetReviewService {
             "c.comment_parent = 0",
         ];
 
-        // Product filter
-        if ($args['product_id']) {
+        // Product filter - multiple IDs take precedence over single ID
+        if (!empty($args['product_ids'])) {
+            $placeholders = implode(',', array_fill(0, count($args['product_ids']), '%d'));
+            $where[] = $wpdb->prepare("c.comment_post_ID IN ($placeholders)", ...$args['product_ids']);
+        } elseif ($args['product_id']) {
             $where[] = $wpdb->prepare("c.comment_post_ID = %d", $args['product_id']);
         }
 

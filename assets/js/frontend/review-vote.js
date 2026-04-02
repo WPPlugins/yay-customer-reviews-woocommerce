@@ -2,7 +2,7 @@
     'use strict';
 
     var config = window.yayrevVote || {};
-    var STORAGE_KEY = 'yayrev_votes';
+    var STORAGE_KEY = 'yayrev_votes' + (config.userId ? '_' + config.userId : '');
 
     /** Get persisted votes from localStorage */
     function getStoredVotes() {
@@ -50,7 +50,7 @@
         });
     }
 
-    /** Format summary text — personalized when user voted yes */
+    /** Format summary text - personalized when user voted yes */
     function formatSummary(count, userVote) {
         var i18n = config.i18n || {};
 

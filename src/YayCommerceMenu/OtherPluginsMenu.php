@@ -168,6 +168,15 @@ class OtherPluginsMenu {
                 'type'              => [ 'featured', 'woocommerce' ],
                 'version'           => 0,
             ],
+			'yayboost-sales-booster-for-woocommerce' => [
+                'slug'              => 'yayboost-sales-booster-for-woocommerce',
+                'name'              => 'YayBoost – Sales Booster for WooCommerce',
+                'short_description' => 'Boost conversions with smart sales triggers',
+                'icon'              => 'https://ps.w.org/yayboost-sales-booster-for-woocommerce/assets/icon-256x256.png',
+                'download_link'     => 'https://downloads.wordpress.org/plugin/yayboost-sales-booster-for-woocommerce.zip',
+                'type'              => [ 'featured', 'woocommerce' ],
+                'version'           => 0,
+            ],
             'wp-whatsapp'               => [
                 'slug'              => 'wp-whatsapp',
                 'name'              => 'WP Chat App',
@@ -494,6 +503,16 @@ class OtherPluginsMenu {
 				$exist_pro_ver = 'dynamic-pricing-discounts/yaypricing.php';
 			}
 		}
+		if ( 'yay-customer-reviews-woocommerce' === $plugin_detail['slug'] ) {
+			if ( array_key_exists( 'yayreviews-pro/yay-customer-reviews-woocommerce.php', $all_plugin ) ) {
+				$exist_pro_ver = 'yayreviews-pro/yay-customer-reviews-woocommerce.php';
+			}
+		}
+		if ( 'yay-wholesale-b2b' === $plugin_detail['slug'] ) {
+			if ( array_key_exists( 'yay-wholesale-b2b-pro/yay-wholesale-b2b.php', $all_plugin ) ) {
+				$exist_pro_ver = 'yay-wholesale-b2b-pro/yay-wholesale-b2b.php';
+			}
+		}
 		if ( 'cf7-multi-step' === $plugin_detail['slug'] ) {
 			$exist_pro_ver = array_key_exists( 'contact-form-7-multi-step-pro/contact-form-7-multi-step.php', $all_plugin ) === true ? 'contact-form-7-multi-step-pro/contact-form-7-multi-step.php' : false;
 		}
@@ -503,6 +522,11 @@ class OtherPluginsMenu {
 		if ( 'wp-whatsapp' === $plugin_detail['slug'] ) {
 			$exist_pro_ver = array_key_exists( 'whatsapp-for-wordpress/whatsapp.php', $all_plugin ) === true ? 'whatsapp-for-wordpress/whatsapp.php' : false;
 		}
+		if ( 'yayboost-sales-booster-for-woocommerce' === $plugin_detail['slug'] ) {
+            if ( array_key_exists( 'yayboost-pro/yayboost-sales-booster-for-woocommerce.php', $all_plugin ) ) {
+                $exist_pro_ver = 'yayboost-pro/yayboost-sales-booster-for-woocommerce.php';
+            }
+        }
 		return $exist_pro_ver;
 	}
 }

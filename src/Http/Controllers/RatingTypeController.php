@@ -493,6 +493,7 @@ class RatingTypeController extends WP_REST_Controller {
             'show_label' => $params['showLabel'] ?? $params['show_label'] ?? false,
             'base_preset' => $params['basePreset'] ?? $params['base_preset'] ?? '',
             'display_mode' => $params['displayMode'] ?? $params['display_mode'] ?? 'progressive',
+            'icon_mode' => $params['iconMode'] ?? $params['icon_mode'] ?? 'emoji',
         ];
 
         // Handle icons
@@ -540,6 +541,28 @@ class RatingTypeController extends WP_REST_Controller {
             }
         }
 
+        // Handle image icons
+        if (isset($params['imageIcons']) || isset($params['image_icons'])) {
+            $image_icons = $params['imageIcons'] ?? $params['image_icons'];
+            if (isset($image_icons[0])) {
+                $data['image_icons'] = [
+                    1 => $image_icons[0] ?? '',
+                    2 => $image_icons[1] ?? '',
+                    3 => $image_icons[2] ?? '',
+                    4 => $image_icons[3] ?? '',
+                    5 => $image_icons[4] ?? '',
+                ];
+            } else {
+                $data['image_icons'] = [
+                    1 => $image_icons[1] ?? $image_icons['1'] ?? '',
+                    2 => $image_icons[2] ?? $image_icons['2'] ?? '',
+                    3 => $image_icons[3] ?? $image_icons['3'] ?? '',
+                    4 => $image_icons[4] ?? $image_icons['4'] ?? '',
+                    5 => $image_icons[5] ?? $image_icons['5'] ?? '',
+                ];
+            }
+        }
+
         return $data;
     }
 
@@ -562,7 +585,15 @@ class RatingTypeController extends WP_REST_Controller {
                 'enum' => [2, 3, 4, 5],
                 'default' => 5,
             ],
+            'iconMode' => [
+                'type' => 'string',
+                'enum' => ['emoji', 'image'],
+                'default' => 'emoji',
+            ],
             'icons' => [
+                'type' => 'object',
+            ],
+            'imageIcons' => [
                 'type' => 'object',
             ],
             'labels' => [

@@ -13,6 +13,7 @@
  * @var \YayRev\Services\MediaService         $media_service     Media service instance
  * @var array                                 $purchase_options  Purchase variation options
  * @var bool                                  $purchase_required Whether purchase selection is required
+ * @var int                                   $selected_order_item_id Preselected order item ID
  *
  * @package YayReviews
  */
@@ -30,7 +31,7 @@ $rating_type = $config['ratingType'];
     <?php if (!empty($purchase_options)) :
         yayrev_get_template('review-form/purchase-variation.php', [
             'options'          => $purchase_options,
-            'selected'         => 0,
+            'selected'         => absint($selected_order_item_id ?? 0),
             'required'         => $purchase_required,
             'label'            => __('Which purchase are you reviewing?', 'yay-customer-reviews-woocommerce'),
             'placeholder'      => __('Select your purchase...', 'yay-customer-reviews-woocommerce'),

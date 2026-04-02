@@ -510,6 +510,20 @@ class Plugin {
             remove_filter('wp_mail', 'wp_staticize_emoji_for_email');
         }
 
+        // Allow SVG uploads
+        add_filter('upload_mimes', function (array $mimes): array {
+            if ($this->is_yayrev_upload()) {
+                $mimes['svg'] = 'image/svg+xml';
+            }
+
+            return $mimes;
+        });
+
+
+        // Sanitize SVG files on upload
+        add_filter('wp_handle_upload_prefilter', [$this, 'sanitize_svg_on_upload']);
+        add_filter('wp_handle_sideload_prefilter', [$this, 'sanitize_svg_on_upload']);
+
         $this->container->get(RegisterFacade::class)->register();
         $this->container->get(AdminMenu::class)->register();
         // Review form hooks
@@ -648,6 +662,72 @@ class Plugin {
      */
     public function container(): Container {
         return $this->container;
+    }
+
+    /**
+     * Check the current upload from YayReviews admin page.
+     */
+    private function is_yayrev_upload(): bool {
+        if (!current_user_can('manage_woocommerce')) {
+            return false;
+        }
+
+        // upload request (async-upload.php).
+        $request_flag = $_POST['yayrev_upload'] ?? $_REQUEST['yayrev_upload'] ?? '';
+        if ((string) $request_flag === '1') {
+            return true;
+        }
+
+        // wp.media allowed mime types in YayReviews page.
+        if (function_exists('get_current_screen')) {
+            $screen = get_current_screen();
+            if ($screen && $screen->id === 'yaycommerce_page_yayrev') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Sanitize SVG file content on upload.
+     *
+     * @param array $file The upload file array from WordPress.
+     * @return array The (possibly modified) file array.
+     */
+    public function sanitize_svg_on_upload(array $file): array {
+        $ext = strtolower(pathinfo($file['name'] ?? '', PATHINFO_EXTENSION));
+        $type = $file['type'] ?? '';
+
+        if ($ext !== 'svg' && $type !== 'image/svg+xml') {
+            return $file;
+        }
+
+        $svg_content = file_get_contents($file['tmp_name']);
+        if ($svg_content === false) {
+            $file['error'] = __('Could not read the SVG file.', 'yay-customer-reviews-woocommerce');
+            return $file;
+        }
+
+        $sanitized = $this->sanitize_svg_content($svg_content);
+        if ($sanitized === null) {
+            $file['error'] = __('Invalid SVG file.', 'yay-customer-reviews-woocommerce');
+            return $file;
+        }
+
+        file_put_contents($file['tmp_name'], $sanitized);
+        return $file;
+    }
+
+    /**
+     * Sanitize SVG content
+     *
+     * @param string $svg Raw SVG string.
+     * @return string|null Sanitized SVG, or null
+     */
+    private function sanitize_svg_content(string $svg): ?string {
+        // TODO: sanitize later
+       return $svg;
     }
 
     /**

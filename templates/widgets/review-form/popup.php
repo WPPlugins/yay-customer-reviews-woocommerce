@@ -87,6 +87,9 @@ $modal_id = $instance_id . '-modal';
                         'review_service'  => $review_service,
                         'display_service' => $display_service,
                         'media_service'   => $media_service,
+                        'purchase_options'  => $purchase_options ?? [],
+                        'purchase_required' => $purchase_required ?? false,
+                        'selected_order_item_id' => absint($selected_order_item_id ?? 0),
                     ]);
                     ?>
                 </div>

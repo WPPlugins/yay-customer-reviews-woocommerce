@@ -5,7 +5,7 @@ defined('ABSPATH') || exit;
 
 class Installer {
     private const DB_VERSION_KEY = 'yayrev_db_version';
-    private const DB_VERSION = '1.0.9';
+    private const DB_VERSION = '1.1.1';
 
     /**
      * Run installation (also handles upgrades on reactivation)
@@ -63,6 +63,16 @@ class Installer {
         // Migration to 1.0.9: Helpful voting meta key migration
         if (version_compare($from_version, '1.0.9', '<')) {
             self::migrate_to_1_0_9();
+        }
+
+        // Migration to 1.1.0: Store review vote table and helpful_yes/helpful_no columns
+        if (version_compare($from_version, '1.1.0', '<')) {
+            self::migrate_to_1_1_0();
+        }
+
+        // Migration to 1.1.1: Drop UNIQUE KEY on store review votes (dedup is application-level)
+        if (version_compare($from_version, '1.1.1', '<')) {
+            self::migrate_to_1_1_1();
         }
     }
 
@@ -508,6 +518,9 @@ class Installer {
 
         // Vote table (Premium)
         self::create_vote_table();
+
+        // Store Review Vote table (Premium)
+        self::create_store_review_vote_table();
     }
 
     /**
@@ -535,6 +548,8 @@ class Installer {
             ip_address VARCHAR(45) DEFAULT '',
             incentivized TINYINT(1) NOT NULL DEFAULT 0,
             recommend TINYINT(1) NULL DEFAULT NULL,
+            helpful_yes INT UNSIGNED NOT NULL DEFAULT 0,
+            helpful_no INT UNSIGNED NOT NULL DEFAULT 0,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
             PRIMARY KEY (id),
@@ -684,6 +699,86 @@ class Installer {
         ) {$charset_collate};";
 
         dbDelta($sql);
+    }
+
+    /**
+     * Create store review votes table (Premium feature)
+     * Dedup is application-level: by user_id for logged-in, by ip_hash for guests.
+     * No UNIQUE KEY — allows same IP with different user_ids (multi-account on shared network).
+     */
+    private static function create_store_review_vote_table(): void {
+        global $wpdb;
+
+        $charset_collate = $wpdb->get_charset_collate();
+
+        $sql = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_store_review_votes (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            review_id BIGINT(20) UNSIGNED NOT NULL,
+            user_id BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+            ip_hash VARCHAR(64) NOT NULL DEFAULT '',
+            vote_type TINYINT(1) NOT NULL DEFAULT 1,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY  (id),
+            KEY idx_review_user (review_id, user_id),
+            KEY idx_review_ip (review_id, ip_hash)
+        ) {$charset_collate};";
+
+        dbDelta($sql);
+    }
+
+    /**
+     * Migration to 1.1.0: Add store review vote table and helpful_yes/helpful_no columns
+     */
+    private static function migrate_to_1_1_0(): void {
+        global $wpdb;
+        $table = $wpdb->prefix . 'yayrev_store_reviews';
+        $columns = $wpdb->get_col("SHOW COLUMNS FROM {$table}", 0);
+
+        if (!in_array('helpful_yes', $columns, true)) {
+            $wpdb->query("ALTER TABLE {$table} ADD COLUMN helpful_yes INT UNSIGNED NOT NULL DEFAULT 0 AFTER recommend");
+        }
+        if (!in_array('helpful_no', $columns, true)) {
+            $wpdb->query("ALTER TABLE {$table} ADD COLUMN helpful_no INT UNSIGNED NOT NULL DEFAULT 0 AFTER helpful_yes");
+        }
+
+        self::create_store_review_vote_table();
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.1.0 - store review vote table and columns added');
+        }
+    }
+
+    /**
+     * Migration to 1.1.1: Drop UNIQUE KEY on store review votes table.
+     * Dedup is application-level (by user_id for logged-in, by ip_hash for guests).
+     * UNIQUE KEY prevented legitimate multi-account voting on shared networks.
+     */
+    private static function migrate_to_1_1_1(): void {
+        global $wpdb;
+        $table = $wpdb->prefix . 'yayrev_store_review_votes';
+
+        // Check if UNIQUE KEY exists before dropping
+        $indexes = $wpdb->get_results("SHOW INDEX FROM {$table} WHERE Key_name = 'unique_ip_vote'");
+        if (!empty($indexes)) {
+            $wpdb->query("ALTER TABLE {$table} DROP INDEX unique_ip_vote");
+            // Add non-unique indexes for query performance
+            $wpdb->query("ALTER TABLE {$table} ADD INDEX idx_review_user (review_id, user_id)");
+            $wpdb->query("ALTER TABLE {$table} ADD INDEX idx_review_ip (review_id, ip_hash)");
+        }
+
+        // Drop old composite index if it exists (replaced by new indexes above)
+        $old_indexes = $wpdb->get_results("SHOW INDEX FROM {$table} WHERE Key_name = 'idx_user_ip'");
+        if (!empty($old_indexes)) {
+            $wpdb->query("ALTER TABLE {$table} DROP INDEX idx_user_ip");
+        }
+        $old_review_idx = $wpdb->get_results("SHOW INDEX FROM {$table} WHERE Key_name = 'idx_review_id'");
+        if (!empty($old_review_idx)) {
+            $wpdb->query("ALTER TABLE {$table} DROP INDEX idx_review_id");
+        }
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.1.1 - store review votes UNIQUE KEY replaced with application-level dedup');
+        }
     }
 
     /**

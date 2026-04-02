@@ -142,7 +142,7 @@ class ReviewFilterService {
             $count_args['update_comment_post_cache'] = false;
             $total = (int) get_comments($count_args);
 
-            // Re-add helpful sort filter — it self-removes after the count query above,
+            // Re-add helpful sort filter - it self-removes after the count query above,
             // but the data query below still needs it for correct ordering
             if ($request->sort_by === 'helpful') {
                 add_filter('comments_clauses', [$this, 'helpful_sort_clauses'], 11, 2);

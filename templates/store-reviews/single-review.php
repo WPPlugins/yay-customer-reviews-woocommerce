@@ -219,4 +219,5 @@ if ($show_date && $display_service) {
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
+    <?php do_action('yayrev_store_review_after_content', $review); ?>
 </article>

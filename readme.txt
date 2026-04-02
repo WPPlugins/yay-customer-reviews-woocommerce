@@ -4,7 +4,7 @@ Tags: review reminder, email automation, customer reviews, product reviews, rewa
 Requires at least: 4.7
 Tested up to: 6.9
 Requires PHP: 5.4  
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -22,6 +22,8 @@ YayReviews is a comprehensive WooCommerce review management plugin that helps on
 - Limit filesize 
 - Limit min/max number of characters per review
 - Add GDPR checkbox for terms and privacy consent before posting reviews
+
+📌 **[YayReviews Pro](https://yaycommerce.com/yayreviews-advanced-customer-reviews-for-woocommerce/) | [Quick Demo with AI Summary](https://demo.yaycommerce.com/yayreviews/product/t-shirt/#tab-reviews)**
 
 ##Key Features
 
@@ -102,6 +104,19 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 6. Improve WooCommerce SEO with rich snippet support
 
 == Changelog ==
+
+= Apr 2, 2026 - Version 1.0.8 =
+- New: Review link in My Account > Orders
+- New: Support for uploading custom SVGs/images for Custom Rating Type (Pro)
+- New: The ability for customers to leave reviews directly in My Account > Orders (Pro)
+- New: Product Review Gallery Carousel shortcode support (Pro)
+- New: Product Review Testimonial shortcode support (Pro)
+- New: Helpful voting for Store Reviews (Pro)
+- Updated: Store Reviews to allow marking reviews as pending again
+- Updated: Social Proofs to support pause and content line clamping
+- Updated: Improve the admin UI for Store Reviews
+- Fixed: An issue where View all media did not work on first load
+- Fixed: Minor bugs
 
 = Mar 02, 2026 - Version 1.0.7 =
 - New: Review Vote/Helpful (PRO)

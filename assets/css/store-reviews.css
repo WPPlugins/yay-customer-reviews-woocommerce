@@ -757,6 +757,11 @@ a.yayrev-store-badge:hover {
     color: #fff;
 }
 
+.yayrev-store-reviews__pagination .next::after,
+.yayrev-store-reviews__pagination .prev::after {
+    display: none !important;
+}
+
 /* Empty State */
 .yayrev-store-reviews__empty {
     text-align: center;

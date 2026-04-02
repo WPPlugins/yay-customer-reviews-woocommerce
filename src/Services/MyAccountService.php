@@ -172,6 +172,44 @@ class MyAccountService {
     }
 
     /**
+     * Build review form URL for an order item purchase
+     */
+    public function get_order_item_review_form_url($item, $order, int $user_id = 0): string {
+        if (!is_object($order) || !method_exists($order, 'get_status') || !method_exists($order, 'get_customer_id')) {
+            return '';
+        }
+
+        if ($user_id <= 0) {
+            $user_id = get_current_user_id();
+        }
+
+        if ((int) $order->get_customer_id() !== $user_id) {
+            return '';
+        }
+
+        if (!is_object($item) || !method_exists($item, 'get_id') || !method_exists($item, 'get_product_id')) {
+            return '';
+        }
+
+        $order_item_id = (int) $item->get_id();
+        $product_id = (int) $item->get_product_id();
+        if ($order_item_id <= 0 || $product_id <= 0) {
+            return '';
+        }
+
+        $product_url = get_permalink($product_id);
+        if (!$product_url) {
+            return '';
+        }
+
+        $url = add_query_arg([
+            'yayrev_order_item_id' => $order_item_id,
+        ], $product_url);
+
+        return $url . '#reviews';
+    }
+
+    /**
      * Get rating type configuration for edit form
      *
      * @param int $product_id Product ID
@@ -225,6 +263,8 @@ class MyAccountService {
 
         $label = $display_labels[$display_level] ?? '';
         $show_label = $type['show_label'] ?? false;
+        $show_tooltip = !$show_label;
+        $tooltip_attr = ($show_tooltip && $label !== '') ? 'data-tooltip="' . esc_attr($label) . '"' : '';
 
         $html = '<span class="yayrev-rating yayrev-rating--' . esc_attr($type['id']) . ' yayrev-rating--' . esc_attr($display_mode) . '">';
 
@@ -232,10 +272,11 @@ class MyAccountService {
             // Single mode: show only the selected icon
             $selected_icon = $display_icons[$display_level] ?? '⭐';
             $html .= sprintf(
-                '<span class="yayrev-rating-icon yayrev-rating-icon--filled" title="%s" data-value="%s">%s</span>',
+                '<span class="yayrev-rating-icon yayrev-rating-icon--filled" title="%s" data-value="%s" %s>%s</span>',
                 esc_attr($label),
                 esc_attr($display_level),
-                esc_html($selected_icon)
+                $tooltip_attr,
+                $this->rating_type_service->render_icon_markup($selected_icon)
             );
         } else {
             // Progressive mode: show all icons with filled/empty states
@@ -249,7 +290,7 @@ class MyAccountService {
                     $is_filled ? 'yayrev-rating-icon--filled' : 'yayrev-rating-icon--empty',
                     esc_attr($current_label),
                     esc_attr($level),
-                    esc_html($current_icon)
+                    $this->rating_type_service->render_icon_markup($current_icon)
                 );
             }
         }

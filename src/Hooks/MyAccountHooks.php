@@ -36,6 +36,9 @@ class MyAccountHooks {
 
         // Auto-flush rewrite rules once
         add_action('init', [$this, 'maybe_flush_rewrite_rules'], 20);
+
+        // review button for each purchased item
+        add_action('woocommerce_order_item_meta_end', [$this, 'render_order_item_review_button'], 20, 4);
     }
 
     /**
@@ -189,5 +192,57 @@ class MyAccountHooks {
     public static function flush_rewrite_rules(): void {
         add_rewrite_endpoint('reviews', EP_ROOT | EP_PAGES);
         flush_rewrite_rules();
+    }
+
+    /**
+     * Render review button for each purchased order item
+     */
+    public function render_order_item_review_button(int $item_id, $item, $order, bool $plain_text): void {
+        if ($plain_text || is_admin()) {
+            return;
+        }
+
+        if (
+            !is_object($item) ||
+            !is_object($order) ||
+            !method_exists($item, 'get_product_id') ||
+            !method_exists($order, 'get_customer_id')
+        ) {
+            return;
+        }
+
+        if (!is_user_logged_in()) {
+            return;
+        }
+
+        $user_id = get_current_user_id();
+        $review_url = $this->service->get_order_item_review_form_url($item, $order, $user_id);
+        if ($review_url === '') {
+            return;
+        }
+
+        $product_id = (int) $item->get_product_id();
+        $order_item_id = (int) $item->get_id();
+
+        $allowed_statuses = apply_filters('yayrev_review_button_order_statuses', ['completed', 'refunded']);
+        if (!in_array((string) $order->get_status(), $allowed_statuses, true)) {
+            return;
+        }
+
+        if (shortcode_exists('yayrev_review_form') && $product_id > 0 && $order_item_id > 0) {
+            $shortcode = sprintf(
+                '[yayrev_review_form product_id="%d" order_item_id="%d" mode="popup" already_reviewed="hide" button_text="%s" button_class="yayrev-order-item-review"]',
+                $product_id,
+                $order_item_id,
+                esc_attr__('Review', 'yay-customer-reviews-woocommerce')
+            );
+            echo do_shortcode($shortcode);
+            return;
+        }
+
+        // Fallback
+        echo '<a class="yayrev-order-item-review" href="' . esc_url($review_url) . '">' .
+            esc_html__('Review', 'yay-customer-reviews-woocommerce') .
+            '</a>';
     }
 }

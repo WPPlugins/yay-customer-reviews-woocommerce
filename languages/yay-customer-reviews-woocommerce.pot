@@ -19,7 +19,7 @@ msgid "YayReviews Pro - Advanced Customer Reviews for WooCommerce"
 msgstr ""
 
 #. Plugin URI of the plugin
-msgid "https://yaycommerce.com/downloads/yayreviews-advanced-customer-reviews-for-woocommerce/"
+msgid "https://yaycommerce.com/yayreviews-advanced-customer-reviews-for-woocommerce/"
 msgstr ""
 
 #. Description of the plugin
@@ -3442,4 +3442,73 @@ msgstr ""
 
 #. translators: General label for customer reviews section
 msgid "Customer reviews"
+msgstr ""
+
+#: src/Premium/Vote/VoteDisplayHooks.php:73
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:69
+msgid "Was this helpful?"
+msgstr ""
+
+#: src/Premium/Vote/VoteDisplayHooks.php:80
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:76
+msgid "Mark review as helpful"
+msgstr ""
+
+#: src/Premium/Vote/VoteDisplayHooks.php:93
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:89
+msgid "Mark review as not helpful"
+msgstr ""
+
+#: src/Premium/Vote/VoteDisplayHooks.php:108
+#: src/Premium/Vote/VoteDisplayHooks.php:177
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:104
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:174
+#. translators: %d: number of people who found this helpful (singular)
+msgid "%d person found this helpful"
+msgid_plural "%d people found this helpful"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Premium/Vote/VoteDisplayHooks.php:179
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:176
+msgid "You found this helpful"
+msgstr ""
+
+#: src/Premium/Vote/VoteDisplayHooks.php:180
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:177
+#. translators: %d: number of other people who found this helpful
+msgid "You and %d others found this helpful"
+msgstr ""
+
+#: src/Premium/Vote/VoteDisplayHooks.php:176
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:173
+msgid "Too many votes. Please wait and try again."
+msgstr ""
+
+#: src/Premium/Vote/VoteAdminHooks.php:53
+msgid "Helpful"
+msgstr ""
+
+#: src/Premium/Vote/VoteAdminHooks.php:81
+msgid "Found helpful"
+msgstr ""
+
+#: src/Premium/Vote/VoteAdminHooks.php:89
+msgid "Not helpful"
+msgstr ""
+
+#: src/Premium/Vote/VoteAdminHooks.php:142
+msgid "Helpful Votes"
+msgstr ""
+
+#: src/Premium/Vote/VoteAdminHooks.php:160
+msgid "No votes yet."
+msgstr ""
+
+#: src/Premium/Vote/VoteAdminHooks.php:183
+msgid "Score"
+msgstr ""
+
+#: templates/store-reviews/reviews-list.php:83
+msgid "Most Helpful"
 msgstr ""

@@ -118,6 +118,10 @@
     flex-shrink: 0;
 }
 
+.yayrev-order-item-review{
+    margin-top: 0.5rem;
+}
+
 /* ==========================================================================
    Popup Modal Overlay
    ========================================================================== */
@@ -516,7 +520,8 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-
    Loading State
    ========================================================================== */
 
-.yayrev-review-form__form .yayrev-review-form__loading {
+.yayrev-review-form__form .yayrev-review-form__loading,
+.yayrev-popup-overlay .yayrev-review-form__loading {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -526,7 +531,8 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-
     color: var(--yayrev-text-muted);
 }
 
-.yayrev-review-form__form .yayrev-review-form__spinner {
+.yayrev-review-form__form .yayrev-review-form__spinner,
+.yayrev-popup-overlay .yayrev-review-form__spinner {
     width: 32px;
     height: 32px;
     border: 3px solid var(--yayrev-border);
@@ -545,11 +551,13 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-
    Success/Message States
    ========================================================================== */
 
-.yayrev-review-form-widget .yayrev-review-form__success {
+.yayrev-review-form-widget .yayrev-review-form__success,
+.yayrev-popup-overlay .yayrev-review-form__success {
     padding: 1rem;
 }
 
-.yayrev-review-form-widget .yayrev-message {
+.yayrev-review-form-widget .yayrev-message,
+.yayrev-popup-overlay .yayrev-message {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -557,51 +565,63 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-
     padding: 2rem 1rem;
 }
 
-.yayrev-review-form-widget .yayrev-message__icon {
+.yayrev-review-form-widget .yayrev-message__icon,
+.yayrev-popup-overlay .yayrev-message__icon {
     margin-bottom: 1rem;
 }
 
-.yayrev-review-form-widget .yayrev-message__icon svg {
+.yayrev-review-form-widget .yayrev-message__icon svg,
+.yayrev-popup-overlay .yayrev-message__icon svg {
     width: 20px;
     height: 20px;
 }
 
-.yayrev-review-form-widget .yayrev-message--success .yayrev-message__icon {
+.yayrev-review-form-widget .yayrev-message--success .yayrev-message__icon,
+.yayrev-popup-overlay .yayrev-message--success .yayrev-message__icon {
     color: var(--yayrev-success);
 }
 
 .yayrev-review-form-widget .yayrev-message--login-required .yayrev-message__icon,
-.yayrev-review-form-widget .yayrev-message--purchase-required .yayrev-message__icon {
+.yayrev-review-form-widget .yayrev-message--purchase-required .yayrev-message__icon,
+.yayrev-popup-overlay .yayrev-message--login-required .yayrev-message__icon,
+.yayrev-popup-overlay .yayrev-message--purchase-required .yayrev-message__icon {
     color: var(--yayrev-primary);
 }
 
 .yayrev-review-form-widget .yayrev-message--already-reviewed .yayrev-message__icon,
-.yayrev-review-form-widget .yayrev-message--already-reviewed-edit .yayrev-message__icon {
+.yayrev-review-form-widget .yayrev-message--already-reviewed-edit .yayrev-message__icon,
+.yayrev-popup-overlay .yayrev-message--already-reviewed .yayrev-message__icon,
+.yayrev-popup-overlay .yayrev-message--already-reviewed-edit .yayrev-message__icon {
     color: var(--yayrev-text-muted);
 }
 
-.yayrev-review-form-widget .yayrev-message--error .yayrev-message__icon {
+.yayrev-review-form-widget .yayrev-message--error .yayrev-message__icon,
+.yayrev-popup-overlay .yayrev-message--error .yayrev-message__icon {
     color: var(--yayrev-error);
 }
 
-.yayrev-review-form-widget .yayrev-message__content {
+.yayrev-review-form-widget .yayrev-message__content,
+.yayrev-popup-overlay .yayrev-message__content {
     max-width: 320px;
 }
 
-.yayrev-review-form-widget .yayrev-message__text {
+.yayrev-review-form-widget .yayrev-message__text,
+.yayrev-popup-overlay .yayrev-message__text {
     font-size: 1rem;
     font-weight: 500;
     color: var(--yayrev-text);
     margin: 0 0 0.5rem;
 }
 
-.yayrev-review-form-widget .yayrev-message__subtext {
+.yayrev-review-form-widget .yayrev-message__subtext,
+.yayrev-popup-overlay .yayrev-message__subtext {
     font-size: 0.875rem;
     color: var(--yayrev-text-muted);
     margin: 0;
 }
 
-.yayrev-review-form-widget .yayrev-message__action {
+.yayrev-review-form-widget .yayrev-message__action,
+.yayrev-popup-overlay .yayrev-message__action {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -618,7 +638,8 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-
     transition: background-color var(--yayrev-transition);
 }
 
-.yayrev-review-form-widget .yayrev-message__action:hover {
+.yayrev-review-form-widget .yayrev-message__action:hover,
+.yayrev-popup-overlay .yayrev-message__action:hover {
     background: var(--yayrev-primary-hover);
     color: var(--yayrev-bg);
 }
@@ -705,11 +726,13 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-
         font-size: 0.875rem;
     }
 
-    .yayrev-review-form-widget .yayrev-message {
+    .yayrev-review-form-widget .yayrev-message,
+    .yayrev-popup-overlay .yayrev-message {
         padding: 1.5rem 1rem;
     }
 
-    .yayrev-review-form-widget .yayrev-message__icon svg {
+    .yayrev-review-form-widget .yayrev-message__icon svg,
+    .yayrev-popup-overlay .yayrev-message__icon svg {
         width: 40px;
         height: 40px;
     }

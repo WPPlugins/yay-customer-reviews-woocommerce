@@ -398,6 +398,8 @@ class RatingTypeService {
 
         $display_mode = $type['display_mode'] ?? 'progressive';
         $display_mode = in_array($display_mode, ['progressive', 'single'], true) ? $display_mode : 'progressive';
+        $icon_mode = $type['icon_mode'] ?? 'emoji';
+        $icon_mode = in_array($icon_mode, ['emoji', 'image'], true) ? $icon_mode : 'emoji';
 
         return [
             'id' => sanitize_key($type['id'] ?? ''),
@@ -405,12 +407,20 @@ class RatingTypeService {
             'type' => in_array($type['type'] ?? '', ['emoji', 'lucide'], true) ? $type['type'] : 'emoji',
             'levels' => $levels,
             'display_mode' => $display_mode,
+            'icon_mode' => $icon_mode,
             'icons' => [
                 1 => $this->sanitize_icon($type['icons'][1] ?? '⭐'),
                 2 => $this->sanitize_icon($type['icons'][2] ?? '⭐'),
                 3 => $this->sanitize_icon($type['icons'][3] ?? '⭐'),
                 4 => $this->sanitize_icon($type['icons'][4] ?? '⭐'),
                 5 => $this->sanitize_icon($type['icons'][5] ?? '⭐'),
+            ],
+            'image_icons' => [
+                1 => $this->sanitize_image_icon($type['image_icons'][1] ?? ''),
+                2 => $this->sanitize_image_icon($type['image_icons'][2] ?? ''),
+                3 => $this->sanitize_image_icon($type['image_icons'][3] ?? ''),
+                4 => $this->sanitize_image_icon($type['image_icons'][4] ?? ''),
+                5 => $this->sanitize_image_icon($type['image_icons'][5] ?? ''),
             ],
             'labels' => [
                 1 => sanitize_text_field($type['labels'][1] ?? 'Terrible'),
@@ -439,6 +449,21 @@ class RatingTypeService {
         }
 
         return '⭐';
+    }
+
+    /**
+     * Sanitize image icon URL
+     *
+     * @param string $icon Image icon URL
+     * @return string Sanitized URL or empty string
+     */
+    private function sanitize_image_icon(string $icon): string {
+        $icon = trim($icon);
+        if ($icon === '') {
+            return '';
+        }
+
+        return esc_url_raw($icon);
     }
 
     /**
@@ -806,12 +831,17 @@ class RatingTypeService {
      */
     public function get_display_icons(array $type): array {
         $levels = $this->correct_levels((int) ($type['levels'] ?? 5));
+        $icon_mode = $type['icon_mode'] ?? 'emoji';
 
         $icons = [];
         for ($level = 1; $level <= $levels; $level++) {
             // Map level to WC rating to get the correct icon
             $wc_rating = self::LEVEL_TO_WC_MAP[$levels][$level];
-            $icons[$level] = $type['icons'][$wc_rating] ?? '⭐';
+            if ($icon_mode === 'image') {
+                $icons[$level] = $type['image_icons'][$wc_rating] ?? '';
+            } else {
+                $icons[$level] = $type['icons'][$wc_rating] ?? '⭐';
+            }
         }
 
         return $icons;
@@ -849,8 +879,45 @@ class RatingTypeService {
         $levels = (int) ($type['levels'] ?? 5);
         $level = $this->wc_rating_to_level($wc_rating, $levels);
         $mapped_wc = self::LEVEL_TO_WC_MAP[$levels][$level] ?? $wc_rating;
+        $icon_mode = $type['icon_mode'] ?? 'emoji';
+
+        if ($icon_mode === 'image') {
+            return $type['image_icons'][$mapped_wc] ?? '';
+        }
 
         return $type['icons'][$mapped_wc] ?? '⭐';
+    }
+
+    /**
+     * Check whether icon value is an image URL/data URI.
+     *
+     * @param string $icon Icon value
+     * @return bool
+     */
+    public function is_image_icon(string $icon): bool {
+        $icon = trim($icon);
+        if ($icon === '') {
+            return false;
+        }
+
+        return preg_match('/^(https?:\/\/|\/\/|\/)/', $icon) === 1;
+    }
+
+    /**
+     * Render icon as HTML (emoji text or image tag).
+     *
+     * @param string $icon Icon value
+     * @return string HTML-safe icon markup
+     */
+    public function render_icon_markup(string $icon): string {
+        if ($this->is_image_icon($icon)) {
+            return sprintf(
+                '<img src="%s" alt="" class="yayrev-rating-icon-image" />',
+                esc_url($icon)
+            );
+        }
+
+        return esc_html($icon);
     }
 
     /**
@@ -933,6 +1000,7 @@ class RatingTypeService {
         $display_labels = $this->get_display_labels($type);
 
         $show_label = $type['show_label'] ?? false;
+        $show_tooltip = !$show_label;
         $label = $display_labels[$display_level] ?? '';
 
         $html = '<span class="' . esc_attr($css_class) . ' ' . esc_attr($css_class) . '--' . esc_attr($type['id']) . ' ' . esc_attr($css_class) . '--' . esc_attr($display_mode) . '">';
@@ -941,10 +1009,12 @@ class RatingTypeService {
             // Single mode: show only the icon matching the rounded rating
             $selected_icon = $display_icons[$display_level] ?? '⭐';
             $selected_label = $display_labels[$display_level] ?? '';
+            $tooltip_attr = ($show_tooltip && $selected_label !== '') ? 'data-tooltip="' . esc_attr($selected_label) . '"' : '';
             $html .= sprintf(
-                '<span class="yayrev-rating-icon yayrev-rating-icon--filled" title="%s">%s</span>',
+                '<span class="yayrev-rating-icon yayrev-rating-icon--filled" title="%s"%s>%s</span>',
                 esc_attr($selected_label),
-                esc_html($selected_icon)
+                $tooltip_attr,
+                $this->render_icon_markup($selected_icon)
             );
         } else {
             // Progressive mode: show all icons with filled/partial/empty states
@@ -952,13 +1022,14 @@ class RatingTypeService {
                 $fill_percent = $fill_percentages[$level] ?? 0;
                 $current_icon = $display_icons[$level] ?? '⭐';
                 $current_label = $display_labels[$level] ?? '';
+                $icon_markup = $this->render_icon_markup($current_icon);
 
                 if ($fill_percent === 100) {
                     // Fully filled
                     $html .= sprintf(
                         '<span class="yayrev-rating-icon yayrev-rating-icon--filled" title="%s">%s</span>',
                         esc_attr($current_label),
-                        esc_html($current_icon)
+                        $icon_markup
                     );
                 } elseif ($fill_percent > 0) {
                     // Partial fill - use CSS clip technique
@@ -968,16 +1039,16 @@ class RatingTypeService {
                             <span class="yayrev-icon-fill" style="width: %d%%;">%s</span>
                         </span>',
                         esc_attr($current_label),
-                        esc_html($current_icon),
+                        $icon_markup,
                         $fill_percent,
-                        esc_html($current_icon)
+                        $icon_markup
                     );
                 } else {
                     // Empty
                     $html .= sprintf(
                         '<span class="yayrev-rating-icon yayrev-rating-icon--empty" title="%s">%s</span>',
                         esc_attr($current_label),
-                        esc_html($current_icon)
+                        $icon_markup
                     );
                 }
             }

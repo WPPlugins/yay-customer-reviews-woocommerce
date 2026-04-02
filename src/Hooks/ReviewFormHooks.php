@@ -455,7 +455,7 @@ class ReviewFormHooks {
      * Allow duplicate rating-only reviews
      *
      * WordPress blocks comments with identical content. Rating-only reviews
-     * use placeholder "—" which triggers duplicate detection.
+     * use placeholder "-" which triggers duplicate detection.
      *
      * @param int|null   $dupe_id Duplicate comment ID (0 if no duplicate)
      * @param array $commentdata Comment data being submitted
@@ -474,7 +474,7 @@ class ReviewFormHooks {
 
         // Check if this is a rating-only review (placeholder content)
         $content = trim($commentdata['comment_content'] ?? '');
-        if ($content === '—' || $content === '') {
+        if ($content === '-' || $content === '') {
             // Allow rating-only reviews even if "duplicate"
             return 0;
         }

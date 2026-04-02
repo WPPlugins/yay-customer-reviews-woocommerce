@@ -78,6 +78,11 @@ $min_rating = isset($min_rating) ? absint($min_rating) : 0;
                     <option value="lowest" <?php selected($current_sort, 'lowest'); ?>>
                         <?php esc_html_e('Lowest Rated', 'yay-customer-reviews-woocommerce'); ?>
                     </option>
+                    <?php if (yayrev_get_setting('store_reviews.helpful_voting_enabled', false)) : ?>
+                    <option value="helpful" <?php selected($current_sort, 'helpful'); ?>>
+                        <?php esc_html_e('Most Helpful', 'yay-customer-reviews-woocommerce'); ?>
+                    </option>
+                    <?php endif; ?>
                 </select>
             </div>
 

@@ -26,6 +26,28 @@ $display_mode = $rating_type['display_mode'] ?? 'progressive';
 
 // Get the primary icon for average display
 $primary_icon = $display_icons[$levels] ?? '⭐';
+
+/**
+ * Render icon as emoji text or image markup.
+ *
+ * @param string $icon Icon value.
+ * @return string
+ */
+$render_icon_markup = static function(string $icon): string {
+    $icon = trim($icon);
+    $is_image = $icon !== '' && (
+        preg_match('/^(https?:\/\/|\/\/|\/)/', $icon) === 1
+    );
+
+    if ($is_image) {
+        return sprintf(
+            '<img src="%s" alt="" class="yayrev-rating-summary__icon-image" />',
+            esc_url($icon)
+        );
+    }
+
+    return esc_html($icon);
+};
 ?>
 
 <div class="yayrev-rating-summary" data-product-id="<?php echo esc_attr($product_id); ?>">
@@ -45,19 +67,20 @@ $primary_icon = $display_icons[$levels] ?? '⭐';
                     $icon = $display_icons[$display_level] ?? '⭐';
                     printf(
                         '<span class="yayrev-rating-summary__star yayrev-rating-summary__star--filled">%s</span>',
-                        esc_html($icon)
+                        $render_icon_markup($icon)
                     );
                 } else {
                     // Progressive mode: show all icons with filled/partial/empty states
                     for ($i = 1; $i <= $levels; $i++) {
                         $fill_percent = $fill_percentages[$i] ?? 0;
                         $icon = $display_icons[$i] ?? '⭐';
+                        $icon_markup = $render_icon_markup($icon);
 
                         if ($fill_percent === 100) {
                             // Fully filled
                             printf(
                                 '<span class="yayrev-rating-summary__star yayrev-rating-summary__star--filled">%s</span>',
-                                esc_html($icon)
+                                $icon_markup
                             );
                         } elseif ($fill_percent > 0) {
                             // Partial fill - use CSS clip technique
@@ -66,15 +89,15 @@ $primary_icon = $display_icons[$levels] ?? '⭐';
                                     <span class="yayrev-star-base">%s</span>
                                     <span class="yayrev-star-fill" style="width: %d%%;">%s</span>
                                 </span>',
-                                esc_html($icon),
+                                $icon_markup,
                                 $fill_percent,
-                                esc_html($icon)
+                                $icon_markup
                             );
                         } else {
                             // Empty
                             printf(
                                 '<span class="yayrev-rating-summary__star yayrev-rating-summary__star--empty">%s</span>',
-                                esc_html($icon)
+                                $icon_markup
                             );
                         }
                     }
@@ -125,7 +148,7 @@ $primary_icon = $display_icons[$levels] ?? '⭐';
             >
                 <span class="yayrev-rating-bar__label">
                     <span class="yayrev-rating-bar__number"><?php echo esc_html($level); ?></span>
-                    <span class="yayrev-rating-bar__icon"><?php echo esc_html($icon); ?></span>
+                    <span class="yayrev-rating-bar__icon"><?php echo $render_icon_markup($icon); ?></span>
                 </span>
                 <div class="yayrev-rating-bar__track">
                     <div class="yayrev-rating-bar__fill" style="width: <?php echo esc_attr($percentage); ?>%"></div>

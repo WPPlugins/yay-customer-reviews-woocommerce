@@ -256,12 +256,25 @@ class RatingDisplayHooks {
             }
 
             .yayrev-rating-icon {
+                --yayrev-rating-icon-size: 1rem;
+                display: inline-flex;
                 font-size: 1rem;
                 line-height: 1;
+                position: relative;
+                width: var(--yayrev-rating-icon-size);
+                height: var(--yayrev-rating-icon-size);
+                max-height: var(--yayrev-rating-icon-size);
             }
 
             [class*="yayrev-"] img.emoji {
                 max-width: none;
+            }
+
+            .yayrev-rating-icon-image {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                display: block;
             }
 
             .yayrev-rating-icon--empty {
@@ -282,8 +295,34 @@ class RatingDisplayHooks {
                 position: absolute;
                 left: 0;
                 top: 0;
+                height: 100%;
                 overflow: hidden;
                 white-space: nowrap;
+            }
+            
+            .yayrev-rating-icon--partial .yayrev-icon-fill .yayrev-rating-icon-image {
+                width: var(--yayrev-rating-icon-size);
+                height: var(--yayrev-rating-icon-size);
+                max-width: none;
+                max-height: none;
+            }
+
+            .yayrev-rating-icon[data-tooltip]:hover::before {
+                content: attr(data-tooltip);
+                position: absolute;
+                bottom: calc(100% + 6px);
+                left: 50%;
+                transform: translateX(-50%);
+                background: #1f2937;
+                color: #fff;
+                padding: 0.375rem 0.625rem;
+                border-radius: 0.375rem;
+                font-size: 0.6875rem;
+                font-weight: 500;
+                white-space: nowrap;
+                z-index: 10;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+                pointer-events: none;
             }
 
             .yayrev-rating-label {

@@ -185,7 +185,14 @@
             $(document).on('click', '.yayrev-product-media-view-all, .yayrev-product-media-more', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
-                const $container = $(this).closest('.yayrev-product-media');
+                let $container = $(this).closest('.yayrev-product-media');
+
+                // "See All" button lives outside .yayrev-product-media grid,
+                // so fall back to finding the grid within the shared parent wrapper
+                if (!$container.length) {
+                    $container = $(this).closest('.yayrev-store-media, .yayrev-product-media-section')
+                        .find('.yayrev-product-media');
+                }
 
                 self.loadMediaFromContainer($container, '.yayrev-product-media-data');
                 self.openGrid();
@@ -575,23 +582,35 @@
                 const displayMode = ratingType.displayMode || 'progressive';
                 const icons = ratingType.icons || {};
                 const labels = ratingType.labels || {};
+                const renderIconMarkup = (icon) => {
+                    if (!icon) return '';
+                    icon = icon.trim();
+                
+                    const isImage = icon !== '' && /^(https?:\/\/|\/\/|\/)/.test(icon);
+                    if (isImage) {
+                        return `<img src="${icon}" alt="" class="yayrev-rating-icon-image" />`;
+                    }
+                
+                    return icon;
+                };
 
                 // Render rating icons based on display mode
                 if (displayMode === 'single') {
                     // Single mode: show only the selected icon
                     const icon = icons[displayLevel] || '⭐';
                     const label = labels[displayLevel] || '';
+                    const iconMarkup = renderIconMarkup(icon);
 
                     if (ratingType.type === 'emoji') {
                         $rating.append(`
                             <span class="yayrev-rating-icon yayrev-rating-icon--filled" title="${label}">
-                                ${icon}
+                                ${iconMarkup}
                             </span>
                         `);
                     } else if (ratingType.type === 'lucide') {
                         $rating.append(`
                             <span class="yayrev-rating-icon yayrev-rating-icon--filled yayrev-rating-icon--lucide" data-icon="${icon}" title="${label}">
-                                ${icon}
+                                ${iconMarkup}
                             </span>
                         `);
                     } else {
@@ -608,17 +627,18 @@
                         const icon = icons[level] || '⭐';
                         const label = labels[level] || '';
                         const className = isFilled ? 'filled' : 'empty';
+                        const iconMarkup = renderIconMarkup(icon);
 
                         if (ratingType.type === 'emoji') {
                             $rating.append(`
                                 <span class="yayrev-rating-icon yayrev-rating-icon--${className}" title="${label}">
-                                    ${icon}
+                                    ${iconMarkup}
                                 </span>
                             `);
                         } else if (ratingType.type === 'lucide') {
                             $rating.append(`
                                 <span class="yayrev-rating-icon yayrev-rating-icon--${className} yayrev-rating-icon--lucide" data-icon="${icon}" title="${label}">
-                                    ${icon}
+                                    ${iconMarkup}
                                 </span>
                             `);
                         } else {

@@ -61,7 +61,7 @@ class RateLimiter {
     /**
      * Check and record in one call
      *
-     * Note: This has a small TOCTOU window — two concurrent requests can both pass
+     * Note: This has a small TOCTOU window - two concurrent requests can both pass
      * is_limited() before either calls hit(), allowing up to 2× the limit in a burst.
      * Acceptable for transient-backed WordPress environments with typical traffic.
      * For high-concurrency environments, use an atomic backend (Redis INCR).

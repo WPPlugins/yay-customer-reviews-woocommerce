@@ -217,3 +217,10 @@ if (!defined('YAYREV_STORE_REVIEW_REPLIES_TABLE')) {
 if (!defined('YAYREV_REVIEW_VOTES_TABLE')) {
     define('YAYREV_REVIEW_VOTES_TABLE', 'yayrev_review_votes');
 }
+
+/**
+ * Store review votes table (Premium)
+ */
+if (!defined('YAYREV_STORE_REVIEW_VOTES_TABLE')) {
+    define('YAYREV_STORE_REVIEW_VOTES_TABLE', 'yayrev_store_review_votes');
+}

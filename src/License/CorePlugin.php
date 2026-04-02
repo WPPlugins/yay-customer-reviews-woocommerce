@@ -13,7 +13,7 @@ class CorePlugin {
 			'basename'    => YAYREV_PLUGIN_BASENAME,
 			'version'     => YAYREV_VERSION,
 			'slug'        => 'yayrev',
-			'link'        => 'https://yaycommerce.com/downloads/yayreviews-advanced-customer-reviews-for-woocommerce/',
+			'link'        => 'https://yaycommerce.com/yayreviews-advanced-customer-reviews-for-woocommerce/',
 			'download_id' => '64111',
 		);
 

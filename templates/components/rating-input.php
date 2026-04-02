@@ -19,9 +19,32 @@ $display_mode = $rating_type['displayMode'] ?? 'progressive';
 $icons = $rating_type['icons'] ?? [];
 $labels = $rating_type['labels'] ?? [];
 $show_label = $rating_type['showLabel'] ?? false;
+$show_tooltip = !$show_label;
 $name = $name ?? 'rating';
 $required = $required ?? true;
 $instance_id = $instance_id ?? uniqid('rating-');
+
+/**
+ * Render icon as emoji text or image markup.
+ *
+ * @param string $icon Icon value.
+ * @return string
+ */
+$render_icon_markup = static function(string $icon): string {
+    $icon = trim($icon);
+    $is_image = $icon !== '' && (
+        preg_match('/^(https?:\/\/|\/\/|\/)/', $icon) === 1
+    );
+
+    if ($is_image) {
+        return sprintf(
+            '<img src="%s" alt="" class="yayrev-rating-input__icon-image" />',
+            esc_url($icon)
+        );
+    }
+
+    return esc_html($icon);
+};
 ?>
 
 <div class="yayrev-rating-input yayrev-rating-input--<?php echo esc_attr($display_mode); ?>"
@@ -37,6 +60,7 @@ $instance_id = $instance_id ?? uniqid('rating-');
     <?php for ($i = 1; $i <= $levels; $i++) :
         $icon = $icons[$i] ?? '⭐';
         $label = $labels[$i] ?? '';
+        $tooltip = ($show_tooltip && $label !== '' && $display_mode !== 'progressive') ? 'data-tooltip="' . esc_attr($label) . '"' : '';
     ?>
         <button type="button"
                 class="yayrev-rating-input__option"
@@ -45,8 +69,9 @@ $instance_id = $instance_id ?? uniqid('rating-');
                 role="radio"
                 tabindex="<?php echo $i === 1 ? '0' : '-1'; ?>"
                 aria-checked="false"
-                aria-label="<?php echo esc_attr($label ?: sprintf(__('Rating %d of %d', 'yay-customer-reviews-woocommerce'), $i, $levels)); ?>">
-            <span class="yayrev-rating-input__icon"><?php echo esc_html($icon); ?></span>
+                aria-label="<?php echo esc_attr($label ?: sprintf(__('Rating %d of %d', 'yay-customer-reviews-woocommerce'), $i, $levels)); ?>"
+                <?php echo $tooltip ?>>
+            <span class="yayrev-rating-input__icon"><?php echo $render_icon_markup($icon); ?></span>
         </button>
     <?php endfor; ?>
 

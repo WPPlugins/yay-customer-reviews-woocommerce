@@ -36,6 +36,8 @@
             this.container = null;
             this.hideTimeout = null;
             this.nextTimeout = null;
+            this.hideStartedAt = 0;
+            this.hideRemaining = 0;
             this.shownIds = this.getShownIds();
         }
 
@@ -111,6 +113,16 @@
             this.container.setAttribute('role', 'alert');
             this.container.setAttribute('aria-live', 'polite');
             document.body.appendChild(this.container);
+
+            // Pause auto-hide countdown while hovered
+            this.container.addEventListener('mouseenter', () => {
+                this.pauseHideCountdown();
+            });
+
+            // Resume countdown from remaining time after hover ends
+            this.container.addEventListener('mouseleave', () => {
+                this.resumeHideCountdown();
+            });
         }
 
         /**
@@ -148,9 +160,8 @@
             this.shownCount++;
 
             // Schedule hide
-            this.hideTimeout = setTimeout(() => {
-                this.hide();
-            }, this.settings.duration * 1000);
+            this.hideRemaining = this.settings.duration * 1000;
+            this.startHideCountdown(this.hideRemaining);
         }
 
         /**
@@ -226,6 +237,8 @@
          */
         hide() {
             clearTimeout(this.hideTimeout);
+            this.hideRemaining = 0;
+            this.hideStartedAt = 0;
             this.container.classList.remove('yayrev-social-proof--visible');
 
             // Schedule next popup (showNext handles all checks)
@@ -241,7 +254,51 @@
             sessionStorage.setItem('yayrev_popup_dismissed', '1');
             clearTimeout(this.hideTimeout);
             clearTimeout(this.nextTimeout);
+            this.hideRemaining = 0;
+            this.hideStartedAt = 0;
             this.container.classList.remove('yayrev-social-proof--visible');
+        }
+
+        /**
+         * Start hide countdown
+         */
+        startHideCountdown(durationMs) {
+            if (!durationMs || durationMs <= 0) {
+                this.hide();
+                return;
+            }
+
+            clearTimeout(this.hideTimeout);
+            this.hideStartedAt = Date.now();
+            this.hideTimeout = setTimeout(() => {
+                this.hide();
+            }, durationMs);
+        }
+
+        /**
+         * Pause hide countdown 
+         */
+        pauseHideCountdown() {
+            if (!this.container || !this.container.classList.contains('yayrev-social-proof--visible') || !this.hideTimeout) {
+                return;
+            }
+
+            const elapsed = Date.now() - this.hideStartedAt;
+            this.hideRemaining = Math.max(0, this.hideRemaining - elapsed);
+            clearTimeout(this.hideTimeout);
+            this.hideTimeout = null;
+            this.hideStartedAt = 0;
+        }
+
+        /**
+         * Resume hide countdown
+         */
+        resumeHideCountdown() {
+            if (!this.container || !this.container.classList.contains('yayrev-social-proof--visible') || this.hideTimeout || this.hideRemaining <= 0) {
+                return;
+            }
+
+            this.startHideCountdown(this.hideRemaining);
         }
 
         /**

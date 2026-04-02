@@ -524,6 +524,11 @@ body:not(.theme-brandy)
   box-shadow: none;
 }
 
+.yayrev-reviews .next::after,
+.yayrev-reviews .prev::after {
+  display: none !important;
+}
+
 .yayrev-reviews .woocommerce-pagination ul.page-numbers {
   display: inline-flex;
   align-items: center;

@@ -44,6 +44,7 @@
 
             this.bindEvents();
             this.initCharCounters();
+            this.initPurchaseSelectionFromUrl();
             this.updateVariationDetails();
         },
 
@@ -270,6 +271,26 @@
             $field.removeClass('yayrev-field-invalid').addClass('yayrev-field-valid');
             $error.hide();
             return true;
+        },
+
+        /**
+         * Initialize purchased variation selection from URL query param
+         */
+        initPurchaseSelectionFromUrl: function() {
+            if (!this.$purchaseSelect || !this.$purchaseSelect.length) return;
+
+            if (this.$purchaseSelect.val()) return;
+
+            const params = new URLSearchParams(window.location.search);
+            const orderItemId = parseInt(params.get('yayrev_order_item_id') || '', 10);
+
+
+            if (!orderItemId || orderItemId <= 0) return;
+
+            const $targetOption = this.$purchaseSelect.find('option[value="' + orderItemId + '"]');
+            if (!$targetOption.length) return;
+
+            this.$purchaseSelect.val(String(orderItemId)).trigger('change');
         },
 
         /**
