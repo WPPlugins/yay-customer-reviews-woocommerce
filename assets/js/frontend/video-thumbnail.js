@@ -84,6 +84,9 @@
                 video.crossOrigin = 'anonymous';
                 video.muted = true;
                 video.preload = 'metadata';
+                video.playsInline = true;
+                video.setAttribute('playsinline', '');
+                video.setAttribute('webkit-playsinline', '');
 
                 const cleanup = () => {
                     video.removeEventListener('loadeddata', onLoaded);
@@ -142,13 +145,21 @@
 
                 // Set timeout for slow connections
                 setTimeout(() => {
-                    if (!video.readyState) {
+                    // timeout while still loading, skip if already cleaned up/settled.
+                    if (video.src && video.readyState < 2) {
                         cleanup();
                         reject(new Error('Video load timeout'));
                     }
                 }, 10000);
 
                 video.src = videoUrl;
+
+                // Play video to extract thumbnail (mobile block autoplay)
+                try {
+                    video.play();
+                } catch (e) {
+
+                }
             });
         },
 

@@ -100,6 +100,7 @@
                     self.scrollToFirstError();
                     return false;
                 }
+                self.showLoading();
             });
         },
 
@@ -439,6 +440,23 @@
          */
         hideFieldError: function($field) {
             $field.siblings('.yayrev-error-message').hide();
+        },
+
+        /**
+         * Replace submit button with loading state on form submit
+         */
+        showLoading: function() {
+            var $btn = this.$submitBtn;
+            if (!$btn.length) return;
+
+            var $loadingBtn = $('<button>', {
+                type: 'button',
+                'class': $btn.attr('class') + ' yayrev-submit-loading',
+                disabled: true,
+            }).append('<span class="yayrev-loading-spinner"></span>')
+              .append('<span>Submitting...</span>');
+
+            $btn.hide().after($loadingBtn);
         },
 
         /**

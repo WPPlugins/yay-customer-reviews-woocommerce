@@ -1,0 +1,22 @@
+{
+    "name": "yaycommerce/yay-reviews",
+    "type": "wordpress-plugin",
+    "require": {
+        "yaycommerce/admin-shell": "^2.5"
+    },
+    "repositories": {
+        "admin-shell": {
+            "type": "vcs",
+            "url": "https://github.com/YayCommerce/yaycommerce-plugin-admin-shell.git"
+        }
+    },
+    "require-dev": {
+        "humbug/php-scoper": "^0.17"
+    },
+    "autoload": {
+        "classmap": [
+            "vendor-prefixed/src",
+            "YayrevPluginAdapter.php"
+        ]
+    }
+}

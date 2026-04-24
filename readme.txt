@@ -4,7 +4,7 @@ Tags: review reminder, email automation, customer reviews, product reviews, rewa
 Requires at least: 4.7
 Tested up to: 6.9
 Requires PHP: 5.4  
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -31,7 +31,7 @@ YayReviews is a comprehensive WooCommerce review management plugin that helps on
 
 - Photo/Video Uploads: Allow customers to attach media with reviews
 - File Size Limits: Configure max image size (5MB) and video size (50MB)
-- Upload Limits: Set maximum number of images (5) and videos (2) per review
+- Upload Limits: Set maximum number of images and videos per review
 - Video Duration Control: Limit video length (60 seconds default)
 - Media Type Selection: Choose between images only, videos only, or both
 
@@ -48,6 +48,13 @@ YayReviews is a comprehensive WooCommerce review management plugin that helps on
 - Email Templates: Editable templates with dynamic variables like customer name, order ID, product names
 - Template Preview: Desktop and mobile preview of review request emails
 - Test Email Function: Send test emails before launching campaigns
+
+🎁 **Automated Rewards (Pro)**
+Want to send coupons to those customers who leave a 5-star rating? Now you can set it up quickly:
+
+- Reward Rules: Automatically trigger coupon generation when review conditions are met
+- Reward Conditions: Define qualifying criteria per rule, including verified purchase requirement, photo or video attachment, first review only, one claim per customer, **minimum star rating**, and minimum review length
+- Coupon Configuration: Generate WooCommerce coupons with **percentage** or **fixed amount discounts**, expiry period in days, minimum spend requirement, individual use restriction, and sale item exclusions
 
 📝 **Review Form Configuration**
 
@@ -66,12 +73,13 @@ YayReviews is a comprehensive WooCommerce review management plugin that helps on
 - Anonymous Reviews: Allow customers to post anonymously
 - Date Display: Show review posting dates with customizable formats
 
-💎 Premium Features (PRO)
+💎 **Premium Features (Pro)**
 
 - Location Settings: Show the customer's **country with flag**
 - [Social Proof](https://docs.yaycommerce.com/yayreviews/how-it-works/settings/social-proof): Display social proof elements
 - Pinned Reviews: Highlight important reviews
 - [AI Summaries](https://docs.yaycommerce.com/yayreviews/how-it-works/ai-summaries): Automated review summaries
+- And tons of advanced customization options
 
 == Installation ==
 
@@ -104,6 +112,12 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 6. Improve WooCommerce SEO with rich snippet support
 
 == Changelog ==
+
+= Apr 24, 2026 - Version 1.0.9 =
+- Updated: Admin & Frontend UI
+- Fixed: Video loading issue
+- Fixed: Popup not closing on mobile
+- Fixed: Flag not displaying on Windows 11
 
 = Apr 2, 2026 - Version 1.0.8 =
 - New: Review link in My Account > Orders

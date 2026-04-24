@@ -178,7 +178,7 @@ class EmailTrackingService {
     /**
      * Get aggregate stats for date range
      */
-    public function get_aggregate_stats(string $start_date = null, string $end_date = null): array {
+    public function get_aggregate_stats($start_date = null, $end_date = null): array {
         global $wpdb;
 
         $where = "1=1";
@@ -264,7 +264,7 @@ class EmailTrackingService {
     /**
      * Get click breakdown by link type
      */
-    public function get_click_breakdown(string $start_date = null, string $end_date = null): array {
+    public function get_click_breakdown($start_date = null, $end_date = null): array {
         global $wpdb;
 
         $where = "event_type = 'click'";

@@ -10,11 +10,12 @@ class AdminMenu {
 
 	public static $position = 0;
 
-	public static $menu_slug = 'yayrev';
+	public static $menu_slug = 'yayreviews';
 
 	public function register() {
 
-		add_action( 'admin_menu', array( $this, 'add_yayrev_menu' ), 10 );
+		// Submenu is registered once via YayCommerce AdminShell (YayrevPluginAdapter).
+
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts' ) );
 
 		// Remove Filebird UI style
@@ -32,19 +33,10 @@ class AdminMenu {
 	}
 
 	/**
-	 * Register the YayMAil sub menu to WordPress YayCommerce menu.
+	 * Callback for AdminShell menu registration (see YayrevPluginAdapter).
 	 */
-	public function add_yayrev_menu() {
-		$menu_args = array(
-			'parent_slug' => 'yaycommerce',
-			'page_title'  => __( 'YayReviews Settings', 'yay-customer-reviews-woocommerce' ),
-			'menu_title'  => __( 'YayReviews', 'yay-customer-reviews-woocommerce' ),
-			'capability'  => self::$capability,
-			'menu_slug'   => self::$menu_slug,
-			'function'    => array( $this, 'render_yayrev_page' ),
-			'position'    => self::$position,
-		);
-		add_submenu_page( $menu_args['parent_slug'], $menu_args['page_title'], $menu_args['menu_title'], $menu_args['capability'], $menu_args['menu_slug'], $menu_args['function'], $menu_args['position'] );
+	public static function render_settings_page(): void {
+		( new self() )->render_yayrev_page();
 	}
 
 	/**

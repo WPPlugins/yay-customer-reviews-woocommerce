@@ -9,6 +9,12 @@
  */
 
 defined('ABSPATH') || exit;
+
+$tooltip_text = sprintf(
+    /* translators: %s: anonymous display name */
+    esc_attr__('Your name will be shown as "%s"', 'yay-customer-reviews-woocommerce'),
+    esc_attr($anonymous_text)
+);
 ?>
 
 <p class="yayrev-anonymous-field comment-form-anonymous">
@@ -21,13 +27,15 @@ defined('ABSPATH') || exit;
             value="1"
         />
         <span class="yayrev-anonymous-text">
-            <?php
-            printf(
-                /* translators: %s: anonymous display text */
-                esc_html__('Post this review anonymously (your name will be shown as "%s")', 'yay-customer-reviews-woocommerce'),
-                esc_html($anonymous_text)
-            );
-            ?>
+            <?php esc_html_e('Post this review anonymously', 'yay-customer-reviews-woocommerce'); ?>
+            <span
+                class="yayrev-anonymous-help"
+                tabindex="0"
+                data-tooltip="<?php echo esc_attr($tooltip_text); ?>"
+                aria-label="<?php echo esc_attr($tooltip_text); ?>"
+            >
+                <span class="yayrev-anonymous-help__icon" aria-hidden="true">?</span>
+            </span>
         </span>
     </label>
 </p>

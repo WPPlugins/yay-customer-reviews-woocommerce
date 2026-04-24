@@ -58,6 +58,55 @@ display: inline-flex;
 align-items: center;
 gap: 0.5em;
 }
+
+#review_form_wrapper #commentform .comment-form-cookies-consent {
+    margin-bottom: .5rem;
+}
+
+/* Anonymous help icon + CSS tooltip */
+.yayrev-anonymous-field .yayrev-anonymous-help {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    color: inherit;
+    font-size: 0.65rem;
+    font-weight: 700;
+    outline: none;
+}
+
+.yayrev-anonymous-field .yayrev-anonymous-help__icon {
+    display: block;
+}
+
+.yayrev-anonymous-field .yayrev-anonymous-help[data-tooltip]:hover::before,
+.yayrev-anonymous-field .yayrev-anonymous-help[data-tooltip]:focus-visible::before {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(20, 20, 20, 0.9);
+    color: #fff;
+    border-radius: 3px;
+    padding: 6px 10px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+    width: max-content;
+    text-align: left;
+    white-space: normal;
+    z-index: 20;
+    pointer-events: none;
+}
+
   
 
 /* Character Count */
@@ -80,6 +129,7 @@ gap: 0.5em;
 /* GDPR Checkbox */
 .yayrev-gdpr-consent-field {
     margin-bottom: 1em;
+    color: inherit;
 }
 
 /* Purchase Variation */
@@ -195,6 +245,32 @@ gap: 0.5em;
 .yayrev-form-submitting .yayrev-gdpr-checkbox {
     opacity: 0.7;
     pointer-events: none;
+}
+
+/* Submit Button Loading State */
+.yayrev-submit-loading {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    cursor: not-allowed;
+}
+
+.yayrev-loading-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 1px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: yayrev-btn-spin 0.7s linear infinite;
+    flex-shrink: 0;
+}
+
+@keyframes yayrev-btn-spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* Responsive */

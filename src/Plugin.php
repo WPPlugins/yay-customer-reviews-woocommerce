@@ -10,6 +10,7 @@ use YayRev\Repositories\ImportRepository;
 use YayRev\Services\ReviewService;
 use YayRev\Services\ReviewPurchaseService;
 use YayRev\Services\MediaService;
+use YayRev\Support\Sanitize;
 use YayRev\Services\EmailService;
 use YayRev\Services\EmailTrackingService;
 use YayRev\Services\AnalyticsService;
@@ -495,10 +496,6 @@ class Plugin {
         add_action('admin_notices', [$this, 'activation_notice']);
         add_action('admin_notices', [$this, 'migration_notice']);
 
-        // Plugin action links
-        add_filter( 'plugin_action_links_' . YAYREV_PLUGIN_BASENAME, array( $this, 'add_plugin_action_links' ) );
-		add_filter( 'plugin_row_meta', array( $this, 'add_plugin_author_links' ), 10, 2 );
-
         // Disable WordPress emoji scripts and styles
         if ( apply_filters( 'yayrev_should_disable_wp_emoji_scripts_and_styles', true ) ) {
             remove_action('wp_head', 'print_emoji_detection_script', 7);
@@ -681,7 +678,7 @@ class Plugin {
         // wp.media allowed mime types in YayReviews page.
         if (function_exists('get_current_screen')) {
             $screen = get_current_screen();
-            if ($screen && $screen->id === 'yaycommerce_page_yayrev') {
+            if ($screen && $screen->id === 'yaycommerce_page_yayreviews') {
                 return true;
             }
         }
@@ -709,7 +706,7 @@ class Plugin {
             return $file;
         }
 
-        $sanitized = $this->sanitize_svg_content($svg_content);
+        $sanitized = Sanitize::svg($svg_content);
         if ($sanitized === null) {
             $file['error'] = __('Invalid SVG file.', 'yay-customer-reviews-woocommerce');
             return $file;
@@ -718,42 +715,4 @@ class Plugin {
         file_put_contents($file['tmp_name'], $sanitized);
         return $file;
     }
-
-    /**
-     * Sanitize SVG content
-     *
-     * @param string $svg Raw SVG string.
-     * @return string|null Sanitized SVG, or null
-     */
-    private function sanitize_svg_content(string $svg): ?string {
-        // TODO: sanitize later
-       return $svg;
-    }
-
-    /**
-     * Add plugin action links
-     * 
-     * @param array $links The plugin action links
-     * @return array The plugin action links
-     */
-    public function add_plugin_action_links( $links ) {
-		array_unshift( $links, '<a href="' . admin_url( 'admin.php?page=yayrev' ) . '">' . __( 'Settings', 'yay-customer-reviews-woocommerce' ) . '</a>' );
-        array_push( $links, '<a target="_blank" href="https://yaycommerce.com/yayreviews-advanced-customer-reviews-for-woocommerce/" style="color: #43B854; font-weight: bold">' . __( 'Go Pro', 'yay-customer-reviews-woocommerce' ) . '</a>' );
-		return $links;
-	}
-
-    /**
-     * Add plugin author links
-     * 
-     * @param array $links The plugin action links
-     * @param string $file The plugin file
-     * @return array The plugin action links
-     */
-	public function add_plugin_author_links( $links, $file ) {
-		if ( YAYREV_PLUGIN_BASENAME === $file ) {
-			$links[] = '<a href="https://docs.yaycommerce.com/yayreviews/getting-started/introduction" target="_blank">' . __( 'Docs', 'yay-customer-reviews-woocommerce' ) . '</a>';
-			$links[] = '<a href="https://yaycommerce.com/support/" target="_blank">' . __( 'Support', 'yay-customer-reviews-woocommerce' ) . '</a>';
-		}
-		return $links;
-	}
 }

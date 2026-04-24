@@ -558,6 +558,11 @@ body.yayrev-gallery-open {
     margin-bottom: 0;
 }
 
+/* Drag handle — mobile layout */
+.yayrev-gallery-panel-handle {
+    display: none;
+}
+
 /* =====================================================
    Product Media Gallery (All Customer Photos/Videos)
    ===================================================== */
@@ -791,7 +796,42 @@ body.yayrev-gallery-open {
 
 @media (max-width: 480px) {
     .yayrev-gallery-media-panel {
-        flex: 0 0 50%;
+        flex: 0 0 90%;
+        transition: flex-basis 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow: hidden;
+    }
+
+    .yayrev-gallery-review-panel {
+        flex: 0 0 10%;
+        transition: flex-basis 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow: hidden;
+    }
+
+    .yayrev-gallery-container.is-content-expanded .yayrev-gallery-media-panel {
+        flex: 0 0 10%;
+    }
+
+    .yayrev-gallery-container.is-content-expanded .yayrev-gallery-review-panel {
+        flex: 0 0 90%;
+        overflow-y: auto;
+        cursor: default;
+    }
+
+    /* Drag handle */
+    .yayrev-gallery-panel-handle {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 10px 0 6px;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+    .yayrev-gallery-panel-handle-bar {
+        width: 36px;
+        height: 4px;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 2px;
     }
 
     .yayrev-gallery-media-content {
@@ -870,6 +910,8 @@ body.yayrev-gallery-open {
     .yayrev-gallery-close,
     .yayrev-gallery-thumb,
     .yayrev-gallery-image,
+    .yayrev-gallery-media-panel,
+    .yayrev-gallery-review-panel,
     .yayrev-product-media-item,
     .yayrev-product-media-view-all svg {
         transition: none;

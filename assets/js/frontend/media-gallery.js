@@ -20,6 +20,9 @@
         isGridOpen: false,
         touchStartX: 0,
         touchEndX: 0,
+        touchStartY: 0,
+        touchEndY: 0,
+        contentExpanded: false,
 
         /**
          * Initialize gallery
@@ -74,6 +77,9 @@
 
                         <!-- Right: Review Panel -->
                         <div class="yayrev-gallery-review-panel">
+                            <div class="yayrev-gallery-panel-handle" aria-hidden="true">
+                                <div class="yayrev-gallery-panel-handle-bar"></div>
+                            </div>
                             <button type="button" class="yayrev-gallery-close yayrev-gallery-close-mobile" aria-label="Close gallery">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -278,6 +284,37 @@
                 self.handleSwipe();
             });
 
+            // Mobile layout: vertical swipe support 
+            this.$modal.on('touchstart', '.yayrev-gallery-review-panel', function(e) {
+                self.touchStartY = e.originalEvent.touches[0].clientY;
+            });
+
+            this.$modal.on('touchend', '.yayrev-gallery-review-panel', function(e) {
+                self.touchEndY = e.originalEvent.changedTouches[0].clientY;
+                self.handleVerticalSwipe();
+            });
+
+            // Mobile layout: tap to expand content-view panel
+            this.$modal.on('click', '.yayrev-gallery-review-panel', function(e) {
+                if (!self.isMobile() || self.contentExpanded) return;
+                if ($(e.target).closest('.yayrev-gallery-close-mobile').length) return;
+                self.expandContent();
+            });
+
+            // Mobile layout: tap to collapse content-view panel
+            this.$modal.on('click', '.yayrev-gallery-media-panel', function(e) {
+                if (!self.isMobile() || !self.contentExpanded) return;
+                if ($(e.target).closest('.yayrev-gallery-nav, .yayrev-gallery-close').length) return;
+                self.collapseContent();
+            });
+
+            // Mobile layout: tap handle bar to toggle content-view panel
+            this.$modal.on('click', '.yayrev-gallery-panel-handle', function(e) {
+                if (!self.isMobile()) return;
+                e.stopPropagation();
+                self.contentExpanded ? self.collapseContent() : self.expandContent();
+            });
+
             // Prevent body scroll when modal open
             this.$modal.on('wheel', function(e) {
                 // Allow scrolling in review panel
@@ -329,6 +366,9 @@
 
             // Update counter
             this.updateCounter();
+
+            // Reset to image-view state
+            this.resetMobileState();
 
             // Show modal
             this.$modal.addClass('is-open');
@@ -852,6 +892,57 @@
             } else {
                 $prev.show();
                 $next.show();
+            }
+        },
+
+        /**
+         * Check if viewport is in mobile (≤480px)
+         */
+        isMobile: function() {
+            return window.innerWidth <= 480;
+        },
+
+        /**
+         * Reset to default image-view state
+         */
+        resetMobileState: function() {
+            this.contentExpanded = false;
+            this.$modal.find('.yayrev-gallery-container').removeClass('is-content-expanded');
+        },
+
+        /**
+         * Expand review panel to content-view state
+         */
+        expandContent: function() {
+            this.contentExpanded = true;
+            this.$modal.find('.yayrev-gallery-container').addClass('is-content-expanded');
+        },
+
+        /**
+         * Collapse review panel to image-view state
+         */
+        collapseContent: function() {
+            this.contentExpanded = false;
+            this.$modal.find('.yayrev-gallery-container').removeClass('is-content-expanded');
+        },
+
+        /**
+         * Handle vertical touch swipe (review panel — expand/collapse)
+         */
+        handleVerticalSwipe: function() {
+            if (!this.isMobile()) return;
+
+            const threshold = 40; // minimum swipe distance
+            const diff = this.touchStartY - this.touchEndY;
+
+            if (Math.abs(diff) < threshold) return;
+
+            if (diff > 0) {
+                // Swiped up - expand content
+                this.expandContent();
+            } else {
+                // Swiped down - collapse content
+                this.collapseContent();
             }
         },
 

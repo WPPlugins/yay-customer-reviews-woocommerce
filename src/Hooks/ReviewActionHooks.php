@@ -329,6 +329,7 @@ class ReviewActionHooks {
                 $icon = $display_icons[$level] ?? '⭐';
                 $label = $display_labels[$level] ?? '';
                 $is_filled = false;
+                $icon_markup = $this->rating_type_service->render_icon_markup($icon);
                 if ( $display_mode === 'single' && $level === $current_level ) {
                     $is_filled = true;
                 }
@@ -343,7 +344,7 @@ class ReviewActionHooks {
                       title="<?php echo esc_attr($label); ?>"
                       role="button"
                       tabindex="0">
-                    <?php echo esc_html($icon); ?>
+                    <?php echo $icon_markup; ?>
                 </span>
             <?php endfor; ?>
         </div>

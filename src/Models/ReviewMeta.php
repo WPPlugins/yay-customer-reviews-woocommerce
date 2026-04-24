@@ -277,24 +277,21 @@ class ReviewMeta {
     }
 
     /**
-     * Convert ISO 3166-1 alpha-2 country code to flag emoji
+     * Convert ISO 3166-1 alpha-2 country code to flag image (CDN)
      */
     private function country_code_to_flag(string $code): string {
         if (strlen($code) !== 2) {
             return '';
         }
 
-        $code = strtoupper($code);
-        $flag = '';
+        $code_lower = strtolower($code);
+        $code_upper = strtoupper($code);
 
-        // Convert each letter to regional indicator symbol
-        // A = 0x1F1E6, B = 0x1F1E7, etc.
-        for ($i = 0; $i < 2; $i++) {
-            $char = ord($code[$i]) - ord('A') + 0x1F1E6;
-            $flag .= mb_chr($char, 'UTF-8');
-        }
-
-        return $flag;
+        return sprintf(
+            '<img class="yayrev-flag" src="https://flagcdn.com/16x12/%s.png" srcset="https://flagcdn.com/32x24/%1$s.png 2x" width="11" height="8" alt="%s" loading="lazy" />',
+            esc_attr($code_lower),
+            esc_attr($code_upper)
+        );
     }
 
     /**

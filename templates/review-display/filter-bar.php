@@ -93,53 +93,55 @@ $has_active = !empty($current['ratings']) ||
 
     <!-- Filter Panel -->
     <div id="yayrev-filter-panel" class="yayrev-filter-panel">
-        <?php if ($filter_settings['sort_by']): ?>
-        <!-- Sort Dropdown -->
-        <div class="yayrev-filter-group yayrev-filter-sort">
-            <label for="yayrev-sort" class="yayrev-filter-label">
-                <?php esc_html_e('Sort by', 'yay-customer-reviews-woocommerce'); ?>
-            </label>
-            <select id="yayrev-sort" class="yayrev-filter-select" data-filter="sort_by">
-                <?php foreach ($sort_options as $value => $label): ?>
-                    <option value="<?php echo esc_attr($value); ?>" <?php selected($current['sort_by'], $value); ?>>
-                        <?php echo esc_html($label); ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <?php endif; ?>
+        <div class="yayrev-filter-selects">
+            <?php if ($filter_settings['sort_by']): ?>
+            <!-- Sort Dropdown --> 
+            <div class="yayrev-filter-group yayrev-filter-sort">
+                <label for="yayrev-sort" class="yayrev-filter-label">
+                    <?php esc_html_e('Sort by', 'yay-customer-reviews-woocommerce'); ?>
+                </label>
+                <select id="yayrev-sort" class="yayrev-filter-select" data-filter="sort_by">
+                    <?php foreach ($sort_options as $value => $label): ?>
+                        <option value="<?php echo esc_attr($value); ?>" <?php selected($current['sort_by'], $value); ?>>
+                            <?php echo esc_html($label); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <?php endif; ?>
 
-        <?php if ($filter_settings['time_period']): ?>
-        <!-- Time Period Dropdown -->
-        <div class="yayrev-filter-group yayrev-filter-time">
-            <label for="yayrev-time" class="yayrev-filter-label">
-                <?php esc_html_e('Time', 'yay-customer-reviews-woocommerce'); ?>
-            </label>
-            <select id="yayrev-time" class="yayrev-filter-select" data-filter="time_period">
-                <?php foreach ($time_options as $value => $label): ?>
-                    <option value="<?php echo esc_attr($value); ?>" <?php selected($current['time_period'], $value); ?>>
-                        <?php echo esc_html($label); ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <?php endif; ?>
+            <?php if ($filter_settings['time_period']): ?>
+            <!-- Time Period Dropdown -->
+            <div class="yayrev-filter-group yayrev-filter-time">
+                <label for="yayrev-time" class="yayrev-filter-label">
+                    <?php esc_html_e('Time', 'yay-customer-reviews-woocommerce'); ?>
+                </label>
+                <select id="yayrev-time" class="yayrev-filter-select" data-filter="time_period">
+                    <?php foreach ($time_options as $value => $label): ?>
+                        <option value="<?php echo esc_attr($value); ?>" <?php selected($current['time_period'], $value); ?>>
+                            <?php echo esc_html($label); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <?php endif; ?>
 
-        <?php if ($filter_settings['content_length']): ?>
-        <!-- Content Length Dropdown -->
-        <div class="yayrev-filter-group yayrev-filter-length">
-            <label for="yayrev-length" class="yayrev-filter-label">
-                <?php esc_html_e('Length', 'yay-customer-reviews-woocommerce'); ?>
-            </label>
-            <select id="yayrev-length" class="yayrev-filter-select" data-filter="content_length">
-                <?php foreach ($length_options as $value => $label): ?>
-                    <option value="<?php echo esc_attr($value); ?>" <?php selected($current['content_length'], $value); ?>>
-                        <?php echo esc_html($label); ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
+            <?php if ($filter_settings['content_length']): ?>
+            <!-- Content Length Dropdown -->
+            <div class="yayrev-filter-group yayrev-filter-length">
+                <label for="yayrev-length" class="yayrev-filter-label">
+                    <?php esc_html_e('Length', 'yay-customer-reviews-woocommerce'); ?>
+                </label>
+                <select id="yayrev-length" class="yayrev-filter-select" data-filter="content_length">
+                    <?php foreach ($length_options as $value => $label): ?>
+                        <option value="<?php echo esc_attr($value); ?>" <?php selected($current['content_length'], $value); ?>>
+                            <?php echo esc_html($label); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <?php endif; ?>
         </div>
-        <?php endif; ?>
 
         <?php if ($has_boolean_filters): ?>
         <!-- Boolean Filters -->

@@ -59,7 +59,7 @@
 
 .yayrev-btn-primary:hover {
   color: #fff;
-  background: #000;
+  background: #2F2F2F;
   border-color: #000;
 }
 
@@ -174,10 +174,8 @@
 }
 
 .yayrev-edit-rating .yayrev-rating-icon {
-  font-size: 1.5rem;
   cursor: pointer;
   transition: opacity 0.15s ease, transform 0.15s ease;
-  padding: 4px;
   border-radius: 4px;
 }
 

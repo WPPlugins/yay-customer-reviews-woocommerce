@@ -5,7 +5,7 @@ defined('ABSPATH') || exit;
 
 class Installer {
     private const DB_VERSION_KEY = 'yayrev_db_version';
-    private const DB_VERSION = '1.1.1';
+    private const DB_VERSION = '1.1.2';
 
     /**
      * Run installation (also handles upgrades on reactivation)
@@ -73,6 +73,11 @@ class Installer {
         // Migration to 1.1.1: Drop UNIQUE KEY on store review votes (dedup is application-level)
         if (version_compare($from_version, '1.1.1', '<')) {
             self::migrate_to_1_1_1();
+        }
+
+        // Migration to 1.1.2: Drop UNIQUE KEY on review votes (dedup is application-level)
+        if (version_compare($from_version, '1.1.2', '<')) {
+            self::migrate_to_1_1_2();
         }
     }
 
@@ -677,8 +682,8 @@ class Installer {
 
     /**
      * Create review votes table (Premium feature)
-     * Guest dedup: UNIQUE KEY on (review_id, ip_hash) at DB level
-     * Logged-in dedup: application level in VoteRepository (MySQL lacks partial indexes)
+     * Dedup is application-level: by user_id for logged-in, by ip_hash for guests.
+     * No UNIQUE KEY — allows same IP with different user_ids (multi-account on shared network).
      */
     private static function create_vote_table(): void {
         global $wpdb;
@@ -693,9 +698,8 @@ class Installer {
             vote_type TINYINT(1) NOT NULL DEFAULT 1,
             created_at DATETIME NOT NULL,
             PRIMARY KEY  (id),
-            UNIQUE KEY unique_ip_vote (review_id, ip_hash),
-            KEY idx_review_id (review_id),
-            KEY idx_user_ip (user_id, ip_hash)
+            KEY idx_review_user (review_id, user_id),
+            KEY idx_review_ip (review_id, ip_hash)
         ) {$charset_collate};";
 
         dbDelta($sql);
@@ -778,6 +782,39 @@ class Installer {
 
         if (defined('WP_DEBUG') && WP_DEBUG) {
             error_log('YayReviews: Migrated to 1.1.1 - store review votes UNIQUE KEY replaced with application-level dedup');
+        }
+    }
+
+    /**
+     * Migration to 1.1.2: Drop UNIQUE KEY on review votes table.
+     * Same fix as 1.1.1 for store review votes — dedup is application-level.
+     * UNIQUE KEY prevented legitimate multi-account voting on shared networks.
+     */
+    private static function migrate_to_1_1_2(): void {
+        global $wpdb;
+        $table = $wpdb->prefix . 'yayrev_review_votes';
+
+        // Check if UNIQUE KEY exists before dropping
+        $indexes = $wpdb->get_results("SHOW INDEX FROM {$table} WHERE Key_name = 'unique_ip_vote'");
+        if (!empty($indexes)) {
+            $wpdb->query("ALTER TABLE {$table} DROP INDEX unique_ip_vote");
+            // Add non-unique indexes for query performance
+            $wpdb->query("ALTER TABLE {$table} ADD INDEX idx_review_user (review_id, user_id)");
+            $wpdb->query("ALTER TABLE {$table} ADD INDEX idx_review_ip (review_id, ip_hash)");
+        }
+
+        // Drop old composite index if it exists (replaced by new indexes above)
+        $old_indexes = $wpdb->get_results("SHOW INDEX FROM {$table} WHERE Key_name = 'idx_user_ip'");
+        if (!empty($old_indexes)) {
+            $wpdb->query("ALTER TABLE {$table} DROP INDEX idx_user_ip");
+        }
+        $old_review_idx = $wpdb->get_results("SHOW INDEX FROM {$table} WHERE Key_name = 'idx_review_id'");
+        if (!empty($old_review_idx)) {
+            $wpdb->query("ALTER TABLE {$table} DROP INDEX idx_review_id");
+        }
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.1.2 - review votes UNIQUE KEY replaced with application-level dedup');
         }
     }
 
