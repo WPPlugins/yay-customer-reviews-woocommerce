@@ -6,7 +6,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class YayrevPluginAdapter implements \YayReviewsScoped\YayCommerce\AdminShell\License\Contracts\LicenseConfigAdapter {
+class YayrevPluginAdapter implements \YayReviewsScoped\YayCommerce\AdminShell\Contracts\PluginMenuAdapter {
     // --- Menu methods ---
     public function get_menu_title(): string         { return 'YayReviews'; }
     public function get_page_title(): string         { return 'YayReviews - Advanced Customer Reviews for WooCommerce'; }
@@ -21,21 +21,4 @@ class YayrevPluginAdapter implements \YayReviewsScoped\YayCommerce\AdminShell\Li
     public function get_docs_url(): string           { return 'https://docs.yaycommerce.com/yayreviews/'; }
     public function get_pro_url(): string            { return 'https://yaycommerce.com/yayreviews-advanced-customer-reviews-for-woocommerce/'; }
 
-    // --- License methods ---
-    public function get_plugin_slug(): string        { return 'yayrev'; }
-    public function get_plugin_name(): string        { return 'YayReviews - Advanced Customer Reviews for WooCommerce'; }
-    public function get_plugin_version(): string     { return defined( 'YAYREV_VERSION' ) ? YAYREV_VERSION : '0.0.0'; }
-    public function get_plugin_file(): string        { return YAYREV_PLUGIN_DIR . 'yay-customer-reviews-woocommerce.php'; }
-    public function get_item_id(): int               { return 64111; }
-    public function get_store_url(): string          { return 'https://yaycommerce.com/'; }
-    public function get_store_link(): string         { return 'https://yaycommerce.com/yayreviews-advanced-customer-reviews-for-woocommerce/'; }
-
-    /**
-     * Check if this plugin has an active, non-expired license.
-     */
-    public static function is_licensed(): bool {
-        $info = get_option( 'yayrev_license_info', [] );
-        $key  = get_option( 'yayrev_license_key', '' );
-        return ! empty( $key ) && ! empty( $info ) && 'expired' !== ( $info['license'] ?? '' );
-    }
 }

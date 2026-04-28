@@ -4,7 +4,7 @@ Tags: review reminder, email automation, customer reviews, product reviews, rewa
 Requires at least: 4.7
 Tested up to: 6.9
 Requires PHP: 5.4  
-Stable tag: 1.0.9
+Stable tag: 1.0.9.1
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -112,6 +112,9 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 6. Improve WooCommerce SEO with rich snippet support
 
 == Changelog ==
+
+= Apr 28, 2026 - Version 1.0.9.1 =
+- Fixed: License issue in free version
 
 = Apr 24, 2026 - Version 1.0.9 =
 - Updated: Admin & Frontend UI
