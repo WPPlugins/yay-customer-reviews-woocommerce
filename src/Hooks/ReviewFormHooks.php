@@ -195,6 +195,8 @@ class ReviewFormHooks {
 
         $this->validate_purchase_selection($comment_data);
 
+        $this->validate_single_review($comment_data);
+
         // Apply validated filter
         $comment_data = apply_filters('yayrev_validated_comment_data', $comment_data, $form_data);
 
@@ -408,6 +410,119 @@ class ReviewFormHooks {
                 $this->die_with_validation_error($error_message);
             }
         }
+    }
+
+    /**
+     * Prevent duplicate reviews
+     *
+     * Identifies the reviewer by user ID (logged-in) or email (guest).
+     * For variable products with a selected variation, restriction is per-variation.
+     */
+    private function validate_single_review(array $comment_data): void {
+        if (!$this->settings->get('general.single_review', false)) {
+            return;
+        }
+
+        $product_id = (int) ($comment_data['comment_post_ID'] ?? 0);
+        if ($product_id <= 0) {
+            return;
+        }
+
+        $user_id = get_current_user_id();
+        $email   = sanitize_email($comment_data['comment_author_email'] ?? '');
+
+        if ($user_id <= 0 && empty($email)) {
+            return;
+        }
+
+        $variation_id = $this->get_submitted_variation_id();
+
+        $existing = $this->find_existing_reviews($product_id, $user_id, $email, $variation_id);
+        if (empty($existing)) {
+            return;
+        }
+
+        $re_review_days = (int) $this->settings->get('general.review_retry_days', 0);
+
+        if ($re_review_days <= 0) {
+            $this->die_with_validation_error(
+                __('You have already submitted a review for this product.', 'yay-customer-reviews-woocommerce')
+            );
+        }
+
+        // Check days elapsed since most recent review
+        $most_recent  = reset($existing);
+        $review_time  = strtotime($most_recent->comment_date_gmt);
+        $days_elapsed = (time() - $review_time) / DAY_IN_SECONDS;
+
+        if ($days_elapsed < $re_review_days) {
+            $days_left = (int) ceil($re_review_days - $days_elapsed);
+            $this->die_with_validation_error(
+                sprintf(
+                    _n(
+                        'You can submit another review in %d day.',
+                        'You can submit another review in %d days.',
+                        $days_left,
+                        'yay-customer-reviews-woocommerce'
+                    ),
+                    $days_left
+                )
+            );
+        }
+    }
+
+    /**
+     * Get the variation ID from the submitted purchase order item
+     */
+    private function get_submitted_variation_id(): int {
+        $order_item_id = isset($_POST['yayrev_purchase_order_item_id'])
+            ? absint(wp_unslash($_POST['yayrev_purchase_order_item_id']))
+            : 0;
+
+        if ($order_item_id <= 0) {
+            return 0;
+        }
+
+        $item = \WC_Order_Factory::get_order_item($order_item_id);
+        if (!$item instanceof \WC_Order_Item_Product) {
+            return 0;
+        }
+
+        return (int) $item->get_variation_id();
+    }
+
+    /**
+     * Find approved/ unapproved reviews by user/email for a product, optionally scoped to a variation
+     */
+    private function find_existing_reviews(int $product_id, int $user_id, string $email, int $variation_id): array {
+        $args = [
+            'post_id' => $product_id,
+            'type'    => 'review',
+            'status'  => 'all',
+            'orderby' => 'comment_date_gmt',
+            'order'   => 'DESC',
+            'number'  => 1,
+        ];
+
+        if ($user_id > 0) {
+            $args['user_id'] = $user_id;
+        } else {
+            $args['author_email'] = $email;
+        }
+
+        // Narrow to specific variation when the reviewer selected one
+        if ($variation_id > 0) {
+            $args['meta_query'] = [
+                [
+                    'key'     => \YayRev\Models\ReviewMeta::PURCHASE_VARIATION_ID,
+                    'value'   => $variation_id,
+                    'compare' => '=',
+                    'type'    => 'NUMERIC',
+                ],
+            ];
+        }
+
+        return get_comments($args);
     }
 
     /**

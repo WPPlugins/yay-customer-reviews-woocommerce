@@ -54,6 +54,22 @@ class Assets {
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('yayrev_nonce'),
         ]);
+
+        // Copy review link button (used on product review sections)
+        wp_enqueue_style(
+            'yayrev-copy-review-link',
+            YAYREV_PLUGIN_URL . 'assets/css/frontend/copy-review-link.css',
+            [],
+            YAYREV_VERSION
+        );
+
+        wp_enqueue_script(
+            'yayrev-copy-review-link',
+            YAYREV_PLUGIN_URL . 'assets/js/frontend/copy-review-link.js',
+            [],
+            YAYREV_VERSION,
+            true
+        );
     }
 
     /**

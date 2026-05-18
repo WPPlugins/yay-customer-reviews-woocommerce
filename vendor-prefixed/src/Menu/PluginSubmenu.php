@@ -19,11 +19,11 @@ class PluginSubmenu
     {
         $this->adapter = $adapter;
     }
-    public function init() : void
+    public function init(): void
     {
-        \add_action('admin_menu', [$this, 'register'], 10);
+        add_action('admin_menu', [$this, 'register'], 10);
     }
-    public function register() : void
+    public function register(): void
     {
         $menu_slug = $this->adapter->get_menu_slug();
         if (empty($menu_slug)) {
@@ -36,8 +36,8 @@ class PluginSubmenu
             $yaycommerce_menu = $submenu['yaycommerce'];
             foreach ($yaycommerce_menu as $key => $value) {
                 if ($value[2] === $menu_slug) {
-                    if (\method_exists($this->adapter, 'is_licensed') && $this->adapter->is_licensed() || !\method_exists($this->adapter, 'is_licensed')) {
-                        \remove_submenu_page('yaycommerce', $menu_slug);
+                    if (method_exists($this->adapter, 'is_licensed') && $this->adapter->is_licensed() || !method_exists($this->adapter, 'is_licensed')) {
+                        remove_submenu_page('yaycommerce', $menu_slug);
                         $is_override = \true;
                     } else {
                         $has_menu = \true;
@@ -51,7 +51,7 @@ class PluginSubmenu
         }
         $callback = $this->adapter->get_settings_page_callback();
         // Guard: ensure callback is actually callable
-        if (null !== $callback && !\is_callable($callback)) {
+        if (null !== $callback && !is_callable($callback)) {
             $callback = null;
         }
         // Pro plugins without active license → override callback to redirect
@@ -63,17 +63,17 @@ class PluginSubmenu
                 $callback = null;
             }
         }
-        $page_id = \add_submenu_page('yaycommerce', $this->adapter->get_page_title(), $this->adapter->get_menu_title(), $this->adapter->get_capability(), $menu_slug, $callback ?? '__return_false', $this->adapter->get_settings_page_position());
+        $page_id = add_submenu_page('yaycommerce', $this->adapter->get_page_title(), $this->adapter->get_menu_title(), $this->adapter->get_capability(), $menu_slug, $callback ?? '__return_false', $this->adapter->get_settings_page_position());
         if ($is_override) {
-            \remove_all_actions('load-' . $page_id);
+            remove_all_actions('load-' . $page_id);
         }
         if ($needs_redirect) {
-            \add_action('load-' . $page_id, [__CLASS__, 'redirect_to_licenses']);
+            add_action('load-' . $page_id, [__CLASS__, 'redirect_to_licenses']);
         }
     }
-    public static function redirect_to_licenses() : void
+    public static function redirect_to_licenses(): void
     {
-        \wp_safe_redirect(\admin_url('admin.php?page=yaycommerce-licenses'));
+        wp_safe_redirect(admin_url('admin.php?page=yaycommerce-licenses'));
         exit;
     }
 }

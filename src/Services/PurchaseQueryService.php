@@ -38,6 +38,20 @@ class PurchaseQueryService {
                 ORDER BY o.date_created_gmt DESC" . $limit_clause,
                 array_merge([$user_id, $parent_product_id], $status_in)
             ));
+
+            // Fallback: query order items directly
+            if (empty($order_ids)) {
+                $order_ids = $wpdb->get_col($wpdb->prepare(
+                    "SELECT DISTINCT o.id
+                    FROM {$wpdb->prefix}wc_orders o
+                    INNER JOIN {$wpdb->prefix}woocommerce_order_items oi ON o.id = oi.order_id AND oi.order_item_type = 'line_item'
+                    INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta oim ON oi.order_item_id = oim.order_item_id AND oim.meta_key = '_product_id' AND oim.meta_value = %d
+                    WHERE o.customer_id = %d
+                    AND o.status IN ($status_placeholders)
+                    ORDER BY o.date_created_gmt DESC" . $limit_clause,
+                    array_merge([$parent_product_id, $user_id], $status_in)
+                ));
+            }
         } else {
             $order_ids = $wpdb->get_col($wpdb->prepare(
                 "SELECT DISTINCT p.ID
@@ -51,6 +65,21 @@ class PurchaseQueryService {
                 ORDER BY p.post_date DESC" . $limit_clause,
                 array_merge([$user_id, $parent_product_id], $status_in)
             ));
+
+            // Fallback: query order items directly
+            if (empty($order_ids)) {
+                $order_ids = $wpdb->get_col($wpdb->prepare(
+                    "SELECT DISTINCT p.ID
+                    FROM {$wpdb->posts} p
+                    INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id AND pm.meta_key = '_customer_user' AND pm.meta_value = %d
+                    INNER JOIN {$wpdb->prefix}woocommerce_order_items oi ON p.ID = oi.order_id AND oi.order_item_type = 'line_item'
+                    INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta oim ON oi.order_item_id = oim.order_item_id AND oim.meta_key = '_product_id' AND oim.meta_value = %d
+                    WHERE p.post_type = 'shop_order'
+                    AND p.post_status IN ($status_placeholders)
+                    ORDER BY p.post_date DESC" . $limit_clause,
+                    array_merge([$user_id, $parent_product_id], $status_in)
+                ));
+            }
         }
 
         return is_array($order_ids) ? $order_ids : [];

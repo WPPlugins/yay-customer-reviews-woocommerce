@@ -460,6 +460,15 @@
         },
 
         /**
+         * Restore submit button from loading state
+         */
+        hideLoading: function() {
+            if (!this.$form || !this.$form.length) return;
+            this.$form.find('.yayrev-submit-loading').remove();
+            this.$submitBtn.show();
+        },
+
+        /**
          * Scroll to first error
          */
         scrollToFirstError: function() {
@@ -478,6 +487,13 @@
     // Initialize on document ready
     $(function() {
         YayRevForm.init();
+    });
+
+    // Reset loading state when page is restored
+    window.addEventListener('pageshow', function(e) {
+        if (e.persisted) {
+            YayRevForm.hideLoading();
+        }
     });
 
 })(jQuery);

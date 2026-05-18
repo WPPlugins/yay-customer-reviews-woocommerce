@@ -193,6 +193,11 @@ class RatingSummaryHooks {
             return;
         }
 
+        $hide_negative = (bool) $this->settings->get('ai_summary.hide_negative', true);
+        if ($hide_negative && ($summary['sentiment'] ?? '') === 'negative') {
+            return;
+        }
+
         yayrev_get_template('rating-summary/ai-summary.php', [
             'summary' => $summary,
             'product_id' => $product_id,
@@ -392,6 +397,11 @@ class RatingSummaryHooks {
         // Check if product has an AI summary
         $summary = $ai_service->get_summary($product_id);
         if (!$summary) {
+            return;
+        }
+
+        $hide_negative = (bool) $this->settings->get('ai_summary.hide_negative', true);
+        if ($hide_negative && ($summary['sentiment'] ?? '') === 'negative') {
             return;
         }
 

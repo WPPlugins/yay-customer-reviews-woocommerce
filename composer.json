@@ -2,7 +2,7 @@
     "name": "yaycommerce/yay-reviews",
     "type": "wordpress-plugin",
     "require": {
-        "yaycommerce/admin-shell": "^2.5"
+        "yaycommerce/admin-shell": "^2.6"
     },
     "repositories": {
         "admin-shell": {
@@ -11,7 +11,7 @@
         }
     },
     "require-dev": {
-        "humbug/php-scoper": "^0.17"
+        "humbug/php-scoper": "^0.18.18"
     },
     "autoload": {
         "classmap": [

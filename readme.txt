@@ -2,9 +2,9 @@
 Contributors: YayCommerce
 Tags: review reminder, email automation, customer reviews, product reviews, rewards
 Requires at least: 4.7
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 5.4  
-Stable tag: 1.0.9.1
+Stable tag: 1.1.0
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -112,6 +112,13 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 6. Improve WooCommerce SEO with rich snippet support
 
 == Changelog ==
+
+= May 11, 2026 - Version 1.1.0 =
+- Added: Customers can only review a product once
+- Added: Copy review link
+- Added: The ability to hide AI summary when negative (Pro)
+- Added: Product Review Summary shortcode support (Pro)
+- Added: Product Review Overall shortcode support (Pro)
 
 = Apr 28, 2026 - Version 1.0.9.1 =
 - Fixed: License issue in free version

@@ -431,6 +431,11 @@ class Plugin {
             );
         });
 
+        // Single Review Page Hooks (/reviews/{id} route)
+        $this->container->singleton(Hooks\SingleReviewHooks::class, function () {
+            return new Hooks\SingleReviewHooks();
+        });
+
         // My Account Controller (REST API for reviews pagination)
         $this->container->singleton(MyAccountController::class, function ($c) {
             return new MyAccountController(
@@ -570,6 +575,9 @@ class Plugin {
 
         // My Account hooks (reviews tab)
         $this->container->get(MyAccountHooks::class)->register();
+
+        // Single review page (/reviews/{id})
+        $this->container->get(Hooks\SingleReviewHooks::class)->register();
 
         // YayMail integration (conditional - loads only when YayMail is active)
         $this->container->get(YayMailBootstrap::class);
