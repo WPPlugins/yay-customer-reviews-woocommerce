@@ -470,7 +470,7 @@ class ReviewEnhancedAdminHooks {
                     margin: 0;
                     padding: 10px;
                     background: #f9f9f9;
-                    border-left: 4px solid #2271b1;
+                    border-left: 4px solid #3858e9;
                 }
                 .yayrev-location-display {
                     font-size: 14px;

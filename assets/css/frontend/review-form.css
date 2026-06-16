@@ -273,6 +273,33 @@ gap: 0.5em;
     }
 }
 
+/* ==========================================================================
+   Support for Divi Theme
+   ========================================================================== */
+body.et_divi_theme #review_form_wrapper #commentform {
+    display: flex;
+    flex-direction: column;
+    font-size: .875rem;
+    line-height: 1.25rem
+}
+
+body.et_divi_theme .yayrev-review-title-field , body.et_divi_theme .comment-form-comment, 
+body.et_divi_theme .yayrev-anonymous-field, body.et_divi_theme .yayrev-gdpr-consent-field {
+  padding-bottom: 0;
+}
+
+body.et_divi_theme .yayrev-review-title-field label {
+  display: inline-block !important;
+}
+
+body.et_divi_theme .yayrev-review-title-field .yayrev-title-input {
+  width: 100% !important;
+}
+body.et_divi_theme .comment-form-comment label {
+    display: inline-block !important;
+}
+
+
 /* Responsive */
 @media (max-width: 768px) {
     .yayrev-title-input {

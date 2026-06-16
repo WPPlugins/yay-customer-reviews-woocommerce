@@ -1,6 +1,8 @@
 <?php
 namespace YayRev\Register;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Script Name Constants
  */

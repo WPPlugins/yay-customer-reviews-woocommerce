@@ -170,7 +170,7 @@ class AnalyticsService {
     private function build_dashboard_data(?string $start_date, ?string $end_date): array {
         $review_overview = $this->get_review_overview($start_date, $end_date);
         $review_counts = $this->get_review_counts_by_status($start_date, $end_date);
-        $email_counts = $this->email_repo->get_counts();
+        $email_counts = $this->email_repo->get_counts($start_date, $end_date);
         $rating_dist = $this->get_rating_distribution($start_date, $end_date);
         $email_tracking = $this->tracking_service ? $this->tracking_service->get_aggregate_stats($start_date, $end_date) : [];
 
@@ -425,6 +425,20 @@ class AnalyticsService {
     }
 
     /**
+     * Convert optional Y-m-d filter dates to inclusive datetime bounds.
+     * Defaults to the full MySQL DATETIME range so queries can bind both
+     * placeholders unconditionally and stay fully static/prepared.
+     *
+     * @return array{0: string, 1: string} [start, end] datetime strings
+     */
+    private function date_bounds(?string $start_date, ?string $end_date): array {
+        return [
+            $start_date ? $start_date . ' 00:00:00' : '1000-01-01 00:00:00',
+            $end_date ? $end_date . ' 23:59:59' : '9999-12-31 23:59:59',
+        ];
+    }
+
+    /**
      * Get review counts by status
      *
      * @param string|null $start_date Start date (Y-m-d format)
@@ -433,31 +447,21 @@ class AnalyticsService {
     private function get_review_counts_by_status(?string $start_date = null, ?string $end_date = null): array {
         global $wpdb;
 
-        // Build date conditions
-        $date_conditions = '';
-        $params = [];
-        if ($start_date) {
-            $date_conditions .= ' AND comment_date >= %s';
-            $params[] = $start_date . ' 00:00:00';
-        }
-        if ($end_date) {
-            $date_conditions .= ' AND comment_date <= %s';
-            $params[] = $end_date . ' 23:59:59';
-        }
+        list($start, $end) = $this->date_bounds($start_date, $end_date);
 
         // Get counts for each status
-        $query = "SELECT
+        $results = $wpdb->get_results($wpdb->prepare(
+            "SELECT
                 comment_approved,
                 COUNT(*) as count
             FROM {$wpdb->comments}
-            WHERE comment_type = 'review'{$date_conditions}
-            GROUP BY comment_approved";
-
-        if (!empty($params)) {
-            $results = $wpdb->get_results($wpdb->prepare($query, ...$params), ARRAY_A);
-        } else {
-            $results = $wpdb->get_results($query, ARRAY_A);
-        }
+            WHERE comment_type = 'review'
+            AND comment_date >= %s
+            AND comment_date <= %s
+            GROUP BY comment_approved",
+            $start,
+            $end
+        ), ARRAY_A);
 
         $counts = [
             'approved' => 0,
@@ -497,18 +501,7 @@ class AnalyticsService {
     private function get_recent_reviews(int $limit = 5, ?string $start_date = null, ?string $end_date = null): array {
         global $wpdb;
 
-        // Build date conditions
-        $date_conditions = '';
-        $params = [];
-        if ($start_date) {
-            $date_conditions .= ' AND c.comment_date >= %s';
-            $params[] = $start_date . ' 00:00:00';
-        }
-        if ($end_date) {
-            $date_conditions .= ' AND c.comment_date <= %s';
-            $params[] = $end_date . ' 23:59:59';
-        }
-        $params[] = $limit;
+        list($start, $end) = $this->date_bounds($start_date, $end_date);
 
         $results = $wpdb->get_results($wpdb->prepare(
             "SELECT
@@ -521,10 +514,15 @@ class AnalyticsService {
                 cm.meta_value as rating
             FROM {$wpdb->comments} c
             LEFT JOIN {$wpdb->commentmeta} cm ON c.comment_ID = cm.comment_id AND cm.meta_key = 'rating'
-            WHERE c.comment_type = 'review'{$date_conditions} AND c.comment_approved <> 'trash' AND c.comment_approved <> 'spam'
+            WHERE c.comment_type = 'review'
+            AND c.comment_date >= %s
+            AND c.comment_date <= %s
+            AND c.comment_approved <> 'trash' AND c.comment_approved <> 'spam'
             ORDER BY c.comment_date_gmt DESC
             LIMIT %d",
-            ...$params
+            $start,
+            $end,
+            $limit
         ), ARRAY_A);
 
         // Preload products to prevent N+1 queries
@@ -547,6 +545,7 @@ class AnalyticsService {
                 'id' => (int) $row['id'],
                 'productName' => $product ? $product->get_name() : __('Unknown Product', 'yay-customer-reviews-woocommerce'),
                 'productId' => (int) $row['product_id'],
+                'productImage' => $product ? (get_the_post_thumbnail_url($row['product_id'], 'thumbnail') ?: null) : null,
                 'rating' => (int) ($row['rating'] ?? 5),
                 'author' => $row['author'],
                 'content' => wp_trim_words($row['content'], 20),
@@ -591,35 +590,31 @@ class AnalyticsService {
     private function build_review_overview(?string $start_date, ?string $end_date): array {
         global $wpdb;
 
-        // Build date conditions for filtered queries
-        $date_conditions = '';
-        $date_params = [];
-        if ($start_date) {
-            $date_conditions .= ' AND comment_date >= %s';
-            $date_params[] = $start_date . ' 00:00:00';
-        }
-        if ($end_date) {
-            $date_conditions .= ' AND comment_date <= %s';
-            $date_params[] = $end_date . ' 23:59:59';
-        }
+        list($start, $end) = $this->date_bounds($start_date, $end_date);
 
         // Total reviews (filtered)
-        $total_query = "SELECT COUNT(*) FROM {$wpdb->comments}
-            WHERE comment_type = 'review' AND comment_approved = '1'{$date_conditions}";
-        $total = !empty($date_params)
-            ? $wpdb->get_var($wpdb->prepare($total_query, ...$date_params))
-            : $wpdb->get_var($total_query);
+        $total = $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM {$wpdb->comments}
+            WHERE comment_type = 'review' AND comment_approved = '1'
+            AND comment_date >= %s
+            AND comment_date <= %s",
+            $start,
+            $end
+        ));
 
         // Average rating (filtered)
-        $avg_query = "SELECT AVG(CAST(meta_value AS DECIMAL(2,1)))
+        $avg_rating = $wpdb->get_var($wpdb->prepare(
+            "SELECT AVG(CAST(meta_value AS DECIMAL(2,1)))
             FROM {$wpdb->comments} c
             INNER JOIN {$wpdb->commentmeta} cm ON c.comment_ID = cm.comment_id
             WHERE c.comment_type = 'review'
             AND c.comment_approved = '1'
-            AND cm.meta_key = 'rating'{$date_conditions}";
-        $avg_rating = !empty($date_params)
-            ? $wpdb->get_var($wpdb->prepare($avg_query, ...$date_params))
-            : $wpdb->get_var($avg_query);
+            AND cm.meta_key = 'rating'
+            AND c.comment_date >= %s
+            AND c.comment_date <= %s",
+            $start,
+            $end
+        ));
 
         // Reviews this month (always current month, not affected by filter)
         $this_month = $wpdb->get_var($wpdb->prepare(
@@ -798,30 +793,22 @@ class AnalyticsService {
     private function build_rating_distribution(?string $start_date, ?string $end_date): array {
         global $wpdb;
 
-        // Build date conditions
-        $date_conditions = '';
-        $params = [];
-        if ($start_date) {
-            $date_conditions .= ' AND c.comment_date >= %s';
-            $params[] = $start_date . ' 00:00:00';
-        }
-        if ($end_date) {
-            $date_conditions .= ' AND c.comment_date <= %s';
-            $params[] = $end_date . ' 23:59:59';
-        }
+        list($start, $end) = $this->date_bounds($start_date, $end_date);
 
-        $query = "SELECT CAST(cm.meta_value AS UNSIGNED) as rating, COUNT(*) as count
+        $results = $wpdb->get_results($wpdb->prepare(
+            "SELECT CAST(cm.meta_value AS UNSIGNED) as rating, COUNT(*) as count
             FROM {$wpdb->comments} c
             INNER JOIN {$wpdb->commentmeta} cm ON c.comment_ID = cm.comment_id
             WHERE c.comment_type = 'review'
             AND c.comment_approved = '1'
-            AND cm.meta_key = 'rating'{$date_conditions}
+            AND cm.meta_key = 'rating'
+            AND c.comment_date >= %s
+            AND c.comment_date <= %s
             GROUP BY rating
-            ORDER BY rating DESC";
-
-        $results = !empty($params)
-            ? $wpdb->get_results($wpdb->prepare($query, ...$params), ARRAY_A)
-            : $wpdb->get_results($query, ARRAY_A);
+            ORDER BY rating DESC",
+            $start,
+            $end
+        ), ARRAY_A);
 
         // Initialize all ratings
         $distribution = [
@@ -911,22 +898,13 @@ class AnalyticsService {
     public function get_dashboard_products(string $filter = 'recent', int $limit = 5, ?string $start_date = null, ?string $end_date = null): array {
         global $wpdb;
 
-        // Build date conditions
-        $date_conditions = '';
-        $date_params = [];
-        if ($start_date) {
-            $date_conditions .= ' AND c.comment_date >= %s';
-            $date_params[] = $start_date . ' 00:00:00';
-        }
-        if ($end_date) {
-            $date_conditions .= ' AND c.comment_date <= %s';
-            $date_params[] = $end_date . ' 23:59:59';
-        }
+        list($start, $end) = $this->date_bounds($start_date, $end_date);
 
         switch ($filter) {
             case 'top_rated':
                 // Products with highest average rating (min 1 review)
-                $query = "SELECT
+                $results = $wpdb->get_results($wpdb->prepare(
+                    "SELECT
                         c.comment_post_ID as product_id,
                         COUNT(*) as review_count,
                         AVG(CAST(cm.meta_value AS DECIMAL(2,1))) as avg_rating,
@@ -935,17 +913,22 @@ class AnalyticsService {
                     INNER JOIN {$wpdb->commentmeta} cm ON c.comment_ID = cm.comment_id
                     WHERE c.comment_type = 'review'
                     AND c.comment_approved = '1'
-                    AND cm.meta_key = 'rating'{$date_conditions}
+                    AND cm.meta_key = 'rating'
+                    AND c.comment_date >= %s
+                    AND c.comment_date <= %s
                     GROUP BY c.comment_post_ID
                     ORDER BY avg_rating DESC, review_count DESC
-                    LIMIT %d";
-                $params = array_merge($date_params, [$limit]);
-                $results = $wpdb->get_results($wpdb->prepare($query, ...$params), ARRAY_A);
+                    LIMIT %d",
+                    $start,
+                    $end,
+                    $limit
+                ), ARRAY_A);
                 break;
 
             case 'low_rated':
                 // Products with lowest average rating (min 1 review)
-                $query = "SELECT
+                $results = $wpdb->get_results($wpdb->prepare(
+                    "SELECT
                         c.comment_post_ID as product_id,
                         COUNT(*) as review_count,
                         AVG(CAST(cm.meta_value AS DECIMAL(2,1))) as avg_rating,
@@ -954,18 +937,23 @@ class AnalyticsService {
                     INNER JOIN {$wpdb->commentmeta} cm ON c.comment_ID = cm.comment_id
                     WHERE c.comment_type = 'review'
                     AND c.comment_approved = '1'
-                    AND cm.meta_key = 'rating'{$date_conditions}
+                    AND cm.meta_key = 'rating'
+                    AND c.comment_date >= %s
+                    AND c.comment_date <= %s
                     GROUP BY c.comment_post_ID
                     ORDER BY avg_rating ASC, review_count DESC
-                    LIMIT %d";
-                $params = array_merge($date_params, [$limit]);
-                $results = $wpdb->get_results($wpdb->prepare($query, ...$params), ARRAY_A);
+                    LIMIT %d",
+                    $start,
+                    $end,
+                    $limit
+                ), ARRAY_A);
                 break;
 
             case 'recent':
             default:
                 // Products with most recent reviews
-                $query = "SELECT
+                $results = $wpdb->get_results($wpdb->prepare(
+                    "SELECT
                         c.comment_post_ID as product_id,
                         COUNT(*) as review_count,
                         AVG(CAST(cm.meta_value AS DECIMAL(2,1))) as avg_rating,
@@ -974,12 +962,16 @@ class AnalyticsService {
                     INNER JOIN {$wpdb->commentmeta} cm ON c.comment_ID = cm.comment_id
                     WHERE c.comment_type = 'review'
                     AND c.comment_approved = '1'
-                    AND cm.meta_key = 'rating'{$date_conditions}
+                    AND cm.meta_key = 'rating'
+                    AND c.comment_date >= %s
+                    AND c.comment_date <= %s
                     GROUP BY c.comment_post_ID
                     ORDER BY last_review_date DESC
-                    LIMIT %d";
-                $params = array_merge($date_params, [$limit]);
-                $results = $wpdb->get_results($wpdb->prepare($query, ...$params), ARRAY_A);
+                    LIMIT %d",
+                    $start,
+                    $end,
+                    $limit
+                ), ARRAY_A);
                 break;
         }
 
@@ -1124,9 +1116,10 @@ class AnalyticsService {
     public function get_reviews_by_country(int $limit = 0): array {
         global $wpdb;
 
-        $limit_clause = $limit > 0 ? $wpdb->prepare('LIMIT %d', $limit) : '';
+        // 0 means "all countries": bind a max row count so LIMIT is always a prepared placeholder
+        $row_limit = $limit > 0 ? $limit : PHP_INT_MAX;
 
-        $results = $wpdb->get_results(
+        $results = $wpdb->get_results($wpdb->prepare(
             "SELECT
                 cm1.meta_value as country_code,
                 cm2.meta_value as country_name,
@@ -1140,9 +1133,9 @@ class AnalyticsService {
             AND c.comment_approved = '1'
             GROUP BY cm1.meta_value
             ORDER BY count DESC
-            {$limit_clause}",
-            ARRAY_A
-        );
+            LIMIT %d",
+            $row_limit
+        ), ARRAY_A);
 
         $countries = [];
         foreach ($results as $row) {

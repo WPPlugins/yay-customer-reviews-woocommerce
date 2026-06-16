@@ -170,20 +170,8 @@
     gap: 0.5rem;
 }
 
-.yayrev-single-review-page__media-item {
-    width: 120px;
-    height: 120px;
-    border-radius: 0.5rem;
-    overflow: hidden;
-    flex-shrink: 0;
-}
-
-.yayrev-single-review-page__image,
-.yayrev-single-review-page__video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+.yayrev-single-review-page__media .yayrev-review-media {
+    margin-top: 0;
 }
 
 

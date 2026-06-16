@@ -56,6 +56,7 @@ class ReviewPurchaseService {
         }
 
         $reviewed_item_ids = $this->query_service->get_reviewed_purchase_order_item_ids($user_id, $parent_product_id);
+        $reviewed_variation_ids = $this->query_service->get_reviewed_variation_ids($user_id, $parent_product_id);
         $options = [];
         $parent_name = $parent_product->get_name();
 
@@ -75,6 +76,10 @@ class ReviewPurchaseService {
                 }
 
                 if (in_array((int) $item_id, $reviewed_item_ids, true)) {
+                    continue;
+                }
+
+                if (in_array($variation_id, $reviewed_variation_ids, true)) {
                     continue;
                 }
 

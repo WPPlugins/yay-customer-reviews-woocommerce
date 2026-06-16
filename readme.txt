@@ -4,7 +4,7 @@ Tags: review reminder, email automation, customer reviews, product reviews, rewa
 Requires at least: 4.7
 Tested up to: 7.0
 Requires PHP: 5.4  
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -112,6 +112,17 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 6. Improve WooCommerce SEO with rich snippet support
 
 == Changelog ==
+
+= Jun 16, 2026 – Version 1.2.0 =
+- Added: Admin notification when new review submitted
+- Added: WhatsApp/Twilio automation (Pro)
+- Added: Questions and Answers (Q&A section) in free version
+- Added: Custom rating type as dropdown (Pro)
+- Updated: Hide clear filter button when no filter set
+- Updated: Dashboard UI
+- Fixed: Compatible with YayMail 4.4.0
+- Fixed: Duplicate "ago" text in social proofs
+- Fixed: Review layouts
 
 = May 11, 2026 - Version 1.1.0 =
 - Added: Customers can only review a product once

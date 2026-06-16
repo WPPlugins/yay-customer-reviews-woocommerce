@@ -85,7 +85,7 @@ class SettingsController extends WP_REST_Controller {
     public function get_settings(WP_REST_Request $request): WP_REST_Response {
         return new WP_REST_Response([
             'success' => true,
-            'data' => $this->settings->get_all(),
+            'data' => $this->get_masked_settings(),
         ], 200);
     }
 
@@ -102,15 +102,34 @@ class SettingsController extends WP_REST_Controller {
             ], 400);
         }
 
+        // Skip masked WhatsApp auth_token — user did not change it
+        if (isset($params['whatsapp']['auth_token']) && str_starts_with((string) $params['whatsapp']['auth_token'], '••••')) {
+            unset($params['whatsapp']['auth_token']);
+        }
+
         // Sanitize and validate
         $sanitized = $this->sanitize_settings($params);
         $this->settings->update($sanitized);
 
         return new WP_REST_Response([
             'success' => true,
-            'data' => $this->settings->get_all(),
+            'data' => $this->get_masked_settings(),
             'message' => __('Settings updated successfully.', 'yay-customer-reviews-woocommerce'),
         ], 200);
+    }
+
+    /**
+     * Returns all settings with sensitive fields masked
+     */
+    private function get_masked_settings(): array {
+        $data = $this->settings->get_all();
+
+        if (!empty($data['whatsapp']['auth_token'])) {
+            $token = (string) $data['whatsapp']['auth_token'];
+            $data['whatsapp']['auth_token'] = strlen($token) < 4 ? '••••' : ('••••' . substr($token, -4));
+        }
+
+        return $data;
     }
 
     /**
@@ -227,6 +246,6 @@ class SettingsController extends WP_REST_Controller {
             return array_map([$this, 'sanitize_value'], $value);
         }
 
-        return sanitize_text_field($value);
+        return sanitize_textarea_field($value);
     }
 }

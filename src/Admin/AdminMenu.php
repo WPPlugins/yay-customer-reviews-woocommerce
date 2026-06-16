@@ -2,6 +2,8 @@
 
 namespace YayRev\Admin;
 
+defined( 'ABSPATH' ) || exit;
+
 use YayRev\Register\ScriptName;
 
 class AdminMenu {

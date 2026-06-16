@@ -19,7 +19,8 @@ class PurchaseQueryService {
     public function fetch_order_ids_for_customer_product(int $user_id, int $parent_product_id, array $statuses): array {
         global $wpdb;
         $limit = (int) apply_filters('yayrev_purchase_dropdown_order_limit', 20, $parent_product_id, $user_id);
-        $limit_clause = $limit > 0 ? sprintf(' LIMIT %d', $limit) : '';
+        // Non-positive filter value means "no limit": bind a max row count so LIMIT stays a prepared placeholder
+        $row_limit = $limit > 0 ? $limit : PHP_INT_MAX;
 
         $status_in = array_map(function ($status) {
             return str_starts_with($status, 'wc-') ? $status : 'wc-' . $status;
@@ -35,8 +36,9 @@ class PurchaseQueryService {
                 WHERE o.customer_id = %d
                 AND opl.product_id = %d
                 AND o.status IN ($status_placeholders)
-                ORDER BY o.date_created_gmt DESC" . $limit_clause,
-                array_merge([$user_id, $parent_product_id], $status_in)
+                ORDER BY o.date_created_gmt DESC
+                LIMIT %d",
+                array_merge([$user_id, $parent_product_id], $status_in, [$row_limit])
             ));
 
             // Fallback: query order items directly
@@ -48,8 +50,9 @@ class PurchaseQueryService {
                     INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta oim ON oi.order_item_id = oim.order_item_id AND oim.meta_key = '_product_id' AND oim.meta_value = %d
                     WHERE o.customer_id = %d
                     AND o.status IN ($status_placeholders)
-                    ORDER BY o.date_created_gmt DESC" . $limit_clause,
-                    array_merge([$parent_product_id, $user_id], $status_in)
+                    ORDER BY o.date_created_gmt DESC
+                    LIMIT %d",
+                    array_merge([$parent_product_id, $user_id], $status_in, [$row_limit])
                 ));
             }
         } else {
@@ -62,8 +65,9 @@ class PurchaseQueryService {
                 AND opl.product_id = %d
                 AND p.post_type = 'shop_order'
                 AND p.post_status IN ($status_placeholders)
-                ORDER BY p.post_date DESC" . $limit_clause,
-                array_merge([$user_id, $parent_product_id], $status_in)
+                ORDER BY p.post_date DESC
+                LIMIT %d",
+                array_merge([$user_id, $parent_product_id], $status_in, [$row_limit])
             ));
 
             // Fallback: query order items directly
@@ -76,8 +80,9 @@ class PurchaseQueryService {
                     INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta oim ON oi.order_item_id = oim.order_item_id AND oim.meta_key = '_product_id' AND oim.meta_value = %d
                     WHERE p.post_type = 'shop_order'
                     AND p.post_status IN ($status_placeholders)
-                    ORDER BY p.post_date DESC" . $limit_clause,
-                    array_merge([$user_id, $parent_product_id], $status_in)
+                    ORDER BY p.post_date DESC
+                    LIMIT %d",
+                    array_merge([$user_id, $parent_product_id], $status_in, [$row_limit])
                 ));
             }
         }
@@ -112,6 +117,35 @@ class PurchaseQueryService {
         }
 
         return array_values(array_unique($reviewed_item_ids));
+    }
+
+    /**
+     * Get variation IDs already reviewed by this user for this product (any order)
+     */
+    public function get_reviewed_variation_ids(int $user_id, int $parent_product_id): array {
+        if ($user_id <= 0 || $parent_product_id <= 0) {
+            return [];
+        }
+
+        $comment_ids = get_comments([
+            'user_id' => $user_id,
+            'post_id' => $parent_product_id,
+            'type' => 'review',
+            'status' => 'all',
+            'fields' => 'ids',
+            'meta_key' => ReviewMeta::PURCHASE_VARIATION_ID,
+            'meta_compare' => 'EXISTS',
+        ]);
+
+        $reviewed_variation_ids = [];
+        foreach ($comment_ids as $comment_id) {
+            $variation_id = get_comment_meta((int) $comment_id, ReviewMeta::PURCHASE_VARIATION_ID, true);
+            if ($variation_id) {
+                $reviewed_variation_ids[] = (int) $variation_id;
+            }
+        }
+
+        return array_values(array_unique($reviewed_variation_ids));
     }
 
     /**

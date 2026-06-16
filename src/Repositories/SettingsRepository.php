@@ -189,6 +189,12 @@ class SettingsRepository implements SettingsInterface {
                 'require_approval' => true,
                 // WooCommerce settings are injected dynamically in get_all()
             ],
+            'admin_notifications' => [
+                'enabled' => false,
+                'email'   => '', // falls back to admin_email option when empty
+                'subject' => '[{site_name}] New review received for {product_name}',
+                'body'    => "A new review has been submitted on your store.\n\nProduct: {product_name}\n\nReviewer: {reviewer_name}\n\nRating: {rating} / 5\n\nReview: {review_text}\n\nView full review: {review_link}",
+            ],
             'review_form' => [
                 'title_mode' => 'optional', // disabled, optional, required
                 'title_max_length' => 100,
@@ -304,6 +310,8 @@ class SettingsRepository implements SettingsInterface {
                         'delay_value' => 7,
                         'delay_unit' => 'days', // 'days' or 'hours' (hours only in dev mode)
                         'template_id' => 'tpl_default_review_request',
+                        'channel' => 'email', // 'email' | 'whatsapp'
+                        'whatsapp_template_id' => 'tpl_wa_default_review_request',
                         'enabled' => true,
                     ],
                 ],
@@ -338,6 +346,26 @@ class SettingsRepository implements SettingsInterface {
                 'has_media' => true,         // With photos/videos checkbox
                 'has_reply' => true,         // With store reply checkbox
                 'same_country' => true,      // My country reviews checkbox
+            ],
+            'qna' => [
+                'enable_qna'                   => true,
+                'allow_guest_questions'        => true,
+                'show_unanswered_questions'    => false,
+                'email_admin_on_new_question'  => true,
+                'email_customer_when_answered' => true,
+                'spam_protection'              => true,
+                'email_templates'              => [
+                    'answer_published' => [
+                        'subject'            => '[{site_name}] Your question has been answered',
+                        'heading'            => 'Your question has been answered',
+                        'additional_message' => '',
+                    ],
+                    'answer_private' => [
+                        'subject'            => '[{site_name}] A reply to your question',
+                        'heading'            => 'A reply to your question',
+                        'additional_message' => '',
+                    ],
+                ],
             ],
         ];
     }
@@ -378,6 +406,12 @@ class SettingsRepository implements SettingsInterface {
         $rules = $this->get('automation.rules', []);
 
         if ( count($rules) > 0 ) {
+            $rules = array_map(function($rule) {
+                if ( isset( $rule['channel'] ) ) {
+                    $rule['channel'] = 'email';
+                }
+                return $rule;
+            }, $rules);
             return [ array_shift($rules) ];
         }
 

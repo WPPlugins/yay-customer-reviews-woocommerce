@@ -1,9 +1,20 @@
 <?php
 namespace YayRev\Hooks;
 
+use YayRev\Services\MediaService;
+use YayRev\Contracts\SettingsInterface;
+
 defined('ABSPATH') || exit;
 
 class SingleReviewHooks {
+
+    private MediaService $media_service;
+    private SettingsInterface $settings;
+
+    public function __construct(MediaService $media_service, SettingsInterface $settings) {
+        $this->media_service = $media_service;
+        $this->settings      = $settings;
+    }
 
     public function register(): void {
         add_action('init', [$this, 'add_rewrite_rule']);
@@ -110,6 +121,50 @@ class SingleReviewHooks {
             YAYREV_VERSION,
             true
         );
+
+        if ($this->media_service->is_enabled()) {
+            wp_enqueue_style(
+                'yayrev-review-display',
+                YAYREV_PLUGIN_URL . 'assets/css/frontend/review-display.css',
+                [],
+                YAYREV_VERSION
+            );
+
+            wp_enqueue_style(
+                'yayrev-media-gallery',
+                YAYREV_PLUGIN_URL . 'assets/css/frontend/media-gallery.css',
+                ['yayrev-review-display'],
+                YAYREV_VERSION
+            );
+
+            wp_enqueue_script(
+                'yayrev-media-gallery',
+                YAYREV_PLUGIN_URL . 'assets/js/frontend/media-gallery.js',
+                ['jquery'],
+                YAYREV_VERSION,
+                true
+            );
+
+            wp_enqueue_script(
+                'yayrev-video-thumbnail',
+                YAYREV_PLUGIN_URL . 'assets/js/frontend/video-thumbnail.js',
+                ['jquery', 'yayrev-media-gallery'],
+                YAYREV_VERSION,
+                true
+            );
+
+            wp_localize_script('yayrev-media-gallery', 'yayrevGalleryI18n', [
+                'verified' => __('Verified Purchase', 'yay-customer-reviews-woocommerce'),
+                'featured' => __('Featured', 'yay-customer-reviews-woocommerce'),
+                'allMedia' => __('Customer Photos & Videos', 'yay-customer-reviews-woocommerce'),
+            ]);
+
+            wp_localize_script('yayrev-media-gallery', 'yayrevGallerySettings', [
+                'showVerifiedBadge' => (bool) $this->settings->get('display.show_verified_badge', true),
+                'showReviewDate'    => (bool) $this->settings->get('display.show_review_date', true),
+                'showReviewTitle'   => (bool) $this->settings->get('display.show_review_title', true),
+            ]);
+        }
     }
 
     /** Return the shareable URL for a review. */

@@ -119,22 +119,42 @@ get_header();
             <?php endif; ?>
 
             <div class="yayrev-single-review-page__content">
-                <?php echo wp_kses_post(get_comment_text($comment)); ?>
+                <?php echo wp_kses_post(wpautop(get_comment_text($comment))); ?>
             </div>
 
             <?php if (!empty($media)) : ?>
                 <div class="yayrev-single-review-page__media">
-                    <?php foreach ($media as $item) : ?>
-                        <?php if ($item['type'] === 'video') : ?>
-                            <div class="yayrev-single-review-page__media-item yayrev-single-review-page__media-item--video">
-                                <video src="<?php echo esc_url($item['url']); ?>" controls preload="metadata" class="yayrev-single-review-page__video"></video>
-                            </div>
-                        <?php else : ?>
-                            <div class="yayrev-single-review-page__media-item">
-                                <img src="<?php echo esc_url($item['url']); ?>" alt="" loading="lazy" decoding="async" class="yayrev-single-review-page__image">
-                            </div>
-                        <?php endif; ?>
-                    <?php endforeach; ?>
+                    <div class="yayrev-review-media" data-review-id="<?php echo esc_attr($review_id); ?>">
+                        <div class="yayrev-media-thumbnails">
+                            <?php foreach ($media as $index => $item) : ?>
+                                <?php
+                                $is_video      = $item['type'] === 'video';
+                                $has_thumbnail = !empty($item['thumbnail']);
+                                $placeholder   = 'data:image/svg+xml,' . rawurlencode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#1a1a2e" width="100" height="100"/><polygon fill="#fff" points="40,30 40,70 70,50" opacity="0.8"/></svg>');
+                                ?>
+                                <div class="yayrev-media-thumb"
+                                     data-index="<?php echo esc_attr($index); ?>"
+                                     data-type="<?php echo esc_attr($item['type']); ?>"
+                                     <?php if ($is_video) : ?>data-video-url="<?php echo esc_url($item['url']); ?>"<?php endif; ?>>
+                                    <?php if ($is_video) : ?>
+                                        <div class="yayrev-video-thumb">
+                                            <img src="<?php echo $has_thumbnail ? esc_url($item['thumbnail']) : esc_attr($placeholder); ?>" alt="" loading="lazy" />
+                                            <span class="yayrev-play-icon">
+                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                                    <polygon points="5,3 19,12 5,21"/>
+                                                </svg>
+                                            </span>
+                                        </div>
+                                    <?php else : ?>
+                                        <img src="<?php echo esc_url($item['thumbnail'] ?: $item['url']); ?>" alt="<?php echo esc_attr($item['alt'] ?? ''); ?>" loading="lazy" />
+                                    <?php endif; ?>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    <script type="application/json" class="yayrev-media-data">
+                    <?php echo wp_json_encode($media); ?>
+                    </script>
                 </div>
             <?php endif; ?>
 

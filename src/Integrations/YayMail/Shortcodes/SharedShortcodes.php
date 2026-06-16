@@ -5,6 +5,7 @@ use YayMail\Abstracts\BaseShortcode;
 use YayMail\Utils\TemplateHelpers;
 use YayRev\SingletonTrait;
 use YayRev\Integrations\YayMail\Bootstrap;
+use YayRev\Integrations\YayMail\RenderDataResolver;
 
 defined('ABSPATH') || exit;
 
@@ -76,48 +77,37 @@ class SharedShortcodes extends BaseShortcode {
     }
 
     /**
-     * Check if in sample/preview mode
+     * Resolve render_data for the current email (order-aware, sample fallback).
      */
-    private function is_sample(array $args): bool {
-        $render_data = $args['render_data'] ?? [];
-        return !empty($render_data['is_sample'])
-            || !empty($args['is_placeholder'])
-            || !empty($render_data['is_customized_preview']);
-    }
-
-    /**
-     * Get render data value with fallback
-     */
-    private function get_data(array $args, string $key, $default = '') {
-        $render_data = $args['render_data'] ?? [];
-        return $render_data[$key] ?? $default;
+    private function resolved(array $args): array {
+        $email_id = '';
+        $template = $args['template'] ?? null;
+        if ($template && method_exists($template, 'get_name')) {
+            $email_id = (string) $template->get_name();
+        }
+        return RenderDataResolver::resolve($email_id, $args['render_data'] ?? []);
     }
 
     /**
      * Customer name shortcode
      */
     public function customer_name(array $args) {
-        if ($this->is_sample($args)) {
-            return __('John', 'yay-customer-reviews-woocommerce');
-        }
-        return $this->get_data($args, 'customer_name', __('Customer', 'yay-customer-reviews-woocommerce'));
+        $name = $this->resolved($args)['customer_name'] ?? '';
+        return $name !== '' ? $name : __('Customer', 'yay-customer-reviews-woocommerce');
     }
 
     /**
      * Order ID shortcode
      */
     public function order_id(array $args) {
-        if ($this->is_sample($args)) {
-            return '12345';
-        }
-        return $this->get_data($args, 'order_id', '');
+        return $this->resolved($args)['order_id'] ?? '';
     }
 
     /**
      * Store name shortcode
      */
     public function store_name(array $args) {
-        return get_bloginfo('name') ?: __('Your Store', 'yay-customer-reviews-woocommerce');
+        return $this->resolved($args)['store_name'] ?? get_bloginfo('name');
     }
 
     /**
@@ -133,10 +123,8 @@ class SharedShortcodes extends BaseShortcode {
      * Unsubscribe URL shortcode
      */
     public function unsubscribe_url(array $args) {
-        if ($this->is_sample($args)) {
-            return home_url('/?yayrev_unsubscribe=sample');
-        }
-        return $this->get_data($args, 'unsubscribe_url', '#');
+        $url = $this->resolved($args)['unsubscribe_url'] ?? '';
+        return $url !== '' ? $url : '#';
     }
 
     /**

@@ -46,8 +46,12 @@ class RatingDisplayHooks {
      * @param float  $rating Rating value
      * @return string Modified HTML
      */
-    public function replace_rating_html(string $html, float $rating): string {
+    public function replace_rating_html(?string $html, float $rating): string {
         $product = yayrev_get_current_product();
+
+        if (!is_string($html)) {
+            $html = '';
+        }
 
         if (!$product) {
             return $html;
@@ -252,6 +256,11 @@ class RatingDisplayHooks {
                 align-items: center;
                 justify-content: center;
                 width: fit-content;
+                gap: 0.125rem;
+            }
+
+            .yayrev-rating {
+                display: inline-flex;
                 gap: 0.125rem;
             }
 

@@ -215,7 +215,7 @@ class RewardEmail extends BaseEmail {
                         'right'  => 0,
                     ],
                     'text'             => __('Shop Now', 'yay-customer-reviews-woocommerce'),
-                    'link'             => '[yaymail_yayrev_shop_url]',
+                    'url'             => '[yaymail_yayrev_shop_url]',
                     'background_color' => '#2ecc71',
                 ],
             ],

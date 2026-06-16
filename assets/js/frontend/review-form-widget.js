@@ -16,7 +16,9 @@
         constructor(container) {
             this.container = container;
             this.modalId = container.dataset.modalId || null;
+            this.sidebarId = container.dataset.sidebarId || null;
             this.modal = null;
+            this.sidebar = null;
             this.form = null;
             this.isSubmitting = false;
             this.previousActiveElement = null;
@@ -40,6 +42,8 @@
             // For popup mode, move modal to body
             if (this.modalId) {
                 this.initPopupMode();
+            } else if (this.sidebarId) {
+                this.initSidebarMode();
             } else {
                 this.form = this.container.querySelector('.yayrev-review-form__form');
             }
@@ -72,6 +76,113 @@
 
             // Bind popup events
             this.bindPopupEvents();
+        }
+
+        /**
+         * Initialize sidebar mode - move panel to body
+         */
+        initSidebarMode() {
+            const template = this.container.querySelector('.yayrev-sidebar-template');
+            if (!template) return;
+
+            const sidebarContent = template.content.cloneNode(true);
+            document.body.appendChild(sidebarContent);
+
+            this.sidebar = document.getElementById(this.sidebarId);
+            if (!this.sidebar) return;
+
+            this.form = this.sidebar.querySelector('.yayrev-review-form__form');
+            this.bindSidebarEvents();
+        }
+
+        /**
+         * Bind sidebar events
+         */
+        bindSidebarEvents() {
+            const trigger = this.container.querySelector('.yayrev-sidebar-trigger');
+            if (trigger) {
+                trigger.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.openSidebar();
+                });
+            }
+
+            if (!this.sidebar) return;
+
+            const closeBtn = this.sidebar.querySelector('.yayrev-sidebar-close');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => this.closeSidebar());
+            }
+
+            // Click backdrop (outside panel) to close
+            this.sidebar.addEventListener('click', (e) => {
+                if (e.target === this.sidebar) {
+                    this.closeSidebar();
+                }
+            });
+
+            if (!this._escapeHandlerBound) {
+                this._escapeHandler = (e) => {
+                    if (e.key === 'Escape' && this.isSidebarOpen()) {
+                        this.closeSidebar();
+                    }
+                };
+                document.addEventListener('keydown', this._escapeHandler);
+                this._escapeHandlerBound = true;
+            }
+        }
+
+        /**
+         * Open sidebar panel
+         */
+        openSidebar() {
+            if (!this.sidebar) return;
+
+            this.previousActiveElement = document.activeElement;
+
+            const trigger = this.container.querySelector('.yayrev-sidebar-trigger');
+            if (trigger) trigger.setAttribute('aria-expanded', 'true');
+
+            this.sidebar.setAttribute('aria-hidden', 'false');
+            this.sidebar.classList.add('yayrev-sidebar-overlay--open');
+            document.body.classList.add('yayrev-sidebar-open');
+
+            requestAnimationFrame(() => {
+                const focusable = this.sidebar.querySelector(
+                    'button, [href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])'
+                );
+                if (focusable) focusable.focus();
+            });
+
+            this.initMediaUpload();
+            this.trapFocus(this.sidebar);
+        }
+
+        /**
+         * Close sidebar panel
+         */
+        closeSidebar() {
+            if (!this.sidebar) return;
+
+            const trigger = this.container.querySelector('.yayrev-sidebar-trigger');
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+
+            this.sidebar.setAttribute('aria-hidden', 'true');
+            this.sidebar.classList.remove('yayrev-sidebar-overlay--open');
+            document.body.classList.remove('yayrev-sidebar-open');
+
+            if (this.previousActiveElement) {
+                this.previousActiveElement.focus();
+            }
+
+            this.releaseFocusTrap();
+        }
+
+        /**
+         * Check if sidebar is open
+         */
+        isSidebarOpen() {
+            return this.sidebar && this.sidebar.getAttribute('aria-hidden') === 'false';
         }
 
         /**
@@ -167,15 +278,16 @@
         }
 
         /**
-         * Trap focus within modal
+         * Trap focus within an element (modal or sidebar)
          */
-        trapFocus() {
-            if (!this.modal) return;
+        trapFocus(target) {
+            const el = target || this.modal;
+            if (!el) return;
 
             this._focusTrapHandler = (e) => {
                 if (e.key !== 'Tab') return;
 
-                const focusables = this.modal.querySelectorAll(
+                const focusables = el.querySelectorAll(
                     'button:not([disabled]), [href], input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
                 );
                 const first = focusables[0];
@@ -219,7 +331,7 @@
          * Initialize rating selector using shared YayRevRatingSelector component
          */
         initRatingSelector() {
-            const container = this.form?.closest('.yayrev-widget, .yayrev-popup')?.querySelector('.yayrev-rating-input');
+            const container = this.form?.closest('.yayrev-widget, .yayrev-popup, .yayrev-sidebar')?.querySelector('.yayrev-rating-input');
             if (!container) return;
 
             // Check if YayRevRatingSelector is available
@@ -353,9 +465,9 @@
         initMediaUpload() {
             // Media upload is handled by media-upload.js
             // Trigger re-init if needed for dynamically added content
-            if (this.modal && window.YayRevMediaUpload && typeof window.YayRevMediaUpload.reinit === 'function') {
-                // Pass modal as context so it finds elements within the popup
-                window.YayRevMediaUpload.reinit(this.modal);
+            const panel = this.sidebar || this.modal;
+            if (panel && window.YayRevMediaUpload && typeof window.YayRevMediaUpload.reinit === 'function') {
+                window.YayRevMediaUpload.reinit(panel);
             }
         }
 
@@ -627,8 +739,9 @@
             const fields = this.form.querySelectorAll('.yayrev-form-field--error');
             fields.forEach((field) => this.clearFieldError(field));
 
-            const generalError = this.container.querySelector('.yayrev-review-form__error') ||
-                                 this.modal?.querySelector('.yayrev-review-form__error');
+            const generalError = this.sidebar?.querySelector('.yayrev-review-form__error') ||
+                                 this.modal?.querySelector('.yayrev-review-form__error') ||
+                                 this.container.querySelector('.yayrev-review-form__error');
             if (generalError) {
                 generalError.textContent = '';
                 generalError.style.display = 'none';
@@ -639,9 +752,9 @@
          * Set loading state
          */
         setLoading(loading) {
-            const wrapper = this.modal || this.container;
+            const wrapper = this.sidebar || this.modal || this.container;
             const loadingEl = wrapper.querySelector('.yayrev-review-form__loading');
-            const bodyEl = wrapper.querySelector('.yayrev-review-form__body, .yayrev-popup__body');
+            const bodyEl = wrapper.querySelector('.yayrev-review-form__body, .yayrev-popup__body, .yayrev-sidebar__body');
             const submitBtn = this.form?.querySelector('.yayrev-submit-button');
 
             if (loadingEl) {
@@ -668,10 +781,10 @@
             // Save guest info to cookies if consent given
             this.saveGuestCookies();
 
-            const wrapper = this.modal || this.container;
+            const wrapper = this.sidebar || this.modal || this.container;
             const successEl = wrapper.querySelector('.yayrev-review-form__success');
-            const bodyEl = wrapper.querySelector('.yayrev-review-form__body, .yayrev-popup__body');
-            const headerEl = wrapper.querySelector('.yayrev-review-form__header, .yayrev-popup__header');
+            const bodyEl = wrapper.querySelector('.yayrev-review-form__body, .yayrev-popup__body, .yayrev-sidebar__body');
+            const headerEl = wrapper.querySelector('.yayrev-review-form__header, .yayrev-popup__header, .yayrev-sidebar__header');
 
             let successMessage = '';
             // Update success message if custom
@@ -701,7 +814,7 @@
 
             // Hide form, show success
             if (bodyEl) bodyEl.style.display = 'none';
-            if (headerEl && this.modal) headerEl.style.display = 'none';
+            if (headerEl && (this.modal || this.sidebar)) headerEl.style.display = 'none';
             if (successEl) successEl.style.display = 'block';
 
             // Redirect if configured
@@ -711,12 +824,11 @@
                 }, 2000);
             }
 
-            // Auto-close popup after delay
-            if (this.modal && !this.config.redirect) {
+            // Auto-close panel after delay
+            if ((this.modal || this.sidebar) && !this.config.redirect) {
                 setTimeout(() => {
-                    this.closePopup();
-                    // Optionally reload to show new review
-                    // window.location.reload();
+                    if (this.modal) this.closePopup();
+                    if (this.sidebar) this.closeSidebar();
                 }, 3000);
             }
         }
@@ -725,7 +837,7 @@
          * Handle error
          */
         handleError(message) {
-            const wrapper = this.modal || this.container;
+            const wrapper = this.sidebar || this.modal || this.container;
             const errorEl = wrapper.querySelector('.yayrev-review-form__error');
 
             if (errorEl) {
@@ -776,9 +888,12 @@
             // Release focus trap first
             this.releaseFocusTrap();
 
-            // Close popup if open
+            // Close popup or sidebar if open
             if (this.isPopupOpen()) {
                 this.closePopup();
+            }
+            if (this.isSidebarOpen()) {
+                this.closeSidebar();
             }
 
             // Remove escape key handler
@@ -791,6 +906,12 @@
             if (this.modal) {
                 this.modal.remove();
                 this.modal = null;
+            }
+
+            // Remove sidebar from DOM
+            if (this.sidebar) {
+                this.sidebar.remove();
+                this.sidebar = null;
             }
 
             // Clear widget reference

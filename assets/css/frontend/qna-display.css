@@ -1,0 +1,230 @@
+/* Q&A Display Tab */
+
+.yayrev-qna-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.yayrev-qna-filters {
+    display: flex;
+    gap: 4px;
+}
+
+.yayrev-qna-filter-btn {
+    padding: 6px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.15s, border-color 0.15s;
+    height: 40px;
+}
+
+.yayrev-qna-filter-btn.is-active {
+    background: #3858e9;
+    border-color: #3858e9;
+    color: #fff;
+}
+
+.yayrev-qna-filter-count {
+    font-weight: 600;
+    margin-left: 4px;
+}
+
+.yayrev-qna-search {
+    flex: 1;
+    min-width: 200px;
+    padding: 6px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    height: 40px;
+}
+
+.yayrev-qna-sort {
+    padding: 6px 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 13px;
+    min-width: 90px;
+    height: 40px;
+}
+
+/* Cards */
+
+.yayrev-qna-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 12px;
+    background: #fff;
+}
+
+.yayrev-qna-question {
+    margin-bottom: 12px;
+}
+
+.yayrev-qna-author-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.yayrev-qna-author {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.yayrev-qna-avatar--img {
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.yayrev-qna-answer-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.yayrev-qna-text {
+    margin: 6px 0 4px;
+    font-size: 15px;
+}
+
+.yayrev-qna-date {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+/* Badges */
+
+.yayrev-qna-answer-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.yayrev-qna-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 12px;
+    vertical-align: middle;
+}
+
+.yayrev-qna-badge--official {
+    background: #e0e0ff;
+    color: #6366f1;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.yayrev-qna-badge--verified {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.yayrev-qna-badge--rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.yayrev-qna-badge--private {
+    background: #ddd6fe;
+    color: #5b21b6;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.yayrev-qna-answered-privately {
+    color: #6b7280;
+    font-style: italic;
+    font-size: 13px;
+    margin: 4px 0 0;
+}
+
+/* Answer — mirrors .yayrev-store-replies / .yayrev-store-reply */
+
+.yayrev-qna-answer {
+    margin-top: 16px;
+    padding-left: 20px;
+    border-left: 3px solid #6366f1;
+}
+
+.yayrev-qna-answer-inner {
+    background: #f0f0ff;
+    border-radius: 8px;
+    padding: 14px;
+}
+
+.yayrev-qna-answer-text {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #444;
+    margin: 0;
+}
+
+.yayrev-qna-answer-text p { margin: 0; }
+.yayrev-qna-answer-text strong,
+.yayrev-qna-answer-text b { font-weight: bold; }
+.yayrev-qna-answer-text em,
+.yayrev-qna-answer-text i { font-style: italic; }
+.yayrev-qna-answer-text u { text-decoration: underline; }
+.yayrev-qna-answer-text a { color: inherit; text-decoration: underline; }
+.yayrev-qna-answer-text ul { list-style: disc; padding-left: 1.5em; margin: 0.5em 0; }
+.yayrev-qna-answer-text ol { list-style: decimal; padding-left: 1.5em; margin: 0.5em 0; }
+.yayrev-qna-answer-text li { margin-bottom: 0.25em; }
+
+.yayrev-qna-unanswered {
+    color: #6b7280;
+    font-style: italic;
+    font-size: 13px;
+    margin: 4px 0 0;
+}
+
+/* Load more, empty, loading */
+
+.yayrev-qna-load-more {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border: 1px dashed #d1d5db;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.15s;
+}
+
+.yayrev-qna-load-more:hover {
+    background: #f3f4f6;
+}
+
+.yayrev-qna-empty,
+.yayrev-qna-loading,
+.yayrev-qna-error {
+    text-align: center;
+    padding: 32px 16px;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.yayrev-qna-error { color: #ef4444; }

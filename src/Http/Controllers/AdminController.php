@@ -1,6 +1,9 @@
 <?php
 
 namespace YayRev\Http\Controllers;
+
+defined( 'ABSPATH' ) || exit;
+
 use WP_REST_Controller;
 use WP_REST_Response;
 

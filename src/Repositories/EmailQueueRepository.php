@@ -299,14 +299,36 @@ class EmailQueueRepository {
     }
 
     /**
-     * Get counts by status
+     * Get counts by status, optionally scoped to a date range (created_at).
+     * When no dates are passed, returns all-time totals (backward compatible).
      */
-    public function get_counts(): array {
+    public function get_counts(?string $start_date = null, ?string $end_date = null): array {
         global $wpdb;
 
-        $rows = $wpdb->get_results(
-            "SELECT status, COUNT(*) as count FROM {$this->table} GROUP BY status"
-        );
+        $qna_types    = $this->qna_email_types();
+
+        $where = '1=1';
+        $params = [];
+
+        if ($start_date) {
+            $where .= ' AND created_at >= %s';
+            $params[] = $start_date . ' 00:00:00';
+        }
+
+        if ($end_date) {
+            $where .= ' AND created_at <= %s';
+            $params[] = $end_date . ' 23:59:59';
+        }
+
+        if (!empty($qna_types)) {
+            $where .= ' AND email_type NOT IN (' . implode(', ', array_fill(0, count($qna_types), '%s')) . ')';
+            $params = array_merge($params, $qna_types);
+        }
+
+        $sql = "SELECT status, COUNT(*) as count FROM {$this->table} WHERE {$where} GROUP BY status";
+        $rows = empty($params)
+            ? $wpdb->get_results($sql)
+            : $wpdb->get_results($wpdb->prepare($sql, $params));
 
         $counts = [
             EmailQueue::STATUS_PENDING => 0,
@@ -342,8 +364,11 @@ class EmailQueueRepository {
         $args = wp_parse_args($args, $defaults);
         $offset = ($args['page'] - 1) * $args['per_page'];
 
-        $where = ['1=1'];
-        $params = [];
+        $qna_types    = $this->qna_email_types();
+        $placeholders = implode(', ', array_fill(0, count($qna_types), '%s'));
+
+        $where  = ["email_type NOT IN ({$placeholders})"];
+        $params = $qna_types;
 
         if ($args['status']) {
             $where[] = 'status = %s';
@@ -385,6 +410,14 @@ class EmailQueueRepository {
             'pages' => ceil($total / $args['per_page']),
             'page' => $args['page'],
             'per_page' => $args['per_page'],
+        ];
+    }
+
+    private function qna_email_types(): array {
+        return [
+            EmailQueue::TYPE_QNA_NEW_QUESTION,
+            EmailQueue::TYPE_QNA_ANSWER_PUBLISHED,
+            EmailQueue::TYPE_QNA_ANSWER_PRIVATE,
         ];
     }
 }

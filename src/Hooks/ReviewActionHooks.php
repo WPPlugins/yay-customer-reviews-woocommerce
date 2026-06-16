@@ -100,21 +100,38 @@ class ReviewActionHooks {
             return;
         }
 
-        $rating = get_comment_meta($comment->comment_ID, 'rating', true);
+        $rating = (int) get_comment_meta($comment->comment_ID, 'rating', true);
         $product_id = (int) get_comment_meta($comment->comment_ID, 'comment_post_ID', true) ?: $comment->comment_post_ID;
         $rating_type = $this->rating_type_service->get_for_product($product_id);
+
+        $levels = $this->rating_type_service->correct_levels((int) ($rating_type['levels'] ?? 5));
+        $current_level = $this->rating_type_service->wc_rating_to_level($rating, $levels);
+        $rating_type_config = [
+            'levels'      => $levels,
+            'displayMode' => $rating_type['display_mode'] ?? 'progressive',
+            'icons'       => $this->rating_type_service->get_display_icons($rating_type),
+            'labels'      => $this->rating_type_service->get_display_labels($rating_type),
+            'showLabel'   => $rating_type['show_label'] ?? false,
+        ];
         ?>
         <div class="yayrev-action-forms" data-review-id="<?php echo esc_attr($comment->comment_ID); ?>">
             <?php if ($show_edit): ?>
-                <div class="yayrev-form yayrev-edit-form" style="display:none;">
+                <div class="yayrev-form yayrev-edit-form"
+                     style="display:none;"
+                     data-current-level="<?php echo esc_attr($current_level); ?>"
+                     data-rating-levels="<?php echo esc_attr($levels); ?>">
                     <div class="yayrev-form-header">
                         <h4><?php esc_html_e('Edit Your Review', 'yay-customer-reviews-woocommerce'); ?></h4>
                     </div>
                     <div class="yayrev-form-body">
                         <div class="yayrev-form-field yayrev-rating-field">
                             <label><?php esc_html_e('Rating', 'yay-customer-reviews-woocommerce'); ?></label>
-                            <?php $this->render_edit_rating_selector($rating_type, (int) $rating); ?>
-                            <input type="hidden" name="rating" value="<?php echo esc_attr($rating); ?>">
+                            <?php yayrev_get_template('components/rating-input.php', [
+                                'rating_type' => $rating_type_config,
+                                'name'        => 'rating',
+                                'required'    => false,
+                                'instance_id' => 'edit-rating-' . $comment->comment_ID,
+                            ]); ?>
                         </div>
                         <div class="yayrev-form-field">
                             <label for="yayrev-edit-content-<?php echo esc_attr($comment->comment_ID); ?>">
@@ -261,17 +278,30 @@ class ReviewActionHooks {
 
         // CSS
         wp_enqueue_style(
+            'yayrev-rating-input',
+            YAYREV_PLUGIN_URL . 'assets/css/components/rating-input.css',
+            [],
+            YAYREV_VERSION
+        );
+        wp_enqueue_style(
             'yayrev-review-actions',
             YAYREV_PLUGIN_URL . 'assets/css/frontend/review-actions.css',
-            ['yayrev-review-display'],
+            ['yayrev-review-display', 'yayrev-rating-input'],
             YAYREV_VERSION
         );
 
         // JS
         wp_enqueue_script(
+            'yayrev-rating-selector',
+            YAYREV_PLUGIN_URL . 'assets/js/components/rating-selector.js',
+            [],
+            YAYREV_VERSION,
+            true
+        );
+        wp_enqueue_script(
             'yayrev-review-actions',
             YAYREV_PLUGIN_URL . 'assets/js/frontend/review-actions.js',
-            ['jquery'],
+            ['jquery', 'yayrev-rating-selector'],
             YAYREV_VERSION,
             true
         );
@@ -295,59 +325,4 @@ class ReviewActionHooks {
         ]);
     }
 
-    /**
-     * Render rating selector for edit form with display mode support
-     *
-     * @param array $type   Rating type configuration
-     * @param int   $rating Current rating value (WC 1-5)
-     */
-    private function render_edit_rating_selector(array $type, int $rating): void {
-        $levels = $this->rating_type_service->correct_levels((int) ($type['levels'] ?? 5));
-        $display_mode = $type['display_mode'] ?? 'progressive';
-
-        // Get display icons and labels
-        $display_icons = $this->rating_type_service->get_display_icons($type);
-        $display_labels = $this->rating_type_service->get_display_labels($type);
-
-        // Convert current WC rating to display level
-        $current_level = $this->rating_type_service->wc_rating_to_level($rating, $levels);
-
-        // Build level to WC rating map
-        $level_to_wc_map = [];
-        for ($level = 1; $level <= $levels; $level++) {
-            $level_to_wc_map[$level] = $this->rating_type_service->level_to_wc_rating($level, $levels);
-        }
-
-        $mode_class = $display_mode === 'single' ? 'yayrev-edit-rating--single' : 'yayrev-edit-rating--progressive';
-        ?>
-        <div class="yayrev-edit-rating <?php echo esc_attr($mode_class); ?>"
-             data-display-mode="<?php echo esc_attr($display_mode); ?>"
-             data-levels="<?php echo esc_attr($levels); ?>"
-             data-current-level="<?php echo esc_attr($current_level); ?>">
-            <?php for ($level = 1; $level <= $levels; $level++) :
-                $wc_rating = $level_to_wc_map[$level];
-                $icon = $display_icons[$level] ?? '⭐';
-                $label = $display_labels[$level] ?? '';
-                $is_filled = false;
-                $icon_markup = $this->rating_type_service->render_icon_markup($icon);
-                if ( $display_mode === 'single' && $level === $current_level ) {
-                    $is_filled = true;
-                }
-                if ( $display_mode === 'progressive' && $level <= $current_level ) {
-                    $is_filled = true;
-                }
-                $filled_class = $is_filled ? 'yayrev-rating-icon--filled' : '';
-            ?>
-                <span class="yayrev-rating-icon <?php echo esc_attr($filled_class); ?>"
-                      data-level="<?php echo esc_attr($level); ?>"
-                      data-wc-rating="<?php echo esc_attr($wc_rating); ?>"
-                      title="<?php echo esc_attr($label); ?>"
-                      role="button"
-                      tabindex="0">
-                    <?php echo $icon_markup; ?>
-                </span>
-            <?php endfor; ?>
-        </div>
-        <?php
-    }
 }

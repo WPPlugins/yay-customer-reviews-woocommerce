@@ -53,7 +53,7 @@ if (!defined('YAYMAIL_RENDERING')) {
         <?php if (!empty($review_url)) : ?>
         <p style="text-align: center; margin: 30px 0;">
             <a href="<?php echo esc_url($review_url); ?>"
-               style="display: inline-block; padding: 12px 30px; background-color: #3498db; color: #ffffff; text-decoration: none; border-radius: 4px; font-weight: 600;">
+               style="display: inline-block; padding: 12px 30px; background-color: #3858e9; color: #ffffff; text-decoration: none; border-radius: 4px; font-weight: 600;">
                 <?php esc_html_e('Write a Review', 'yay-customer-reviews-woocommerce'); ?>
             </a>
         </p>

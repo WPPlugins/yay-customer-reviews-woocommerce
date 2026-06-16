@@ -4,6 +4,7 @@ namespace YayRev\Integrations\YayMail\Shortcodes;
 use YayMail\Abstracts\BaseShortcode;
 use YayRev\SingletonTrait;
 use YayRev\Integrations\YayMail\Bootstrap;
+use YayRev\Integrations\YayMail\RenderDataResolver;
 
 defined('ABSPATH') || exit;
 
@@ -70,70 +71,49 @@ class RewardShortcodes extends BaseShortcode {
     }
 
     /**
-     * Check if in sample/preview mode
+     * Resolve render_data for the current email (config/order-aware, sample fallback).
      */
-    private function is_sample(array $args): bool {
-        $render_data = $args['render_data'] ?? [];
-        return !empty($render_data['is_sample'])
-            || !empty($args['is_placeholder'])
-            || !empty($render_data['is_customized_preview']);
-    }
-
-    /**
-     * Get render data value
-     */
-    private function get_data(array $args, string $key, $default = '') {
-        $render_data = $args['render_data'] ?? [];
-        return $render_data[$key] ?? $default;
+    private function resolved(array $args): array {
+        $email_id = '';
+        $template = $args['template'] ?? null;
+        if ($template && method_exists($template, 'get_name')) {
+            $email_id = (string) $template->get_name();
+        }
+        return RenderDataResolver::resolve($email_id, $args['render_data'] ?? []);
     }
 
     /**
      * Reward amount shortcode
      */
     public function reward_amount(array $args) {
-        if ($this->is_sample($args)) {
-            return '10%';
-        }
-        return $this->get_data($args, 'reward_amount', '');
+        return $this->resolved($args)['reward_amount'] ?? '';
     }
 
     /**
      * Reward code shortcode
      */
     public function reward_code(array $args) {
-        if ($this->is_sample($args)) {
-            return 'THANKYOU10';
-        }
-        return $this->get_data($args, 'reward_code', '');
+        return $this->resolved($args)['reward_code'] ?? '';
     }
 
     /**
      * Reward expiry date shortcode
      */
     public function reward_expiry(array $args) {
-        if ($this->is_sample($args)) {
-            return date_i18n(get_option('date_format'), strtotime('+30 days'));
-        }
-        return $this->get_data($args, 'reward_expiry', '');
+        return $this->resolved($args)['reward_expiry'] ?? '';
     }
 
     /**
      * Reviewed product name shortcode
      */
     public function reviewed_product_name(array $args) {
-        if ($this->is_sample($args)) {
-            return __('Sample Product', 'yay-customer-reviews-woocommerce');
-        }
-        return $this->get_data($args, 'reviewed_product_name', '');
+        return $this->resolved($args)['reviewed_product_name'] ?? '';
     }
 
     /**
      * Reward type shortcode (percent or fixed)
      */
     public function reward_type(array $args) {
-        if ($this->is_sample($args)) {
-            return __('percent', 'yay-customer-reviews-woocommerce');
-        }
-        return $this->get_data($args, 'reward_type', '');
+        return $this->resolved($args)['reward_type'] ?? '';
     }
 }

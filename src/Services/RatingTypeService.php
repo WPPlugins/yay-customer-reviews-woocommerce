@@ -397,7 +397,7 @@ class RatingTypeService {
         $levels = $this->correct_levels((int) ($type['levels'] ?? 5));
 
         $display_mode = $type['display_mode'] ?? 'progressive';
-        $display_mode = in_array($display_mode, ['progressive', 'single'], true) ? $display_mode : 'progressive';
+        $display_mode = in_array($display_mode, ['progressive', 'single', 'dropdown'], true) ? $display_mode : 'progressive';
         $icon_mode = $type['icon_mode'] ?? 'emoji';
         $icon_mode = in_array($icon_mode, ['emoji', 'image'], true) ? $icon_mode : 'emoji';
 

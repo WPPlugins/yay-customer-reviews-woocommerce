@@ -599,6 +599,11 @@ class RatingTypeController extends WP_REST_Controller {
             'labels' => [
                 'type' => 'object',
             ],
+            'displayMode' => [
+                'type' => 'string',
+                'enum' => ['progressive', 'single', 'dropdown'],
+                'default' => 'progressive',
+            ],
             'showLabel' => [
                 'type' => 'boolean',
                 'default' => false,

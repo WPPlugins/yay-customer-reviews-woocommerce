@@ -286,12 +286,36 @@
 .yayrev-review-card__row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.yayrev-review-card__row--between {
+  justify-content: space-between;
 }
 
 .yayrev-review-card__row:not(:last-child) {
   margin-bottom: 0.375rem;
+}
+
+.yayrev-review-card__row-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.yayrev-review-card__row--between > .yayrev-review-card__date,
+.yayrev-review-card__row--between > .yayrev-location-badge,
+.yayrev-review-card__row--between > .yayrev-edited-badge {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* Remove inline margin when location badge is a direct flex child */
+.yayrev-review-card__row > .yayrev-location-badge {
+  margin-left: 0;
 }
 
 .yayrev-review-card__author {
@@ -565,4 +589,13 @@
 .yayrev-review-card .yayrev-textarea {
   min-height: 80px;
   font-size: 0.8125rem;
+}
+
+
+/* ==========================================================================
+   Support for Divi Theme
+   ========================================================================== */
+
+body.et_divi_theme .yayrev-layout-grid .commentlist {
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
 }

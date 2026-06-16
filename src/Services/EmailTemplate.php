@@ -459,7 +459,7 @@ class EmailTemplate {
     public function get_button(string $text, string $url, string $color = ''): string {
         // Use WC button color if not specified
         if (empty($color)) {
-            $color = get_option('woocommerce_email_base_color', '#3498db');
+            $color = get_option('woocommerce_email_base_color', '#3858e9');
         }
 
         $html = sprintf(
@@ -512,7 +512,7 @@ class EmailTemplate {
             esc_attr($product->get_name()),
             esc_html($product->get_name()),
             esc_url($review_url),
-            esc_attr(get_option('woocommerce_email_base_color', '#3498db')),
+            esc_attr(get_option('woocommerce_email_base_color', '#3858e9')),
             esc_html__('Write a review', 'yay-customer-reviews-woocommerce')
         );
 

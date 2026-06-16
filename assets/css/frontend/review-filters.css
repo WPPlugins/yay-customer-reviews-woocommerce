@@ -11,8 +11,8 @@
     --yayrev-filter-border: #e0e0e0;
     --yayrev-filter-text: #333;
     --yayrev-filter-text-muted: #666;
-    --yayrev-filter-accent: #0066c0;
-    --yayrev-filter-accent-hover: #004b8c;
+    --yayrev-filter-accent: #3858e9;
+    --yayrev-filter-accent-hover: #2145E6;
     --yayrev-filter-radius: 4px;
     --yayrev-filter-gap: 16px;
     --yayrev-filter-transition: 0.2s ease;
@@ -154,11 +154,6 @@
 .yayrev-filter-checkbox input:checked + span,
 .yayrev-filter-checkbox input:checked ~ .yayrev-filter-star {
     color: var(--yayrev-filter-accent);
-}
-
-.yayrev-filter-checkbox:has(input:checked) {
-    border-color: var(--yayrev-filter-accent);
-    background: rgba(0, 102, 192, 0.05);
 }
 
 /* Boolean Toggles */

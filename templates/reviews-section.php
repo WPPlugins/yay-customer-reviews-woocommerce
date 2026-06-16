@@ -31,13 +31,11 @@ $wrapper_class = apply_filters('yayrev_reviews_wrapper_class', 'woocommerce-Revi
 	<div id="comments">
 		<h3 class="woocommerce-Reviews-title">
 			<?php
-			$count = $product->get_review_count();
-			if ( $count && wc_review_ratings_enabled() ) {
+			$count = $product->get_review_count() ?? 0;
+			if ( wc_review_ratings_enabled() ) {
 				/* translators: 1: reviews count 2: product name */
 				$reviews_title = sprintf( esc_html( _n( '%1$s review for %2$s', '%1$s reviews for %2$s', $count, 'woocommerce' ) ), esc_html( $count ), '<span>' . get_the_title() . '</span>' );
 				echo apply_filters( 'woocommerce_reviews_title', $reviews_title, $count, $product ); // WPCS: XSS ok.
-			} else {
-				esc_html_e( 'Reviews', 'woocommerce' );
 			}
 			?>
 		</h3>
@@ -69,7 +67,9 @@ $wrapper_class = apply_filters('yayrev_reviews_wrapper_class', 'woocommerce-Revi
 		<?php else :
 			$request = ReviewFilterRequest::from_url($product->get_id());
 			$have_no_reviews = ! $request;
+			$filter_bar_enabled = (bool) yayrev_container()->get(\YayRev\Contracts\SettingsInterface::class)->get('filter_bar.enabled', true);
 			$title = esc_html__('No reviews found', 'yay-customer-reviews-woocommerce');
+			$clear_text = '';
             if ( $have_no_reviews ) {
 				$message = esc_html__('No reviews found. Be the first to review this product.', 'yay-customer-reviews-woocommerce');
 			} else {
@@ -90,7 +90,7 @@ $wrapper_class = apply_filters('yayrev_reviews_wrapper_class', 'woocommerce-Revi
                </div>',
                $title,
                $message,
-               $have_no_reviews ? '' : sprintf( '<button type="button" class="yayrev-empty-state__action yayrev-clear-all">%s</button>', $clear_text )
+               ( $have_no_reviews || ! $filter_bar_enabled ) ? '' : sprintf( '<button type="button" class="yayrev-empty-state__action yayrev-clear-all">%s</button>', $clear_text )
            );
 		endif; ?>
 		<?php do_action('yayrev_after_reviews_list'); ?>

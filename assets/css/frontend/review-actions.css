@@ -150,13 +150,12 @@
   line-height: 1.5;
   color: #333;
   background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 6px;
+  border-radius: var(--yayrev-radius, 6px);
   resize: vertical;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Star Rating Field */
+/* Rating Field — icon modes (progressive/single): horizontal row */
 .yayrev-rating-field {
   display: flex;
   align-items: center;
@@ -165,45 +164,37 @@
 
 .yayrev-rating-field label {
   margin-bottom: 0;
+  white-space: nowrap;
 }
 
-/* Edit Rating Selector */
-.yayrev-edit-rating {
-  display: flex;
-  gap: 4px;
+/* Rating Field — dropdown mode: stack vertically like other fields */
+.yayrev-rating-field:has(.yayrev-rating-input--dropdown) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
 }
 
-.yayrev-edit-rating .yayrev-rating-icon {
-  cursor: pointer;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-  border-radius: 4px;
+.yayrev-rating-field:has(.yayrev-rating-input--dropdown) label {
+  margin-bottom: 0;
 }
 
-/* Progressive mode: dimmed by default */
-.yayrev-edit-rating--progressive .yayrev-rating-icon {
-  opacity: 0.3;
+/* Select input styling inside edit/reply forms */
+.yayrev-form .yayrev-input {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #333;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
 }
 
-/* Progressive mode: filled state */
-.yayrev-edit-rating--progressive
-  .yayrev-rating-icon.yayrev-rating-icon--filled {
-  opacity: 1;
-  transform: scale(1.1);
-}
-
-/* Single mode: normal opacity, highlight on hover/selected */
-.yayrev-edit-rating--single .yayrev-rating-icon {
-  opacity: 0.6;
-}
-
-.yayrev-edit-rating--single .yayrev-rating-icon:hover {
-  opacity: 1;
-  transform: scale(1.15);
-}
-
-.yayrev-edit-rating--single .yayrev-rating-icon.yayrev-rating-icon--filled {
-  opacity: 1;
-  background: rgba(99, 102, 241, 0.1);
+.yayrev-form .yayrev-input:focus {
+  outline: none;
+  border-color: #999;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08);
 }
 
 /* Form Actions */

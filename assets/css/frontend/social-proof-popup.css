@@ -93,6 +93,53 @@
     color: #fbbf24;
 }
 
+/* Per-product rating type markup (server-rendered by RatingTypeService).
+   Scoped to the popup so it is self-contained and does not depend on the
+   review-list stylesheets, whose icon rules are scoped to other containers. */
+.yayrev-social-proof .yayrev-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.yayrev-social-proof .yayrev-rating-icon {
+    display: inline-flex;
+    align-items: center;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.yayrev-social-proof .yayrev-rating-icon--empty {
+    opacity: 0.35;
+    filter: grayscale(100%);
+}
+
+.yayrev-social-proof .yayrev-rating--stars .yayrev-rating-icon--filled {
+    color: #fbbf24;
+}
+
+.yayrev-social-proof .yayrev-rating-icon-image {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    vertical-align: middle;
+}
+
+/* Partial fill (uncommon: popup ratings are whole numbers) */
+.yayrev-social-proof .yayrev-rating-icon--partial {
+    position: relative;
+    display: inline-flex;
+}
+
+.yayrev-social-proof .yayrev-rating-icon--partial .yayrev-icon-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    color: #fbbf24;
+}
+
 /* Content */
 .yayrev-social-proof__content {
     margin-bottom: 12px;

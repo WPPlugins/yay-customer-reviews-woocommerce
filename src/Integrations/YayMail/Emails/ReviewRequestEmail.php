@@ -47,6 +47,12 @@ class ReviewRequestEmail extends BaseEmail {
         $instance = new self();
         $rule_id = $rule['id'] ?? '';
 
+        if ( $rule['channel'] === 'whatsapp' ) {
+            throw new \InvalidArgumentException(
+                sprintf('Invalid channel: %s', sanitize_text_field($rule['channel']))
+            );
+        }
+
         // Validate rule ID format - must be alphanumeric with underscores/hyphens
         if (empty($rule_id) || !preg_match('/^[a-zA-Z0-9_-]+$/', $rule_id)) {
             throw new \InvalidArgumentException(
@@ -171,7 +177,7 @@ class ReviewRequestEmail extends BaseEmail {
                         'right'  => 0,
                     ],
                     'text' => __('Write a Review', 'yay-customer-reviews-woocommerce'),
-                    'link' => '[yaymail_yayrev_review_url]',
+                    'url' => '[yaymail_yayrev_review_url]',
                 ],
             ],
             // Footer text with unsubscribe link

@@ -181,32 +181,22 @@ class EmailTrackingService {
     public function get_aggregate_stats($start_date = null, $end_date = null): array {
         global $wpdb;
 
-        $where = "1=1";
-        $params = [];
+        // Bind date bounds unconditionally (full DATETIME range when unfiltered) so the query stays fully prepared
+        $start = $start_date ? $start_date . ' 00:00:00' : '1000-01-01 00:00:00';
+        $end   = $end_date ? $end_date . ' 23:59:59' : '9999-12-31 23:59:59';
 
-        if ($start_date) {
-            $where .= " AND t.created_at >= %s";
-            $params[] = $start_date . ' 00:00:00';
-        }
-
-        if ($end_date) {
-            $where .= " AND t.created_at <= %s";
-            $params[] = $end_date . ' 23:59:59';
-        }
-
-        $query = "SELECT
+        $result = $wpdb->get_row($wpdb->prepare(
+            "SELECT
             COUNT(DISTINCT CASE WHEN t.event_type = 'open' THEN t.queue_id END) as emails_opened,
             COUNT(DISTINCT CASE WHEN t.event_type = 'click' THEN t.queue_id END) as emails_clicked,
             COUNT(CASE WHEN t.event_type = 'open' THEN 1 END) as total_opens,
             COUNT(CASE WHEN t.event_type = 'click' THEN 1 END) as total_clicks
             FROM {$this->get_table()} t
-            WHERE {$where}";
-
-        if (!empty($params)) {
-            $query = $wpdb->prepare($query, $params);
-        }
-
-        $result = $wpdb->get_row($query, ARRAY_A);
+            WHERE t.created_at >= %s
+            AND t.created_at <= %s",
+            $start,
+            $end
+        ), ARRAY_A);
 
         return [
             'emails_opened' => (int) ($result['emails_opened'] ?? 0),
@@ -267,29 +257,20 @@ class EmailTrackingService {
     public function get_click_breakdown($start_date = null, $end_date = null): array {
         global $wpdb;
 
-        $where = "event_type = 'click'";
-        $params = [];
+        // Bind date bounds unconditionally (full DATETIME range when unfiltered) so the query stays fully prepared
+        $start = $start_date ? $start_date . ' 00:00:00' : '1000-01-01 00:00:00';
+        $end   = $end_date ? $end_date . ' 23:59:59' : '9999-12-31 23:59:59';
 
-        if ($start_date) {
-            $where .= " AND created_at >= %s";
-            $params[] = $start_date . ' 00:00:00';
-        }
-
-        if ($end_date) {
-            $where .= " AND created_at <= %s";
-            $params[] = $end_date . ' 23:59:59';
-        }
-
-        $query = "SELECT event_data, COUNT(*) as count
+        $results = $wpdb->get_results($wpdb->prepare(
+            "SELECT event_data, COUNT(*) as count
             FROM {$this->get_table()}
-            WHERE {$where}
-            GROUP BY event_data";
-
-        if (!empty($params)) {
-            $query = $wpdb->prepare($query, $params);
-        }
-
-        $results = $wpdb->get_results($query, ARRAY_A);
+            WHERE event_type = 'click'
+            AND created_at >= %s
+            AND created_at <= %s
+            GROUP BY event_data",
+            $start,
+            $end
+        ), ARRAY_A);
 
         $breakdown = [
             'review' => 0,

@@ -26,16 +26,6 @@
         $(document).on('click', '.yayrev-btn-submit[data-action="submit-edit"]', handleEditSubmit);
         $(document).on('click', '.yayrev-btn-submit[data-action="submit-reply"]', handleReplySubmit);
 
-        // Handle rating icon clicks
-        $(document).on('click', '.yayrev-edit-rating .yayrev-rating-icon', handleRatingClick);
-
-        // Handle progressive mode hover
-        $(document).on('mouseenter', '.yayrev-edit-rating--progressive .yayrev-rating-icon', handleRatingHover);
-        $(document).on('mouseleave', '.yayrev-edit-rating--progressive', handleRatingLeave);
-
-        // Handle keyboard navigation
-        $(document).on('keydown', '.yayrev-edit-rating .yayrev-rating-icon', handleRatingKeydown);
-
         // Handle escape key to close forms
         $(document).on('keydown', handleEscapeKey);
     }
@@ -64,6 +54,46 @@
 
         // Hide action buttons while form is open
         $container.addClass('yayrev-hidden');
+
+        // Initialize rating selector when edit form opens
+        if (action === 'edit') {
+            const $editForm = $formsContainer.find('.yayrev-edit-form');
+            initRatingSelector($editForm);
+        }
+    }
+
+    /**
+     * Initialize YayRevRatingSelector for the edit form rating field
+     */
+    function initRatingSelector($editForm) {
+        const container = $editForm.find('.yayrev-rating-input')[0];
+        if (!container || container._yayrevSelector) return;
+
+        if (typeof YayRevRatingSelector === 'undefined') return;
+
+        const selector = new YayRevRatingSelector(container);
+        container._yayrevSelector = selector;
+
+        const currentLevel = parseInt($editForm.data('current-level'), 10) || 0;
+        const levels = parseInt($editForm.data('rating-levels'), 10) || 5;
+
+        selector.on('change', function(detail) {
+            const wcRating = levelToWcRating(detail.value, levels);
+            $editForm.find('input[name="rating"]').val(wcRating);
+        });
+
+        if (currentLevel > 0) {
+            selector.setValue(currentLevel);
+        }
+    }
+
+    /**
+     * Convert display level (1-N) to WC rating (1-5)
+     */
+    function levelToWcRating(level, levels) {
+        if (levels === 5) return level;
+        const mapping = { 3: { 1: 2, 2: 3, 3: 5 }, 4: { 1: 1, 2: 2, 3: 4, 4: 5 } };
+        return mapping[levels]?.[level] || level;
     }
 
     /**
@@ -228,101 +258,6 @@
                 const response = xhr.responseJSON || {};
                 showFormError($form, response.message || i18n.error);
                 setButtonLoading($btn, false, i18n.postReply);
-            }
-        });
-    }
-
-    /**
-     * Handle rating icon click
-     */
-    function handleRatingClick(e) {
-        const $icon = $(this);
-        const $container = $icon.closest('.yayrev-edit-rating');
-        const $field = $icon.closest('.yayrev-rating-field');
-        const level = parseInt($icon.data('level'), 10);
-        const wcRating = parseInt($icon.data('wc-rating'), 10);
-        const displayMode = $container.data('display-mode') || 'progressive';
-
-        // Update hidden input with WC rating value
-        $field.find('input[name="rating"]').val(wcRating);
-
-        // Store current level for hover restore
-        $container.data('current-level', level);
-
-        // Update icon display
-        updateRatingDisplay($container, level, displayMode);
-    }
-
-    /**
-     * Handle progressive mode hover
-     */
-    function handleRatingHover(e) {
-        const $icon = $(this);
-        const $container = $icon.closest('.yayrev-edit-rating');
-        const hoverLevel = parseInt($icon.data('level'), 10);
-
-        updateRatingDisplay($container, hoverLevel, 'progressive');
-    }
-
-    /**
-     * Handle progressive mode mouse leave
-     */
-    function handleRatingLeave(e) {
-        const $container = $(this);
-        const currentLevel = parseInt($container.data('current-level'), 10) || 0;
-
-        updateRatingDisplay($container, currentLevel, 'progressive');
-    }
-
-    /**
-     * Handle keyboard navigation for rating
-     */
-    function handleRatingKeydown(e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            $(this).trigger('click');
-        } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-            e.preventDefault();
-            const $icon = $(this);
-            const $container = $icon.closest('.yayrev-edit-rating');
-            const $icons = $container.find('.yayrev-rating-icon');
-            const currentIndex = $icons.index($icon);
-            let nextIndex;
-
-            if (e.key === 'ArrowRight') {
-                nextIndex = (currentIndex + 1) % $icons.length;
-            } else {
-                nextIndex = (currentIndex - 1 + $icons.length) % $icons.length;
-            }
-
-            $icons.eq(nextIndex).focus();
-        }
-    }
-
-    /**
-     * Update rating display based on level and mode
-     */
-    function updateRatingDisplay($container, upToLevel, displayMode) {
-        const $icons = $container.find('.yayrev-rating-icon');
-
-        $icons.each(function() {
-            const $icon = $(this);
-            const iconLevel = parseInt($icon.data('level'), 10);
-
-            if (displayMode === 'progressive') {
-                // Progressive: fill 1 to upToLevel
-                if (iconLevel <= upToLevel) {
-                    $icon.addClass('yayrev-rating-icon--filled');
-                } else {
-                    $icon.removeClass('yayrev-rating-icon--filled');
-                }
-            } else {
-                // Single: only highlight the selected one
-                if (iconLevel === upToLevel) {
-                    $icon.addClass('yayrev-rating-icon--filled');
-                } else {
-                    $icon.removeClass('yayrev-rating-icon--filled');
-                }
             }
         });
     }

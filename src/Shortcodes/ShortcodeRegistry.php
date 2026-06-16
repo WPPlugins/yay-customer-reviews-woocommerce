@@ -7,6 +7,7 @@
 
 namespace YayRev\Shortcodes;
 
+use YayRev\Shortcodes\ProductRatingShortcode;
 defined('ABSPATH') || exit;
 
 /**
@@ -25,6 +26,7 @@ class ShortcodeRegistry {
      */
     public function register(): void {
         $this->add('yayrev_all_reviews', AllReviewsShortcode::class);
+        $this->add('yayrev_product_rating', ProductRatingShortcode::class);
         foreach ($this->shortcodes as $tag => $class) {
             add_shortcode($tag, [$this->resolve($class), 'render']);
         }

@@ -8,7 +8,10 @@ defined('ABSPATH') || exit;
  */
 class EmailQueue {
     // Email types
-    public const TYPE_REVIEW_REQUEST = 'review_request';
+    public const TYPE_REVIEW_REQUEST       = 'review_request';
+    public const TYPE_QNA_NEW_QUESTION     = 'qna_new_question';
+    public const TYPE_QNA_ANSWER_PUBLISHED = 'qna_answer_published';
+    public const TYPE_QNA_ANSWER_PRIVATE   = 'qna_answer_private';
 
     // Statuses
     public const STATUS_PENDING = 'pending';

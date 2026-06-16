@@ -32,25 +32,21 @@ $image_size          = (int) ($data['image_size'] ?? 60);
 $image_border_radius = (int) ($data['image_border_radius'] ?? 4);
 $show_product_image  = $data['show_product_image'] ?? true;
 
-// Get products from render data
-$products   = $render_data['products'] ?? [];
-$review_url = $render_data['review_url'] ?? '#';
-$is_sample  = !empty($render_data['is_sample']) || !empty($render_data['is_customized_preview']);
+// Resolve render data (order-aware) so the element reflects the selected order
+// in preview, or coherent sample products when no order is selected. The
+// resolver always returns products (real WC_Product objects or sample objects).
+$raw_render_data = isset($render_data) && is_array($render_data)
+    ? $render_data
+    : ($args['render_data'] ?? []);
 
-// Use sample products for preview mode
-if ($is_sample || empty($products)) {
-    $sample_image = function_exists('wc_placeholder_img_src') ? wc_placeholder_img_src('thumbnail') : '';
-    $products = [
-        (object) [
-            'name'  => __('Sample Product', 'yay-customer-reviews-woocommerce'),
-            'image' => $sample_image,
-        ],
-        (object) [
-            'name'  => __('Another Product', 'yay-customer-reviews-woocommerce'),
-            'image' => $sample_image,
-        ],
-    ];
+$email_id = '';
+if (isset($args['template']) && is_object($args['template']) && method_exists($args['template'], 'get_name')) {
+    $email_id = (string) $args['template']->get_name();
 }
+
+$resolved   = \YayRev\Integrations\YayMail\RenderDataResolver::resolve($email_id, $raw_render_data);
+$products   = $resolved['products'] ?? [];
+$review_url = $resolved['review_url'] ?? '#';
 
 // Build wrapper style (section background + padding)
 $wrapper_style = sprintf(

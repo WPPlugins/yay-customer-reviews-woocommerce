@@ -5,13 +5,16 @@ use YayMail\Abstracts\BaseShortcode;
 use YayMail\Utils\TemplateHelpers;
 use YayRev\SingletonTrait;
 use YayRev\Integrations\YayMail\Bootstrap;
+use YayRev\Integrations\YayMail\RenderDataResolver;
 
 defined('ABSPATH') || exit;
 
 /**
  * Shortcodes specific to Review Request emails
  *
- * These shortcodes provide product and review-related data.
+ * These shortcodes provide product and review-related data. All data is
+ * resolved through RenderDataResolver, so previews reflect the selected order
+ * (or coherent samples when none is selected).
  */
 class ReviewRequestShortcodes extends BaseShortcode {
     use SingletonTrait;
@@ -82,52 +85,51 @@ class ReviewRequestShortcodes extends BaseShortcode {
     }
 
     /**
-     * Check if in sample/preview mode
+     * Resolve render_data for the current email (order-aware, sample fallback).
      */
-    private function is_sample(array $args): bool {
-        $render_data = $args['render_data'] ?? [];
-        return !empty($render_data['is_sample'])
-            || !empty($args['is_placeholder'])
-            || !empty($render_data['is_customized_preview']);
+    private function resolved(array $args): array {
+        $email_id = '';
+        $template = $args['template'] ?? null;
+        if ($template && method_exists($template, 'get_name')) {
+            $email_id = (string) $template->get_name();
+        }
+        return RenderDataResolver::resolve($email_id, $args['render_data'] ?? []);
     }
 
     /**
-     * Get render data value
+     * Normalize a product (WC_Product or sample object) to name + image.
      */
-    private function get_data(array $args, string $key, $default = '') {
-        $render_data = $args['render_data'] ?? [];
-        return $render_data[$key] ?? $default;
+    private function product_view($product): array {
+        if ($product instanceof \WC_Product) {
+            $image = wp_get_attachment_image_url($product->get_image_id(), 'thumbnail')
+                ?: wc_placeholder_img_src('thumbnail');
+            return ['name' => $product->get_name(), 'image' => $image];
+        }
+        return [
+            'name'  => is_object($product) ? ($product->name ?? '') : '',
+            'image' => is_object($product) ? ($product->image ?? '') : '',
+        ];
     }
 
     /**
      * Product name(s) shortcode
      */
     public function product_name(array $args) {
-        if ($this->is_sample($args)) {
-            return __('Sample Product, Another Product', 'yay-customer-reviews-woocommerce');
-        }
-        return $this->get_data($args, 'product_name', '');
+        return $this->resolved($args)['product_name'] ?? '';
     }
 
     /**
      * Product count shortcode
      */
     public function product_count(array $args) {
-        if ($this->is_sample($args)) {
-            return '2';
-        }
-        $products = $this->get_data($args, 'products', []);
-        return (string) count($products);
+        return (string) count($this->resolved($args)['products'] ?? []);
     }
 
     /**
      * Review URL shortcode
      */
     public function review_url(array $args) {
-        if ($this->is_sample($args)) {
-            return home_url('/product/sample-product/#reviews');
-        }
-        return $this->get_data($args, 'review_url', home_url());
+        return $this->resolved($args)['review_url'] ?? home_url();
     }
 
     /**
@@ -159,21 +161,16 @@ class ReviewRequestShortcodes extends BaseShortcode {
      * Simple product list shortcode
      */
     public function product_list(array $args) {
-        if ($this->is_sample($args)) {
-            return '<ul style="margin:0;padding:0 0 0 20px;"><li>' .
-                __('Sample Product', 'yay-customer-reviews-woocommerce') . '</li><li>' .
-                __('Another Product', 'yay-customer-reviews-woocommerce') . '</li></ul>';
-        }
-
-        $products = $this->get_data($args, 'products', []);
+        $products = $this->resolved($args)['products'] ?? [];
         if (empty($products)) {
             return '';
         }
 
         $html = '<ul style="margin:0;padding:0 0 0 20px;">';
         foreach ($products as $product) {
-            if ($product instanceof \WC_Product) {
-                $html .= '<li>' . esc_html($product->get_name()) . '</li>';
+            $view = $this->product_view($product);
+            if ($view['name'] !== '') {
+                $html .= '<li>' . esc_html($view['name']) . '</li>';
             }
         }
         $html .= '</ul>';
@@ -185,24 +182,19 @@ class ReviewRequestShortcodes extends BaseShortcode {
      * Product cards with images shortcode
      */
     public function product_cards(array $args) {
-        $is_sample = $this->is_sample($args);
-        $template = $args['template'] ?? null;
-        $review_url = $this->review_url($args);
+        $render_data = $this->resolved($args);
+        $products    = $render_data['products'] ?? [];
+        $review_url  = $render_data['review_url'] ?? '#';
+        $template    = $args['template'] ?? null;
 
-        if ($is_sample) {
-            return $this->get_sample_product_cards($template);
-        }
-
-        $products = $this->get_data($args, 'products', []);
         if (empty($products)) {
             return '';
         }
 
         $html = '';
         foreach ($products as $product) {
-            if ($product instanceof \WC_Product) {
-                $html .= $this->render_product_card($product, $review_url, $template);
-            }
+            $view = $this->product_view($product);
+            $html .= $this->render_product_card($view['name'], $view['image'], $review_url, $template);
         }
 
         return $html;
@@ -211,9 +203,10 @@ class ReviewRequestShortcodes extends BaseShortcode {
     /**
      * Render single product card
      */
-    private function render_product_card(\WC_Product $product, string $review_url, $template): string {
-        $image_url = wp_get_attachment_image_url($product->get_image_id(), 'thumbnail')
-            ?: wc_placeholder_img_src('thumbnail');
+    private function render_product_card(string $name, string $image_url, string $review_url, $template): string {
+        if (empty($image_url) && function_exists('wc_placeholder_img_src')) {
+            $image_url = wc_placeholder_img_src('thumbnail');
+        }
 
         $link_color = $template
             ? $template->get_text_link_color()
@@ -232,51 +225,12 @@ class ReviewRequestShortcodes extends BaseShortcode {
                 </tr>
             </table>',
             esc_url($image_url),
-            esc_attr($product->get_name()),
-            esc_html($product->get_name()),
+            esc_attr($name),
+            esc_html($name),
             esc_url($review_url),
             esc_attr($link_color),
             esc_html__('Write a review', 'yay-customer-reviews-woocommerce')
         );
-    }
-
-    /**
-     * Get sample product cards for preview
-     */
-    private function get_sample_product_cards($template): string {
-        $link_color = $template
-            ? $template->get_text_link_color()
-            : YAYMAIL_COLOR_WC_DEFAULT;
-
-        $sample_image = wc_placeholder_img_src('thumbnail');
-        $sample_products = [
-            __('Sample Product', 'yay-customer-reviews-woocommerce'),
-            __('Another Product', 'yay-customer-reviews-woocommerce'),
-        ];
-
-        $html = '';
-        foreach ($sample_products as $name) {
-            $html .= sprintf(
-                '<table border="0" cellpadding="0" cellspacing="0" width="100%%" style="margin:15px 0;border:1px solid #e5e5e5;border-radius:8px;overflow:hidden;">
-                    <tr>
-                        <td width="80" style="padding:15px;">
-                            <img src="%s" alt="%s" width="60" height="60" style="border-radius:4px;object-fit:cover;" />
-                        </td>
-                        <td style="padding:15px 15px 15px 0;">
-                            <p style="margin:0 0 8px;font-weight:600;color:#333;">%s</p>
-                            <a href="#" style="color:%s;text-decoration:none;font-size:14px;">%s &rarr;</a>
-                        </td>
-                    </tr>
-                </table>',
-                esc_url($sample_image),
-                esc_attr($name),
-                esc_html($name),
-                esc_attr($link_color),
-                esc_html__('Write a review', 'yay-customer-reviews-woocommerce')
-            );
-        }
-
-        return $html;
     }
 
     /**

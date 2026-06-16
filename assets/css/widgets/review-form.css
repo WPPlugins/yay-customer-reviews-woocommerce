@@ -9,7 +9,8 @@
    ========================================================================== */
 
 .yayrev-review-form-widget,
-.yayrev-popup-overlay {
+.yayrev-popup-overlay,
+.yayrev-sidebar-overlay {
     --yayrev-primary: var(--wp--preset--color--brandy-primary,#111111);
     --yayrev-primary-hover: var(--wp--preset--color--brandy-primary,#111111);
     --yayrev-text: var(--wp--preset--color--brandy-foreground, #272829);
@@ -33,7 +34,8 @@
 }
 
 .yayrev-review-form-widget *,
-.yayrev-popup-overlay * {
+.yayrev-popup-overlay *,
+.yayrev-sidebar-overlay * {
     box-sizing: border-box;
 }
 
@@ -334,6 +336,21 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-input {
 
 .yayrev-review-form__form .yayrev-form-field--rating {
     margin-bottom: 0.5rem;
+}
+
+.yayrev-review-form__form .yayrev-form-field--rating .yayrev-rating-input--dropdown {
+    display: block;
+    width: 100%;
+}
+
+body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-form-field--rating .yayrev-rating-input__trigger {
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+    color: var(--yayrev-text);
+    background: var(--yayrev-bg);
+    border: 1px solid var(--yayrev-border);
+    border-radius: var(--yayrev-radius);
+    transition: border-color var(--yayrev-transition), box-shadow var(--yayrev-transition);
 }
 
 /* ==========================================================================
@@ -668,6 +685,330 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-
 }
 
 /* ==========================================================================
+   Sidebar Mode — Trigger Tab
+   ========================================================================== */
+
+.yayrev-review-form--sidebar {
+    display: contents; /* invisible container, trigger is fixed-positioned */
+}
+
+.yayrev-sidebar-trigger {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 99998;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 0.625rem;
+    background: var(--yayrev-primary);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px 0 0 8px;
+    cursor: pointer;
+    box-shadow: -2px 2px 12px rgba(0, 0, 0, 0.2);
+    transition: padding-left var(--yayrev-transition), background-color var(--yayrev-transition);
+    line-height: 1;
+}
+
+.yayrev-sidebar-trigger:hover {
+    padding-left: 0.875rem;
+    background: var(--yayrev-primary-hover);
+    color: #ffffff;
+}
+
+.yayrev-sidebar-trigger:focus {
+    outline: none;
+    color: #ffffff;
+    box-shadow: -2px 2px 12px rgba(0, 0, 0, 0.2), 0 0 0 3px rgba(0, 0, 0, 0.15);
+}
+
+.yayrev-sidebar-trigger__icon {
+    flex-shrink: 0;
+}
+
+.yayrev-sidebar-trigger__text {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+/* Hide trigger tab while sidebar is open */
+body.yayrev-sidebar-open .yayrev-sidebar-trigger {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   Sidebar Mode — Overlay Backdrop
+   ========================================================================== */
+
+.yayrev-sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    visibility: hidden;
+    pointer-events: none;
+    background: rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.yayrev-sidebar-overlay--open {
+    visibility: visible;
+    pointer-events: auto;
+    opacity: 1;
+}
+
+body.yayrev-sidebar-open {
+    overflow: hidden;
+}
+
+/* ==========================================================================
+   Sidebar Mode — Panel
+   ========================================================================== */
+
+.yayrev-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: 420px;
+    max-width: 100%;
+    background: var(--yayrev-bg);
+    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+}
+
+.yayrev-sidebar-overlay--open .yayrev-sidebar {
+    transform: translateX(0);
+}
+
+.yayrev-sidebar__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--yayrev-border);
+    flex-shrink: 0;
+}
+
+.yayrev-sidebar__title-wrap {
+    flex: 1;
+    min-width: 0;
+}
+
+.yayrev-sidebar__title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--yayrev-text);
+    margin: 0 0 0.625rem;
+}
+
+.yayrev-sidebar__product {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.yayrev-sidebar__product img {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.yayrev-sidebar__product-name {
+    font-size: 0.875rem;
+    color: var(--yayrev-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.yayrev-sidebar__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+    overscroll-behavior: contain;
+}
+
+/* Close Button */
+.yayrev-sidebar-close {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--yayrev-text-muted);
+    transition: background-color var(--yayrev-transition), color var(--yayrev-transition);
+    padding: 0;
+    margin-top: 0.125rem;
+}
+
+.yayrev-sidebar-close:hover {
+    background: var(--yayrev-bg-secondary);
+    color: var(--yayrev-text);
+}
+
+.yayrev-sidebar-close:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--yayrev-primary);
+}
+
+.yayrev-sidebar-close svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Loading / success inside sidebar */
+.yayrev-sidebar-overlay .yayrev-review-form__loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+    gap: 1rem;
+    color: var(--yayrev-text-muted);
+}
+
+.yayrev-sidebar-overlay .yayrev-review-form__spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--yayrev-border);
+    border-top-color: var(--yayrev-primary);
+    border-radius: 50%;
+    animation: yayrev-spin 0.8s linear infinite;
+}
+
+.yayrev-sidebar-overlay .yayrev-review-form__success {
+    padding: 1rem;
+}
+
+.yayrev-sidebar-overlay .yayrev-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 2rem 1rem;
+}
+
+.yayrev-sidebar-overlay .yayrev-message__icon {
+    margin-bottom: 1rem;
+}
+
+.yayrev-sidebar-overlay .yayrev-message__icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.yayrev-sidebar-overlay .yayrev-message--success .yayrev-message__icon {
+    color: var(--yayrev-success);
+}
+
+.yayrev-sidebar-overlay .yayrev-message__content {
+    max-width: 320px;
+}
+
+.yayrev-sidebar-overlay .yayrev-message__text {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--yayrev-text);
+    margin: 0 0 0.5rem;
+}
+
+.yayrev-sidebar-overlay .yayrev-message__subtext {
+    font-size: 0.875rem;
+    color: var(--yayrev-text-muted);
+    margin: 0;
+}
+
+.yayrev-sidebar-overlay .yayrev-message__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--yayrev-bg);
+    background: var(--yayrev-primary);
+    border: none;
+    border-radius: var(--yayrev-radius);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--yayrev-transition);
+}
+
+.yayrev-sidebar-overlay .yayrev-message__action:hover {
+    background: var(--yayrev-primary-hover);
+    color: var(--yayrev-bg);
+}
+
+.yayrev-sidebar .yayrev-rating-input {
+    width: 100%;
+}
+
+.yayrev-sidebar .yayrev-form-field:last-child {
+    margin-bottom: 12px;
+}
+
+.yayrev-sidebar .yayrev-media-upload-field {
+    margin-bottom: 0;
+}
+
+/* ==========================================================================
+   Sidebar Mode — RTL Support
+   ========================================================================== */
+
+[dir="rtl"] .yayrev-sidebar-trigger {
+    right: auto;
+    left: 0;
+    border-radius: 0 8px 8px 0;
+    box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.2);
+}
+
+[dir="rtl"] .yayrev-sidebar-trigger:hover {
+    padding-left: 0.625rem;
+    padding-right: 0.875rem;
+}
+
+[dir="rtl"] .yayrev-sidebar-trigger:focus {
+    box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.2), 0 0 0 3px rgba(0, 0, 0, 0.15);
+}
+
+[dir="rtl"] .yayrev-sidebar-trigger__text {
+    transform: rotate(0deg);
+}
+
+[dir="rtl"] .yayrev-sidebar {
+    right: auto;
+    left: 0;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+    transform: translateX(-100%);
+}
+
+[dir="rtl"] .yayrev-sidebar-overlay--open .yayrev-sidebar {
+    transform: translateX(0);
+}
+
+/* ==========================================================================
    Responsive Design
    ========================================================================== */
 
@@ -689,6 +1030,26 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-
 
     .yayrev-review-form--inline {
         padding: 1.25rem;
+    }
+
+    .yayrev-sidebar {
+        width: 100%;
+    }
+
+    .yayrev-sidebar__header {
+        padding: 1rem 1.25rem;
+    }
+
+    .yayrev-sidebar__body {
+        padding: 1.25rem;
+    }
+
+    .yayrev-sidebar-trigger__text {
+        display: none; /* icon-only on small screens */
+    }
+
+    .yayrev-sidebar-trigger {
+        padding: 0.875rem 0.625rem;
     }
 }
 
@@ -748,6 +1109,14 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-
     }
 
     .yayrev-popup-trigger {
+        display: none !important;
+    }
+
+    .yayrev-sidebar-overlay {
+        display: none !important;
+    }
+
+    .yayrev-sidebar-trigger {
         display: none !important;
     }
 }

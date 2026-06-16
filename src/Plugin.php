@@ -1,12 +1,17 @@
 <?php
 namespace YayRev;
 
+defined( 'ABSPATH' ) || exit;
+
 use YayRev\Admin\AdminMenu;
 use YayRev\Contracts\SettingsInterface;
 use YayRev\Repositories\SettingsRepository;
 use YayRev\Repositories\ReviewRepository;
 use YayRev\Repositories\EmailQueueRepository;
 use YayRev\Repositories\ImportRepository;
+use YayRev\Repositories\QnaQuestionRepository;
+use YayRev\Repositories\QnaAnswerRepository;
+use YayRev\Services\QnaService;
 use YayRev\Services\ReviewService;
 use YayRev\Services\ReviewPurchaseService;
 use YayRev\Services\MediaService;
@@ -18,6 +23,8 @@ use YayRev\Services\ImportService;
 use YayRev\Services\RatingTypeService;
 use YayRev\Services\WidgetReviewService;
 use YayRev\Services\ReviewDisplayService;
+use YayRev\Services\RatingSummaryService;
+use YayRev\Services\ReviewReplyService;
 use YayRev\Shortcodes\ShortcodeRegistry;
 use YayRev\Shortcodes\AllReviewsShortcode;
 use YayRev\Http\Controllers\WidgetController;
@@ -31,6 +38,11 @@ use YayRev\Http\Controllers\ToolsController;
 use YayRev\Http\Controllers\AutomationController;
 use YayRev\Http\Controllers\RatingTypeController;
 use YayRev\Http\Controllers\ReviewFilterController;
+use YayRev\Http\Controllers\QnaAdminController;
+use YayRev\Http\Controllers\QnaPublicController;
+use YayRev\Services\QnaSpamService;
+use YayRev\Services\QnaEmailService;
+use YayRev\Hooks\QnaTabHooks;
 use YayRev\Hooks\ReviewFormHooks;
 use YayRev\Hooks\MediaUploadHooks;
 use YayRev\Hooks\ReviewDisplayHooks;
@@ -44,8 +56,7 @@ use YayRev\Hooks\ReviewFilterHooks;
 use YayRev\Hooks\SchemaHooks;
 use YayRev\Hooks\ReviewEnhancedAdminHooks;
 use YayRev\Hooks\ReviewActionHooks;
-use YayRev\Services\RatingSummaryService;
-use YayRev\Services\ReviewReplyService;
+use YayRev\Hooks\AdminReviewNotificationHooks;
 use YayRev\Http\Controllers\ReviewController;
 use YayRev\Http\Controllers\MyAccountController;
 use YayRev\Services\MyAccountService;
@@ -56,8 +67,6 @@ use YayRev\Support\Installer;
 use YayRev\Support\Assets;
 use YayRev\Register\RegisterFacade;
 use YayRev\Integrations\YayMail\Bootstrap as YayMailBootstrap;
-
-defined('ABSPATH') || exit;
 
 class Plugin {
     private static ?Plugin $instance = null;
@@ -195,7 +204,7 @@ class Plugin {
 
         // Assets
         $this->container->singleton(Assets::class, function ($c) {
-            return new Assets($c->get(ReviewService::class));
+            return new Assets($c->get(ReviewService::class), $c->get(QnaService::class));
         });
 
         // Email Queue Repository
@@ -233,11 +242,13 @@ class Plugin {
             );
         });
 
-        // Email Scheduler Hooks
+        // Email Scheduler Hooks (email channel only)
         $this->container->singleton(EmailSchedulerHooks::class, function ($c) {
             return new EmailSchedulerHooks(
                 $c->get(SettingsInterface::class),
-                $c->get(EmailService::class)
+                $c->get(EmailService::class),
+                $c->get(QnaEmailService::class),
+                $c->get(EmailQueueRepository::class)
             );
         });
 
@@ -432,8 +443,11 @@ class Plugin {
         });
 
         // Single Review Page Hooks (/reviews/{id} route)
-        $this->container->singleton(Hooks\SingleReviewHooks::class, function () {
-            return new Hooks\SingleReviewHooks();
+        $this->container->singleton(Hooks\SingleReviewHooks::class, function ($c) {
+            return new Hooks\SingleReviewHooks(
+                $c->get(MediaService::class),
+                $c->get(SettingsInterface::class)
+            );
         });
 
         // My Account Controller (REST API for reviews pagination)
@@ -449,6 +463,74 @@ class Plugin {
                 $c->get(SettingsInterface::class),
                 $c->get(ReviewReplyService::class),
                 $c->get(RatingTypeService::class)
+            );
+        });
+
+        // Admin new-review email notification hook
+        $this->container->singleton(AdminReviewNotificationHooks::class, function ($c) {
+            return new AdminReviewNotificationHooks($c->get(SettingsInterface::class));
+        });
+
+        // Q&A Repositories
+        $this->container->singleton(QnaQuestionRepository::class, function () {
+            return new QnaQuestionRepository();
+        });
+        $this->container->singleton(QnaAnswerRepository::class, function () {
+            return new QnaAnswerRepository();
+        });
+
+        // Q&A Service
+        $this->container->singleton(QnaService::class, function ($c) {
+            return new QnaService(
+                $c->get(SettingsInterface::class),
+                $c->get(QnaQuestionRepository::class),
+                $c->get(QnaAnswerRepository::class)
+            );
+        });
+
+        // Q&A Spam Service
+        $this->container->singleton(QnaSpamService::class, function ($c) {
+            return new QnaSpamService($c->get(SettingsInterface::class));
+        });
+
+        // Q&A Email Service
+        $this->container->singleton(QnaEmailService::class, function ($c) {
+            return new QnaEmailService(
+                $c->get(SettingsInterface::class),
+                $c->get(EmailQueueRepository::class),
+                $c->get(QnaQuestionRepository::class),
+                $c->get(QnaAnswerRepository::class)
+            );
+        });
+
+        // Q&A Admin Controller
+        $this->container->singleton(QnaAdminController::class, function ($c) {
+            return new QnaAdminController(
+                $c->get(SettingsInterface::class),
+                $c->get(QnaService::class),
+                $c->get(QnaEmailService::class),
+                $c->get(QnaQuestionRepository::class),
+                $c->get(QnaAnswerRepository::class)
+            );
+        });
+
+        // Q&A Public Controller
+        $this->container->singleton(QnaPublicController::class, function ($c) {
+            return new QnaPublicController(
+                $c->get(QnaService::class),
+                $c->get(QnaSpamService::class),
+                $c->get(QnaEmailService::class),
+                $c->get(QnaQuestionRepository::class),
+                $c->get(QnaAnswerRepository::class),
+                $c->get(ReviewDisplayService::class)
+            );
+        });
+
+        // Q&A Tab Hooks
+        $this->container->singleton(QnaTabHooks::class, function ($c) {
+            return new QnaTabHooks(
+                $c->get(SettingsInterface::class),
+                $c->get(QnaQuestionRepository::class)
             );
         });
 
@@ -521,7 +603,6 @@ class Plugin {
             return $mimes;
         });
 
-
         // Sanitize SVG files on upload
         add_filter('wp_handle_upload_prefilter', [$this, 'sanitize_svg_on_upload']);
         add_filter('wp_handle_sideload_prefilter', [$this, 'sanitize_svg_on_upload']);
@@ -540,7 +621,10 @@ class Plugin {
         // Assets
         $this->container->get(Assets::class)->register();
 
-        // Email scheduler hooks
+        // Q&A tab (product page)
+        $this->container->get(QnaTabHooks::class)->register();
+
+        // Email scheduler hooks (email channel only)
         $this->container->get(EmailSchedulerHooks::class)->register();
 
         // Tracking controller hooks (for pixel/click tracking)
@@ -573,6 +657,9 @@ class Plugin {
         // Review action hooks (edit/reply buttons)
         $this->container->get(ReviewActionHooks::class)->register();
 
+        // Admin new-review email notification
+        $this->container->get(AdminReviewNotificationHooks::class)->register();
+
         // My Account hooks (reviews tab)
         $this->container->get(MyAccountHooks::class)->register();
 
@@ -600,8 +687,10 @@ class Plugin {
         $this->container->get(ReviewController::class)->register_routes();
         $this->container->get(ReviewFilterController::class)->register_routes();
         $this->container->get(WidgetController::class)->register_routes();
+        $this->container->get(QnaPublicController::class)->register_routes();
         $this->container->get(MyAccountController::class)->register_routes();
-        }
+        $this->container->get(QnaAdminController::class)->register_routes();
+    }
 
     /**
      * Load plugin textdomain
@@ -629,7 +718,7 @@ class Plugin {
             <p>
                 <?php
                 printf(
-                    esc_html__('Thank you for installing YayReviews! %sGet started%s', 'yay-customer-reviews-woocommerce'),
+                    esc_html__('Thank you for installing YayReviews! %1$sGet started%2$s', 'yay-customer-reviews-woocommerce'),
                     '<a href="' . esc_url(admin_url('admin.php?page=yayreviews')) . '">',
                     '</a>'
                 );

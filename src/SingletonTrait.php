@@ -1,6 +1,8 @@
 <?php
 namespace YayRev;
 
+defined( 'ABSPATH' ) || exit;
+
 trait SingletonTrait {
 	/**
 	 * Array of instances for each class using this trait

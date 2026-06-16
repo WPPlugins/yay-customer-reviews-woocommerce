@@ -109,6 +109,9 @@ class WidgetReviewService {
             $offset
         );
 
+        // Safe dynamic SQL: $where fragments are built via $wpdb->prepare()/absint(),
+        // $joins uses only $wpdb table names, $orderby values are whitelisted in sanitize_args().
+        // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared
         $comment_ids = $wpdb->get_col($sql);
 
         if (empty($comment_ids)) {

@@ -1,9 +1,10 @@
 /**
  * YayRev Rating Selector Component
  *
- * Reusable rating input with progressive/single display modes.
+ * Reusable rating input with progressive, single, and dropdown display modes.
  * Progressive: fill icons 1→N on hover/select
  * Single: show only selected option after click
+ * Dropdown: native <select> synced to hidden input
  *
  * @package YayReviews
  */
@@ -39,6 +40,11 @@ class YayRevRatingSelector {
     }
 
     _init() {
+        if (this.displayMode === 'dropdown') {
+            this._initDropdown();
+            return;
+        }
+
         this.options.forEach(btn => {
             btn.addEventListener('click', () => this._select(btn));
             btn.addEventListener('keydown', (e) => this._handleKeydown(e, btn));
@@ -54,6 +60,98 @@ class YayRevRatingSelector {
         if (this.changeBtn) {
             this.changeBtn.addEventListener('click', () => this._showAllOptions());
         }
+    }
+
+    _initDropdown() {
+        this._trigger = this.container.querySelector('.yayrev-rating-input__trigger');
+        this._optionsList = this.container.querySelector('.yayrev-rating-input__options');
+        this._dropdownItems = this.container.querySelectorAll('.yayrev-rating-input__dropdown-item');
+
+        if (!this._trigger || !this._optionsList) return;
+
+        this._trigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this._toggleDropdown();
+        });
+
+        this._trigger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                this._toggleDropdown();
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                this._openDropdown();
+                this._dropdownItems[0]?.focus();
+            } else if (e.key === 'Escape') {
+                this._closeDropdown();
+            }
+        });
+
+        this._dropdownItems.forEach((item, idx) => {
+            item.addEventListener('click', () => this._selectDropdownItem(item));
+            item.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this._selectDropdownItem(item);
+                } else if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    this._dropdownItems[idx + 1]?.focus();
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (idx > 0) this._dropdownItems[idx - 1]?.focus();
+                    else this._trigger?.focus();
+                } else if (e.key === 'Escape') {
+                    this._closeDropdown();
+                    this._trigger?.focus();
+                }
+            });
+        });
+
+        // Close on outside click
+        this._outsideClickHandler = (e) => {
+            if (!this.container.contains(e.target)) this._closeDropdown();
+        };
+        document.addEventListener('click', this._outsideClickHandler);
+    }
+
+    _toggleDropdown() {
+        this._trigger.getAttribute('aria-expanded') === 'true'
+            ? this._closeDropdown()
+            : this._openDropdown();
+    }
+
+    _openDropdown() {
+        this._trigger.setAttribute('aria-expanded', 'true');
+        this._optionsList.setAttribute('aria-expanded', 'true');
+    }
+
+    _closeDropdown() {
+        this._trigger?.setAttribute('aria-expanded', 'false');
+        this._optionsList?.setAttribute('aria-expanded', 'false');
+    }
+
+    _selectDropdownItem(item) {
+        const value = parseInt(item.dataset.value, 10) || 0;
+        if (!value) return;
+
+        this.selectedValue = value;
+        if (this.hiddenInput) this.hiddenInput.value = value;
+
+        // Update aria-selected
+        this._dropdownItems.forEach(i => i.setAttribute('aria-selected', i === item ? 'true' : 'false'));
+
+        // Mirror selected option content into trigger
+        const triggerValue = this._trigger.querySelector('.yayrev-rating-input__trigger-value');
+        if (triggerValue) {
+            triggerValue.innerHTML = item.innerHTML;
+        }
+
+        this._closeDropdown();
+        this._trigger?.focus();
+
+        const label = item.querySelector('.yayrev-rating-input__option-label')?.textContent?.trim()
+            || item.getAttribute('aria-label') || '';
+        this._emit('change', { value, label });
     }
 
     _select(btn) {
@@ -144,6 +242,11 @@ class YayRevRatingSelector {
      * @param {number} value - The rating value to select (1-N)
      */
     setValue(value) {
+        if (this.displayMode === 'dropdown') {
+            const item = this.container.querySelector(`.yayrev-rating-input__dropdown-item[data-value="${value}"]`);
+            if (item) this._selectDropdownItem(item);
+            return;
+        }
         const btn = this.container.querySelector(`[data-value="${value}"]`);
         if (btn) this._select(btn);
     }
@@ -169,6 +272,9 @@ class YayRevRatingSelector {
      */
     destroy() {
         this._listeners = [];
+        if (this._outsideClickHandler) {
+            document.removeEventListener('click', this._outsideClickHandler);
+        }
     }
 }
 

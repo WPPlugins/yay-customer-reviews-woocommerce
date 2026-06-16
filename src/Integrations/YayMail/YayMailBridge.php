@@ -104,10 +104,7 @@ class YayMailBridge {
             $render_data = $this->prepare_render_data($email_id, $data);
 
             // Render the template
-            $content = $template->get_content([
-                'render_data' => $render_data,
-                'template'    => $template,
-            ]);
+            $content = $template->get_content($render_data);
 
             if (empty($content)) {
                 return null;
@@ -130,56 +127,12 @@ class YayMailBridge {
     /**
      * Prepare render_data array for YayMail shortcodes
      *
-     * This data is passed to all shortcode callbacks via $args['render_data']
+     * Delegates to the shared RenderDataResolver so the send path and the
+     * YayMail editor preview build render_data through one code path.
+     * This data is passed to all shortcode callbacks via $args['render_data'].
      */
     private function prepare_render_data(string $email_id, array $data): array {
-        $order = $data['order'] ?? null;
-        $products = $data['products'] ?? [];
-
-        $render_data = [
-            'is_sample'  => false,
-            'email_id'   => $email_id,
-
-            // Shared data for all email types
-            'customer_name'   => $data['customer_name'] ?? '',
-            'order_id'        => $order ? $order->get_order_number() : '',
-            'order'           => $order,
-            'store_name'      => get_bloginfo('name') ?: 'Your Store',
-            'unsubscribe_url' => $data['unsubscribe_url'] ?? '',
-        ];
-
-        // Review request specific data
-        if (strpos($email_id, 'yayrev_review_request_') === 0) {
-            $render_data['products']     = $products;
-            $render_data['review_url']   = $data['review_url'] ?? '';
-            $render_data['product_name'] = $this->get_product_names($products);
-            $render_data['rule_id']      = $data['rule_id'] ?? '';
-        }
-
-        // Reward email specific data
-        if (strpos($email_id, 'yayrev_reward_') === 0) {
-            $render_data['reward_amount']         = $data['reward_amount'] ?? '';
-            $render_data['reward_code']           = $data['reward_code'] ?? '';
-            $render_data['reward_expiry']         = $data['reward_expiry'] ?? '';
-            $render_data['reviewed_product_name'] = $data['reviewed_product_name'] ?? '';
-            $render_data['reward_id']             = $data['reward_id'] ?? '';
-            $render_data['reward_type']           = $data['reward_type'] ?? '';
-        }
-
-        return apply_filters('yayrev_yaymail_render_data', $render_data, $email_id, $data);
-    }
-
-    /**
-     * Get comma-separated product names
-     */
-    private function get_product_names(array $products): string {
-        $names = [];
-        foreach ($products as $product) {
-            if ($product instanceof \WC_Product) {
-                $names[] = $product->get_name();
-            }
-        }
-        return implode(', ', $names);
+        return RenderDataResolver::resolve($email_id, $data);
     }
 
     /**

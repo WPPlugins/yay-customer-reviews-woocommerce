@@ -5,7 +5,7 @@ defined('ABSPATH') || exit;
 
 class Installer {
     private const DB_VERSION_KEY = 'yayrev_db_version';
-    private const DB_VERSION = '1.1.2';
+    private const DB_VERSION = '1.2.1';
 
     /**
      * Run installation (also handles upgrades on reactivation)
@@ -79,7 +79,17 @@ class Installer {
         if (version_compare($from_version, '1.1.2', '<')) {
             self::migrate_to_1_1_2();
         }
-    }
+
+        // Migration to 1.2.0: Create Q&A tables
+        if (version_compare($from_version, '1.2.0', '<')) {
+            self::migrate_to_1_2_0();
+        }
+
+        // Migration to 1.2.1: Add notify_me column to Q&A questions table
+        if (version_compare($from_version, '1.2.1', '<')) {
+            self::migrate_to_1_2_1();
+        }
+        }
 
     /**
      * Migration to 1.0.6: Add extended fields to KOL registry table
@@ -526,6 +536,9 @@ class Installer {
 
         // Store Review Vote table (Premium)
         self::create_store_review_vote_table();
+
+        // Q&A tables
+        self::create_qna_tables();
     }
 
     /**
@@ -911,6 +924,104 @@ class Installer {
                 'created_at' => $now,
                 'updated_at' => $now,
             ]));
+        }
+        // Store Review tables (Premium)
+        self::create_store_review_tables();
+
+        // Badge tables (Premium)
+        self::create_badge_tables();
+        self::seed_default_badges();
+
+        // Vote table (Premium)
+        self::create_vote_table();
+
+        // Store Review Vote table (Premium)
+        self::create_store_review_vote_table();
+    }
+
+    /**
+     * Create Q&A tables
+     */
+    private static function create_qna_tables(): void {
+        global $wpdb;
+
+        $charset_collate = $wpdb->get_charset_collate();
+
+        $sql_questions = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_qna_questions (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            product_id BIGINT(20) UNSIGNED NOT NULL,
+            author_user_id BIGINT(20) UNSIGNED NULL,
+            author_name VARCHAR(191) NOT NULL DEFAULT '',
+            author_email VARCHAR(191) NOT NULL DEFAULT '',
+            author_email_hash CHAR(64) NOT NULL DEFAULT '',
+            question_text TEXT NOT NULL,
+            status VARCHAR(20) NOT NULL DEFAULT 'pending',
+            notify_me TINYINT(1) NOT NULL DEFAULT 1,
+            is_verified_owner TINYINT(1) NOT NULL DEFAULT 0,
+            author_ip VARCHAR(45) NOT NULL DEFAULT '',
+            source VARCHAR(50) NOT NULL DEFAULT 'product_page',
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            published_at DATETIME NULL,
+            PRIMARY KEY (id),
+            KEY idx_product_id (product_id),
+            KEY idx_author_user_id (author_user_id),
+            KEY idx_status (status),
+            KEY idx_author_email_hash (author_email_hash),
+            KEY idx_created_at (created_at)
+        ) {$charset_collate};";
+
+        dbDelta($sql_questions);
+
+        $sql_answers = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_qna_answers (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            question_id BIGINT(20) UNSIGNED NOT NULL,
+            product_id BIGINT(20) UNSIGNED NOT NULL,
+            author_user_id BIGINT(20) UNSIGNED NOT NULL,
+            answer_text LONGTEXT NOT NULL,
+            status VARCHAR(20) NOT NULL DEFAULT 'draft',
+            is_official TINYINT(1) NOT NULL DEFAULT 1,
+            internal_note TEXT NULL,
+            helpful_votes INT UNSIGNED NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            published_at DATETIME NULL,
+            PRIMARY KEY (id),
+            KEY idx_question_id (question_id),
+            KEY idx_product_id (product_id),
+            KEY idx_status (status)
+        ) {$charset_collate};";
+
+        dbDelta($sql_answers);
+    }
+
+    /**
+     * Migration to 1.2.0: Create Q&A tables for existing installs.
+     * New installs use create_tables() directly.
+     */
+    private static function migrate_to_1_2_0(): void {
+        self::create_qna_tables();
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.2.0 - Q&A tables created');
+        }
+    }
+
+    /**
+     * Migration to 1.2.1: Add notify_me column to existing Q&A questions table.
+     */
+    private static function migrate_to_1_2_1(): void {
+        global $wpdb;
+
+        $table = $wpdb->prefix . 'yayrev_qna_questions';
+        $col   = $wpdb->get_results("SHOW COLUMNS FROM `{$table}` LIKE 'notify_me'");
+
+        if (empty($col)) {
+            $wpdb->query("ALTER TABLE `{$table}` ADD COLUMN `notify_me` TINYINT(1) NOT NULL DEFAULT 1 AFTER `status`");
+        }
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.2.1 - notify_me column added');
         }
     }
 

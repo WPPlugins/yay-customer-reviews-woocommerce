@@ -165,10 +165,56 @@
         }
 
         /**
+         * Build a localized relative-time string from a UTC epoch.
+         *
+         * Mirrors the PHP relative ladder (yayrev_format_date) but runs at
+         * render time, so the displayed age never goes stale behind the
+         * server cache / full-page cache and is timezone-proof (both sides
+         * compare UTC epochs).
+         */
+        formatTimeAgo(timestamp) {
+            // wp_localize_script stringifies scalars, so timestamp arrives as a string.
+            const ts = parseInt(timestamp, 10);
+            if (!ts) {
+                return '';
+            }
+
+            const diff = Math.floor(Date.now() / 1000) - ts;
+
+            // Clock skew / future timestamp guard.
+            if (diff < 60) {
+                return i18n.justNow;
+            }
+
+            const pick = (n, singular, plural) => (n === 1 ? singular : plural).replace('%d', n);
+
+            if (diff < 3600) {
+                return pick(Math.floor(diff / 60), i18n.minute, i18n.minutes);
+            }
+            if (diff < 86400) {
+                return pick(Math.floor(diff / 3600), i18n.hour, i18n.hours);
+            }
+            if (diff < 604800) {
+                return pick(Math.floor(diff / 86400), i18n.day, i18n.days);
+            }
+            if (diff < 2592000) {
+                return pick(Math.floor(diff / 604800), i18n.week, i18n.weeks);
+            }
+            if (diff < 31536000) {
+                return pick(Math.floor(diff / 2592000), i18n.month, i18n.months);
+            }
+            return pick(Math.floor(diff / 31536000), i18n.year, i18n.years);
+        }
+
+        /**
          * Build popup HTML
          */
         buildPopupHtml(review) {
-            const stars = this.buildStars(review.rating);
+            // Prefer the server-rendered per-product rating type markup
+            // (emoji/image/custom, already escaped); fall back to plain stars.
+            const stars = review.rating_html
+                ? review.rating_html
+                : this.buildStars(review.rating);
             const location = review.location ? `<span class="yayrev-social-proof__location">${this.escapeHtml(review.location)}</span>` : '';
 
             return `
@@ -187,7 +233,7 @@
                         <img src="${this.escapeHtml(review.product_image)}" alt="" class="yayrev-social-proof__image" loading="lazy">
                         <div class="yayrev-social-proof__product-info">
                             <span class="yayrev-social-proof__product-name">${this.escapeHtml(review.product_name)}</span>
-                            <span class="yayrev-social-proof__time">${this.escapeHtml(review.time_ago)} ${i18n.ago}</span>
+                            <span class="yayrev-social-proof__time">${this.escapeHtml(this.formatTimeAgo(review.timestamp))}</span>
                         </div>
                     </div>
                 </a>

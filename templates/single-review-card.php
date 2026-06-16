@@ -110,44 +110,84 @@ if ( $is_pending ) {
 				</div>
 			<?php endif; ?>
 
-			<?php // Row 1: Name + Verified ?>
-			<div class="yayrev-review-card__row">
-				<div class="yayrev-review-card__author">
-					<?php \woocommerce_review_display_gravatar( $comment ); ?>
-					<span class="yayrev-review-card__name"><?php comment_author(); ?></span>
+			<?php // Row 1: Name + Verified + button link + location badge ?>
+			<div class="yayrev-review-card__row yayrev-review-card__row--between">
+				<div class="yayrev-review-card__row-group">
+					<div class="yayrev-review-card__author">
+						<?php \woocommerce_review_display_gravatar( $comment ); ?>
+						<span class="yayrev-review-card__name"><?php comment_author(); ?></span>
+					</div>
+					<?php if ( $is_verified ) : ?>
+						<span class="yayrev-review-card__verified">
+							<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm-2 17.4L4.6 12l1.4-1.4L10 14.6l8-8L19.4 8 10 17.4z"/></svg>
+							<?php esc_html_e( 'Verified', 'yay-customer-reviews-woocommerce' ); ?>
+						</span>
+					<?php endif; ?>
+					<button
+						class="yayrev-copy-link"
+						data-review-url="<?php echo esc_url( \YayRev\Hooks\SingleReviewHooks::get_review_url( $review_id ) ); ?>"
+						data-tooltip="<?php esc_attr_e( 'Copy link', 'yay-customer-reviews-woocommerce' ); ?>"
+						data-copied-label="<?php esc_attr_e( 'Copied!', 'yay-customer-reviews-woocommerce' ); ?>"
+						aria-label="<?php esc_attr_e( 'Copy review link', 'yay-customer-reviews-woocommerce' ); ?>"
+						type="button"
+					>
+						<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+							<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+						</svg>
+					</button>
 				</div>
-				<?php if ( $is_verified ) : ?>
-					<span class="yayrev-review-card__verified">
-						<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm-2 17.4L4.6 12l1.4-1.4L10 14.6l8-8L19.4 8 10 17.4z"/></svg>
-						<?php esc_html_e( 'Verified', 'yay-customer-reviews-woocommerce' ); ?>
-					</span>
-				<?php endif; ?>
-				<button
-					class="yayrev-copy-link"
-					data-review-url="<?php echo esc_url( \YayRev\Hooks\SingleReviewHooks::get_review_url( $review_id ) ); ?>"
-					data-tooltip="<?php esc_attr_e( 'Copy link', 'yay-customer-reviews-woocommerce' ); ?>"
-					data-copied-label="<?php esc_attr_e( 'Copied!', 'yay-customer-reviews-woocommerce' ); ?>"
-					aria-label="<?php esc_attr_e( 'Copy review link', 'yay-customer-reviews-woocommerce' ); ?>"
-					type="button"
-				>
-					<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-						<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-					</svg>
-				</button>
+				<?php
+					// Location badge
+					$_location_meta = \YayRev\Models\ReviewMeta::for_review( $review_id );
+					$_country_code  = $_location_meta->get_country_code();
+					if ( ! empty( $_country_code ) ) {
+						yayrev_get_template( 'review-display/location-badge.php', [
+							'comment'          => $comment,
+							'country_code'     => $_country_code,
+							'country_name'     => $_location_meta->get_country_name(),
+							'location_display' => $_location_meta->get_location_display(),
+						] );
+					}
+				?>
 			</div>
 
-			<?php // Row 2: Stars + Date ?>
-			<div class="yayrev-review-card__row">
-				<?php if ( $rating && wc_review_ratings_enabled() ) : ?>
-					<div class="yayrev-review-card__stars">
-						<?php for ( $i = 1; $i <= 5; $i++ ) : ?>
-							<svg class="yayrev-review-card__star <?php echo $i <= $rating ? 'yayrev-review-card__star--filled' : 'yayrev-review-card__star--empty'; ?>" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-								<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-							</svg>
-						<?php endfor; ?>
-					</div>
-				<?php endif; ?>
+			<?php // Row 2: Stars + Edited badge + Date ?>
+			<div class="yayrev-review-card__row yayrev-review-card__row--between">
+				<div class="yayrev-review-card__row-group">
+					<?php if ( $rating && wc_review_ratings_enabled() ) : ?>
+						<?php echo woocommerce_review_display_rating( $comment ); ?>
+					<?php endif; ?>
+					<?php
+					// Edited badge (base on render_edited_badge hook in ReviewActionHooks)
+						try {
+							$_reply_service = yayrev_container()->get( \YayRev\Services\ReviewReplyService::class );
+							if (
+								$_reply_service &&
+								$_reply_service->should_show_edited_badge() &&
+								$_reply_service->is_review_edited( $review_id )
+							) {
+								$_edited_at = $_reply_service->get_edited_at( $review_id );
+								$_edited_title = $_edited_at ? sprintf(
+									/* translators: %s: Date when review was edited */
+									__( 'Edited on %s', 'yay-customer-reviews-woocommerce' ),
+									date_i18n( get_option( 'date_format' ), strtotime( $_edited_at ) )
+								) : '';
+								?>
+								<span class="yayrev-edited-badge" title="<?php echo esc_attr( $_edited_title ); ?>">
+									<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+										<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+										<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+									</svg>
+									<?php esc_html_e( 'Edited', 'yay-customer-reviews-woocommerce' ); ?>
+								</span>
+								<?php
+							}
+						} catch ( \Exception $e ) {
+							// Service not available
+						}
+					?>
+				</div>
 				<time class="yayrev-review-card__date" datetime="<?php echo esc_attr( get_comment_date( 'Y-m-d H:i:s' ) ); ?>">
 					<?php echo esc_html( get_comment_date( 'Y-m-d' ) ); ?>
 				</time>
@@ -155,7 +195,7 @@ if ( $is_pending ) {
 
 			<?php // Review Title ?>
 			<?php if ( ! empty( $review_title ) ) : ?>
-				<h4 class="yayrev-review-card__title"><?php echo esc_html( $review_title ); ?></h4>
+				<div class="yayrev-review-card__title"><?php echo esc_html( $review_title ); ?></div>
 			<?php endif; ?>
 
 			<?php // Review Content ?>

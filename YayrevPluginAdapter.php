@@ -14,7 +14,7 @@ class YayrevPluginAdapter implements \YayReviewsScoped\YayCommerce\AdminShell\Co
     public function get_settings_page_callback(): ?callable {
         return [ \YayRev\Admin\AdminMenu::class, 'render_settings_page' ];
     }
-    public function get_settings_page_position(): ?int { return null; }
+    public function get_settings_page_position(): ?int { return 40; }
     public function get_capability(): string         { return 'manage_options'; }
     public function get_plugin_basename(): string    { return YAYREV_PLUGIN_BASENAME; }
     public function get_settings_label(): string     { return 'Settings'; }
