@@ -24,8 +24,12 @@
 
 defined('ABSPATH') || exit;
 
-$button_text = !empty($atts['button_text']) ? $atts['button_text'] : __('Write a Review', 'yay-customer-reviews-woocommerce');
+$button_text = !empty($atts['button_text']) ? $atts['button_text'] : __('Start write your review', 'yay-customer-reviews-woocommerce');
 $sidebar_id  = $instance_id . '-sidebar';
+$prompt_title = $product->get_review_count() > 0
+    ? __('Add your review', 'yay-customer-reviews-woocommerce')
+    /* translators: %s: product name */
+    : sprintf(__('Be the first to review "%s"', 'yay-customer-reviews-woocommerce'), $product->get_name());
 ?>
 
 <div id="<?php echo esc_attr($instance_id); ?>"
@@ -33,16 +37,17 @@ $sidebar_id  = $instance_id . '-sidebar';
      data-config="<?php echo esc_attr(wp_json_encode($config)); ?>"
      data-sidebar-id="<?php echo esc_attr($sidebar_id); ?>">
 
-    <button type="button"
-            class="yayrev-sidebar-trigger"
-            aria-haspopup="dialog"
-            aria-expanded="false"
-            aria-controls="<?php echo esc_attr($sidebar_id); ?>">
-        <svg class="yayrev-sidebar-trigger__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-        </svg>
-        <span class="yayrev-sidebar-trigger__text"><?php echo esc_html($button_text); ?></span>
-    </button>
+    <div class="yayrev-form-prompt">
+        <h3 class="yayrev-form-prompt__title"><?php echo esc_html($prompt_title); ?></h3>
+        <p class="yayrev-form-prompt__desc"><?php esc_html_e('Write a review to share your experience with other customers.', 'yay-customer-reviews-woocommerce'); ?></p>
+        <button type="button"
+                class="button yayrev-sidebar-trigger yayrev-form-prompt__button"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                aria-controls="<?php echo esc_attr($sidebar_id); ?>">
+            <span><?php echo esc_html($button_text); ?></span>
+        </button>
+    </div>
 
     <?php // Sidebar panel - moved to body by JS for correct stacking context ?>
     <template class="yayrev-sidebar-template">
@@ -84,6 +89,8 @@ $sidebar_id  = $instance_id . '-sidebar';
                         'show_media'              => $show_media,
                         'is_guest'                => $is_guest,
                         'guest_allowed'           => $guest_allowed,
+                        'guest_name_required'     => $guest_name_required ?? true,
+                        'guest_email_required'    => $guest_email_required ?? true,
                         'review_service'          => $review_service,
                         'display_service'         => $display_service,
                         'media_service'           => $media_service,

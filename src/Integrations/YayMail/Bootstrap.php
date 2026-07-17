@@ -26,11 +26,13 @@ class Bootstrap {
 	 */
 	protected function __construct( SettingsInterface $settings ) {
 		$this->settings = $settings;
+		
+		add_action( 'yayrev_automation_rule_deleted', array( $this, 'delete_template_for_rule' ) );
+		add_action( 'yayrev_reward_item_deleted', array( $this, 'delete_template_for_reward' ) );
 
 		// Hook into YayMail initialization if available
 		if ( self::is_yaymail_active() ) {
 			add_action( 'yaymail_init_start', array( $this, 'init' ) );
-
 			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
 		}
 	}
@@ -60,27 +62,18 @@ class Bootstrap {
 		if ( $this->initialized ) {
 			return;
 		}
-
 		if ( ! self::is_yaymail_active() ) {
 			return;
 		}
 
-		// Register emails dynamically
-		add_action( 'yaymail_register_emails', array( $this, 'register_emails' ) );
-
-		// Register shortcodes
-		add_action( 'yaymail_register_shortcodes', array( $this, 'register_shortcodes' ) );
-
-		// Register elements
+		// Always register elements so they appear in the sidebar (disabled in free version)
 		add_action( 'yaymail_register_elements', array( $this, 'register_elements' ) );
-
-		// Cleanup hooks - delete YayMail template when rule/reward deleted
-		add_action( 'yayrev_automation_rule_deleted', array( $this, 'delete_template_for_rule' ) );
-		add_action( 'yayrev_reward_item_deleted', array( $this, 'delete_template_for_reward' ) );
+		add_action( 'yaymail_register_emails', array( $this, 'register_emails' ) );
+		add_action( 'yaymail_register_shortcodes', array( $this, 'register_shortcodes' ) );
+		
+		do_action( 'yayrev_yaymail_integration_loaded' );
 
 		$this->initialized = true;
-
-		do_action( 'yayrev_yaymail_integration_loaded' );
 	}
 
 	/**
@@ -172,6 +165,9 @@ class Bootstrap {
 
 		// Star rating element for review request emails
 		$elements_service->register_element( Elements\StarRatingElement::get_instance() );
+
+		// Product recommendations element (high-rated products by category/tag)
+		$elements_service->register_element( Elements\ProductRecommendationsElement::get_instance() );
 	}
 
 	/**
@@ -273,15 +269,11 @@ class Bootstrap {
 	 * @param string $email_id YayMail email ID to delete
 	 */
 	private function delete_yaymail_template( string $email_id ): void {
-		if ( ! self::is_yaymail_active() ) {
-			return;
-		}
-
 		// Find template post by email ID
 		$posts = get_posts(
 			array(
 				'post_type'      => 'yaymail_template',
-				'meta_key'       => '_yaymail_template_name',
+				'meta_key'       => '_yaymail_template',
 				'meta_value'     => $email_id,
 				'posts_per_page' => 1,
 				'fields'         => 'ids',
@@ -315,6 +307,9 @@ class Bootstrap {
 	 * Only loads on YayMail settings page
 	 */
 	public function enqueue_scripts(): void {
+		if ( ! self::is_yaymail_active() ) {
+			return;
+		}
 		// Only load on YayMail settings page
 		$screen = get_current_screen();
 		if ( ! $screen || $screen->id !== 'yaycommerce_page_yaymail-settings' ) {
@@ -327,6 +322,16 @@ class Bootstrap {
 			array( 'wp-element' ),
 			YAYREV_VERSION,
 			true
+		);
+
+		wp_localize_script(
+			'yayrev-yaymail-integration',
+			'yayrevYaymailData',
+			[
+				'placeholderImage' => function_exists( 'wc_placeholder_img_src' )
+					? wc_placeholder_img_src( 'thumbnail' )
+					: '',
+			]
 		);
 	}
 }

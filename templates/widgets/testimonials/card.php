@@ -19,8 +19,7 @@ $excerpt_length = (int) $atts['excerpt_length'];
 
 // Rating type service for custom rating display
 $product_id = $review->get_product_id();
-$rating_type_service = yayrev_container()->get(\YayRev\Services\RatingTypeService::class);
-$rating_type = $rating_type_service->get_for_product($product_id);
+$rating_type = yayrev_rating_type($product_id);
 
 // Truncate review text
 $is_truncated = mb_strlen($content) > $excerpt_length;
@@ -35,7 +34,7 @@ $product_url = $product ? ($product['url'] ?? '') : '';
     <!-- Rating -->
     <?php if ($rating > 0) : ?>
         <div class="yayrev-testimonial-card__rating">
-            <?php echo $rating_type_service->render_rating_html($rating, $rating_type, 'yayrev-testimonial-rating'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+            <?php echo yayrev_rating_html($rating, $rating_type, 'yayrev-testimonial-rating'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
         </div>
     <?php endif; ?>
 
@@ -54,12 +53,7 @@ $product_url = $product ? ($product['url'] ?? '') : '';
         <cite class="yayrev-testimonial-card__author">
             <span class="yayrev-testimonial-card__name"><?php echo esc_html($author); ?></span>
             <?php if ($atts['show_verified'] && $is_verified): ?>
-                <span class="yayrev-testimonial-card__verified">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-                    </svg>
-                    <?php esc_html_e('Verified', 'yay-customer-reviews-woocommerce'); ?>
-                </span>
+                <?php yayrev_verified_badge(); ?>
             <?php endif; ?>
         </cite>
 

@@ -5,7 +5,7 @@ defined('ABSPATH') || exit;
 
 class Installer {
     private const DB_VERSION_KEY = 'yayrev_db_version';
-    private const DB_VERSION = '1.2.1';
+    private const DB_VERSION = '1.2.2';
 
     /**
      * Run installation (also handles upgrades on reactivation)
@@ -88,6 +88,11 @@ class Installer {
         // Migration to 1.2.1: Add notify_me column to Q&A questions table
         if (version_compare($from_version, '1.2.1', '<')) {
             self::migrate_to_1_2_1();
+        }
+
+        // Migration to 1.2.2: Seed guest review settings from existing WP comment options
+        if (version_compare($from_version, '1.2.2', '<')) {
+            self::migrate_to_1_2_2();
         }
         }
 
@@ -286,6 +291,35 @@ class Installer {
             $settings['reviews'] = $reviews;
             update_option('yayrev_settings', $settings);
         }
+    }
+
+    /**
+     * Migration to 1.2.2: Seed guest review settings from existing WP comment options.
+     *
+     * Guest review allowance and required fields moved from WP's comment settings into the
+     * plugin. Seed each site's current behavior once so nothing changes on upgrade:
+     *  - guest_review_enabled  <- comment_registration ('1' means guests are NOT allowed)
+     *  - guest_required_fields <- defaults to 'name_email' (WP has no name-only/email-only)
+     */
+    private static function migrate_to_1_2_2(): void {
+        $settings = get_option('yayrev_settings', []);
+
+        if (!is_array($settings)) {
+            $settings = [];
+        }
+
+        $general = $settings['general'] ?? [];
+
+        if (!isset($general['guest_review_enabled'])) {
+            $general['guest_review_enabled'] = get_option('comment_registration') !== '1';
+        }
+
+        if (!isset($general['guest_required_fields'])) {
+            $general['guest_required_fields'] = 'name_email';
+        }
+
+        $settings['general'] = $general;
+        update_option('yayrev_settings', $settings);
     }
 
     /**

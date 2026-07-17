@@ -152,7 +152,7 @@ class MyAccountHooks {
         wp_enqueue_script(
             'yayrev-my-account-reviews',
             YAYREV_PLUGIN_URL . 'assets/js/frontend/my-account-reviews.js',
-            ['jquery', 'yayrev-rating-selector'],
+            ['jquery', 'yayrev-rating-selector', 'yayrev-rating-render'],
             YAYREV_VERSION,
             true
         );

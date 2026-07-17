@@ -171,12 +171,14 @@
             return html;
         },
 
+        // Fallback when the server omits rating_html. Delegates to the shared
+        // renderer (rating-render.js) so the frontend has a single star-render
+        // implementation. No rating-type payload here → default 5-star markup.
         renderStars: function(rating) {
-            let stars = '';
-            for (let i = 1; i <= 5; i++) {
-                stars += `<span class="star ${i <= rating ? 'star--filled' : ''}">★</span>`;
+            if (window.YayRevRatingRender) {
+                return window.YayRevRatingRender.render(rating, null);
             }
-            return stars;
+            return '';
         },
 
         /**

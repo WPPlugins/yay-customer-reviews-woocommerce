@@ -5,6 +5,7 @@ use YayRev\Contracts\SettingsInterface;
 use YayRev\Services\ReviewService;
 use YayRev\Services\ReviewPurchaseService;
 use YayRev\Services\ReviewDisplayService;
+use YayRev\Support\AutoApproveEvaluator;
 use YayRev\Support\Cache;
 
 defined('ABSPATH') || exit;
@@ -18,6 +19,7 @@ class ReviewFormHooks {
     private ReviewPurchaseService $purchase_service;
     private ?GeolocationService $geolocation_service = null;
     private ReviewDisplayService $display_service;
+    private AutoApproveEvaluator $auto_approve_evaluator;
 
     public function __construct(SettingsInterface $settings, ReviewService $review_service, ReviewPurchaseService $purchase_service, ?GeolocationService $geolocation_service = null) {
         $this->settings = $settings;
@@ -25,6 +27,7 @@ class ReviewFormHooks {
         $this->purchase_service = $purchase_service;
         $this->geolocation_service = $geolocation_service;
         $this->display_service = new ReviewDisplayService($settings);
+        $this->auto_approve_evaluator = new AutoApproveEvaluator();
     }
 
     /**
@@ -59,6 +62,18 @@ class ReviewFormHooks {
 
         // Add anonymous checkbox to review form
         add_filter('comment_form_submit_button', [$this, 'render_anonymous_checkbox'], 5);
+
+        // Modify guest name/email fields based on plugin settings (product pages only)
+        // Hook both the array filter and the per-field filters (fired later) to survive any overrides
+        add_filter('comment_form_default_fields', [$this, 'modify_guest_field_requirements']);
+        add_filter('comment_form_field_author', [$this, 'modify_author_field'], 99);
+        add_filter('comment_form_field_email', [$this, 'modify_email_field'], 99);
+
+        // Disable WP's built-in name/email validation on product pages so we can do per-field validation
+        add_filter('option_require_name_email', [$this, 'maybe_disable_wp_name_email_require']);
+
+        // Drive "guests may review" from the plugin setting instead of WP's comment_registration option
+        add_filter('option_comment_registration', [$this, 'maybe_override_comment_registration']);
     }
 
     /**
@@ -155,12 +170,183 @@ class ReviewFormHooks {
     }
 
     /**
+     * Disable WP's built-in name+email requirement for product reviews so we can do per-field validation.
+     * Covers both page renders (is_product()) and POST submissions (wp-comments-post.php).
+     */
+    public function maybe_disable_wp_name_email_require($value) {
+        return $this->is_product_comment_context() ? '0' : $value;
+    }
+
+    /**
+     * Override WP's comment_registration option for product reviews so the plugin's
+     * "Allow Guest Reviews" setting decides whether guests can review, not the WP/WooCommerce
+     * comment setting. comment_registration === '1' means guests are NOT allowed.
+     */
+    public function maybe_override_comment_registration($value) {
+        if (!$this->is_product_comment_context()) {
+            return $value;
+        }
+        return $this->is_guest_review_enabled() ? '' : '1';
+    }
+
+    /**
+     * Whether the current request is a product review form render or submission.
+     * Covers both page renders (is_product()) and POST submissions (wp-comments-post.php,
+     * where is_product() is always false so we inspect the submitted post ID).
+     */
+    private function is_product_comment_context(): bool {
+        if ($this->is_product_review_form()) {
+            return true;
+        }
+
+        if (!empty($_POST['comment_post_ID'])) {
+            return 'product' === get_post_type(absint($_POST['comment_post_ID']));
+        }
+
+        return false;
+    }
+
+    /**
+     * Modify WP's default guest comment fields to reflect plugin name/email require settings.
+     *
+     * Because we return '0' from option_require_name_email, WP renders all fields without
+     * required attributes or asterisks. We then add them back for whichever fields are required.
+     */
+    public function modify_guest_field_requirements(array $fields): array {
+        if (!$this->is_product_review_form()) {
+            return $fields;
+        }
+
+        $require_name  = $this->is_guest_name_required();
+        $require_email = $this->is_guest_email_required();
+        $optional_text = __('optional', 'yay-customer-reviews-woocommerce');
+
+        if (isset($fields['author'])) {
+            $fields['author'] = $require_name
+                ? $this->make_field_required($fields['author'])
+                : $this->make_field_optional($fields['author'], $optional_text);
+        }
+
+        if (isset($fields['email'])) {
+            $fields['email'] = $require_email
+                ? $this->make_field_required($fields['email'])
+                : $this->make_field_optional($fields['email'], $optional_text);
+        }
+
+        return $fields;
+    }
+
+    /**
+     * Per-field filter for author field — fires after comment_form_fields array filters
+     */
+    public function modify_author_field(string $html): string {
+        if (!$this->is_product_review_form()) {
+            return $html;
+        }
+        $require_name = $this->is_guest_name_required();
+        $optional_text = __('optional', 'yay-customer-reviews-woocommerce');
+        return $require_name
+            ? $this->make_field_required($html)
+            : $this->make_field_optional($html, $optional_text);
+    }
+
+    /**
+     * Per-field filter for email field — fires after comment_form_fields array filters
+     */
+    public function modify_email_field(string $html): string {
+        if (!$this->is_product_review_form()) {
+            return $html;
+        }
+        $require_email = $this->is_guest_email_required();
+        $optional_text = __('optional', 'yay-customer-reviews-woocommerce');
+        return $require_email
+            ? $this->make_field_required($html)
+            : $this->make_field_optional($html, $optional_text);
+    }
+
+    /**
+     * Add required attribute + asterisk to a WP comment field HTML string
+     */
+    private function make_field_required(string $html): string {
+        // Add required="required" aria-required="true" to the <input> element
+        $html = preg_replace(
+            '/(<input\b[^>]*?)(\s*\/?>)/',
+            '$1 required="required" aria-required="true"$2',
+            $html
+        ) ?? $html;
+
+        // Append asterisk inside <label> before closing tag
+        $html = preg_replace(
+            '/(<label\b[^>]*>)(.*?)(<\/label>)/s',
+            '$1$2 <span class="required" aria-hidden="true">*</span>$3',
+            $html
+        ) ?? $html;
+
+        return $html;
+    }
+
+    /**
+     * Ensure a WP comment field HTML string shows an "(optional)" hint and carries no
+     * required indicators. WooCommerce renders no asterisk once we disable the name/email
+     * requirement, so we add the hint instead of only converting an existing asterisk.
+     */
+    private function make_field_optional(string $html, string $optional_text): string {
+        // Strip any required attributes that might exist
+        $html = str_replace([' required="required"', " required='required'"], '', $html);
+        $html = str_replace('aria-required="true"', 'aria-required="false"', $html);
+
+        $optional_span = '<span class="optional">(' . esc_html($optional_text) . ')</span>';
+
+        // If an asterisk span exists (custom themes), convert it to the optional hint.
+        if (preg_match('/<span class=["\']required["\']/', $html)) {
+            return preg_replace(
+                '/<span class=["\']required["\'][^>]*>\s*\*\s*<\/span>/',
+                $optional_span,
+                $html
+            ) ?? $html;
+        }
+
+        // Otherwise append the optional hint inside the first <label> (no asterisk to replace).
+        return preg_replace(
+            '/(<label\b[^>]*>)(.*?)(<\/label>)/s',
+            '$1$2 ' . $optional_span . '$3',
+            $html,
+            1
+        ) ?? $html;
+    }
+
+    /**
      * Validate review before saving
      */
     public function validate_review(array $comment_data): array {
         // Only validate product reviews
         if (!$this->is_review_submission($comment_data)) {
             return $comment_data;
+        }
+
+        // Guest name/email per-field validation (WP's built-in check is disabled on product pages)
+        if (empty($comment_data['user_id'])) {
+            $require_name  = $this->is_guest_name_required();
+            $require_email = $this->is_guest_email_required();
+
+            if ($require_name && empty(trim($comment_data['comment_author'] ?? ''))) {
+                $this->die_with_validation_error(
+                    __('Please enter your name.', 'yay-customer-reviews-woocommerce')
+                );
+            }
+
+            // Email must be valid when required; when optional, still reject a malformed value.
+            $email = trim($comment_data['comment_author_email'] ?? '');
+            if ($require_email && $email === '') {
+                $this->die_with_validation_error(
+                    __('Please enter a valid email address.', 'yay-customer-reviews-woocommerce')
+                );
+            }
+            if ($email !== '' && !is_email($email)) {
+                $this->die_with_validation_error(
+                    __('Please enter a valid email address.', 'yay-customer-reviews-woocommerce')
+                );
+            }
         }
 
         // Handle empty content based on mode
@@ -196,6 +382,33 @@ class ReviewFormHooks {
         $this->validate_purchase_selection($comment_data);
 
         $this->validate_single_review($comment_data);
+
+        // Capture rating into comment_data so it's available in pre_comment_approved.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        if (isset($_POST['rating'])) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing
+            $comment_data['yayrev_rating'] = absint(wp_unslash($_POST['rating']));
+        } else {
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+            $raw = file_get_contents('php://input');
+            if (!empty($raw)) {
+                $json = json_decode($raw, true);
+                if (is_array($json) && isset($json['rating'])) {
+                    $comment_data['yayrev_rating'] = absint($json['rating']);
+                }
+            }
+        }
+
+        // Capture uploaded file count for auto-approve evaluation.
+        // Standard multipart form: read the count from $_FILES.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        if (!empty($_FILES['yayrev_media']['name'][0])) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing
+            $names = (array) wp_unslash($_FILES['yayrev_media']['name']);
+            $comment_data['yayrev_media_count'] = count(array_filter($names, fn($n) => (string) $n !== ''));
+        } elseif (!isset($comment_data['yayrev_media_count'])) {
+            $comment_data['yayrev_media_count'] = 0;
+        }
 
         // Apply validated filter
         $comment_data = apply_filters('yayrev_validated_comment_data', $comment_data, $form_data);
@@ -315,6 +528,20 @@ class ReviewFormHooks {
      */
     private function is_product_review_form(): bool {
         return is_product() && comments_open();
+    }
+
+    private function is_guest_review_enabled(): bool {
+        return (bool) $this->settings->get('general.guest_review_enabled', true);
+    }
+
+    private function is_guest_name_required(): bool {
+        $mode = (string) $this->settings->get('general.guest_required_fields', 'name_email');
+        return in_array($mode, ['name_email', 'name_only'], true);
+    }
+
+    private function is_guest_email_required(): bool {
+        $mode = (string) $this->settings->get('general.guest_required_fields', 'name_email');
+        return in_array($mode, ['name_email', 'email_only'], true);
     }
 
     /**
@@ -555,6 +782,17 @@ class ReviewFormHooks {
         // Don't override spam/trash decisions
         if ($approved === 'spam' || $approved === 'trash') {
             return $approved;
+        }
+
+        // Auto-approve for guest reviewers when conditions are met
+        if (get_current_user_id() <= 0) {
+            $auto_approve = $this->settings->get('general.auto_approve', []);
+            if (!empty($auto_approve['enabled'])) {
+                $groups = $auto_approve['groups'] ?? [];
+                if (!empty($groups) && $this->auto_approve_evaluator->should_auto_approve($comment_data, $groups)) {
+                    return 1;
+                }
+            }
         }
 
         // If plugin setting requires approval, keep WordPress decision

@@ -115,10 +115,9 @@
     min-width: 140px;
 }
 
-.yayrev-filter-select:hover,
-.yayrev-filter-select:focus {
+
+.yayrev-filter-select:hover {
     border-color: var(--yayrev-filter-accent);
-    outline: none;
 }
 
 /* Checkboxes */
@@ -410,7 +409,6 @@
 /* Focus Visible for Keyboard Nav */
 .yayrev-filter-bar *:focus-visible {
     outline: 2px solid var(--yayrev-filter-accent);
-    outline-offset: 2px;
 }
 
 /* High contrast mode support */

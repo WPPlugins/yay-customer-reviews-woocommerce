@@ -57,6 +57,10 @@ use YayRev\Hooks\SchemaHooks;
 use YayRev\Hooks\ReviewEnhancedAdminHooks;
 use YayRev\Hooks\ReviewActionHooks;
 use YayRev\Hooks\AdminReviewNotificationHooks;
+use YayRev\Hooks\OrderEditHooks;
+use YayRev\Hooks\OrderListColumnHooks;
+use YayRev\Http\Controllers\OrderManualReminderController;
+use YayRev\Http\Controllers\AdminReviewController;
 use YayRev\Http\Controllers\ReviewController;
 use YayRev\Http\Controllers\MyAccountController;
 use YayRev\Services\MyAccountService;
@@ -163,6 +167,11 @@ class Plugin {
         // Review Display Service (handles reviewer name formatting, etc.)
         $this->container->singleton(ReviewDisplayService::class, function ($c) {
             return new ReviewDisplayService($c->get(SettingsInterface::class));
+        });
+
+        // Avatar Service (single source of truth for reviewer-avatar rendering)
+        $this->container->singleton(\YayRev\Services\AvatarService::class, function () {
+            return new \YayRev\Services\AvatarService();
         });
 
         // Rating Type Service
@@ -534,6 +543,20 @@ class Plugin {
             );
         });
 
+        // Order edit — manual reminder button, bulk action, REST endpoint
+        $this->container->singleton(OrderEditHooks::class, function ($c) {
+            return new OrderEditHooks(
+                $c->get(EmailService::class),
+                $c->get(SettingsInterface::class)
+            );
+        });
+        $this->container->singleton(OrderManualReminderController::class, function ($c) {
+            return new OrderManualReminderController($c->get(EmailService::class), $c->get(EmailQueueRepository::class));
+        });
+        $this->container->singleton(OrderListColumnHooks::class, function ($c) {
+            return new OrderListColumnHooks($c->get(EmailService::class));
+        });
+
         // YayMail Integration (conditional - only loads when YayMail active)
         $this->container->singleton(YayMailBootstrap::class, function ($c) {
             return YayMailBootstrap::get_instance(
@@ -660,6 +683,12 @@ class Plugin {
         // Admin new-review email notification
         $this->container->get(AdminReviewNotificationHooks::class)->register();
 
+        // Order edit — manual reminder button + bulk action
+        $this->container->get(OrderEditHooks::class)->register();
+
+        // Orders list — "Automation Last Sent" column
+        $this->container->get(OrderListColumnHooks::class)->register();
+
         // My Account hooks (reviews tab)
         $this->container->get(MyAccountHooks::class)->register();
 
@@ -683,6 +712,7 @@ class Plugin {
         $this->container->get(ImportController::class)->register_routes();
         $this->container->get(ToolsController::class)->register_routes();
         $this->container->get(AutomationController::class)->register_routes();
+        $this->container->get(OrderManualReminderController::class)->register_routes();
         $this->container->get(RatingTypeController::class)->register_routes();
         $this->container->get(ReviewController::class)->register_routes();
         $this->container->get(ReviewFilterController::class)->register_routes();
@@ -690,6 +720,7 @@ class Plugin {
         $this->container->get(QnaPublicController::class)->register_routes();
         $this->container->get(MyAccountController::class)->register_routes();
         $this->container->get(QnaAdminController::class)->register_routes();
+        $this->container->get(AdminReviewController::class)->register_routes();
     }
 
     /**

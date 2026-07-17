@@ -92,10 +92,7 @@ class RatingSummaryHooks {
      * Invalidate all analytics-related caches
      */
     private function invalidate_analytics_cache(): void {
-        Cache::invalidate_analytics();
-        Cache::delete_pattern('dashboard_*');
-        Cache::delete_pattern('review_overview_*');
-        Cache::delete_pattern('rating_dist_*');
+        Cache::invalidate_dashboard();
     }
 
     /**
@@ -351,7 +348,7 @@ class RatingSummaryHooks {
         wp_enqueue_style(
             'yayrev-rating-summary',
             YAYREV_PLUGIN_URL . 'assets/css/frontend/rating-summary.css',
-            [],
+            ['yayrev-rating-bars'],
             YAYREV_VERSION
         );
 

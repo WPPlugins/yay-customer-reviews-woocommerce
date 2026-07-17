@@ -34,6 +34,8 @@ class EmailSchedulerHooks {
         add_action(EmailService::HOOK_SEND_EMAIL,    [$this, 'handle_send_email'],    10, 1);
         add_action(EmailService::HOOK_PROCESS_QUEUE, [$this, 'handle_process_queue'], 10, 0);
         add_action(EmailService::HOOK_CLEANUP,       [$this, 'handle_cleanup'],       10, 0);
+        add_action('yayrev_email_sent',              [$this, 'on_email_sent'],        10, 2);
+        add_action('yayrev_follow_up_rule_triggered', [$this, 'on_follow_up_triggered'], 10, 3);
 
         add_action('init', [$this, 'schedule_recurring_tasks']);
         add_action('init', [$this, 'handle_unsubscribe']);
@@ -55,6 +57,57 @@ class EmailSchedulerHooks {
         }
 
         $this->email_service->handle_product_reviewed($product_id, $customer_email);
+    }
+
+    public function on_follow_up_triggered(int $order_id, array $rule, mixed $_source): void {
+        if (($rule['channel'] ?? 'email') !== 'email') {
+            return;
+        }
+
+        $result = $this->email_service->schedule_for_rule($order_id, $rule);
+
+        if (is_wp_error($result) && defined('WP_DEBUG') && WP_DEBUG) {
+            error_log(sprintf(
+                'YayReviews: Failed to schedule email follow-up for order %d, rule %s: %s',
+                $order_id,
+                $rule['id'],
+                $result->get_error_message()
+            ));
+        }
+    }
+
+    public function on_email_sent(int $queue_id, \YayRev\Models\EmailQueue $email): void {
+        if (empty($email->rule_id) || empty($email->order_id)) {
+            return;
+        }
+
+        $all_rules = $this->settings->get_automation_rules();
+
+        foreach ($all_rules as $rule) {
+            if (
+                empty($rule['enabled']) ||
+                ($rule['trigger'] ?? '') !== 'follow_up_rule' ||
+                ($rule['follow_up_rule_id'] ?? '') !== $email->rule_id
+            ) {
+                continue;
+            }
+
+            if (($rule['channel'] ?? 'email') === 'whatsapp') {
+                do_action('yayrev_follow_up_rule_triggered', $email->order_id, $rule, $email);
+                continue;
+            }
+
+            $result = $this->email_service->schedule_for_rule($email->order_id, $rule);
+
+            if (is_wp_error($result) && defined('WP_DEBUG') && WP_DEBUG) {
+                error_log(sprintf(
+                    'YayReviews: Failed to schedule follow-up email for order %d, rule %s: %s',
+                    $email->order_id,
+                    $rule['id'],
+                    $result->get_error_message()
+                ));
+            }
+        }
     }
 
     public function on_order_completed(int $order_id): void {

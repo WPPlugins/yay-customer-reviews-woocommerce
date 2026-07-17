@@ -405,9 +405,9 @@ class ImportController {
             'progress' => $job->get_progress(),
             'can_process' => $job->can_process(),
             'is_complete' => $job->is_complete(),
-            'started_at' => $job->started_at,
-            'completed_at' => $job->completed_at,
-            'created_at' => $job->created_at,
+            'started_at' => yayrev_iso8601((string) $job->started_at, false),
+            'completed_at' => yayrev_iso8601((string) $job->completed_at, false),
+            'created_at' => yayrev_iso8601((string) $job->created_at, false),
         ];
     }
 }

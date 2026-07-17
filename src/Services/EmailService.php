@@ -15,6 +15,7 @@ class EmailService {
     private SettingsInterface $settings;
     private EmailQueueRepository $repository;
     private ?EmailTrackingService $tracking_service = null;
+    private ?array $pending_custom_template = null;
 
     // Action Scheduler hook names
     public const HOOK_SEND_EMAIL = 'yayrev_send_email';
@@ -120,6 +121,12 @@ class EmailService {
             // Schedule with Action Scheduler
             $this->schedule_action($queue_id, $scheduled_at);
 
+            // scheduled_at is a UTC wall-clock string; wp_date() converts the true
+            // UTC timestamp to the site timezone so the note shows the admin's local
+            // send time. (date_i18n() would render the UTC clock as-is — 7h off on
+            // non-UTC sites — because it expects an already-offset local timestamp.)
+            $this->log_order_note_by_code($order_id, 'scheduled', wp_date(get_option('date_format') . ' ' . get_option('time_format'), strtotime($scheduled_at)));
+
             do_action('yayrev_email_scheduled', $queue_id, $order_id);
         }
 
@@ -170,9 +177,12 @@ class EmailService {
         }
 
         // Use rule-specific delay with configurable unit (hours/minutes for dev testing)
-        $delay_value = 7;
-        $unit_string = 'days';
-        $scheduled_at = date('Y-m-d H:i:s', strtotime("+{$delay_value} {$unit_string}"));
+        $delay_value  = 7;
+        $unit_string  = 'days';
+        $scheduled_at = null;
+        if ($scheduled_at === null) {
+            $scheduled_at = date('Y-m-d H:i:s', strtotime("+{$delay_value} {$unit_string}"));
+        }
 
         // Create queue entry
         $email = new EmailQueue();
@@ -191,6 +201,12 @@ class EmailService {
             // Schedule with Action Scheduler
             $this->schedule_action($queue_id, $scheduled_at);
 
+            // scheduled_at is a UTC wall-clock string; wp_date() converts the true
+            // UTC timestamp to the site timezone so the note shows the admin's local
+            // send time. (date_i18n() would render the UTC clock as-is — 7h off on
+            // non-UTC sites — because it expects an already-offset local timestamp.)
+            $this->log_order_note_by_code($order_id, 'scheduled', wp_date(get_option('date_format') . ' ' . get_option('time_format'), strtotime($scheduled_at)));
+
             do_action('yayrev_email_scheduled', $queue_id, $order_id, $rule['id']);
         }
 
@@ -200,28 +216,54 @@ class EmailService {
     /**
      * Send queued email
      *
+     * @param int  $queue_id      Queue entry to dispatch.
+     * @param bool $allow_resend  When true, also allows re-sending an item
+     *                            already in 'sent' or 'failed' status.
+     * @param bool $add_sent_note Whether to log the "Automated review request
+     *                            email sent" order note on success. Pass false
+     *                            when the admin dispatched this queued entry
+     *                            manually from the order screen — that path logs
+     *                            its own "manually sent" note, so keeping this
+     *                            one too would double-note the same send.
      * @return bool|WP_Error True on success or error
      */
-    public function send(int $queue_id) {
+    public function send(int $queue_id, bool $allow_resend = false, bool $add_sent_note = true) {
         $email = $this->repository->find($queue_id);
         if (!$email) {
             return new WP_Error('not_found', __('Email not found in queue.', 'yay-customer-reviews-woocommerce'));
         }
 
-        if (!$email->can_send()) {
+        $is_resendable = in_array($email->status, [EmailQueue::STATUS_SENT, EmailQueue::STATUS_FAILED], true);
+        if (!$email->can_send() && !($allow_resend && $is_resendable)) {
             return new WP_Error('cannot_send', __('Email cannot be sent.', 'yay-customer-reviews-woocommerce'));
         }
 
         // Check unsubscribe again before sending
         if ($this->is_unsubscribed($email->customer_email)) {
-            $this->repository->mark_cancelled($queue_id);
+            $this->cancel_unless_previously_sent($queue_id, $email, 'cancelled_unsubscribed');
             return new WP_Error('unsubscribed', __('Customer has unsubscribed.', 'yay-customer-reviews-woocommerce'));
+        }
+
+        // Cancel follow-up if customer already opened the source email
+        if ($this->tracking_service && !empty($email->rule_id)) {
+            $rule = $this->settings->get_automation_rule($email->rule_id);
+            if (
+                !empty($rule['skip_if_opened']) &&
+                ($rule['trigger'] ?? '') === 'follow_up_rule' &&
+                !empty($rule['follow_up_rule_id'])
+            ) {
+                $source = $this->repository->find_sent_for_rule($email->order_id, $rule['follow_up_rule_id']);
+                if ($source && $this->tracking_service->has_opened($source->id)) {
+                    $this->cancel_unless_previously_sent($queue_id, $email, 'cancelled_source_opened');
+                    return new WP_Error('source_opened', __('Customer already opened the source email.', 'yay-customer-reviews-woocommerce'));
+                }
+            }
         }
 
         // Filter products that haven't been reviewed yet
         $product_ids = $this->filter_unreviewed_products($email->product_ids, $email->customer_email);
         if (empty($product_ids)) {
-            $this->repository->mark_cancelled($queue_id);
+            $this->cancel_unless_previously_sent($queue_id, $email, 'cancelled_all_reviewed');
             return new WP_Error('all_reviewed', __('All products already reviewed.', 'yay-customer-reviews-woocommerce'));
         }
 
@@ -231,6 +273,10 @@ class EmailService {
 
             if ($result) {
                 $this->repository->mark_sent($queue_id);
+
+                if ($add_sent_note) {
+                    $this->log_order_note_by_code($email->order_id, 'sent', $email->customer_email);
+                }
 
                 do_action('yayrev_email_sent', $queue_id, $email);
 
@@ -242,10 +288,28 @@ class EmailService {
         } catch (\Exception $e) {
             $this->repository->mark_failed($queue_id, $e->getMessage());
 
+            $this->log_order_note_by_code($email->order_id, 'failed', $e->getMessage());
+
             do_action('yayrev_email_failed', $queue_id, $e->getMessage());
 
             return new WP_Error('send_failed', $e->getMessage());
         }
+    }
+
+    /**
+     * Cancels a queue row unless it was already 'sent' — protects a resent
+     * item's history from being downgraded to 'cancelled' when a guard
+     * (unsubscribed / all reviewed / source opened) trips during a resend
+     * attempt on an item that already delivered successfully once. When the
+     * row is actually cancelled, logs the matching order note so the reason
+     * stays visible on the order timeline.
+     */
+    private function cancel_unless_previously_sent(int $queue_id, EmailQueue $email, string $note_code): void {
+        if ($email->status === EmailQueue::STATUS_SENT) {
+            return;
+        }
+        $this->repository->mark_cancelled($queue_id);
+        $this->log_order_note_by_code($email->order_id, $note_code);
     }
 
     /**
@@ -537,10 +601,21 @@ class EmailService {
     }
 
     /**
-     * Cancel email
+     * Cancel email. Logs an order note by event code — callers that know the
+     * reason pass a specific code (e.g. handle_product_reviewed() passes
+     * 'cancelled_all_reviewed'); the Email Queue screen's "Cancel" action omits
+     * it and falls back to the generic admin-cancelled note.
      */
-    public function cancel(int $queue_id): bool {
-        return $this->repository->mark_cancelled($queue_id);
+    public function cancel(int $queue_id, ?string $note_code = null): bool {
+        $email = $this->repository->find($queue_id);
+
+        $result = $this->repository->mark_cancelled($queue_id);
+
+        if ($result && $email) {
+            $this->log_order_note_by_code($email->order_id, $note_code ?? 'cancelled_admin');
+        }
+
+        return $result;
     }
 
     /**
@@ -549,13 +624,21 @@ class EmailService {
     public function cancel_for_order(int $order_id): int {
         // Also unschedule Action Scheduler tasks
         $emails = $this->repository->find_by_order($order_id);
+        $had_pending = false;
         foreach ($emails as $email) {
             if ($email->is_pending()) {
                 $this->unschedule_action($email->id);
+                $had_pending = true;
             }
         }
 
-        return $this->repository->cancel_for_order($order_id);
+        $cancelled = $this->repository->cancel_for_order($order_id);
+
+        if ($had_pending) {
+            $this->log_order_note_by_code($order_id, 'cancelled_pending_order');
+        }
+
+        return $cancelled;
     }
 
     /**
@@ -590,7 +673,7 @@ class EmailService {
 
             if (empty($remaining)) {
                 // No products left, cancel email
-                $this->cancel((int) $row->id);
+                $this->cancel((int) $row->id, 'cancelled_all_reviewed');
                 $this->unschedule_action((int) $row->id);
             } else {
                 // Update with remaining products
@@ -672,6 +755,267 @@ class EmailService {
         ]);
 
         return $reviews > 0;
+    }
+
+    /**
+     * Public wrapper — check if a customer has reviewed a specific product
+     */
+    public function is_product_reviewed(int $product_id, string $email): bool {
+        return $this->has_reviewed_product($product_id, $email);
+    }
+
+    /**
+     * Return unreviewed product IDs for an order + customer email
+     */
+    public function get_unreviewed_product_ids(int $order_id, string $email): array {
+        $order = wc_get_order($order_id);
+        if (!$order) {
+            return [];
+        }
+        return $this->filter_unreviewed_products($this->get_order_product_ids($order), $email);
+    }
+
+    /**
+     * Batch equivalent of filter_unreviewed_products() / has_reviewed_product()
+     * for list-rendering contexts (e.g. the admin queue table) — answers
+     * "are all of this row's product_ids already reviewed by this customer?"
+     *
+     * @param EmailQueue[] $emails Keyed by queue id in the returned map
+     * @return array<int,bool> queue id => true if every product_id on that
+     *                         row already has a matching review comment
+     */
+    public function batch_is_fully_reviewed(array $emails): array {
+        global $wpdb;
+
+        $product_ids = [];
+        $customer_emails = [];
+        foreach ($emails as $email) {
+            foreach ($email->product_ids as $product_id) {
+                $product_ids[] = (int) $product_id;
+            }
+            $customer_emails[] = strtolower($email->customer_email);
+        }
+        $product_ids = array_values(array_unique($product_ids));
+        $customer_emails = array_values(array_unique($customer_emails));
+
+        $result = [];
+
+        if (empty($product_ids) || empty($customer_emails)) {
+            foreach ($emails as $email) {
+                $result[$email->id] = false;
+            }
+            return $result;
+        }
+
+        $product_placeholders = implode(',', array_fill(0, count($product_ids), '%d'));
+        $email_placeholders   = implode(',', array_fill(0, count($customer_emails), '%s'));
+
+        // Fetches the superset of review comments matching any of the
+        // product_ids and any of the emails on this page; exact per-row
+        // matching happens below via the product_id:email lookup.
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT comment_post_ID, LOWER(comment_author_email) AS reviewer_email
+             FROM {$wpdb->comments}
+             WHERE comment_type = 'review'
+             AND comment_post_ID IN ({$product_placeholders})
+             AND LOWER(comment_author_email) IN ({$email_placeholders})",
+            array_merge($product_ids, $customer_emails)
+        ));
+
+        $reviewed_pairs = [];
+        foreach ($rows as $row) {
+            $reviewed_pairs[(int) $row->comment_post_ID . ':' . $row->reviewer_email] = true;
+        }
+
+        foreach ($emails as $email) {
+            if (empty($email->product_ids)) {
+                $result[$email->id] = false;
+                continue;
+            }
+
+            $customer_email = strtolower($email->customer_email);
+            $fully_reviewed = true;
+            foreach ($email->product_ids as $product_id) {
+                if (empty($reviewed_pairs[(int) $product_id . ':' . $customer_email])) {
+                    $fully_reviewed = false;
+                    break;
+                }
+            }
+            $result[$email->id] = $fully_reviewed;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Most recent review-request send for an order, combining both send paths:
+     * the automated queue (this->repository, keyed by email_type/status) and
+     * the manual reminder button's order meta (_yayrev_manual_reminder_sent_at,
+     * written by OrderManualReminderController — never queued, so the
+     * repository alone can't see it). Returns a MySQL datetime string, or null
+     * if neither path has ever sent for this order.
+     */
+    public function get_review_request_last_sent_at(int $order_id): ?string {
+        $order = wc_get_order($order_id);
+        $manual_sent_at = $order instanceof \WC_Order ? $order->get_meta('_yayrev_manual_reminder_sent_at') : '';
+
+        $latest_automated = $this->repository->find_latest_sent_for_order($order_id);
+        $automated_sent_at = $latest_automated->sent_at ?? '';
+
+        $candidates = array_filter([(string) $manual_sent_at, (string) $automated_sent_at]);
+        if (empty($candidates)) {
+            return null;
+        }
+
+        usort($candidates, fn($a, $b) => strtotime($b) <=> strtotime($a));
+
+        return $candidates[0];
+    }
+
+    /**
+     * Send a reminder email immediately without queuing.
+     * Builds a transient EmailQueue (not persisted) and dispatches via WC mailer.
+     *
+     * @return bool|\WP_Error
+     */
+    public function send_reminder_now(int $order_id, string $template_id = '', array $custom_template = []) {
+        $order = wc_get_order($order_id);
+        if (!$order) {
+            return new \WP_Error('invalid_order', __('Order not found.', 'yay-customer-reviews-woocommerce'));
+        }
+
+        $customer_email = $order->get_billing_email();
+        if (!$customer_email || !is_email($customer_email)) {
+            return new \WP_Error('invalid_email', __('Invalid customer email.', 'yay-customer-reviews-woocommerce'));
+        }
+
+        if ($this->is_unsubscribed($customer_email)) {
+            return new \WP_Error('unsubscribed', __('Customer has unsubscribed.', 'yay-customer-reviews-woocommerce'));
+        }
+
+        if (empty($product_ids)) {
+            $product_ids = $this->get_unreviewed_product_ids($order_id, $customer_email);
+        }
+
+        if (empty($product_ids)) {
+            return new \WP_Error('no_products', __('No unreviewed products found.', 'yay-customer-reviews-woocommerce'));
+        }
+
+        $queue = new EmailQueue();
+        $queue->order_id       = $order_id;
+        $queue->customer_email = $customer_email;
+        $queue->customer_name  = $order->get_billing_first_name();
+        $queue->product_ids    = $product_ids;
+        $queue->email_type     = EmailQueue::TYPE_REVIEW_REQUEST;
+
+        // Map template_id → rule_id so get_template_for_email() can resolve it
+        if (!empty($template_id)) {
+            foreach ($this->settings->get_automation_rules() as $rule) {
+                if (($rule['template_id'] ?? '') === $template_id) {
+                    $queue->rule_id = $rule['id'];
+                    break;
+                }
+            }
+        }
+
+        // Custom template: inject directly into the dispatch pipeline. Reset in
+        // finally so a throw can't leak the override into a later send on this
+        // shared EmailService instance (e.g. a following digest job in the same
+        // Action Scheduler worker process).
+        if (!empty($custom_template)) {
+            $this->pending_custom_template = array_intersect_key(
+                $custom_template,
+                ['subject' => true, 'heading' => true, 'body' => true]
+            );
+        }
+
+        try {
+            $result = $this->dispatch_email($queue, $product_ids);
+        } finally {
+            $this->pending_custom_template = null;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Stamp an order as having had a review-request sent (manual per-order
+     * button or digest send) — shared so both callers write the same meta the
+     * same HPOS-safe way instead of duplicating the logic. Stays outside the
+     * premium block: the free-tier manual-reminder button (which ships in the
+     * free build) depends on this method.
+     */
+    public function mark_review_request_sent(int $order_id): void {
+        $order = wc_get_order($order_id);
+        if (!$order) {
+            return;
+        }
+        $order->update_meta_data('_yayrev_manual_reminder_sent_at', current_time('mysql'));
+        $this->log_order_note_by_code($order_id, 'manual_sent', $order->get_billing_email());
+        $order->save_meta_data();
+    }
+    
+    /**
+     * Add a private admin order note for automation queue status changes.
+     * Silently no-ops if the order can't be loaded (e.g. deleted order).
+     */
+    private function log_order_note(int $order_id, string $note): void {
+        $order = wc_get_order($order_id);
+        if ($order instanceof \WC_Order) {
+            $comment_id = $order->add_order_note($note);
+            // Tag as a YayReviews-authored note so the order-notes panel can
+            // style it distinctly (see OrderEditHooks::highlight_yayrev_note()).
+            if ($comment_id) {
+                add_comment_meta($comment_id, '_yayrev_order_note', '1');
+            }
+        }
+    }
+
+    /**
+     * Central catalog of review-request order-note wording, keyed by a stable
+     * event code so every lifecycle note reads from one place instead of inline
+     * strings scattered across the schedule/send/cancel paths. Callers pass the
+     * code (plus any sprintf args) to log_order_note_by_code(). Unknown code
+     * returns '' so nothing is logged.
+     */
+    private function order_note_message(string $code, ...$args): string {
+        switch ($code) {
+            case 'scheduled':
+                return sprintf(__('Automated review request email scheduled to send on %s.', 'yay-customer-reviews-woocommerce'), ...$args);
+            case 'sent':
+                return sprintf(__('Automated review request email sent to %s.', 'yay-customer-reviews-woocommerce'), ...$args);
+            case 'failed':
+                return sprintf(__('Automated review request email failed to send: %s', 'yay-customer-reviews-woocommerce'), ...$args);
+            case 'cancelled_unsubscribed':
+                return __('Automated review request cancelled: customer unsubscribed.', 'yay-customer-reviews-woocommerce');
+            case 'cancelled_source_opened':
+                return __('Automated review request cancelled: customer already opened the source email.', 'yay-customer-reviews-woocommerce');
+            case 'cancelled_all_reviewed':
+                return __('Automated review request cancelled: all products already reviewed.', 'yay-customer-reviews-woocommerce');
+            case 'cancelled_admin':
+                return __('Automated review request cancelled by admin.', 'yay-customer-reviews-woocommerce');
+            case 'cancelled_pending_order':
+                return __('Pending automated review request emails cancelled for this order.', 'yay-customer-reviews-woocommerce');
+            case 'manual_sent':
+                return sprintf(__('Review reminder manually sent to %s.', 'yay-customer-reviews-woocommerce'), ...$args);
+            case 'manual_resent':
+                return sprintf(__('Review reminder manually resent to %s.', 'yay-customer-reviews-woocommerce'), ...$args);
+            default:
+                return '';
+        }
+    }
+
+    /**
+     * Log an order note by event code (see order_note_message()). Public so the
+     * manual-reminder controller and other callers can record their own note
+     * while the persistence methods (e.g. mark_review_request_sent()) stay
+     * limited to writing meta.
+     */
+    public function log_order_note_by_code(int $order_id, string $code, ...$args): void {
+        $message = $this->order_note_message($code, ...$args);
+        if ($message !== '') {
+            $this->log_order_note($order_id, $message);
+        }
     }
 
     /**
@@ -826,6 +1170,10 @@ class EmailService {
      * @return array|null Template content with subject, heading, body keys
      */
     private function get_template_for_email(EmailQueue $email): ?array {
+        if ($this->pending_custom_template !== null) {
+            return $this->pending_custom_template;
+        }
+
         // If no rule_id, return null (will use defaults)
         if (empty($email->rule_id)) {
             return null;

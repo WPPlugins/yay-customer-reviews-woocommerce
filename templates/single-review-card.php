@@ -118,24 +118,23 @@ if ( $is_pending ) {
 						<span class="yayrev-review-card__name"><?php comment_author(); ?></span>
 					</div>
 					<?php if ( $is_verified ) : ?>
-						<span class="yayrev-review-card__verified">
-							<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm-2 17.4L4.6 12l1.4-1.4L10 14.6l8-8L19.4 8 10 17.4z"/></svg>
-							<?php esc_html_e( 'Verified', 'yay-customer-reviews-woocommerce' ); ?>
-						</span>
+						<?php yayrev_verified_badge(); ?>
 					<?php endif; ?>
-					<button
-						class="yayrev-copy-link"
-						data-review-url="<?php echo esc_url( \YayRev\Hooks\SingleReviewHooks::get_review_url( $review_id ) ); ?>"
-						data-tooltip="<?php esc_attr_e( 'Copy link', 'yay-customer-reviews-woocommerce' ); ?>"
-						data-copied-label="<?php esc_attr_e( 'Copied!', 'yay-customer-reviews-woocommerce' ); ?>"
-						aria-label="<?php esc_attr_e( 'Copy review link', 'yay-customer-reviews-woocommerce' ); ?>"
-						type="button"
-					>
-						<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-							<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-						</svg>
-					</button>
+					<?php if ( ! $is_pending ) : ?>
+						<button
+							class="yayrev-copy-link"
+							data-review-url="<?php echo esc_url( \YayRev\Hooks\SingleReviewHooks::get_review_url( $review_id ) ); ?>"
+							data-tooltip="<?php esc_attr_e( 'Copy link', 'yay-customer-reviews-woocommerce' ); ?>"
+							data-copied-label="<?php esc_attr_e( 'Copied!', 'yay-customer-reviews-woocommerce' ); ?>"
+							aria-label="<?php esc_attr_e( 'Copy review link', 'yay-customer-reviews-woocommerce' ); ?>"
+							type="button"
+						>
+							<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+								<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+							</svg>
+						</button>
+					<?php endif; ?>
 				</div>
 				<?php
 					// Location badge
@@ -188,9 +187,22 @@ if ( $is_pending ) {
 						}
 					?>
 				</div>
-				<time class="yayrev-review-card__date" datetime="<?php echo esc_attr( get_comment_date( 'Y-m-d H:i:s' ) ); ?>">
-					<?php echo esc_html( get_comment_date( 'Y-m-d' ) ); ?>
-				</time>
+				<?php
+				// get_comment_date() runs through ReviewDisplayHooks::format_comment_date
+				// (settings format + returns '' when date display is off) — keep it as the
+				// fallback text and skip the tag entirely when hidden so the JS localizer
+				// cannot resurrect a disabled date.
+				$_date_text = get_comment_date( '', $comment );
+				if ( '' !== $_date_text ) {
+					echo yayrev_time_tag( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup.
+						$comment->comment_date_gmt,
+						[
+							'class' => 'yayrev-review-card__date',
+							'text'  => $_date_text,
+						]
+					);
+				}
+				?>
 			</div>
 
 			<?php // Review Title ?>

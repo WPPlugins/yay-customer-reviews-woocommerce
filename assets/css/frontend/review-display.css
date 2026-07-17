@@ -56,6 +56,7 @@ body:not(.theme-brandy)
   letter-spacing: inherit;
 }
 
+body:not(.theme-brandy) .yayrev-media-grid__title,
 body:not(.theme-brandy) .yayrev-product-media-title,
 body:not(.theme-brandy) .woocommerce-Reviews-title,
 body:not(.theme-brandy) .yayrev-reviews__form-title,
@@ -104,6 +105,7 @@ body:not(.theme-brandy)
   display: block;
 }
 
+.yayrev-reviews .yayrev-media-grid__title,
 .yayrev-reviews .yayrev-product-media-title {
   margin: 0 !important;
 }
@@ -248,22 +250,7 @@ body:not(.theme-brandy)
 }
 
 /* Verified Badge */
-.yayrev-verified-badge {
-  display: inline-flex;
-  width: fit-content;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  background: transparent;
-  color: #047857;
-  font-size: 12px;
-  font-weight: 500;
-  border-radius: 0;
-}
-
-.yayrev-verified-badge svg {
-  flex-shrink: 0;
-}
+/* .yayrev-verified-badge now lives in the shared assets/css/frontend/verified-badge.css */
 
 /* Location Badge */
 .yayrev-location-badge {
@@ -506,6 +493,7 @@ body:not(.theme-brandy)
   padding: 0;
   border: none;
   box-shadow: none;
+  text-indent: 0;
 }
 
 .yayrev-reviews

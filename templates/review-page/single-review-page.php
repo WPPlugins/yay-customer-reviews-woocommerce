@@ -34,6 +34,9 @@ $product_image  = $product ? $product->get_image('woocommerce_thumbnail') : '';
 $media_service = yayrev_get_service('media');
 $media         = $media_service ? $media_service->get_review_media($review_id, true) : [];
 
+// This product's rating type (respects custom types).
+$rating_type = yayrev_rating_type($product_id);
+
 $store_replies = get_comments([
     'parent'  => $review_id,
     'status'  => 'approve',
@@ -84,31 +87,41 @@ get_header();
 
             <div class="yayrev-single-review-page__header">
                 <div class="yayrev-single-review-page__author-row">
-                    <?php echo get_avatar($comment, 48, '', '', ['class' => 'yayrev-single-review-page__avatar']); ?>
+                    <?php echo yayrev_avatar_html([
+                        'email' => $comment->comment_author_email,
+                        'name'  => $comment->comment_author,
+                        'size'  => 48,
+                        'style' => 'gravatar',
+                        'class' => 'yayrev-single-review-page__avatar',
+                    ]); ?>
                     <div class="yayrev-single-review-page__author-info">
                         <span class="yayrev-single-review-page__author-name">
                             <?php echo esc_html($comment->comment_author); ?>
                         </span>
                         <?php if ($is_verified) : ?>
-                            <span class="yayrev-single-review-page__verified">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm-2 17.4L4.6 12l1.4-1.4L10 14.6l8-8L19.4 8 10 17.4z"/></svg>
-                                <?php esc_html_e( 'Verified', 'yay-customer-reviews-woocommerce' ); ?>
-                            </span>
+                            <?php yayrev_verified_badge($comment); ?>
                         <?php endif; ?>
-                        <time class="yayrev-single-review-page__date" datetime="<?php echo esc_attr(get_comment_date('Y-m-d H:i:s', $comment)); ?>">
-                            <?php echo esc_html(get_comment_date('Y-m-d', $comment)); ?>
-                        </time>
+                        <?php
+                        // Filtered text (settings format, '' when date display is off —
+                        // skip the tag so the localizer cannot resurrect a hidden date).
+                        $date_text = get_comment_date('', $comment);
+                        if ('' !== $date_text) {
+                            echo yayrev_time_tag( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup.
+                                $comment->comment_date_gmt,
+                                [
+                                    'class' => 'yayrev-single-review-page__date',
+                                    'text'  => $date_text,
+                                ]
+                            );
+                        }
+                        ?>
                     </div>
                 </div>
 
                 <div class="yayrev-single-review-page__meta-row">
                     <?php if ($rating && wc_review_ratings_enabled()) : ?>
                         <div class="yayrev-single-review-page__stars" aria-label="<?php echo esc_attr(sprintf(__('%d out of 5 stars', 'yay-customer-reviews-woocommerce'), $rating)); ?>">
-                            <?php for ($i = 1; $i <= 5; $i++) : ?>
-                                <svg class="yayrev-single-review-page__star <?php echo $i <= $rating ? 'yayrev-single-review-page__star--filled' : 'yayrev-single-review-page__star--empty'; ?>" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                </svg>
-                            <?php endfor; ?>
+                            <?php echo yayrev_rating_html((float) $rating, $rating_type, 'yayrev-single-review-page__render'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -124,37 +137,22 @@ get_header();
 
             <?php if (!empty($media)) : ?>
                 <div class="yayrev-single-review-page__media">
-                    <div class="yayrev-review-media" data-review-id="<?php echo esc_attr($review_id); ?>">
-                        <div class="yayrev-media-thumbnails">
-                            <?php foreach ($media as $index => $item) : ?>
-                                <?php
-                                $is_video      = $item['type'] === 'video';
-                                $has_thumbnail = !empty($item['thumbnail']);
-                                $placeholder   = 'data:image/svg+xml,' . rawurlencode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#1a1a2e" width="100" height="100"/><polygon fill="#fff" points="40,30 40,70 70,50" opacity="0.8"/></svg>');
-                                ?>
-                                <div class="yayrev-media-thumb"
-                                     data-index="<?php echo esc_attr($index); ?>"
-                                     data-type="<?php echo esc_attr($item['type']); ?>"
-                                     <?php if ($is_video) : ?>data-video-url="<?php echo esc_url($item['url']); ?>"<?php endif; ?>>
-                                    <?php if ($is_video) : ?>
-                                        <div class="yayrev-video-thumb">
-                                            <img src="<?php echo $has_thumbnail ? esc_url($item['thumbnail']) : esc_attr($placeholder); ?>" alt="" loading="lazy" />
-                                            <span class="yayrev-play-icon">
-                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                                                    <polygon points="5,3 19,12 5,21"/>
-                                                </svg>
-                                            </span>
-                                        </div>
-                                    <?php else : ?>
-                                        <img src="<?php echo esc_url($item['thumbnail'] ?: $item['url']); ?>" alt="<?php echo esc_attr($item['alt'] ?? ''); ?>" loading="lazy" />
-                                    <?php endif; ?>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                    <script type="application/json" class="yayrev-media-data">
-                    <?php echo wp_json_encode($media); ?>
-                    </script>
+                    <?php
+                    $items = array_map(function ($item) {
+                        $is_video = $item['type'] === 'video';
+                        return [
+                            'type'  => $item['type'],
+                            'thumb' => $is_video ? ($item['thumbnail'] ?? '') : ($item['thumbnail'] ?: $item['url']),
+                            'full'  => $item['url'],
+                            'alt'   => $item['alt'] ?? '',
+                        ];
+                    }, $media);
+                    yayrev_media_thumbnails([
+                        'items'     => $items,
+                        'lightbox'  => $media,
+                        'review_id' => $review_id,
+                    ]);
+                    ?>
                 </div>
             <?php endif; ?>
 

@@ -132,6 +132,13 @@ class EmailQueue {
     }
 
     /**
+     * Check if cancelled
+     */
+    public function is_cancelled(): bool {
+        return $this->status === self::STATUS_CANCELLED;
+    }
+
+    /**
      * Get status label
      */
     public function get_status_label(): string {

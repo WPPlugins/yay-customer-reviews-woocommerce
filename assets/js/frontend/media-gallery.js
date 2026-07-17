@@ -117,6 +117,12 @@
                                     <blockquote class="yayrev-gallery-review-reply-content"></blockquote>
                                 </div>
                             </div>
+
+                            <div class="yayrev-gallery-review-product" style="display: none;">
+                                <img class="yayrev-gallery-review-product__img" src="" alt="" />
+                                <span class="yayrev-gallery-review-product__name"></span>
+                                <a class="yayrev-gallery-review-product__link" href="#">View product &rarr;</a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -176,31 +182,31 @@
                 self.open(index);
             });
 
-            // Click on product media item to open gallery
-            $(document).on('click', '.yayrev-product-media-item', function(e) {
+            // Click on a media-grid item to open the gallery (neutral + legacy selectors)
+            $(document).on('click', '.yayrev-media-grid__item, .yayrev-product-media-item', function(e) {
                 e.preventDefault();
                 const $item = $(this);
-                const $container = $item.closest('.yayrev-product-media');
+                const $container = $item.closest('.yayrev-media-grid, .yayrev-product-media');
                 const index = parseInt($item.data('index'), 10);
 
-                self.loadMediaFromContainer($container, '.yayrev-product-media-data');
+                self.loadMediaFromContainer($container, '.yayrev-media-grid__data, .yayrev-product-media-data');
                 self.open(index);
             });
 
-            // View all product media - opens grid modal first
-            $(document).on('click', '.yayrev-product-media-view-all, .yayrev-product-media-more', function(e) {
+            // View all media - opens grid modal first (neutral + legacy selectors)
+            $(document).on('click', '.yayrev-media-grid__view-all, .yayrev-media-grid__more, .yayrev-product-media-view-all, .yayrev-product-media-more', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
-                let $container = $(this).closest('.yayrev-product-media');
+                let $container = $(this).closest('.yayrev-media-grid, .yayrev-product-media');
 
-                // "See All" button lives outside .yayrev-product-media grid,
+                // "See All" button may live outside the grid container,
                 // so fall back to finding the grid within the shared parent wrapper
                 if (!$container.length) {
                     $container = $(this).closest('.yayrev-store-media, .yayrev-product-media-section')
-                        .find('.yayrev-product-media');
+                        .find('.yayrev-media-grid, .yayrev-product-media');
                 }
 
-                self.loadMediaFromContainer($container, '.yayrev-product-media-data');
+                self.loadMediaFromContainer($container, '.yayrev-media-grid__data, .yayrev-product-media-data');
                 self.openGrid();
             });
 
@@ -333,7 +339,7 @@
 
             // If not found, look within the closest card/review/media container
             if (!$dataScript.length) {
-                const $card = $container.closest('.yayrev-review-card, .yayrev-widget-review, .yayrev-store-review, .yayrev-store-media, [id^="li-comment-"]');
+                const $card = $container.closest('.yayrev-media-grid, .yayrev-review-card, .yayrev-widget-review, .yayrev-store-review, .yayrev-store-media, [id^="li-comment-"]');
                 if ($card.length) {
                     $dataScript = $card.find(dataSelector);
                 }
@@ -574,21 +580,14 @@
 
             this.$reviewPanel.closest('.yayrev-gallery-review-panel').show();
 
-            // Avatar (supports gravatar or initials based on settings)
+            // Avatar (gravatar / initials / none) via the shared renderer.
             const $avatarWrap = this.$reviewPanel.find('.yayrev-gallery-review-avatar-wrap');
             $avatarWrap.empty();
-            if (review.avatar) {
-                if (review.avatar.type === 'initials') {
-                    // Render initials avatar
-                    $avatarWrap.html(`
-                        <span class="yayrev-avatar-initials" style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background-color:#6366f1;color:#fff;font-size:19px;font-weight:600;">
-                            ${review.avatar.initial}
-                        </span>
-                    `);
-                } else {
-                    // Render gravatar image
-                    $avatarWrap.html(`<img class="yayrev-gallery-review-avatar" src="${review.avatar.url}" alt="${review.author}" />`);
-                }
+            if (review.avatar && window.YayRevAvatarRender) {
+                // size 0 → defer to .yayrev-gallery-review-avatar CSS (responsive).
+                $avatarWrap.html(
+                    window.YayRevAvatarRender.render(review.avatar, 0, 'yayrev-gallery-review-avatar'),
+                );
             }
 
             // Author name (already formatted by PHP based on settings)
@@ -602,11 +601,17 @@
                 $reviewCount.hide();
             }
 
-            // Date (respect display.show_review_date setting, already formatted by PHP)
+            // Date (respect display.show_review_date setting, already formatted by PHP).
+            // dateHtml is server-built <time> markup (yayrev_time_tag) that the
+            // time-localizer rewrites into the visitor's timezone after injection.
             const $date = this.$reviewPanel.find('.yayrev-gallery-review-date');
             const showReviewDate = window.yayrevGallerySettings?.showReviewDate !== false && window.yayrevGallerySettings?.showReviewDate !== '';
             if (showReviewDate && review.date) {
-                $date.text(review.date).show();
+                if (review.dateHtml) {
+                    $date.html(review.dateHtml).show();
+                } else {
+                    $date.text(review.date).show();
+                }
             } else {
                 $date.hide();
             }
@@ -615,114 +620,23 @@
             const $rating = this.$reviewPanel.find('.yayrev-gallery-review-rating');
             $rating.empty();
 
-            if (review.rating && review.ratingType) {
-                const ratingType = review.ratingType;
-                const displayLevel = ratingType.displayLevel || review.rating;
-                const levels = ratingType.levels || 5;
-                const displayMode = ratingType.displayMode || 'progressive';
-                const icons = ratingType.icons || {};
-                const labels = ratingType.labels || {};
-                const renderIconMarkup = (icon) => {
-                    if (!icon) return '';
-                    icon = icon.trim();
-                
-                    const isImage = icon !== '' && /^(https?:\/\/|\/\/|\/)/.test(icon);
-                    if (isImage) {
-                        return `<img src="${icon}" alt="" class="yayrev-rating-icon-image" />`;
-                    }
-                
-                    return icon;
-                };
-
-                // Render rating icons based on display mode
-                if (displayMode === 'single') {
-                    // Single mode: show only the selected icon
-                    const icon = icons[displayLevel] || '⭐';
-                    const label = labels[displayLevel] || '';
-                    const iconMarkup = renderIconMarkup(icon);
-
-                    if (ratingType.type === 'emoji') {
-                        $rating.append(`
-                            <span class="yayrev-rating-icon yayrev-rating-icon--filled" title="${label}">
-                                ${iconMarkup}
-                            </span>
-                        `);
-                    } else if (ratingType.type === 'lucide') {
-                        $rating.append(`
-                            <span class="yayrev-rating-icon yayrev-rating-icon--filled yayrev-rating-icon--lucide" data-icon="${icon}" title="${label}">
-                                ${iconMarkup}
-                            </span>
-                        `);
-                    } else {
-                        $rating.append(`
-                            <svg class="yayrev-star filled" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
-                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                            </svg>
-                        `);
-                    }
-                } else {
-                    // Progressive mode: show all icons with filled/empty states
-                    for (let level = 1; level <= levels; level++) {
-                        const isFilled = level <= displayLevel;
-                        const icon = icons[level] || '⭐';
-                        const label = labels[level] || '';
-                        const className = isFilled ? 'filled' : 'empty';
-                        const iconMarkup = renderIconMarkup(icon);
-
-                        if (ratingType.type === 'emoji') {
-                            $rating.append(`
-                                <span class="yayrev-rating-icon yayrev-rating-icon--${className}" title="${label}">
-                                    ${iconMarkup}
-                                </span>
-                            `);
-                        } else if (ratingType.type === 'lucide') {
-                            $rating.append(`
-                                <span class="yayrev-rating-icon yayrev-rating-icon--${className} yayrev-rating-icon--lucide" data-icon="${icon}" title="${label}">
-                                    ${iconMarkup}
-                                </span>
-                            `);
-                        } else {
-                            const fill = isFilled ? 'currentColor' : 'none';
-                            $rating.append(`
-                                <svg class="yayrev-star ${className}" width="18" height="18" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2">
-                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                                </svg>
-                            `);
-                        }
-                    }
-                }
-
-                // Show label if enabled
-                if (ratingType.showLabel && labels[displayLevel]) {
-                    $rating.append(`
-                        <span class="yayrev-rating-label">${labels[displayLevel]}</span>
-                    `);
-                }
-            } else if (review.rating) {
-                // Fallback to default 5 stars (no rating type data)
-                for (let i = 1; i <= 5; i++) {
-                    const starClass = i <= review.rating ? 'filled' : 'empty';
-                    $rating.append(`
-                        <svg class="yayrev-star ${starClass}" width="18" height="18" viewBox="0 0 24 24" fill="${i <= review.rating ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
-                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                        </svg>
-                    `);
-                }
+            // Delegate rating-star markup to the shared renderer (single source of
+            // truth: assets/js/frontend/rating-render.js, mirrors PHP render_rating_html).
+            if (window.YayRevRatingRender) {
+                $rating.html(window.YayRevRatingRender.render(review.rating, review.ratingType));
             }
 
             // Badges (verified + custom badges from badge system)
             const $badges = this.$reviewPanel.find('.yayrev-gallery-review-badges');
             $badges.empty();
 
-            // Add verified badge if enabled and verified
+            // Add verified badge if enabled and verified (shared .yayrev-verified-badge design)
             const showVerifiedBadge = window.yayrevGallerySettings?.showVerifiedBadge;
             if (showVerifiedBadge && review.verified) {
                 $badges.append(`
-                    <span class="yayrev-gallery-badge yayrev-gallery-badge--verified">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-                        </svg>
-                        <span>${yayrevGalleryI18n?.verified || 'Verified Purchase'}</span>
+                    <span class="yayrev-verified-badge">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M13.6894 6.11822L12.7373 5.0125C12.5553 4.80255 12.4083 4.41065 12.4083 4.13072V2.94101C12.4083 2.1992 11.7992 1.59035 11.0572 1.59035H9.86711C9.5941 1.59035 9.19507 1.44339 8.98506 1.26143L7.87899 0.309673C7.39596 -0.103224 6.60491 -0.103224 6.11488 0.309673L5.01581 1.26843C4.8058 1.44339 4.40677 1.59035 4.13376 1.59035H2.92268C2.18064 1.59035 1.5716 2.1992 1.5716 2.94101V4.13772C1.5716 4.41065 1.42459 4.80255 1.24958 5.0125L0.304519 6.12522C-0.101506 6.6081 -0.101506 7.3919 0.304519 7.87478L1.24958 8.9875C1.42459 9.19745 1.5716 9.58935 1.5716 9.86228V11.059C1.5716 11.8008 2.18064 12.4096 2.92268 12.4096H4.13376C4.40677 12.4096 4.8058 12.5566 5.01581 12.7386L6.12188 13.6903C6.60491 14.1032 7.39596 14.1032 7.88599 13.6903L8.99206 12.7386C9.20207 12.5566 9.5941 12.4096 9.87411 12.4096H11.0642C11.8062 12.4096 12.4153 11.8008 12.4153 11.059V9.86928C12.4153 9.59635 12.5623 9.19745 12.7443 8.9875L13.6964 7.88178C14.1024 7.3989 14.1024 6.6011 13.6894 6.11822ZM9.90911 5.67733L6.5279 9.05748C6.4299 9.15546 6.29689 9.21145 6.15688 9.21145C6.01687 9.21145 5.88387 9.15546 5.78586 9.05748L4.09175 7.36391C3.88874 7.16096 3.88874 6.82504 4.09175 6.62209C4.29477 6.41915 4.63079 6.41915 4.8338 6.62209L6.15688 7.94476L9.16707 4.93552C9.37008 4.73257 9.7061 4.73257 9.90911 4.93552C10.1121 5.13847 10.1121 5.47438 9.90911 5.67733Z" fill="#088D59"/></svg>
+                        <span>${yayrevGalleryI18n?.verified || 'Verified'}</span>
                     </span>
                 `);
             }
@@ -764,11 +678,26 @@
             const $reply = this.$reviewPanel.find('.yayrev-gallery-review-reply');
             if (review.reply) {
                 $reply.find('.yayrev-gallery-review-reply-author').text(review.reply.author);
-                $reply.find('.yayrev-gallery-review-reply-date').text(review.reply.date);
+                if (review.reply.dateHtml) {
+                    $reply.find('.yayrev-gallery-review-reply-date').html(review.reply.dateHtml);
+                } else {
+                    $reply.find('.yayrev-gallery-review-reply-date').text(review.reply.date);
+                }
                 $reply.find('.yayrev-gallery-review-reply-content').html(review.reply.content);
                 $reply.show();
             } else {
                 $reply.hide();
+            }
+
+            // Product footer
+            const $product = this.$reviewPanel.closest('.yayrev-gallery-review-panel').find('.yayrev-gallery-review-product');
+            if (review.product && review.product.url) {
+                $product.find('.yayrev-gallery-review-product__img').attr('src', review.product.image || '').attr('alt', review.product.name || '').toggle(!!review.product.image);
+                $product.find('.yayrev-gallery-review-product__name').text(review.product.name || '');
+                $product.find('.yayrev-gallery-review-product__link').attr('href', review.product.url);
+                $product.show();
+            } else {
+                $product.hide();
             }
         },
 

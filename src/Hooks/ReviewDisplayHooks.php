@@ -80,6 +80,7 @@ class ReviewDisplayHooks {
         // Enqueue display styles
         add_action('wp_enqueue_scripts', [$this, 'enqueue_assets']);
 
+        // Review anchor button
         // Add defer attribute to non-critical scripts
         add_filter('script_loader_tag', [$this, 'add_defer_to_scripts'], 10, 2);
 
@@ -246,18 +247,14 @@ class ReviewDisplayHooks {
             $initial = $this->display_service->get_avatar_initial($displayed_name);
         }
 
-        $avatar_size = 32;
-        $avatar_font_size = 14;
-
-        // Generate initials avatar HTML
-        $avatar_html = sprintf(
-            '<span class="yayrev-avatar-initials" style="display:inline-flex;align-items:center;justify-content:center;width:%1$dpx;height:%1$dpx;border-radius:50%%;background-color:#6366f1;color:#fff;font-size:%2$dpx;font-weight:600;">%3$s</span>',
-            $avatar_size,
-            $avatar_font_size,
-            esc_html($initial)
-        );
-
-        return $avatar_html;
+        // Generate initials avatar HTML via the shared renderer. $initial is
+        // already resolved above (incl. the anonymous 'A'), so pass it as the
+        // name — get_avatar_initial() returns a single char unchanged.
+        return yayrev_avatar_html([
+            'name'  => $initial,
+            'size'  => 32,
+            'style' => 'initials',
+        ]);
     }
 
     /**
@@ -447,23 +444,28 @@ class ReviewDisplayHooks {
         }
 
         $product_id = $product->get_id();
-        $preview_count = (int) $this->settings->get('display.product_media_preview_count', 6);
-        $media = $this->media_service->get_product_media($product_id);
-        $counts = $this->media_service->get_product_media_count($product_id);
+        $data = $this->media_service->get_aggregated_media('product', $product_id);
 
-        if (empty($media)) {
+        if (empty($data['media'])) {
             return;
         }
 
         $args = [
-            'media' => $media,
-            'counts' => $counts,
-            'product_id' => $product_id,
-            'preview_count' => $preview_count,
+            'media'         => $data['media'],
+            'counts'        => $data['counts'],
+            'context'       => 'product',
+            'container_id'  => $product_id,
+            'preview_count' => (int) $this->settings->get('display.product_media_preview_count', 6),
+            'show_header'   => true,
+            // Legacy key retained so existing yayrev_product_media_args consumers keep working.
+            'product_id'    => $product_id,
         ];
 
         $args = apply_filters('yayrev_product_media_args', $args);
 
+        // Routed through the template path (not yayrev_media_grid directly) so a
+        // theme override of review-display/product-media.php still takes effect;
+        // the default template is a shim that forwards to yayrev_media_grid().
         yayrev_get_template('review-display/product-media.php', $args);
     }
 
@@ -519,7 +521,7 @@ class ReviewDisplayHooks {
             wp_enqueue_script(
                 'yayrev-media-gallery',
                 YAYREV_PLUGIN_URL . 'assets/js/frontend/media-gallery.js',
-                ['jquery'],
+                ['jquery', 'yayrev-rating-render', 'yayrev-avatar-render'],
                 YAYREV_VERSION,
                 true
             );
@@ -533,21 +535,11 @@ class ReviewDisplayHooks {
                 true
             );
 
-            // Localize gallery strings and settings
-            wp_localize_script('yayrev-media-gallery', 'yayrevGalleryI18n', [
-                'verified' => __('Verified Purchase', 'yay-customer-reviews-woocommerce'),
-                'featured' => __('Featured', 'yay-customer-reviews-woocommerce'),
-                'allMedia' => __('Customer Photos & Videos', 'yay-customer-reviews-woocommerce'),
-            ]);
-
-            // Pass display settings to JS for lightbox
-            wp_localize_script('yayrev-media-gallery', 'yayrevGallerySettings', [
-                'showVerifiedBadge' => (bool) $this->settings->get('display.show_verified_badge', true),
-                'showReviewDate' => (bool) $this->settings->get('display.show_review_date', true),
-                'showReviewTitle' => (bool) $this->settings->get('display.show_review_title', true),
-            ]);
+            // Localize shared media gallery lightbox data (single source)
+            yayrev_localize_gallery('yayrev-media-gallery');
         }
-    }
+
+        }
 
     /**
      * Override comments per page for product reviews

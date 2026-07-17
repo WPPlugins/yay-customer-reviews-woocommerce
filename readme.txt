@@ -4,7 +4,7 @@ Tags: review reminder, email automation, customer reviews, product reviews, rewa
 Requires at least: 4.7
 Tested up to: 7.0
 Requires PHP: 5.4  
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -112,6 +112,36 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 6. Improve WooCommerce SEO with rich snippet support
 
 == Changelog ==
+
+= Jul 17, 2026 – Version 1.3.0 =
+- Added: Happy Customers widget to showcase satisfied buyers (Pro)
+- Added: User Generated Content (UGC) media widget (Pro)
+- Added: Gutenberg blocks for displaying reviews (Pro)
+- Added: Product Recommendations element for YayMail emails, now available in the free version
+- Added: Review form layouts: Popup and Sidebar (Pro)
+-Added: Reviews anchor button in Single product page (Pro)
+- Added: Create reviews manually from the admin dashboard
+- Added: Manually send a review reminder email from the order screen (Pro)
+- Added: Bulk send review requests to past customers (Pro)
+- Added: Custom email template for past customers (Pro)
+- Added: Follow-up review request emails (Pro)
+- Added: Resend emails from the automation queue
+- Added: Automatic review approval option
+- Added: Settings for Allow Guest Reviews
+- Added: Review request last-sent date and "All reviewed" status on the orders list
+- Updated: Dashboard and admin UI
+- Updated: Automation rule sorting and configuration
+- Updated: Order notes styling with panel refresh after manual send
+- Updated: Q&A UI and rejected question handling
+- Updated: Support for Divi theme
+- Updated: WooCommerce tested up to 10.9.4
+- Fixed: Timezone handling for review dates, email queue, order notes, and social proof
+- Fixed: Email incorrectly triggered on live sites
+- Fixed: Floating button and block registration for the review form
+- Fixed: Edit review link in the review form widget
+- Fixed: Duplicate order note on manual reminder send
+- Fixed: Different review types displaying on the same page
+- Fixed: PHP 7.4 and PHP 8 compatibility issues
 
 = Jun 16, 2026 – Version 1.2.0 =
 - Added: Admin notification when new review submitted

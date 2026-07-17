@@ -131,7 +131,7 @@
                     ${rejectedBadge}
                 </div>
                 <p class="yayrev-qna-text">${escHtml(q.question_text)}</p>
-                <span class="yayrev-qna-date">${formatDate(q.created_at)}</span>
+                <span class="yayrev-qna-date">${buildDateHtml(q.created_at)}</span>
             </div>
             ${answersHtml}
         `;
@@ -146,7 +146,7 @@
         const privateBadge = answer.is_private
             ? `<span class="yayrev-qna-badge yayrev-qna-badge--private">${cfg.i18n.privateAnswer}</span>`
             : '';
-        const answerDate = formatDate(answer.published_at || answer.created_at);
+        const answerDate = buildDateHtml(answer.published_at || answer.created_at);
 
         return `
             <div class="yayrev-qna-answer">
@@ -232,20 +232,31 @@
 
     // ── Helpers ───────────────────────────────────────────────────────────────
     function buildAvatarHtml(avatar, size) {
-        if (!avatar) return '';
-        const fontSize = Math.round(size * 0.44);
-        if (avatar.type === 'initials') {
-            return `<span class="yayrev-avatar-initials yayrev-qna-avatar" style="display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:50%;background-color:#6366f1;color:#fff;font-size:${fontSize}px;font-weight:600;flex-shrink:0;">${avatar.initial}</span>`;
-        }
-        return `<img class="yayrev-qna-avatar yayrev-qna-avatar--img" src="${avatar.url}" width="${size}" height="${size}" alt="" />`;
+        return window.YayRevAvatarRender
+            ? window.YayRevAvatarRender.render(avatar, size, 'yayrev-qna-avatar')
+            : '';
     }
 
     function escHtml(str) {
         return String(str).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
 
-    function formatDate(dateStr) {
-        return new Date(dateStr).toLocaleDateString();
+    /**
+     * Build localizable <time> markup for a Q&A date. The API emits
+     * offset-ISO strings (yayrev_iso8601), so parsing is Safari-safe and the
+     * shared time-localizer rewrites the tag browser-local after injection.
+     * Returns '' for empty/invalid input (e.g. answers without published_at).
+     */
+    function buildDateHtml(dateStr) {
+        if (!dateStr) {
+            return '';
+        }
+        const date = new Date(dateStr);
+        if (isNaN(date.getTime())) {
+            return '';
+        }
+        const lang = document.documentElement.lang || undefined;
+        return `<time datetime="${escHtml(dateStr)}" data-yayrev-format="default">${escHtml(date.toLocaleDateString(lang))}</time>`;
     }
 
     // Boot

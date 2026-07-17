@@ -16,6 +16,9 @@ use YayRev\Premium\StoreReviews\Services\StoreReviewDisplayService;
 if ($total_reviews === 0) {
     return;
 }
+
+// Default stars type for the single-icon bar labels.
+$store_rating_type = yayrev_rating_type();
 ?>
 
 <div class="yayrev-store-summary">
@@ -46,27 +49,15 @@ if ($total_reviews === 0) {
             </span>
         </div>
 
-        <div class="yayrev-store-summary__bars">
-            <?php $min_star = isset($min_rating) && $min_rating > 0 ? $min_rating : 0; ?>
-            <?php for ($i = 5; $i >= 1; $i--) : ?>
-                <?php
-                // Show empty bars for ratings below min_rating
-                $count = ($min_star > 0 && $i < $min_star) ? 0 : ($rating_distribution[$i] ?? 0);
-                $percent = $total_reviews > 0 ? ($count / $total_reviews) * 100 : 0;
-                ?>
-                <button type="button" class="yayrev-store-summary__bar" data-rating="<?php echo $i; ?>">
-                    <span class="yayrev-store-summary__bar-label">
-                        <?php echo $i; ?>
-                        <svg class="yayrev-star-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                        </svg>
-                    </span>
-                    <div class="yayrev-store-summary__bar-track">
-                        <div class="yayrev-store-summary__bar-fill" style="width: <?php echo esc_attr($percent); ?>%"></div>
-                    </div>
-                    <span class="yayrev-store-summary__bar-count"><?php echo esc_html($count); ?></span>
-                </button>
-            <?php endfor; ?>
-        </div>
+        <?php
+        yayrev_distribution_bars([
+            'container_class' => 'yayrev-store-summary__bars',
+            'distribution'    => $rating_distribution,
+            'total'           => $total_reviews,
+            'min_rating'      => isset($min_rating) ? (int) $min_rating : 0,
+            'bar_hook_class'  => 'yayrev-store-summary__bar',
+            'rating_type'     => $store_rating_type,
+        ]);
+        ?>
     </div>
 </div>

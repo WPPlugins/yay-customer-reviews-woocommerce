@@ -43,6 +43,7 @@ class WidgetReviewService {
 
         $defaults = [
             'min_rating'  => 0,
+            'rating'      => 0,
             'product_id'  => null,
             'product_ids' => null,
             'verified'    => null,
@@ -64,7 +65,7 @@ class WidgetReviewService {
         $orderby = $this->build_orderby($args);
 
         // Get total count (only cache when no filters applied for accuracy)
-        $has_filters = $args['min_rating'] > 0 || $args['product_id'] || $args['product_ids'] || $args['verified'] || $args['has_media'] || $args['search'];
+        $has_filters = $args['min_rating'] > 0 || $args['rating'] > 0 || $args['product_id'] || $args['product_ids'] || $args['verified'] || $args['has_media'] || $args['search'];
 
         if ($has_filters) {
             // Flush comment cache for fresh filter results (Redis Object Cache compatibility)
@@ -213,10 +214,11 @@ class WidgetReviewService {
         $data = [];
         foreach ($products as $product) {
             $data[$product->get_id()] = [
-                'id'    => $product->get_id(),
-                'name'  => $product->get_name(),
-                'url'   => $product->get_permalink(),
-                'image' => wp_get_attachment_image_url($product->get_image_id(), 'thumbnail') ?: '',
+                'id'          => $product->get_id(),
+                'name'        => $product->get_name(),
+                'url'         => $product->get_permalink(),
+                'image'       => wp_get_attachment_image_url($product->get_image_id(), 'thumbnail') ?: '',
+                'purchasable' => $product->is_purchasable() && $product->is_in_stock(),
             ];
         }
 
@@ -238,6 +240,7 @@ class WidgetReviewService {
      */
     private function sanitize_args(array $args): array {
         $args['min_rating'] = max(0, min(5, absint($args['min_rating'])));
+        $args['rating'] = max(0, min(5, absint($args['rating'])));
         $args['product_id'] = $args['product_id'] ? absint($args['product_id']) : null;
         $args['product_ids'] = !empty($args['product_ids']) ? array_map('absint', array_filter((array) $args['product_ids'])) : null;
         $args['per_page'] = max(1, min(50, absint($args['per_page'])));
@@ -251,7 +254,7 @@ class WidgetReviewService {
         }
 
         // Validate sort (original sort intent - needed to distinguish rating vs helpful)
-        $valid_sorts = ['date', 'rating', 'helpful'];
+        $valid_sorts = ['date', 'rating', 'helpful', 'pictures_first'];
         if (!in_array($args['sort'], $valid_sorts, true)) {
             $args['sort'] = 'date';
         }
@@ -296,6 +299,17 @@ class WidgetReviewService {
             );
         }
 
+        // Exact rating filter
+        if ($args['rating'] > 0) {
+            $where[] = $wpdb->prepare(
+                "EXISTS (SELECT 1 FROM {$wpdb->commentmeta} rx
+                 WHERE rx.comment_id = c.comment_ID
+                 AND rx.meta_key = 'rating'
+                 AND CAST(rx.meta_value AS UNSIGNED) = %d)",
+                $args['rating']
+            );
+        }
+
         // Verified filter
         if ($args['verified'] === true) {
             $where[] = "EXISTS (SELECT 1 FROM {$wpdb->commentmeta} vm
@@ -304,20 +318,9 @@ class WidgetReviewService {
                         AND vm.meta_value = '1')";
         }
 
-        // Has media filter - check both old (_yayrev_images/_yayrev_videos) and new (_yayrev_media_ids) meta keys
+        // Has media filter
         if ($args['has_media'] === true) {
-            $where[] = "(EXISTS (SELECT 1 FROM {$wpdb->commentmeta} im
-                         WHERE im.comment_id = c.comment_ID
-                         AND im.meta_key = '_yayrev_images'
-                         AND im.meta_value != '' AND im.meta_value != 'a:0:{}')
-                        OR EXISTS (SELECT 1 FROM {$wpdb->commentmeta} vm2
-                         WHERE vm2.comment_id = c.comment_ID
-                         AND vm2.meta_key = '_yayrev_videos'
-                         AND vm2.meta_value != '' AND vm2.meta_value != 'a:0:{}')
-                        OR EXISTS (SELECT 1 FROM {$wpdb->commentmeta} mm
-                         WHERE mm.comment_id = c.comment_ID
-                         AND mm.meta_key = '_yayrev_media_ids'
-                         AND mm.meta_value != '' AND mm.meta_value != 'a:0:{}'))";
+            $where[] = $this->get_media_exists_sql();
         }
 
         // Search filter (min 3 chars)
@@ -353,6 +356,30 @@ class WidgetReviewService {
         }
 
         return $joins;
+    }
+
+    /**
+     * SQL fragment matching review comments that have media attached.
+     * Checks both legacy (_yayrev_images/_yayrev_videos) and current (_yayrev_media_ids) meta keys.
+     *
+     * @param string $alias Comments table alias
+     * @return string
+     */
+    public function get_media_exists_sql(string $alias = 'c'): string {
+        global $wpdb;
+
+        return "(EXISTS (SELECT 1 FROM {$wpdb->commentmeta} im
+                 WHERE im.comment_id = {$alias}.comment_ID
+                 AND im.meta_key = '_yayrev_images'
+                 AND im.meta_value != '' AND im.meta_value != 'a:0:{}')
+                OR EXISTS (SELECT 1 FROM {$wpdb->commentmeta} vm2
+                 WHERE vm2.comment_id = {$alias}.comment_ID
+                 AND vm2.meta_key = '_yayrev_videos'
+                 AND vm2.meta_value != '' AND vm2.meta_value != 'a:0:{}')
+                OR EXISTS (SELECT 1 FROM {$wpdb->commentmeta} mm
+                 WHERE mm.comment_id = {$alias}.comment_ID
+                 AND mm.meta_key = '_yayrev_media_ids'
+                 AND mm.meta_value != '' AND mm.meta_value != 'a:0:{}'))";
     }
 
     /**

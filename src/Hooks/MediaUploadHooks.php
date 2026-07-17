@@ -145,16 +145,19 @@ class MediaUploadHooks {
             return $defaults;
         }
 
-        // Modify form tag to include enctype
+        // Set enctype via document.currentScript (not DOMContentLoaded + getElementById):
+        // deferred/delayed inline scripts can miss DOMContentLoaded entirely, silently
+        // leaving the form urlencoded and $_FILES empty.
         if (isset($defaults['id_form'])) {
             add_action('comment_form_top', function() {
                 echo '<script>
-                    document.addEventListener("DOMContentLoaded", function() {
-                        var form = document.getElementById("commentform");
+                    (function() {
+                        var form = document.currentScript && document.currentScript.closest("form");
                         if (form) {
                             form.setAttribute("enctype", "multipart/form-data");
+                            form.enctype = "multipart/form-data";
                         }
-                    });
+                    })();
                 </script>';
             });
         }

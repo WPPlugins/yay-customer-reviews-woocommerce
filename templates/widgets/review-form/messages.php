@@ -79,11 +79,8 @@ $class_modifier = esc_attr(str_replace('_', '-', $type));
 
         <?php elseif ($type === 'already_reviewed_edit' && !empty($review_id)) : ?>
             <?php
-            // Build edit link - link to My Account reviews page
-            $my_account_url = wc_get_page_permalink('myaccount');
-            $edit_url = add_query_arg([
-                'edit-review' => $review_id,
-            ], trailingslashit($my_account_url) . 'reviews/');
+             // Build edit link - link to My Account reviews page
+            $edit_url = trailingslashit(wc_get_page_permalink('myaccount')) . 'reviews/';
             ?>
             <a href="<?php echo esc_url($edit_url); ?>" class="button yayrev-message__action">
                 <?php esc_html_e(!empty($atts['edit_button_text']) ? $atts['edit_button_text'] : __('Edit Your Review', 'yay-customer-reviews-woocommerce')); ?>

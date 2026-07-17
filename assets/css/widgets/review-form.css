@@ -10,7 +10,8 @@
 
 .yayrev-review-form-widget,
 .yayrev-popup-overlay,
-.yayrev-sidebar-overlay {
+.yayrev-sidebar-overlay,
+.yayrev-form-layout-wrapper {
     --yayrev-primary: var(--wp--preset--color--brandy-primary,#111111);
     --yayrev-primary-hover: var(--wp--preset--color--brandy-primary,#111111);
     --yayrev-text: var(--wp--preset--color--brandy-foreground, #272829);
@@ -35,7 +36,8 @@
 
 .yayrev-review-form-widget *,
 .yayrev-popup-overlay *,
-.yayrev-sidebar-overlay * {
+.yayrev-sidebar-overlay *,
+.yayrev-form-layout-wrapper * {
     box-sizing: border-box;
 }
 
@@ -86,10 +88,10 @@
 }
 
 /* ==========================================================================
-   Popup Trigger Button
+   Popup Trigger Button & Sidebar Trigger Button
    ========================================================================== */
 
-.yayrev-popup-trigger {
+.yayrev-popup-trigger, .yayrev-sidebar-trigger {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -105,19 +107,57 @@
     text-decoration: none;
 }
 
-.yayrev-popup-trigger:hover {
+.yayrev-popup-trigger:hover, .yayrev-sidebar-trigger:hover {
     background: var(--yayrev-primary-hover);
     color: var(--yayrev-bg);
 }
 
-.yayrev-popup-trigger:active {
+.yayrev-popup-trigger:active, .yayrev-sidebar-trigger:active {
     transform: scale(0.98);
 }
 
-.yayrev-popup-trigger svg {
+.yayrev-popup-trigger svg, .yayrev-sidebar-trigger svg {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Form Prompt (Popup / Sidebar trigger area)
+   ========================================================================== */
+
+.yayrev-form-prompt {
+    padding: 1.5rem 0 1rem;
+}
+
+.yayrev-form-prompt__title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--yayrev-text);
+    margin: 0 0 0.5rem;
+}
+
+.yayrev-form-prompt__desc {
+    font-size: 0.9375rem;
+    color: var(--yayrev-text-muted);
+    margin: 0 0 1.25rem;
+}
+
+.yayrev-form-prompt__button.yayrev-popup-trigger,
+.yayrev-form-prompt__button.yayrev-sidebar-trigger {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    max-width: 500px;
+    color: var(--yayrev-primary);
+    background: transparent;
+    border: 1.5px solid var(--yayrev-primary);
+}
+
+.yayrev-form-prompt__button.yayrev-popup-trigger:hover,
+.yayrev-form-prompt__button.yayrev-sidebar-trigger:hover {
+    background: var(--yayrev-primary);
+    color: var(--yayrev-bg);
 }
 
 .yayrev-order-item-review{
@@ -692,6 +732,7 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-
     display: contents; /* invisible container, trigger is fixed-positioned */
 }
 
+/* Sidebar trigger button (Original floating right-side style — keep for reference)
 .yayrev-sidebar-trigger {
     position: fixed;
     right: 0;
@@ -712,8 +753,9 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-
     transition: padding-left var(--yayrev-transition), background-color var(--yayrev-transition);
     line-height: 1;
 }
+*/
 
-.yayrev-sidebar-trigger:hover {
+/* .yayrev-sidebar-trigger:hover {
     padding-left: 0.875rem;
     background: var(--yayrev-primary-hover);
     color: #ffffff;
@@ -736,13 +778,13 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-
     font-weight: 500;
     letter-spacing: 0.03em;
     white-space: nowrap;
-}
+} */
 
 /* Hide trigger tab while sidebar is open */
-body.yayrev-sidebar-open .yayrev-sidebar-trigger {
+/* body.yayrev-sidebar-open .yayrev-sidebar-trigger {
     opacity: 0;
     pointer-events: none;
-}
+} */
 
 /* ==========================================================================
    Sidebar Mode — Overlay Backdrop
@@ -920,6 +962,11 @@ body.yayrev-sidebar-open {
 
 .yayrev-sidebar-overlay .yayrev-message--success .yayrev-message__icon {
     color: var(--yayrev-success);
+}
+
+.yayrev-sidebar-overlay .yayrev-message--already-reviewed .yayrev-message__icon,
+.yayrev-sidebar-overlay .yayrev-message--already-reviewed-edit .yayrev-message__icon {
+    color: var(--yayrev-primary);
 }
 
 .yayrev-sidebar-overlay .yayrev-message__content {

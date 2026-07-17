@@ -23,8 +23,12 @@
 
 defined('ABSPATH') || exit;
 
-$button_text = !empty($atts['button_text']) ? $atts['button_text'] : __('Write a Review', 'yay-customer-reviews-woocommerce');
-$button_classes = 'button yayrev-popup-trigger';
+$button_text = !empty($atts['button_text']) ? $atts['button_text'] : __('Start write your review', 'yay-customer-reviews-woocommerce');
+$button_classes = 'button yayrev-popup-trigger yayrev-form-prompt__button';
+$prompt_title = $product->get_review_count() > 0
+    ? __('Add your review', 'yay-customer-reviews-woocommerce')
+    /* translators: %s: product name */
+    : sprintf(__('Be the first to review "%s"', 'yay-customer-reviews-woocommerce'), $product->get_name());
 if (!empty($atts['button_class'])) {
     $button_classes .= ' ' . sanitize_html_class($atts['button_class']);
 }
@@ -36,14 +40,17 @@ $modal_id = $instance_id . '-modal';
      data-config="<?php echo esc_attr(wp_json_encode($config)); ?>"
      data-modal-id="<?php echo esc_attr($modal_id); ?>">
 
-    <?php // Trigger button stays in widget ?>
-    <?php
-    yayrev_get_template('widgets/review-form/button.php', [
-        'button_text'    => $button_text,
-        'button_classes' => $button_classes,
-        'modal_id'       => $modal_id,
-    ]);
-    ?>
+    <div class="yayrev-form-prompt">
+        <h3 class="yayrev-form-prompt__title"><?php echo esc_html($prompt_title); ?></h3>
+        <p class="yayrev-form-prompt__desc"><?php esc_html_e('Write a review to share your experience with other customers.', 'yay-customer-reviews-woocommerce'); ?></p>
+        <?php
+        yayrev_get_template('widgets/review-form/button.php', [
+            'button_text'    => $button_text,
+            'button_classes' => $button_classes,
+            'modal_id'       => $modal_id,
+        ]);
+        ?>
+    </div>
 
     <?php // Modal - will be moved to body by JavaScript for better stacking context ?>
     <template class="yayrev-popup-template">
@@ -82,9 +89,11 @@ $modal_id = $instance_id . '-modal';
                         'config'          => $config,
                         'show_title'      => $show_title,
                         'show_media'      => $show_media,
-                        'is_guest'        => $is_guest,
-                        'guest_allowed'   => $guest_allowed,
-                        'review_service'  => $review_service,
+                        'is_guest'             => $is_guest,
+                        'guest_allowed'        => $guest_allowed,
+                        'guest_name_required'  => $guest_name_required ?? true,
+                        'guest_email_required' => $guest_email_required ?? true,
+                        'review_service'       => $review_service,
                         'display_service' => $display_service,
                         'media_service'   => $media_service,
                         'purchase_options'  => $purchase_options ?? [],

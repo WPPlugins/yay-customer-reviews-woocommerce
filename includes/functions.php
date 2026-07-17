@@ -78,6 +78,149 @@ function yayrev_is_enabled(string $feature): bool {
 }
 
 /**
+ * Get the rating type for a product (or the global default when $product_id is 0).
+ *
+ * @param int $product_id Product ID (0 = global default type).
+ * @return array Rating type configuration.
+ */
+function yayrev_rating_type(int $product_id = 0): array {
+    return yayrev_container()
+        ->get(YayRev\Services\RatingTypeService::class)
+        ->get_for_product($product_id);
+}
+
+/**
+ * Render a rating as HTML using the central renderer.
+ *
+ * @param float      $rating      Rating value (may be fractional).
+ * @param array|null $rating_type Rating type config; null = product/global default.
+ * @param string     $css_class   Wrapper CSS class.
+ * @return string Rating markup (already escaped by the renderer).
+ */
+function yayrev_rating_html(float $rating, ?array $rating_type = null, string $css_class = 'yayrev-rating'): string {
+    $service = yayrev_container()->get(YayRev\Services\RatingTypeService::class);
+
+    if ($rating_type === null) {
+        $rating_type = $service->get_for_product(0);
+    }
+
+    return $service->render_rating_html($rating, $rating_type, $css_class);
+}
+
+/**
+ * Render a single rating icon for a display level (bar labels, filter buttons).
+ *
+ * @param array $rating_type Rating type config.
+ * @param int   $level       Display level (1..levels); 0 = top level.
+ * @return string Icon markup.
+ */
+function yayrev_rating_icon(array $rating_type, int $level = 0): string {
+    return yayrev_container()
+        ->get(YayRev\Services\RatingTypeService::class)
+        ->render_single_icon($rating_type, $level);
+}
+
+/**
+ * Render reviewer-avatar HTML via the shared AvatarService.
+ *
+ * @param array $args ['email','email_hash','name','size','style','class'].
+ *                    'style' = 'gravatar'|'initials'|'none' (caller-resolved).
+ * @return string Avatar markup ('' for style 'none'; already escaped).
+ */
+function yayrev_avatar_html(array $args): string {
+    return yayrev_container()
+        ->get(YayRev\Services\AvatarService::class)
+        ->render_html($args);
+}
+
+/**
+ * Build the reviewer-avatar data payload for client-side JS rendering.
+ *
+ * @param array $args Same shape as yayrev_avatar_html().
+ * @return array ['type'=>'gravatar','url'=>..] | ['type'=>'initials','initial'=>..] | ['type'=>'none']
+ */
+function yayrev_avatar_data(array $args): array {
+    return yayrev_container()
+        ->get(YayRev\Services\AvatarService::class)
+        ->build_data($args);
+}
+
+/**
+ * Echo the shared "Verified" badge.
+ *
+ * @param WP_Comment|null $comment Optional comment (passed to the badge filter).
+ * @return void
+ */
+function yayrev_verified_badge($comment = null): void {
+    yayrev_get_template('review-display/verified-badge.php', ['comment' => $comment]);
+}
+
+/**
+ * Echo the shared rating-distribution bars block.
+ *
+ * @param array $args Args for partials/rating-distribution-bars.php.
+ * @return void
+ */
+function yayrev_distribution_bars(array $args): void {
+    yayrev_get_template('partials/rating-distribution-bars.php', $args);
+}
+
+/**
+ * Echo the shared review media-thumbnails block.
+ *
+ * Single source for the `.yayrev-media-thumbnails` strip (and the media-wall
+ * grid variant). Callers map their media into the item contract, then call this.
+ *
+ * @param array $args Args for partials/media-thumbnails.php (see that file's docblock).
+ * @return void
+ */
+function yayrev_media_thumbnails(array $args): void {
+    yayrev_get_template('partials/media-thumbnails.php', $args);
+}
+
+/**
+ * Echo the shared media-grid block (product / store / wall aggregate galleries).
+ *
+ * Callers pass the FULL media pool plus counts; the partial slices preview tiles
+ * and emits both the neutral `yayrev-media-grid*` and legacy `yayrev-product-media*`
+ * classes (dual-class) so theme overrides and existing JS delegation keep working.
+ *
+ * @param array $args Args for partials/media-grid.php (see that file's docblock).
+ * @return void
+ */
+function yayrev_media_grid(array $args): void {
+    yayrev_get_template('partials/media-grid.php', $args);
+}
+
+/**
+ * Localize the shared media-gallery lightbox data onto a script handle.
+ *
+ * Single source for yayrevGalleryI18n + yayrevGallerySettings (consumed by
+ * media-gallery.js). Call from every place that enqueues the gallery script so
+ * the strings and display settings stay consistent across surfaces.
+ *
+ * @param string $handle Registered/enqueued gallery script handle
+ *                       (e.g. 'yayrev-media-gallery' or 'yayrev-store-media-gallery').
+ * @return void
+ */
+function yayrev_localize_gallery(string $handle): void {
+    wp_localize_script($handle, 'yayrevGalleryI18n', [
+        'close'    => __('Close', 'yay-customer-reviews-woocommerce'),
+        'previous' => __('Previous', 'yay-customer-reviews-woocommerce'),
+        'next'     => __('Next', 'yay-customer-reviews-woocommerce'),
+        'verified' => __('Verified', 'yay-customer-reviews-woocommerce'),
+        'featured' => __('Featured', 'yay-customer-reviews-woocommerce'),
+        'allMedia' => __('Customer Photos & Videos', 'yay-customer-reviews-woocommerce'),
+    ]);
+
+    wp_localize_script($handle, 'yayrevGallerySettings', [
+        'showVerifiedBadge' => (bool) yayrev_get_setting('display.show_verified_badge', true),
+        'showReviewDate'    => (bool) yayrev_get_setting('display.show_review_date', true),
+        'showReviewTitle'   => (bool) yayrev_get_setting('display.show_review_title', true),
+    ]);
+}
+
+/**
  * Get review service
  *
  * @return YayRev\Services\ReviewService
@@ -356,11 +499,17 @@ if ( ! function_exists('yayrev_is_product_page') ) {
 }
 
 /**
- * Format date according to display settings
+ * Format date according to display settings.
  *
- * @param string $date Date string (typically from comment_date_gmt)
- * @param string $format Date format (relative, short, long, absolute)
- * @return string Formatted date
+ * IMPORTANT: $date MUST be GMT/UTC (e.g. comment_date_gmt). WordPress sets PHP's
+ * default timezone to UTC, so the internal strtotime()/date_i18n() reads $date as
+ * UTC and converts it to the site timezone for display. Passing a site-local value
+ * (e.g. current_time('mysql') / store-review created_at) shifts the result by the
+ * site offset — convert such values with get_gmt_from_date() before calling this.
+ *
+ * @param string $date   GMT/UTC date string.
+ * @param string $format Date format (relative, short, long, absolute).
+ * @return string Formatted date rendered in the site timezone.
  */
 function yayrev_format_date(string $date, $format = null): string {
     if ( ! $format ) {
@@ -422,6 +571,90 @@ function yayrev_format_date(string $date, $format = null): string {
 }
 
 /**
+ * Convert a stored 'Y-m-d H:i:s' timestamp to a machine-readable ISO 8601 string with
+ * an explicit offset. Use for any value sent to JS (React admin `new Date()`) or a
+ * `<time datetime>` attribute — a bare 'Y-m-d H:i:s' is not valid ISO 8601, parsers may
+ * misread it as local, and Safari rejects the space-separated form outright.
+ *
+ * The offset attached depends on the value's stored base, which the caller declares:
+ *  - $is_gmt = true  → value is UTC (comment_date_gmt, get_created_at_gmt(), date()-built
+ *                      scheduled_at). Emits +00:00. This is the default.
+ *  - $is_gmt = false → value is SITE-LOCAL (current_time('mysql')). Emits the site offset.
+ *
+ * @param string $value  Stored date string.
+ * @param bool   $is_gmt Whether $value is UTC (default true) or site-local.
+ * @return string ISO 8601 (e.g. 2026-07-08T07:14:00+00:00), or '' when empty/invalid.
+ */
+function yayrev_iso8601(string $value, bool $is_gmt = true): string {
+    if ($value === '' || $value === '0000-00-00 00:00:00') {
+        return '';
+    }
+    $dt = date_create($value, $is_gmt ? new \DateTimeZone('UTC') : wp_timezone());
+    return $dt ? $dt->format('c') : '';
+}
+
+/**
+ * Render a browser-localizable <time> tag for storefront dates.
+ *
+ * The tag body is the usual site-timezone text (what no-JS visitors and crawlers
+ * see); assets/js/frontend/time-localizer.js rewrites it in the visitor's own
+ * timezone at view time, which also un-freezes relative dates served from page
+ * caches. Returns markup — echo WITHOUT esc_html().
+ *
+ * @param string $value Stored 'Y-m-d H:i:s' date string.
+ * @param array  $args {
+ *     @type bool        $is_gmt Whether $value is UTC (default true) or site-local
+ *                               (current_time('mysql')). Same contract as yayrev_iso8601().
+ *     @type string|null $format relative|short|long|default|datetime|hybrid|ymd.
+ *                               Null → the display.date_format setting. 'datetime' adds
+ *                               the site time_format (e.g. vendor dashboard). 'hybrid'
+ *                               and 'ymd' (store reviews) require an explicit $text —
+ *                               the derived fallback only understands the other keys.
+ *     @type string|null $text   Fallback text override. Null → derive from $value.
+ *                               An explicit '' suppresses the tag entirely: empty
+ *                               fallback means "hidden by settings", and emitting a
+ *                               bare tag would let the localizer resurrect the date.
+ *     @type string      $class  Extra CSS class(es) on the tag.
+ * }
+ * @return string <time> markup, or the escaped fallback text when $value is empty/invalid.
+ */
+function yayrev_time_tag(string $value, array $args = []): string {
+    $is_gmt = $args['is_gmt'] ?? true;
+    $format = $args['format'] ?? yayrev_get_setting('display.date_format', 'relative');
+    $class  = $args['class'] ?? '';
+    $text   = $args['text'] ?? null;
+
+    $iso = yayrev_iso8601($value, $is_gmt);
+
+    if (null === $text) {
+        if ('' === $iso) {
+            $text = '';
+        } else {
+            // yayrev_format_date() requires UTC input; normalize site-local values first.
+            $gmt_value = $is_gmt ? $value : get_gmt_from_date($value);
+            // date_i18n(fmt, strtotime($x)) round-trips $x's wall clock without
+            // timezone conversion (wp-includes/functions.php date_i18n legacy
+            // branch), so the date+time fallback needs the site-local wall clock.
+            $text = 'datetime' === $format
+                ? date_i18n(get_option('date_format') . ' ' . get_option('time_format'), strtotime(get_date_from_gmt($gmt_value)))
+                : yayrev_format_date($gmt_value, $format);
+        }
+    }
+
+    if ('' === $iso || '' === $text) {
+        return esc_html($text);
+    }
+
+    return sprintf(
+        '<time datetime="%s" data-yayrev-format="%s"%s>%s</time>',
+        esc_attr($iso),
+        esc_attr($format),
+        '' !== $class ? ' class="' . esc_attr($class) . '"' : '',
+        esc_html($text)
+    );
+}
+
+/**
  * Display review form widget
  *
  * Helper function for theme developers to render the review form widget.
@@ -433,7 +666,7 @@ function yayrev_format_date(string $date, $format = null): string {
  *     @type string     $mode             Display mode: 'inline' or 'popup'. Default 'inline'.
  *     @type string     $button_text      Custom text for popup trigger button.
  *     @type string     $button_class     Additional CSS class for popup trigger button.
- *     @type string     $already_reviewed Behavior when user already reviewed: 'message', 'edit', 'hide'. Default 'message'.
+ *     @type string     $already_reviewed Behavior when user already reviewed: 'message', 'display_user_reviews_link', 'hide', 'allow_new_review'. Default 'message'.
  *     @type string     $redirect         URL to redirect after successful submission.
  *     @type string     $success_msg      Custom success message.
  * }

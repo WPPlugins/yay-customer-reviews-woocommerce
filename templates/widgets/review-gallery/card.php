@@ -23,10 +23,9 @@ $content        = $review->get_content();
 $author         = $review->get_author();
 $excerpt_length = (int) $atts['excerpt_length'];
 
-// Rating type service for custom rating display
+// Rating type for custom rating display
 $product_id = $review->get_product_id();
-$rating_type_service = yayrev_container()->get(\YayRev\Services\RatingTypeService::class);
-$rating_type = $rating_type_service->get_for_product($product_id);
+$rating_type = yayrev_rating_type($product_id);
 
 // Truncate review text
 $is_truncated = mb_strlen($content) > $excerpt_length;
@@ -101,7 +100,7 @@ if ($media_count > 1) {
         <!-- Rating -->
         <?php if ($rating > 0) : ?>
             <div class="yayrev-review-gallery__rating">
-                <?php echo $rating_type_service->render_rating_html($rating, $rating_type, 'yayrev-gallery-rating'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                <?php echo yayrev_rating_html($rating, $rating_type, 'yayrev-gallery-rating'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
             </div>
         <?php endif; ?>
 

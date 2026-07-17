@@ -381,7 +381,7 @@ class QnaAdminController {
             'status'            => $q->status,
             'source'            => $q->source,
             'author_ip'         => $q->author_ip,
-            'created_at'        => $q->created_at,
+            'created_at'        => yayrev_iso8601((string) $q->created_at, false),
             'answers'           => array_map(fn($a) => $this->format_answer($a), $answers),
         ];
 
@@ -411,8 +411,8 @@ class QnaAdminController {
             'status'        => $a->status,
             'is_official'   => $a->is_official,
             'internal_note' => $a->internal_note,
-            'created_at'    => $a->created_at,
-            'published_at'  => $a->published_at,
+            'created_at'    => yayrev_iso8601((string) $a->created_at, false),
+            'published_at'  => yayrev_iso8601((string) $a->published_at, false),
             'author_name'   => $user ? $user->display_name : '',
         ];
     }

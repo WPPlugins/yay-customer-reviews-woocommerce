@@ -75,6 +75,11 @@ interface SettingsInterface {
     public function delete_automation_rule(string $id): bool;
 
     /**
+     * Reorder automation rules by providing an ordered list of IDs
+     */
+    public function reorder_automation_rules(array $ids): bool;
+
+    /**
      * Get all reward items
      */
     public function get_reward_items(): array;

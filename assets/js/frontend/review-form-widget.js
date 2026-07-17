@@ -171,6 +171,14 @@
             this.sidebar.classList.remove('yayrev-sidebar-overlay--open');
             document.body.classList.remove('yayrev-sidebar-open');
 
+            if (this._reloadOnClose) {
+                if (this._newReviewId) {
+                    history.replaceState(null, '', window.location.pathname + window.location.search + '#comment-' + this._newReviewId);
+                }
+                window.location.reload();
+                return;
+            }
+
             if (this.previousActiveElement) {
                 this.previousActiveElement.focus();
             }
@@ -260,6 +268,14 @@
             this.modal.setAttribute('aria-hidden', 'true');
             this.modal.classList.remove('yayrev-popup-overlay--open');
             document.body.classList.remove('yayrev-popup-open');
+
+            if (this._reloadOnClose) {
+                if (this._newReviewId) {
+                    history.replaceState(null, '', window.location.pathname + window.location.search + '#comment-' + this._newReviewId);
+                }
+                window.location.reload();
+                return;
+            }
 
             // Restore focus
             if (this.previousActiveElement) {
@@ -824,12 +840,14 @@
                 }, 2000);
             }
 
-            // Auto-close panel after delay
+            // Store approved review ID so close can scroll to it after reload
+            if (data.data?.review_id && data.data?.status === 'approved') {
+                this._newReviewId = data.data.review_id;
+            }
+
+            // Mark that closing should trigger a reload to show the new review
             if ((this.modal || this.sidebar) && !this.config.redirect) {
-                setTimeout(() => {
-                    if (this.modal) this.closePopup();
-                    if (this.sidebar) this.closeSidebar();
-                }, 3000);
+                this._reloadOnClose = true;
             }
         }
 

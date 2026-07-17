@@ -98,6 +98,19 @@ class EmailController {
             ],
         ]);
 
+        // Resend email (for already-sent or failed items)
+        register_rest_route(self::NAMESPACE, '/emails/(?P<id>\d+)/resend', [
+            'methods' => WP_REST_Server::CREATABLE,
+            'callback' => [$this, 'resend_email'],
+            'permission_callback' => [$this, 'check_admin_permission'],
+            'args' => [
+                'id' => [
+                    'type' => 'integer',
+                    'required' => true,
+                ],
+            ],
+        ]);
+
         // Cancel email
         register_rest_route(self::NAMESPACE, '/emails/(?P<id>\d+)/cancel', [
             'methods' => WP_REST_Server::CREATABLE,
@@ -175,7 +188,12 @@ class EmailController {
             'search' => $request->get_param('search'),
         ]);
 
-        $items = array_map([$this, 'format_email'], $result['items']);
+        $fully_reviewed_map = $this->build_fully_reviewed_map($result['items']);
+
+        $items = array_map(
+            fn($email) => $this->format_email($email, $fully_reviewed_map[$email->id] ?? null),
+            $result['items']
+        );
 
         return new WP_REST_Response([
             'items' => $items,
@@ -203,7 +221,28 @@ class EmailController {
             return new WP_Error('not_found', __('Email not found.', 'yay-customer-reviews-woocommerce'), ['status' => 404]);
         }
 
-        return new WP_REST_Response($this->format_email($email));
+        $fully_reviewed_map = $this->build_fully_reviewed_map([$email]);
+
+        return new WP_REST_Response($this->format_email($email, $fully_reviewed_map[$email->id] ?? null));
+    }
+
+    /**
+     * Batch-compute is_fully_reviewed only for rows where it's actionable
+     *
+     * @param EmailQueue[] $emails
+     * @return array<int,bool>
+     */
+    private function build_fully_reviewed_map(array $emails): array {
+        $resendable = array_values(array_filter(
+            $emails,
+            fn($email) => in_array($email->status, [EmailQueue::STATUS_SENT, EmailQueue::STATUS_FAILED], true)
+        ));
+
+        if (empty($resendable)) {
+            return [];
+        }
+
+        return $this->email_service->batch_is_fully_reviewed($resendable);
     }
 
     /**
@@ -224,6 +263,39 @@ class EmailController {
         return new WP_REST_Response([
             'success' => true,
             'message' => __('Email sent successfully.', 'yay-customer-reviews-woocommerce'),
+        ]);
+    }
+
+    /**
+     * Resend an already-sent or failed email
+     */
+    public function resend_email(WP_REST_Request $request) {
+        $id = $request->get_param('id');
+        // $add_sent_note = false: this is an admin-triggered resend, not an
+        // automated send, so skip the generic "Automated ... sent" note and
+        // log a "manually resent" note instead.
+        $result = $this->email_service->send($id, true, false);
+
+        if (is_wp_error($result)) {
+            return new WP_Error(
+                $result->get_error_code(),
+                $result->get_error_message(),
+                ['status' => 400]
+            );
+        }
+
+        // Return the row's post-resend state so the frontend can patch its
+        // cache directly (setQueryData) instead of refetching the list.
+        $email = $this->repository->find($id);
+        if ($email) {
+            $this->email_service->log_order_note_by_code($email->order_id, 'manual_resent', $email->customer_email);
+        }
+        $fully_reviewed_map = $email ? $this->build_fully_reviewed_map([$email]) : [];
+
+        return new WP_REST_Response([
+            'success' => true,
+            'message' => __('Email resent successfully.', 'yay-customer-reviews-woocommerce'),
+            'email' => $email ? $this->format_email($email, $fully_reviewed_map[$email->id] ?? null) : null,
         ]);
     }
 
@@ -312,7 +384,7 @@ class EmailController {
     /**
      * Format email for response
      */
-    private function format_email($email): array {
+    private function format_email($email, ?bool $is_fully_reviewed = null): array {
         $order = $email->get_order();
 
         $data = [
@@ -330,12 +402,14 @@ class EmailController {
             'email_type_label' => $email->get_type_label(),
             'status' => $email->status,
             'status_label' => $email->get_status_label(),
-            'scheduled_at' => $email->scheduled_at,
-            'sent_at' => $email->sent_at,
+            'scheduled_at' => $this->to_iso8601($email->scheduled_at, true),
+            'sent_at' => $this->to_iso8601($email->sent_at),
             'attempts' => $email->attempts,
             'last_error' => $email->last_error,
-            'created_at' => $email->created_at,
+            'created_at' => $this->to_iso8601($email->created_at),
+            'updated_at' => $this->to_iso8601($email->updated_at),
             'can_send' => $email->can_send(),
+            'is_fully_reviewed' => $is_fully_reviewed,
         ];
 
         // Add tracking stats if available
@@ -350,5 +424,28 @@ class EmailController {
         }
 
         return $data;
+    }
+
+    /**
+     * Serialize a stored queue timestamp as an unambiguous ISO 8601 string.
+     *
+     * The queue table mixes bases: scheduled_at is written with date('Y-m-d H:i:s')
+     * (WP runs PHP in UTC) so it is UTC wall-clock, while sent_at/created_at/updated_at
+     * use current_time('mysql') so they are SITE-LOCAL wall-clock. Neither carries a
+     * timezone marker, so returning them raw makes the browser parse the digits as its
+     * own local time. Attaching the correct source timezone and emitting an
+     * offset-carrying ISO 8601 string lets the client convert to real browser-local time.
+     *
+     * @param string|null $mysql_datetime Stored 'Y-m-d H:i:s' value or null.
+     * @param bool        $is_gmt         True when the stored value is UTC (scheduled_at);
+     *                                    false for site-local values (default).
+     * @return string|null ISO 8601 with offset (e.g. 2026-07-10T09:52:50+07:00), or null.
+     */
+    private function to_iso8601($mysql_datetime, bool $is_gmt = false): ?string {
+        if (empty($mysql_datetime) || $mysql_datetime === '0000-00-00 00:00:00') {
+            return null;
+        }
+
+        return yayrev_iso8601((string) $mysql_datetime, $is_gmt) ?: null;
     }
 }

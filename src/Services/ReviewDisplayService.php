@@ -159,11 +159,9 @@ class ReviewDisplayService {
      * Get avatar initial from displayed name
      */
     public function get_avatar_initial(string $displayed_name): string {
-        $name = trim($displayed_name);
-        if (empty($name)) {
-            return '?';
-        }
-        return mb_strtoupper(mb_substr($name, 0, 1));
+        return yayrev_container()
+            ->get(AvatarService::class)
+            ->get_avatar_initial($displayed_name);
     }
 
     /**

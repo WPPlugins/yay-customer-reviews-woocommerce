@@ -27,6 +27,8 @@ class ReviewMeta {
     public const COUNTRY_NAME = '_yayrev_country_name';
     public const REVIEWER_IP_HASH = '_yayrev_reviewer_ip_hash';
     public const IS_ANONYMOUS = '_yayrev_is_anonymous';
+    public const IS_PURCHASE_VERIFIED = '_yayrev_is_purchase_verified';
+    public const ADMIN_CREATED = '_yayrev_admin_created';
     public const PURCHASE_ORDER_ID = '_yayrev_purchase_order_id';
     public const PURCHASE_ORDER_ITEM_ID = '_yayrev_purchase_order_item_id';
     public const PURCHASE_VARIATION_ID = '_yayrev_purchase_variation_id';
@@ -238,6 +240,30 @@ class ReviewMeta {
             return $this->set(self::IS_ANONYMOUS, 1);
         }
         return $this->delete(self::IS_ANONYMOUS);
+    }
+
+    // Purchase verified (admin-created reviews)
+    public function is_purchase_verified(): bool {
+        return (bool) $this->get(self::IS_PURCHASE_VERIFIED, false);
+    }
+
+    public function set_purchase_verified(bool $verified): bool {
+        if ($verified) {
+            return $this->set(self::IS_PURCHASE_VERIFIED, 1);
+        }
+        return $this->delete(self::IS_PURCHASE_VERIFIED);
+    }
+
+    // Admin created flag
+    public function is_admin_created(): bool {
+        return (bool) $this->get(self::ADMIN_CREATED, false);
+    }
+
+    public function set_admin_created(bool $created): bool {
+        if ($created) {
+            return $this->set(self::ADMIN_CREATED, 1);
+        }
+        return $this->delete(self::ADMIN_CREATED);
     }
 
     // Purchase

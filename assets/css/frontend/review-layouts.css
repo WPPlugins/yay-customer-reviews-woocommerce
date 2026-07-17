@@ -332,18 +332,6 @@
 }
 
 /* Verified Badge */
-.yayrev-review-card__verified {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-size: 0.75rem;
-  color: #10b981;
-}
-
-.yayrev-review-card__verified svg {
-  flex-shrink: 0;
-}
-
 /* Star Rating */
 .yayrev-review-card__stars {
   display: flex;

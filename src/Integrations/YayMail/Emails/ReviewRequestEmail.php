@@ -47,7 +47,7 @@ class ReviewRequestEmail extends BaseEmail {
         $instance = new self();
         $rule_id = $rule['id'] ?? '';
 
-        if ( $rule['channel'] === 'whatsapp' ) {
+        if ( ( $rule['channel'] ?? 'email' ) === 'whatsapp' ) {
             throw new \InvalidArgumentException(
                 sprintf('Invalid channel: %s', sanitize_text_field($rule['channel']))
             );

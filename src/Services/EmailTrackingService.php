@@ -63,6 +63,21 @@ class EmailTrackingService {
     }
 
     /**
+     * Check if a queue item has any open event recorded
+     */
+    public function has_opened(int $queue_id): bool {
+        global $wpdb;
+
+        $count = $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM {$this->get_table()} WHERE queue_id = %d AND event_type = %s",
+            $queue_id,
+            self::EVENT_OPEN
+        ));
+
+        return (int) $count > 0;
+    }
+
+    /**
      * Record email open
      */
     public function record_open(int $queue_id): int {

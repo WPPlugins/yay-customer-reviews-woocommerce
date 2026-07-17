@@ -26,6 +26,9 @@ defined('ABSPATH') || exit;
 $current_rating = isset($_GET['rating']) ? absint($_GET['rating']) : 0;
 $current_sort = isset($_GET['sort']) ? sanitize_text_field($_GET['sort']) : 'newest';
 $min_rating = isset($min_rating) ? absint($min_rating) : 0;
+
+// Central renderer + default stars type for the single-icon filter buttons.
+$store_rating_type = yayrev_rating_type();
 ?>
 
 <div class="yayrev-store-reviews" data-vendor="<?php echo esc_attr($vendor_id); ?>">
@@ -47,11 +50,18 @@ $min_rating = isset($min_rating) ? absint($min_rating) : 0;
     <?php if (!empty($show_media_gallery) && !empty($media_gallery)) : ?>
         <div class="yayrev-store-reviews__media-gallery">
             <?php
+            // Routed through the template path so a theme override of
+            // store-reviews/store-media.php still applies; the default template
+            // is a shim that forwards to yayrev_media_grid().
             yayrev_get_template('store-reviews/store-media.php', [
                 'media'         => $media_gallery,
                 'counts'        => $media_counts,
-                'vendor_id'     => $vendor_id,
+                'context'       => 'store',
+                'container_id'  => $vendor_id,
                 'preview_count' => $media_preview_count ?? 6,
+                'thumb_size'    => 80,
+                'show_header'   => true,
+                'vendor_id'     => $vendor_id,
             ]);
             ?>
         </div>
@@ -95,11 +105,9 @@ $min_rating = isset($min_rating) ? absint($min_rating) : 0;
                 <?php for ($i = 5; $i >= 1; $i--) : ?>
                     <button type="button"
                         class="yayrev-filter-btn <?php echo $current_rating === $i ? 'yayrev-filter-btn--active' : ''; ?>"
-                        data-rating="<?php echo $i; ?>">
-                        <?php echo $i; ?>
-                        <svg class="yayrev-star-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                        </svg>
+                        data-rating="<?php echo esc_attr($i); ?>">
+                        <?php echo esc_html($i); ?>
+                        <span class="yayrev-star-icon"><?php echo yayrev_rating_icon($store_rating_type, $i); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
                     </button>
                 <?php endfor; ?>
             </div>

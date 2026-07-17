@@ -17,51 +17,52 @@
     --yayrev-success: var(--wp--preset--color--brandy-success,#22c55e);
 }
 
-/* Stars */
+/* Stars — rendered by the central renderer (.yayrev-rating-icon, default stars type). */
 .yayrev-stars {
     display: inline-flex;
     gap: 2px;
 }
 
-.yayrev-star {
+.yayrev-stars .yayrev-rating-icon {
+    display: inline-flex;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.yayrev-stars .yayrev-rating-icon-image {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.yayrev-stars .yayrev-rating-icon--empty {
+    opacity: 0.3;
+}
+
+/* Partial (half) fill for fractional averages. */
+.yayrev-stars .yayrev-rating-icon--partial {
+    position: relative;
     display: inline-flex;
 }
 
-.yayrev-star svg {
-    width: 18px;
-    height: 18px;
+.yayrev-stars .yayrev-rating-icon--partial .yayrev-icon-base {
+    opacity: 0.3;
 }
 
-.yayrev-star--filled svg {
-    color: var(--yayrev-star-color);
-}
-
-.yayrev-star--empty svg {
-    color: var(--yayrev-star-empty);
-}
-
-.yayrev-star--half {
-    position: relative;
-}
-
-.yayrev-star--half svg {
-    color: var(--yayrev-star-empty);
-}
-
-.yayrev-star--half::before {
-    content: '';
+.yayrev-stars .yayrev-rating-icon--partial .yayrev-icon-fill {
     position: absolute;
-    top: 0;
     left: 0;
-    width: 50%;
+    top: 0;
     height: 100%;
     overflow: hidden;
+    white-space: nowrap;
 }
 
 .yayrev-star-icon {
-    width: 14px;
-    height: 14px;
-    color: var(--yayrev-star-color);
+    display: inline-flex;
+    align-items: center;
+    font-size: 14px;
+    line-height: 1;
 }
 
 /* Aggregate Widget */
@@ -304,6 +305,7 @@ a.yayrev-store-badge:hover {
 .yayrev-store-summary__score {
     display: flex;
     flex-direction: column;
+    justify-content: center;
     align-items: center;
     gap: 8px;
     min-width: 120px;
@@ -322,60 +324,10 @@ a.yayrev-store-badge:hover {
     text-align: center;
 }
 
+/* Bars use the shared .yayrev-rating-bar design (assets/css/frontend/rating-bars.css). */
 .yayrev-store-summary__bars {
     flex: 1;
     min-width: 200px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.yayrev-store-summary__bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 8px;
-    background: transparent;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background 0.2s;
-    width: 100%;
-    text-align: left;
-}
-
-.yayrev-store-summary__bar:hover {
-    background: rgba(0, 0, 0, 0.05);
-}
-
-.yayrev-store-summary__bar-label {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    width: 40px;
-    font-size: 13px;
-    color: var(--yayrev-text-muted);
-}
-
-.yayrev-store-summary__bar-track {
-    flex: 1;
-    height: 8px;
-    background: #e2e8f0;
-    border-radius: 4px;
-    overflow: hidden;
-}
-
-.yayrev-store-summary__bar-fill {
-    height: 100%;
-    background: var(--yayrev-star-color);
-    border-radius: 4px;
-}
-
-.yayrev-store-summary__bar-count {
-    width: 30px;
-    font-size: 13px;
-    color: var(--yayrev-text-muted);
-    text-align: right;
 }
 
 /* Filters */
@@ -462,23 +414,6 @@ a.yayrev-store-badge:hover {
     gap: 12px;
 }
 
-.yayrev-store-review__avatar {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-}
-
-.yayrev-store-review__avatar--initials {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, var(--yayrev-primary), var(--yayrev-primary-hover));
-    color: #fff;
-    font-size: 18px;
-    font-weight: 600;
-    text-transform: uppercase;
-}
-
 .yayrev-store-review__author-info {
     display: flex;
     flex-direction: column;
@@ -495,14 +430,6 @@ a.yayrev-store-badge:hover {
     font-size: 13px;
     color: var(--yayrev-text-muted);
     margin-left: 4px;
-}
-
-.yayrev-store-review__verified {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    color: var(--yayrev-success);
 }
 
 .yayrev-store-review__title {
@@ -553,40 +480,6 @@ a.yayrev-store-badge:hover {
     flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 12px;
-}
-
-.yayrev-store-review__media-item {
-    position: relative;
-    width: 80px;
-    height: 80px;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.yayrev-store-review__media-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.yayrev-store-review__media-play {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 32px;
-    height: 32px;
-    background: rgba(0, 0, 0, 0.6);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.yayrev-store-review__media-play svg {
-    width: 16px;
-    height: 16px;
-    color: #fff;
 }
 
 /* Media Thumbnails (Lightbox compatible) */
@@ -791,9 +684,13 @@ a.yayrev-store-badge:hover {
 }
 
 .yayrev-store-reviews__write-cta p {
-    margin: 0 0 16px;
+    margin: 0;
     font-size: 15px;
     color: var(--yayrev-text);
+}
+
+.yayrev-store-reviews__write-cta p:not(:last-child) {
+    margin-bottom: 16px;
 }
 
 .yayrev-btn {

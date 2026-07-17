@@ -241,18 +241,16 @@
         }
 
         /**
-         * Build star rating HTML
+         * Build star rating HTML (fallback when the server omits rating_html).
+         * Delegates to the shared renderer (rating-render.js) so the frontend has
+         * a single star-render implementation. No rating-type payload here, so the
+         * default 5-star markup is produced.
          */
         buildStars(rating) {
-            let html = '';
-            for (let i = 1; i <= 5; i++) {
-                if (i <= rating) {
-                    html += '<span class="yayrev-social-proof__star yayrev-social-proof__star--filled">★</span>';
-                } else {
-                    html += '<span class="yayrev-social-proof__star">☆</span>';
-                }
+            if (window.YayRevRatingRender) {
+                return window.YayRevRatingRender.render(rating, null);
             }
-            return html;
+            return '';
         }
 
         /**

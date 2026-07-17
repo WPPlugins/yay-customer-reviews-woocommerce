@@ -139,14 +139,6 @@
     color: #111827;
 }
 
-.yayrev-testimonial-card__verified {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    font-size: 12px;
-    color: #059669;
-}
-
 .yayrev-testimonial-card__product {
     display: inline-flex;
     align-items: center;

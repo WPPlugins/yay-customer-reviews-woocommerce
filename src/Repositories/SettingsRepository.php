@@ -74,7 +74,9 @@ class SettingsRepository implements SettingsInterface {
                 $this->settings['review_form'] ?? [],
                 $this->get_woocommerce_review_form_settings()
             );
-        }
+
+            $this->settings['review_form']['form_layout'] = 'inline';
+            }
         return $this->settings;
     }
 
@@ -187,6 +189,15 @@ class SettingsRepository implements SettingsInterface {
                 // Plugin-specific settings (stored in yayrev_settings)
                 'reviews_per_page' => 10,
                 'require_approval' => true,
+                'auto_approve' => [
+                    'enabled' => false,
+                    'groups'  => [],
+                ],
+                // Allow guests (not logged in) to submit reviews; seeded once from WP's
+                // comment_registration option, then plugin-owned (overrides it on product reviews)
+                'guest_review_enabled' => true,
+                // Guest reviewer field requirements: 'name_email', 'name_only', 'email_only'
+                'guest_required_fields' => 'name_email',
                 // WooCommerce settings are injected dynamically in get_all()
             ],
             'admin_notifications' => [
@@ -196,6 +207,7 @@ class SettingsRepository implements SettingsInterface {
                 'body'    => "A new review has been submitted on your store.\n\nProduct: {product_name}\n\nReviewer: {reviewer_name}\n\nRating: {rating} / 5\n\nReview: {review_text}\n\nView full review: {review_link}",
             ],
             'review_form' => [
+                'form_layout' => 'inline', // inline, popup, sidebar
                 'title_mode' => 'optional', // disabled, optional, required
                 'title_max_length' => 100,
                 'title_placeholder' => '',
@@ -276,6 +288,8 @@ class SettingsRepository implements SettingsInterface {
                 // Product media gallery
                 'show_product_media_gallery' => true,
                 'product_media_preview_count' => 6,
+                // Floating anchor review button
+                'show_review_anchor' => false,
                 // WooCommerce settings are injected dynamically in get_all()
             ],
             'location' => [
@@ -485,6 +499,34 @@ class SettingsRepository implements SettingsInterface {
     }
 
     /**
+     * Reorder automation rules
+     */
+    public function reorder_automation_rules(array $ids): bool {
+        $rules    = $this->get_automation_rules();
+        $indexed  = [];
+        foreach ($rules as $rule) {
+            $indexed[$rule['id']] = $rule;
+        }
+
+        $reordered = [];
+        foreach ($ids as $id) {
+            if (isset($indexed[$id])) {
+                $reordered[] = $indexed[$id];
+            }
+        }
+
+        // Append any rules not included in $ids to preserve data integrity
+        foreach ($rules as $rule) {
+            if (!in_array($rule['id'], $ids, true)) {
+                $reordered[] = $rule;
+            }
+        }
+
+        $this->set('automation.rules', $reordered);
+        return true;
+    }
+
+    /**
      * Validate reward item has required fields
      */
     public function validate_reward_item(array $item): bool {
@@ -637,7 +679,7 @@ class SettingsRepository implements SettingsInterface {
             $current_path = $path ? "{$path}.{$key}" : $key;
 
             // For these paths, saved value completely replaces default (no merge)
-            $replace_paths = ['automation.rules', 'email.templates', 'rating_types.custom', 'rewards.items'];
+            $replace_paths = ['automation.rules', 'email.templates', 'rating_types.custom', 'rewards.items', 'general.auto_approve.groups'];
             if (in_array($current_path, $replace_paths, true)) {
                 $merged[$key] = $value;
             } elseif (isset($merged[$key]) && is_array($merged[$key]) && is_array($value) && ! empty($value)) {

@@ -206,6 +206,24 @@ class Cache {
     }
 
     /**
+     * Invalidate all caches feeding the dashboard (overview, review overview,
+     * rating distribution). `get_dashboard_data()` wraps these in its own
+     * `dashboard_*` cache, but also reads their cached sub-results directly,
+     * so all four patterns must be cleared together or the dashboard keeps
+     * serving stale nested data even after its own wrapper is busted.
+     *
+     * @return int Number of deleted entries
+     */
+    public static function invalidate_dashboard(): int {
+        $deleted = self::invalidate_analytics();
+        $deleted += self::delete_pattern('dashboard_*');
+        $deleted += self::delete_pattern('review_overview_*');
+        $deleted += self::delete_pattern('rating_dist_*');
+
+        return $deleted;
+    }
+
+    /**
      * Invalidate media overview cache
      *
      * Call this when media is uploaded or deleted

@@ -22,7 +22,101 @@ class Assets {
      * Register hooks
      */
     public function register(): void {
+        // Register the shared rating-star renderer early so every consumer that
+        // declares it as a dependency resolves it, including scripts enqueued
+        // later during shortcode/content rendering.
+        add_action('wp_enqueue_scripts', [$this, 'register_shared_scripts'], 1);
         add_action('wp_enqueue_scripts', [$this, 'enqueue_frontend_assets']);
+    }
+
+    /**
+     * Register shared frontend scripts (no page guard) so any surface that lists
+     * them as a dependency can load them. Registration only — WordPress enqueues
+     * a registered dependency automatically when a dependent script is enqueued.
+     */
+    public function register_shared_scripts(): void {
+        wp_register_script(
+            'yayrev-rating-render',
+            YAYREV_PLUGIN_URL . 'assets/js/frontend/rating-render.js',
+            [],
+            YAYREV_VERSION,
+            true
+        );
+
+        // Shared reviewer-avatar renderer (JS mirror of AvatarService). Any
+        // surface that renders avatars client-side lists it as a dependency.
+        wp_register_script(
+            'yayrev-avatar-render',
+            YAYREV_PLUGIN_URL . 'assets/js/frontend/avatar-render.js',
+            [],
+            YAYREV_VERSION,
+            true
+        );
+
+        // Shared rating-distribution-bar design, reused across surfaces.
+        wp_register_style(
+            'yayrev-rating-bars',
+            YAYREV_PLUGIN_URL . 'assets/css/frontend/rating-bars.css',
+            [],
+            YAYREV_VERSION
+        );
+
+        // Shared "Verified" badge. Rendered on many surfaces (incl. shortcodes on
+        // arbitrary pages and the JS lightbox), so enqueue it globally — the file
+        // is tiny and this avoids per-surface dependency wiring being missed.
+        wp_enqueue_style(
+            'yayrev-verified-badge',
+            YAYREV_PLUGIN_URL . 'assets/css/frontend/verified-badge.css',
+            [],
+            YAYREV_VERSION
+        );
+
+        // Shared reviewer-avatar styling. Rendered on many surfaces (widgets,
+        // shortcodes, store reviews, QnA, the JS lightbox), so enqueue globally —
+        // the file is tiny and this avoids per-surface dependency wiring being missed.
+        wp_enqueue_style(
+            'yayrev-avatar',
+            YAYREV_PLUGIN_URL . 'assets/css/frontend/avatar.css',
+            [],
+            YAYREV_VERSION
+        );
+
+        // Browser-timezone date localizer. Rewrites server-rendered
+        // <time data-yayrev-format> tags (yayrev_time_tag()) in the visitor's
+        // timezone and keeps relative dates fresh behind page caches. Dates
+        // render on many surfaces (product page, my-account, store reviews,
+        // widgets/shortcodes on arbitrary pages), so enqueue globally — the
+        // script is tiny and per-surface wiring would inevitably miss some.
+        wp_enqueue_script(
+            'yayrev-time-localizer',
+            YAYREV_PLUGIN_URL . 'assets/js/frontend/time-localizer.js',
+            [],
+            YAYREV_VERSION,
+            true
+        );
+
+        wp_localize_script('yayrev-time-localizer', 'yayrevTimeI18n', [
+            // BCP 47 for Intl (en_US → en-US): absolute dates render in the
+            // site language, matching the surrounding page text.
+            'locale'  => str_replace('_', '-', get_locale()),
+            // Translated templates for the client-side relative-time ladder.
+            // Mirrors the units in yayrev_format_date(); _n() with count 1
+            // and 2 retrieves the singular and plural translations (the
+            // strings are only registered via _n(), __() would miss them).
+            'justNow' => __('Just now', 'yay-customer-reviews-woocommerce'),
+            'minute'  => _n('%d minute ago', '%d minutes ago', 1, 'yay-customer-reviews-woocommerce'),
+            'minutes' => _n('%d minute ago', '%d minutes ago', 2, 'yay-customer-reviews-woocommerce'),
+            'hour'    => _n('%d hour ago', '%d hours ago', 1, 'yay-customer-reviews-woocommerce'),
+            'hours'   => _n('%d hour ago', '%d hours ago', 2, 'yay-customer-reviews-woocommerce'),
+            'day'     => _n('%d day ago', '%d days ago', 1, 'yay-customer-reviews-woocommerce'),
+            'days'    => _n('%d day ago', '%d days ago', 2, 'yay-customer-reviews-woocommerce'),
+            'week'    => _n('%d week ago', '%d weeks ago', 1, 'yay-customer-reviews-woocommerce'),
+            'weeks'   => _n('%d week ago', '%d weeks ago', 2, 'yay-customer-reviews-woocommerce'),
+            'month'   => _n('%d month ago', '%d months ago', 1, 'yay-customer-reviews-woocommerce'),
+            'months'  => _n('%d month ago', '%d months ago', 2, 'yay-customer-reviews-woocommerce'),
+            'year'    => _n('%d year ago', '%d years ago', 1, 'yay-customer-reviews-woocommerce'),
+            'years'   => _n('%d year ago', '%d years ago', 2, 'yay-customer-reviews-woocommerce'),
+        ]);
     }
 
     /**
@@ -72,6 +166,14 @@ class Assets {
             [],
             YAYREV_VERSION,
             true
+        );
+
+        // Widget CSS (needed for popup/sidebar triggers placed on the product page)
+        wp_enqueue_style(
+            'yayrev-review-form-widget',
+            YAYREV_PLUGIN_URL . 'assets/css/widgets/review-form.css',
+            [],
+            YAYREV_VERSION
         );
 
         // Q&A form assets (only when Q&A is enabled)
@@ -143,7 +245,7 @@ class Assets {
             wp_enqueue_script(
                 'yayrev-qna-display',
                 YAYREV_PLUGIN_URL . 'assets/js/frontend/qna-display.js',
-                [],
+                ['yayrev-avatar-render', 'yayrev-time-localizer'],
                 YAYREV_VERSION,
                 true
             );

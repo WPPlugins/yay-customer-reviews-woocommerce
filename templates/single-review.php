@@ -49,17 +49,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 				 *
 				 * @hooked woocommerce_review_display_meta - 10
 				 */
-				$_copy_button = '<button'
-					. ' class="yayrev-copy-link"'
-					. ' data-review-url="' . esc_attr( \YayRev\Hooks\SingleReviewHooks::get_review_url( (int) $comment->comment_ID ) ) . '"'
-					. ' data-tooltip="' . esc_attr__( 'Copy link', 'yay-customer-reviews-woocommerce' ) . '"'
-					. ' data-copied-label="' . esc_attr__( 'Copied!', 'yay-customer-reviews-woocommerce' ) . '"'
-					. ' aria-label="' . esc_attr__( 'Copy review link', 'yay-customer-reviews-woocommerce' ) . '"'
-					. ' type="button">'
-					. '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-					. '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>'
-					. '<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
-					. '</svg></button>';
+				$_copy_button = '';
+				if ( '1' === $comment->comment_approved ) {
+					$_copy_button = '<button'
+						. ' class="yayrev-copy-link"'
+						. ' data-review-url="' . esc_attr( \YayRev\Hooks\SingleReviewHooks::get_review_url( (int) $comment->comment_ID ) ) . '"'
+						. ' data-tooltip="' . esc_attr__( 'Copy link', 'yay-customer-reviews-woocommerce' ) . '"'
+						. ' data-copied-label="' . esc_attr__( 'Copied!', 'yay-customer-reviews-woocommerce' ) . '"'
+						. ' aria-label="' . esc_attr__( 'Copy review link', 'yay-customer-reviews-woocommerce' ) . '"'
+						. ' type="button">'
+						. '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+						. '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>'
+						. '<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
+						. '</svg></button>';
+				}
 
 				ob_start();
 				do_action( 'woocommerce_review_meta', $comment );

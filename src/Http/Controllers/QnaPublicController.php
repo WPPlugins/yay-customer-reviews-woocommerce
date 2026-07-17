@@ -217,7 +217,9 @@ class QnaPublicController {
             'question_text'       => $question->question_text,
             'author_name'         => $question->author_name,
             'is_verified_owner'   => $question->is_verified_owner,
-            'created_at'          => $question->created_at,
+            // Offset-ISO (Q&A rows store site-local): bare 'Y-m-d H:i:s' is
+            // mis-parsed by new Date() and rejected outright by Safari.
+            'created_at'          => yayrev_iso8601((string) $question->created_at, false),
             'status'              => $question->status,
             'has_private_answer'  => $has_private_answer,
             'avatar'              => $this->build_avatar_data($question->author_email_hash, $question->author_name),
@@ -231,22 +233,18 @@ class QnaPublicController {
             'answer_text' => wp_kses_post($answer->answer_text),
             'is_official' => (bool) $answer->is_official,
             'is_private'  => $answer->status === 'private_sent',
-            'published_at'=> $answer->published_at,
+            'published_at'=> yayrev_iso8601((string) $answer->published_at, false),
             'avatar'      => $this->store_avatar(),
         ];
     }
 
     private function build_avatar_data(string $email_hash, string $name, int $size = 36): array {
-        if ($this->display_service->get_avatar_style() === 'initials') {
-            return [
-                'type'    => 'initials',
-                'initial' => $this->display_service->get_avatar_initial($name),
-            ];
-        }
-        return [
-            'type' => 'gravatar',
-            'url'  => 'https://www.gravatar.com/avatar/' . $email_hash . '?s=' . $size . '&d=mm&r=g',
-        ];
+        return yayrev_avatar_data([
+            'email_hash' => $email_hash,
+            'name'       => $name,
+            'size'       => $size,
+            'style'      => $this->display_service->get_avatar_style(),
+        ]);
     }
 
     private function store_avatar(int $size = 32): array {

@@ -1,0 +1,786 @@
+(function () {
+  "use strict";
+
+  var registerBlockType = wp.blocks.registerBlockType;
+  var el = wp.element.createElement;
+  var Fragment = wp.element.Fragment;
+  var __ = wp.i18n.__;
+  var InspectorControls = wp.blockEditor.InspectorControls;
+  var PanelBody = wp.components.PanelBody;
+  var TextControl = wp.components.TextControl;
+  var ToggleControl = wp.components.ToggleControl;
+  var SelectControl = wp.components.SelectControl;
+  var Placeholder = wp.components.Placeholder;
+  // NumberControl: stable in WP 5.9+, experimental before
+  var NumberControl =
+    wp.components.NumberControl || wp.components.__experimentalNumberControl;
+
+  /** Convert a flat value list to SelectControl options, capitalizing plain-string labels */
+  function opts(values) {
+    return values.map(function (v) {
+      if (typeof v === "object") return v;
+      return { label: v.charAt(0).toUpperCase() + v.slice(1), value: v };
+    });
+  }
+
+  /** Render a single control field from a config descriptor */
+  function renderCtrl(cfg, attributes, setAttributes) {
+    var onChange = function (val) {
+      var patch = {};
+      patch[cfg.key] = cfg.type === "number" ? parseInt(val, 10) || 0 : val;
+      setAttributes(patch);
+    };
+
+    if (cfg.type === "toggle") {
+      return el(ToggleControl, {
+        key: cfg.key,
+        label: cfg.label,
+        checked: !!attributes[cfg.key],
+        onChange: function (val) {
+          var patch = {};
+          patch[cfg.key] = val;
+          setAttributes(patch);
+        },
+      });
+    }
+    if (cfg.type === "select") {
+      return el(SelectControl, {
+        key: cfg.key,
+        label: cfg.label,
+        value: attributes[cfg.key],
+        options: cfg.options,
+        onChange: onChange,
+      });
+    }
+    if (cfg.type === "number") {
+      // Fall back to TextControl when NumberControl is unavailable
+      var NumEl = NumberControl || TextControl;
+      return el(NumEl, {
+        key: cfg.key,
+        label: cfg.label,
+        value: attributes[cfg.key],
+        min: cfg.min !== undefined ? cfg.min : 0,
+        max: cfg.max,
+        onChange: onChange,
+      });
+    }
+    return el(TextControl, {
+      key: cfg.key,
+      label: cfg.label,
+      value: attributes[cfg.key] || "",
+      onChange: onChange,
+    });
+  }
+
+  /** Build the full edit() output: InspectorControls sidebar + Placeholder canvas */
+  function makeEdit(title, icon, description, controls) {
+    return function (props) {
+      return el(
+        Fragment,
+        null,
+        el(
+          InspectorControls,
+          null,
+          el(
+            PanelBody,
+            {
+              title: __("Settings", "yay-customer-reviews-woocommerce"),
+              initialOpen: true,
+            },
+            controls.map(function (cfg) {
+              return renderCtrl(cfg, props.attributes, props.setAttributes);
+            }),
+          ),
+        ),
+        el(Placeholder, {
+          icon: icon,
+          label: title,
+          instructions: description,
+        }),
+      );
+    };
+  }
+
+  /** Register a YayReviews block */
+  function register(name, title, icon, description, attributes, controls) {
+    registerBlockType(name, {
+      title: title,
+      icon: icon,
+      category: "yayreviews",
+      description: description,
+      attributes: attributes,
+      edit: makeEdit(title, icon, description, controls),
+      save: function () {
+        return null;
+      },
+    });
+  }
+
+  // ── Core blocks ────────────────────────────────────────────────────────────
+
+  register(
+    "yayreviews/all-reviews",
+    __("All Reviews", "yay-customer-reviews-woocommerce"),
+    "list-view",
+    __(
+      "Display all reviews from your products.",
+      "yay-customer-reviews-woocommerce",
+    ),
+    {
+      per_page: { type: "integer", default: 10 },
+      min_rating: { type: "integer", default: 0 },
+      layout: { type: "string", default: "list" },
+      sort_default: { type: "string", default: "date" },
+      show_filters: { type: "boolean", default: true },
+      show_search: { type: "boolean", default: true },
+      filter_rating: { type: "boolean", default: true },
+      filter_verified: { type: "boolean", default: true },
+      filter_media: { type: "boolean", default: true },
+      filter_product: { type: "boolean", default: true },
+      show_product: { type: "boolean", default: true },
+      show_author: { type: "boolean", default: true },
+      show_date: { type: "boolean", default: true },
+      show_verified: { type: "boolean", default: true },
+      show_badges: { type: "boolean", default: true },
+      show_media: { type: "boolean", default: true },
+      show_media_wall: { type: "boolean", default: false },
+    },
+    [
+      {
+        type: "number",
+        key: "per_page",
+        label: __("Reviews per page", "yay-customer-reviews-woocommerce"),
+        min: 1,
+      },
+      {
+        type: "number",
+        key: "min_rating",
+        label: __("Minimum rating", "yay-customer-reviews-woocommerce"),
+        min: 0,
+        max: 5,
+      },
+      {
+        type: "select",
+        key: "layout",
+        label: __("Layout", "yay-customer-reviews-woocommerce"),
+        options: opts(["list", "grid", "masonry", "slider"]),
+      },
+      {
+        type: "select",
+        key: "sort_default",
+        label: __("Default sort", "yay-customer-reviews-woocommerce"),
+        options: opts(["date", "rating", "helpful"]),
+      },
+      {
+        type: "toggle",
+        key: "show_filters",
+        label: __("Show filters bar", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "show_search",
+        label: __("Show search bar", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "filter_rating",
+        label: __("Filter: rating", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "filter_verified",
+        label: __("Filter: verified", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "filter_media",
+        label: __("Filter: media", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "filter_product",
+        label: __("Filter: product", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "show_product",
+        label: __("Show product name", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "show_author",
+        label: __("Show author", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "show_date",
+        label: __("Show date", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "show_verified",
+        label: __("Show verified badge", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "show_badges",
+        label: __("Show badges", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "show_media",
+        label: __("Show media", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "show_media_wall",
+        label: __(
+          "Show media wall (all customer photos & videos)",
+          "yay-customer-reviews-woocommerce",
+        ),
+      },
+    ],
+  );
+
+  register(
+    "yayreviews/product-rating",
+    __("Product Rating", "yay-customer-reviews-woocommerce"),
+    "star-filled",
+    __(
+      "Display the star rating for a product.",
+      "yay-customer-reviews-woocommerce",
+    ),
+    {
+      id: { type: "string", default: "" },
+      show_overall: { type: "boolean", default: false },
+    },
+    [
+      {
+        type: "text",
+        key: "id",
+        label: __(
+          "Product ID (empty = current product)",
+          "yay-customer-reviews-woocommerce",
+        ),
+      },
+      {
+        type: "toggle",
+        key: "show_overall",
+        label: __(
+          "Show overall rating count",
+          "yay-customer-reviews-woocommerce",
+        ),
+      },
+    ],
+  );
+
+  register(
+    "yayreviews/review-form",
+    __("Review Form", "yay-customer-reviews-woocommerce"),
+    "edit-page",
+    __(
+      "Display the review submission form.",
+      "yay-customer-reviews-woocommerce",
+    ),
+    {
+      product_id: { type: "string", default: "auto" },
+      order_item_id: { type: "integer", default: 0 },
+      mode: { type: "string", default: "inline" },
+      button_text: { type: "string", default: "" },
+      button_class: { type: "string", default: "" },
+      already_reviewed: { type: "string", default: "message" },
+      redirect: { type: "string", default: "" },
+      success_msg: { type: "string", default: "" },
+      success_subtext: { type: "string", default: "" },
+      already_reviewed_message: { type: "string", default: "" },
+      edit_button_text: { type: "string", default: "" },
+    },
+    [
+      {
+        type: "text",
+        key: "product_id",
+        label: __(
+          'Product ID ("auto" = current product)',
+          "yay-customer-reviews-woocommerce",
+        ),
+      },
+      {
+        type: "select",
+        key: "mode",
+        label: __("Display mode", "yay-customer-reviews-woocommerce"),
+        options: opts(["inline", "popup", "sidebar"]),
+      },
+      {
+        type: "text",
+        key: "button_text",
+        label: __("Button text", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "text",
+        key: "button_class",
+        label: __("Button CSS class", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "select",
+        key: "already_reviewed",
+        label: __("If already reviewed", "yay-customer-reviews-woocommerce"),
+        options: opts([
+          "message",
+          {
+            label: __(
+              "Display user reviews link",
+              "yay-customer-reviews-woocommerce",
+            ),
+            value: "display_user_reviews_link",
+          },
+          "hide",
+          {
+            label: __("Allow new review", "yay-customer-reviews-woocommerce"),
+            value: "allow_new_review",
+          },
+        ]),
+      },
+      {
+        type: "text",
+        key: "redirect",
+        label: __(
+          "Redirect URL after submit",
+          "yay-customer-reviews-woocommerce",
+        ),
+      },
+      {
+        type: "text",
+        key: "success_msg",
+        label: __("Success message", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "text",
+        key: "success_subtext",
+        label: __("Success subtext", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "text",
+        key: "already_reviewed_message",
+        label: __(
+          "Already reviewed message",
+          "yay-customer-reviews-woocommerce",
+        ),
+      },
+      {
+        type: "text",
+        key: "edit_button_text",
+        label: __(
+          "Edit review button text",
+          "yay-customer-reviews-woocommerce",
+        ),
+      },
+    ],
+  );
+
+  register(
+    "yayreviews/testimonials",
+    __("Testimonials", "yay-customer-reviews-woocommerce"),
+    "format-quote",
+    __("Display testimonials in a slider.", "yay-customer-reviews-woocommerce"),
+    {
+      min_rating: { type: "integer", default: 4 },
+      count: { type: "integer", default: 8 },
+      product_id: { type: "string", default: "" },
+      product_ids: { type: "string", default: "" },
+      category: { type: "string", default: "" },
+      autoplay: { type: "boolean", default: true },
+      speed: { type: "integer", default: 5000 },
+      show_product: { type: "boolean", default: true },
+      show_verified: { type: "boolean", default: true },
+      excerpt_length: { type: "integer", default: 150 },
+      slides_per_view: { type: "integer", default: 3 },
+    },
+    [
+      {
+        type: "number",
+        key: "min_rating",
+        label: __("Minimum rating", "yay-customer-reviews-woocommerce"),
+        min: 1,
+        max: 5,
+      },
+      {
+        type: "number",
+        key: "count",
+        label: __("Number of reviews", "yay-customer-reviews-woocommerce"),
+        min: 1,
+      },
+      {
+        type: "number",
+        key: "slides_per_view",
+        label: __("Slides per view", "yay-customer-reviews-woocommerce"),
+        min: 1,
+        max: 4,
+      },
+      {
+        type: "number",
+        key: "excerpt_length",
+        label: __("Excerpt length (chars)", "yay-customer-reviews-woocommerce"),
+        min: 50,
+        max: 500,
+      },
+      {
+        type: "text",
+        key: "product_id",
+        label: __("Product ID (single)", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "text",
+        key: "product_ids",
+        label: __(
+          "Product IDs (comma-separated)",
+          "yay-customer-reviews-woocommerce",
+        ),
+      },
+      {
+        type: "text",
+        key: "category",
+        label: __("Product category slug", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "autoplay",
+        label: __("Autoplay", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "number",
+        key: "speed",
+        label: __("Autoplay speed (ms)", "yay-customer-reviews-woocommerce"),
+        min: 1000,
+        max: 15000,
+      },
+      {
+        type: "toggle",
+        key: "show_product",
+        label: __("Show product name", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "show_verified",
+        label: __("Show verified badge", "yay-customer-reviews-woocommerce"),
+      },
+    ],
+  );
+
+  register(
+    "yayreviews/review-gallery",
+    __("Review Gallery", "yay-customer-reviews-woocommerce"),
+    "images-alt2",
+    __(
+      "Display a gallery of review photos and videos.",
+      "yay-customer-reviews-woocommerce",
+    ),
+    {
+      min_rating: { type: "integer", default: 4 },
+      count: { type: "integer", default: 12 },
+      product_id: { type: "string", default: "" },
+      product_ids: { type: "string", default: "" },
+      category: { type: "string", default: "" },
+      autoplay: { type: "boolean", default: true },
+      speed: { type: "integer", default: 4000 },
+      slides_per_view: { type: "integer", default: 4 },
+      excerpt_length: { type: "integer", default: 80 },
+    },
+    [
+      {
+        type: "number",
+        key: "min_rating",
+        label: __("Minimum rating", "yay-customer-reviews-woocommerce"),
+        min: 1,
+        max: 5,
+      },
+      {
+        type: "number",
+        key: "count",
+        label: __("Number of photos", "yay-customer-reviews-woocommerce"),
+        min: 1,
+      },
+      {
+        type: "number",
+        key: "slides_per_view",
+        label: __("Slides per view", "yay-customer-reviews-woocommerce"),
+        min: 1,
+        max: 6,
+      },
+      {
+        type: "number",
+        key: "excerpt_length",
+        label: __("Excerpt length (chars)", "yay-customer-reviews-woocommerce"),
+        min: 20,
+        max: 200,
+      },
+      {
+        type: "text",
+        key: "product_id",
+        label: __("Product ID (single)", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "text",
+        key: "product_ids",
+        label: __(
+          "Product IDs (comma-separated)",
+          "yay-customer-reviews-woocommerce",
+        ),
+      },
+      {
+        type: "text",
+        key: "category",
+        label: __("Product category slug", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "autoplay",
+        label: __("Autoplay", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "number",
+        key: "speed",
+        label: __("Autoplay speed (ms)", "yay-customer-reviews-woocommerce"),
+        min: 1000,
+        max: 15000,
+      },
+    ],
+  );
+
+  register(
+    "yayreviews/review-overall",
+    __("Review Overall", "yay-customer-reviews-woocommerce"),
+    "chart-bar",
+    __(
+      "Display an overall rating across multiple products.",
+      "yay-customer-reviews-woocommerce",
+    ),
+    {
+      product_ids: { type: "string", default: "" },
+    },
+    [
+      {
+        type: "text",
+        key: "product_ids",
+        label: __(
+          "Product IDs (comma-separated, empty = all)",
+          "yay-customer-reviews-woocommerce",
+        ),
+      },
+    ],
+  );
+
+  register(
+    "yayreviews/review-summary",
+    __("Review Summary", "yay-customer-reviews-woocommerce"),
+    "chart-pie",
+    __(
+      "Display an AI-powered review summary.",
+      "yay-customer-reviews-woocommerce",
+    ),
+    {
+      product_id: { type: "string", default: "" },
+    },
+    [
+      {
+        type: "text",
+        key: "product_id",
+        label: __(
+          "Product ID (empty = current product)",
+          "yay-customer-reviews-woocommerce",
+        ),
+      },
+    ],
+  );
+
+  register(
+    "yayreviews/ugc-media",
+    __("UGC Media", "yay-customer-reviews-woocommerce"),
+    "format-video",
+    __(
+      "Display a user-generated content media gallery.",
+      "yay-customer-reviews-woocommerce",
+    ),
+    {
+      media_type: { type: "string", default: "both" },
+      min_rating: { type: "integer", default: 1 },
+      count: { type: "integer", default: 20 },
+      product_ids: { type: "string", default: "" },
+      columns: { type: "integer", default: 4 },
+      layout: { type: "string", default: "grid" },
+      button: { type: "string", default: "both" },
+    },
+    [
+      {
+        type: "select",
+        key: "media_type",
+        label: __("Media type", "yay-customer-reviews-woocommerce"),
+        options: opts(["both", "images", "videos"]),
+      },
+      {
+        type: "select",
+        key: "layout",
+        label: __("Layout", "yay-customer-reviews-woocommerce"),
+        options: opts(["grid", "masonry"]),
+      },
+      {
+        type: "select",
+        key: "button",
+        label: __("Action buttons", "yay-customer-reviews-woocommerce"),
+        options: opts([
+          {
+            label: __("Shop Now + Buy Now", "yay-customer-reviews-woocommerce"),
+            value: "both",
+          },
+          {
+            label: __("Shop Now only", "yay-customer-reviews-woocommerce"),
+            value: "shop_now",
+          },
+          {
+            label: __("Buy Now only", "yay-customer-reviews-woocommerce"),
+            value: "buy_now",
+          },
+        ]),
+      },
+      {
+        type: "number",
+        key: "columns",
+        label: __("Columns", "yay-customer-reviews-woocommerce"),
+        min: 1,
+        max: 8,
+      },
+      {
+        type: "number",
+        key: "count",
+        label: __("Number of items", "yay-customer-reviews-woocommerce"),
+        min: 1,
+      },
+      {
+        type: "number",
+        key: "min_rating",
+        label: __("Minimum rating", "yay-customer-reviews-woocommerce"),
+        min: 1,
+        max: 5,
+      },
+      {
+        type: "text",
+        key: "product_ids",
+        label: __(
+          "Product IDs (comma-separated)",
+          "yay-customer-reviews-woocommerce",
+        ),
+      },
+    ],
+  );
+
+  register(
+    "yayreviews/store-reviews",
+    __("Store Reviews", "yay-customer-reviews-woocommerce"),
+    "store",
+    __("Display store reviews.", "yay-customer-reviews-woocommerce"),
+    {
+      vendor_id: { type: "integer", default: 0 },
+      per_page: { type: "integer", default: 10 },
+      min_rating: { type: "integer", default: 0 },
+      show_summary: { type: "boolean", default: true },
+      show_media_gallery: { type: "boolean", default: true },
+      media_preview_count: { type: "integer", default: 6 },
+      show_review_button: { type: "boolean", default: true },
+      review_button_text: { type: "string", default: "" },
+    },
+    [
+      {
+        type: "number",
+        key: "vendor_id",
+        label: __(
+          "Vendor ID (0 = main store)",
+          "yay-customer-reviews-woocommerce",
+        ),
+        min: 0,
+      },
+      {
+        type: "number",
+        key: "per_page",
+        label: __("Reviews per page", "yay-customer-reviews-woocommerce"),
+        min: 1,
+      },
+      {
+        type: "number",
+        key: "min_rating",
+        label: __("Minimum rating", "yay-customer-reviews-woocommerce"),
+        min: 0,
+        max: 5,
+      },
+      {
+        type: "toggle",
+        key: "show_summary",
+        label: __("Show rating summary", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "show_media_gallery",
+        label: __("Show media gallery", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "number",
+        key: "media_preview_count",
+        label: __("Media preview count", "yay-customer-reviews-woocommerce"),
+        min: 1,
+      },
+      {
+        type: "toggle",
+        key: "show_review_button",
+        label: __("Show review button", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "text",
+        key: "review_button_text",
+        label: __("Review button text", "yay-customer-reviews-woocommerce"),
+      },
+    ],
+  );
+
+  register(
+    "yayreviews/store-review-form",
+    __("Store Review Form", "yay-customer-reviews-woocommerce"),
+    "edit",
+    __(
+      "Display the store review submission form.",
+      "yay-customer-reviews-woocommerce",
+    ),
+    {
+      vendor_id: { type: "integer", default: 0 },
+      title: { type: "string", default: "" },
+      show_title: { type: "boolean", default: true },
+      redirect_url: { type: "string", default: "" },
+    },
+    [
+      {
+        type: "number",
+        key: "vendor_id",
+        label: __(
+          "Vendor ID (0 = main store)",
+          "yay-customer-reviews-woocommerce",
+        ),
+        min: 0,
+      },
+      {
+        type: "text",
+        key: "title",
+        label: __("Form title", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "show_title",
+        label: __("Show form title", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "text",
+        key: "redirect_url",
+        label: __(
+          "Redirect URL after submit",
+          "yay-customer-reviews-woocommerce",
+        ),
+      },
+    ],
+  );
+})();

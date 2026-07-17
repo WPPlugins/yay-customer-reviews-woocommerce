@@ -6,8 +6,10 @@
  * @var array                                 $config          JS config for the form
  * @var bool                                  $show_title      Show title field (from admin settings)
  * @var bool                                  $show_media      Show media upload (from admin settings)
- * @var bool                                  $is_guest          Is the current user a guest
- * @var bool                                  $guest_allowed     Are guest reviews allowed
+ * @var bool                                  $is_guest            Is the current user a guest
+ * @var bool                                  $guest_allowed       Are guest reviews allowed
+ * @var bool                                  $guest_name_required Is guest name required
+ * @var bool                                  $guest_email_required Is guest email required
  * @var \YayRev\Services\ReviewService        $review_service    Review service instance
  * @var \YayRev\Services\ReviewDisplayService $display_service   Display service instance
  * @var \YayRev\Services\MediaService         $media_service     Media service instance
@@ -40,7 +42,10 @@ $rating_type = $config['ratingType'];
     endif; ?>
 
     <?php // Guest name/email fields ?>
-    <?php if ($is_guest && $guest_allowed) :
+    <?php
+    $guest_name_required  = $guest_name_required ?? true;
+    $guest_email_required = $guest_email_required ?? true;
+    if ($is_guest && $guest_allowed) :
         // Check WordPress setting for cookies consent checkbox
         $show_cookies_opt_in = (bool) get_option('show_comments_cookies_opt_in', false);
         // Get cookie hash for reading saved values
@@ -54,28 +59,36 @@ $rating_type = $config['ratingType'];
             <p class="yayrev-form-field yayrev-form-field--name">
                 <label for="yayrev_author_name_<?php echo esc_attr($product->get_id()); ?>">
                     <?php esc_html_e('Name', 'yay-customer-reviews-woocommerce'); ?>
-                    <span class="required" aria-hidden="true">*</span>
+                    <?php if ($guest_name_required) : ?>
+                        <span class="required" aria-hidden="true">*</span>
+                    <?php else : ?>
+                        <span class="optional">(<?php esc_html_e('optional', 'yay-customer-reviews-woocommerce'); ?>)</span>
+                    <?php endif; ?>
                 </label>
                 <input type="text"
                        id="yayrev_author_name_<?php echo esc_attr($product->get_id()); ?>"
                        name="author_name"
                        class="yayrev-input"
                        value="<?php echo esc_attr($saved_author); ?>"
-                       required
+                       <?php echo $guest_name_required ? 'required' : ''; ?>
                        autocomplete="name">
                 <span class="yayrev-error-message" role="alert" aria-live="polite" style="display: none;"></span>
             </p>
             <p class="yayrev-form-field yayrev-form-field--email">
                 <label for="yayrev_author_email_<?php echo esc_attr($product->get_id()); ?>">
                     <?php esc_html_e('Email', 'yay-customer-reviews-woocommerce'); ?>
-                    <span class="required" aria-hidden="true">*</span>
+                    <?php if ($guest_email_required) : ?>
+                        <span class="required" aria-hidden="true">*</span>
+                    <?php else : ?>
+                        <span class="optional">(<?php esc_html_e('optional', 'yay-customer-reviews-woocommerce'); ?>)</span>
+                    <?php endif; ?>
                 </label>
                 <input type="email"
                        id="yayrev_author_email_<?php echo esc_attr($product->get_id()); ?>"
                        name="author_email"
                        class="yayrev-input"
                        value="<?php echo esc_attr($saved_email); ?>"
-                       required
+                       <?php echo $guest_email_required ? 'required' : ''; ?>
                        autocomplete="email">
                 <span class="yayrev-error-message" role="alert" aria-live="polite" style="display: none;"></span>
             </p>

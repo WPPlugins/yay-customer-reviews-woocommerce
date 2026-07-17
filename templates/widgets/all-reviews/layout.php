@@ -7,6 +7,7 @@
  * @var int $total Total review count
  * @var int $pages Total pages
  * @var int $current_page Current page number
+ * @var array $wall_media Cross-product media items for the media wall (empty if disabled)
  *
  * @package YayReviews
  */
@@ -23,6 +24,14 @@ $widget_id = 'yayrev-all-reviews-' . wp_unique_id();
     <?php if ($atts['show_filters']) : ?>
         <?php yayrev_get_template('widgets/all-reviews/filters.php', [
             'atts' => $atts,
+        ]); ?>
+    <?php endif; ?>
+
+    <?php if (!empty($atts['show_media_wall']) && !empty($wall_media)) : ?>
+        <?php yayrev_get_template('widgets/all-reviews/media-wall.php', [
+            'media'         => $wall_media,
+            'counts'        => $wall_counts ?? [],
+            'preview_count' => $wall_preview_count ?? 6,
         ]); ?>
     <?php endif; ?>
 

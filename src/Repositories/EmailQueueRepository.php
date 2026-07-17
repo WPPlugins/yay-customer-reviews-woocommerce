@@ -64,7 +64,11 @@ class EmailQueueRepository {
     public function find_pending(int $limit = 50): array {
         global $wpdb;
 
-        $now = current_time('mysql');
+        // scheduled_at is stored as a UTC wall-clock string (written via
+        // date('Y-m-d H:i:s', ...) while WP runs PHP in UTC), so compare against
+        // UTC now — not current_time('mysql'), which is site-local and would make
+        // every row look overdue by the gmt_offset on non-UTC sites.
+        $now = gmdate('Y-m-d H:i:s');
 
         $rows = $wpdb->get_results(
             $wpdb->prepare(
@@ -122,6 +126,67 @@ class EmailQueueRepository {
         $count = $wpdb->get_var($wpdb->prepare($sql, $params));
 
         return (int) $count > 0;
+    }
+
+    /**
+     * Check if a reminder has actually been sent for an order (any rule).
+     *
+     * Unlike exists_for_order(), this only counts rows with status 'sent',
+     * so it answers "did the customer actually receive a reminder?" rather
+     * than "is one queued?". Optionally scope to a specific email type.
+     */
+    public function has_sent_for_order(int $order_id, ?string $email_type = null): bool {
+        global $wpdb;
+
+        $sql    = "SELECT COUNT(*) FROM {$this->table} WHERE order_id = %d AND status = %s";
+        $params = [$order_id, EmailQueue::STATUS_SENT];
+
+        if ($email_type) {
+            $sql     .= " AND email_type = %s";
+            $params[] = $email_type;
+        }
+
+        $count = $wpdb->get_var($wpdb->prepare($sql, $params));
+
+        return (int) $count > 0;
+    }
+
+    /**
+     * Find the most recent sent queue entry for a given order + rule combination
+     */
+    public function find_sent_for_rule(int $order_id, string $rule_id): ?EmailQueue {
+        global $wpdb;
+
+        $row = $wpdb->get_row($wpdb->prepare(
+            "SELECT * FROM {$this->table}
+             WHERE order_id = %d AND rule_id = %s AND status = 'sent'
+             ORDER BY id DESC LIMIT 1",
+            $order_id,
+            $rule_id
+        ));
+
+        return $row ? EmailQueue::from_row($row) : null;
+    }
+
+    /**
+     * Find the most recent automated sent email for an order (any rule).
+     * Distinct from the manual reminder button's meta key — manual sends
+     * never write to this table (EmailService::send_reminder_now() dispatches
+     * a transient, unpersisted EmailQueue).
+     */
+    public function find_latest_sent_for_order(int $order_id, string $email_type = EmailQueue::TYPE_REVIEW_REQUEST): ?EmailQueue {
+        global $wpdb;
+
+        $row = $wpdb->get_row($wpdb->prepare(
+            "SELECT * FROM {$this->table}
+             WHERE order_id = %d AND email_type = %s AND status = %s
+             ORDER BY sent_at DESC, id DESC LIMIT 1",
+            $order_id,
+            $email_type,
+            EmailQueue::STATUS_SENT
+        ));
+
+        return $row ? EmailQueue::from_row($row) : null;
     }
 
     /**

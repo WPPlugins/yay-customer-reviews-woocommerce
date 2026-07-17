@@ -422,19 +422,12 @@ class MediaService {
         }
 
         // Format avatar (gravatar vs initials)
-        $avatar_style = $this->display_service->get_avatar_style();
-        if ($avatar_style === 'initials') {
-            $initial = $this->display_service->get_avatar_initial($formatted_author);
-            $avatar = [
-                'type' => 'initials',
-                'initial' => $initial,
-            ];
-        } else {
-            $avatar = [
-                'type' => 'gravatar',
-                'url' => get_avatar_url($comment->comment_author_email, ['size' => 48]),
-            ];
-        }
+        $avatar = yayrev_avatar_data([
+            'email' => $comment->comment_author_email,
+            'name'  => $formatted_author,
+            'size'  => 48,
+            'style' => $this->display_service->get_avatar_style(),
+        ]);
 
         // Format date according to settings
         $formatted_date = $this->format_review_date($comment->comment_date_gmt);
@@ -442,19 +435,7 @@ class MediaService {
         // Get custom rating type for this product
         $product_id = (int) $comment->comment_post_ID;
         $rating_type = $this->rating_type_service->get_for_product($product_id);
-        $wc_rating = (int) $rating;
-        $display_level = $this->rating_type_service->wc_rating_to_level($wc_rating, $rating_type['levels']);
-
-        $rating_type_data = [
-            'id' => $rating_type['id'],
-            'type' => $rating_type['type'],
-            'levels' => $rating_type['levels'],
-            'displayMode' => $rating_type['display_mode'] ?? 'progressive',
-            'icons' => $this->rating_type_service->get_display_icons($rating_type),
-            'labels' => $this->rating_type_service->get_display_labels($rating_type),
-            'showLabel' => $rating_type['show_label'] ?? false,
-            'displayLevel' => $display_level,
-        ];
+        $rating_type_data = $this->rating_type_service->get_lightbox_payload($rating_type, (int) $rating);
 
         // Get store reply if exists
         $reply_data = $this->get_store_reply_data($review_id);
@@ -465,7 +446,10 @@ class MediaService {
             'reviewCount' => $review_count,
             'avatar' => $avatar,
             'date' => $formatted_date,
-            'rating' => $wc_rating,
+            // Localizable markup for the gallery lightbox (browser-timezone
+            // rewrite via time-localizer.js); 'date' kept as plain fallback.
+            'dateHtml' => yayrev_time_tag($comment->comment_date_gmt, ['text' => $formatted_date]),
+            'rating' => $rating,
             'ratingType' => $rating_type_data,
             'title' => $title ?: '',
             'content' => $comment->comment_content,
@@ -499,6 +483,7 @@ class MediaService {
             'author' => __('Store Response', 'yay-customer-reviews-woocommerce'),
             'content' => $reply->comment_content,
             'date' => $this->format_review_date($reply->comment_date_gmt),
+            'dateHtml' => yayrev_time_tag($reply->comment_date_gmt),
         ];
     }
 
@@ -558,38 +543,66 @@ class MediaService {
     /**
      * Get all media for a product (from all reviews)
      */
-    public function get_product_media(int $product_id, int $limit = 0, bool $include_review_data = true): array {
+    public function get_product_media(int $product_id, int $limit = 0, bool $include_review_data = true, int $min_rating = 0): array {
         global $wpdb;
 
-        // Get all approved reviews with media for this product
-        $query = $wpdb->prepare(
-            "SELECT c.comment_ID
+        // product_id = 0 aggregates media across ALL products (all-reviews widget).
+        $args          = [ReviewMeta::MEDIA_IDS];
+        $product_where = '';
+        if ($product_id > 0) {
+            $product_where = ' AND c.comment_post_ID = %d';
+            $args[]        = $product_id;
+        }
+
+        $rating_join  = '';
+        $rating_where = '';
+        if ($min_rating > 0) {
+            $rating_join  = "INNER JOIN {$wpdb->commentmeta} rm ON c.comment_ID = rm.comment_id AND rm.meta_key = 'rating'";
+            $rating_where = ' AND CAST(rm.meta_value AS UNSIGNED) >= %d';
+            $args[]       = $min_rating;
+        }
+
+        $sql = "SELECT DISTINCT c.comment_ID, c.comment_post_ID
             FROM {$wpdb->comments} c
             INNER JOIN {$wpdb->commentmeta} cm ON c.comment_ID = cm.comment_id
-            WHERE c.comment_post_ID = %d
-                AND c.comment_approved = '1'
+            {$rating_join}
+            WHERE c.comment_approved = '1'
                 AND c.comment_type = 'review'
                 AND cm.meta_key = %s
                 AND cm.meta_value != ''
                 AND cm.meta_value != 'a:0:{}'
-            ORDER BY c.comment_date DESC",
-            $product_id,
-            ReviewMeta::MEDIA_IDS
-        );
+                {$product_where}
+                {$rating_where}
+            ORDER BY c.comment_date DESC";
 
-        $review_ids = $wpdb->get_col($query);
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+        $rows = $wpdb->get_results($wpdb->prepare($sql, ...$args));
 
-        if (empty($review_ids)) {
+        if (empty($rows)) {
             return [];
         }
 
-        $all_media = [];
+        $cross_product = $product_id === 0;
+        $all_media     = [];
+        $product_cache = [];
 
-        foreach ($review_ids as $review_id) {
-            $review_media = $this->get_review_media((int) $review_id, $include_review_data);
+        foreach ($rows as $row) {
+            $review_id    = (int) $row->comment_ID;
+            $review_media = $this->get_review_media($review_id, $include_review_data);
 
             foreach ($review_media as $item) {
-                $item['review_id'] = (int) $review_id;
+                $item['review_id'] = $review_id;
+
+                // Cross-product galleries attach the originating product link so the
+                // lightbox "View product" footer can render (media spans products).
+                if ($cross_product && $include_review_data && isset($item['review'])) {
+                    $pid = (int) $row->comment_post_ID;
+                    if (!array_key_exists($pid, $product_cache)) {
+                        $product_cache[$pid] = $this->build_product_link($pid);
+                    }
+                    $item['review']['product'] = $product_cache[$pid];
+                }
+
                 $all_media[] = $item;
 
                 // Check limit
@@ -623,6 +636,81 @@ class MediaService {
         }
 
         return $counts;
+    }
+
+    /**
+     * Build the lightbox "View product" footer payload for a product.
+     *
+     * @param int $product_id Product ID.
+     * @return array{url: string, name: string, image: string}
+     */
+    private function build_product_link(int $product_id): array {
+        $product = function_exists('wc_get_product') ? wc_get_product($product_id) : null;
+        if (!$product) {
+            return [
+                'url'   => (string) (get_permalink($product_id) ?: ''),
+                'name'  => (string) get_the_title($product_id),
+                'image' => '',
+            ];
+        }
+
+        $image_id = $product->get_image_id();
+        return [
+            'url'   => (string) (get_permalink($product_id) ?: ''),
+            'name'  => $product->get_name(),
+            'image' => $image_id ? (string) (wp_get_attachment_image_url($image_id, 'thumbnail') ?: '') : '',
+        ];
+    }
+
+    /**
+     * Single entry point for the "all media across reviews" grids.
+     *
+     * `product` is handled in core (media built once, counts derived from it —
+     * no second N+1 pass). `store`/`wall` (and any future context) resolve via a
+     * Premium-registered filter so core never hard-depends on Premium code.
+     *
+     * The filter callback MUST return ['media' => array, 'counts' => array] or
+     * null to pass through. `counts` should be derived from the SAME media it
+     * returns so tile/overflow math and the lightbox payload stay in agreement.
+     *
+     * @param string $context 'product'|'store'|'wall'.
+     * @param int    $id      Product ID / vendor ID / 0.
+     * @param array  $opts    Context options (e.g. ['limit'=>50,'type'=>'all']).
+     * @return array{media: array, counts: array}
+     */
+    public function get_aggregated_media(string $context, int $id = 0, array $opts = []): array {
+        if ($context === 'product') {
+            // $id = 0 with a limit aggregates across all products (all-reviews widget).
+            $media = $this->get_product_media($id, $opts['limit'] ?? 0, true, $opts['min_rating'] ?? 0);
+            return ['media' => $media, 'counts' => $this->count_media($media)];
+        }
+
+        $result = apply_filters('yayrev_aggregated_media', null, $context, $id, $opts);
+        if (is_array($result) && isset($result['media'], $result['counts'])) {
+            return $result;
+        }
+
+        return ['media' => [], 'counts' => ['total' => 0, 'images' => 0, 'videos' => 0]];
+    }
+
+    /**
+     * Count a normalized media array in-memory (images/videos/total).
+     *
+     * Shared by every aggregation context so counts always match the media the
+     * grid actually renders (never a divergent DB aggregate).
+     *
+     * @param array $media Normalized media items with a 'type' key.
+     * @return array{total: int, images: int, videos: int}
+     */
+    public function count_media(array $media): array {
+        $videos = 0;
+        foreach ($media as $item) {
+            if (($item['type'] ?? '') === 'video') {
+                $videos++;
+            }
+        }
+        $total = count($media);
+        return ['total' => $total, 'images' => $total - $videos, 'videos' => $videos];
     }
 
     /**

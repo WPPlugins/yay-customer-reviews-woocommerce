@@ -82,7 +82,12 @@ use YayRev\Premium\StoreReviews\Services\StoreReviewDisplayService;
                 <div class="yayrev-vendor-dashboard__review" id="vendor-review-<?php echo esc_attr($review->get_id()); ?>">
                     <div class="yayrev-vendor-dashboard__review-header">
                         <div class="yayrev-vendor-dashboard__review-author">
-                            <?php echo get_avatar($review->get_author_email(), 40); ?>
+                            <?php echo yayrev_avatar_html([
+                                'email' => $review->get_author_email(),
+                                'name'  => $review->get_author_name(),
+                                'size'  => 40,
+                                'style' => 'gravatar',
+                            ]); ?>
                             <div class="yayrev-vendor-dashboard__review-author-info">
                                 <strong><?php echo esc_html($review->get_author_name()); ?></strong>
                                 <span class="yayrev-vendor-dashboard__review-email"><?php echo esc_html($review->get_author_email()); ?></span>
@@ -106,16 +111,11 @@ use YayRev\Premium\StoreReviews\Services\StoreReviewDisplayService;
 
                     <div class="yayrev-vendor-dashboard__review-footer">
                         <span class="yayrev-vendor-dashboard__review-date">
-                            <?php echo esc_html(date_i18n(get_option('date_format') . ' ' . get_option('time_format'), strtotime($review->get_created_at()))); ?>
+                            <?php echo yayrev_time_tag($review->get_created_at_gmt(), ['format' => 'datetime', 'text' => date_i18n(get_option('date_format') . ' ' . get_option('time_format'), strtotime($review->get_created_at()))]); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup. ?>
                         </span>
 
                         <?php if ($review->is_verified_buyer()): ?>
-                            <span class="yayrev-vendor-dashboard__review-verified">
-                                <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
-                                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-                                </svg>
-                                <?php esc_html_e('Verified Buyer', 'yay-customer-reviews-woocommerce'); ?>
-                            </span>
+                            <?php yayrev_verified_badge(); ?>
                         <?php endif; ?>
 
                         <?php if ($review->get_order_id()): ?>
@@ -333,13 +333,6 @@ use YayRev\Premium\StoreReviews\Services\StoreReviewDisplayService;
     font-size: 13px;
     color: #666;
     margin-bottom: 12px;
-}
-
-.yayrev-vendor-dashboard__review-verified {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    color: #28a745;
 }
 
 .yayrev-vendor-dashboard__review-order {

@@ -31,6 +31,14 @@ class AutomationController extends WP_REST_Controller {
             ],
             ]);
 
+        register_rest_route($this->namespace, '/' . $this->rest_base . '/rules/reorder', [
+            [
+                'methods'             => 'POST',
+                'callback'            => [$this, 'reorder_rules'],
+                'permission_callback' => [$this, 'permissions_check'],
+            ],
+        ]);
+
         register_rest_route($this->namespace, '/' . $this->rest_base . '/rules/(?P<id>[a-zA-Z0-9_-]+)', [
             [
                 'methods'             => 'GET',
@@ -109,6 +117,25 @@ class AutomationController extends WP_REST_Controller {
         return new WP_REST_Response(['success' => true, 'data' => $rules], 200);
     }
 
+    public function reorder_rules(WP_REST_Request $request): WP_REST_Response {
+        $params = $request->get_json_params();
+        $ids    = isset($params['ids']) && is_array($params['ids'])
+            ? array_map('sanitize_text_field', $params['ids'])
+            : [];
+
+        if (empty($ids)) {
+            return new WP_REST_Response(['success' => false, 'message' => __('No rule IDs provided.', 'yay-customer-reviews-woocommerce')], 400);
+        }
+
+        $this->settings->reorder_automation_rules($ids);
+
+        return new WP_REST_Response([
+            'success' => true,
+            'data'    => $this->settings->get_automation_rules(),
+            'message' => __('Rules reordered successfully.', 'yay-customer-reviews-woocommerce'),
+        ], 200);
+    }
+
     public function get_rule(WP_REST_Request $request): WP_REST_Response {
         $rule = $this->settings->get_automation_rule($request->get_param('id'));
 
@@ -130,22 +157,56 @@ class AutomationController extends WP_REST_Controller {
 
         $data = [];
         if (isset($params['name']))                 $data['name']                 = sanitize_text_field($params['name']);
-        if (isset($params['trigger']))              $data['trigger']              = sanitize_key($params['trigger']);
+        if (isset($params['trigger'])) {
+            $incoming_trigger = in_array($params['trigger'], ['order_completed', 'follow_up_rule'], true) ? sanitize_key($params['trigger']) : 'order_completed';
+            if (!isset($data['trigger'])) {
+                $data['trigger'] = 'order_completed';
+            }
+        }
+        if (isset($params['follow_up_rule_id'])) {
+            $incoming_fup_id = sanitize_text_field($params['follow_up_rule_id']);
+            }
+        if (isset($params['skip_if_opened']))       $data['skip_if_opened']       = !empty($params['skip_if_opened']);
         if (isset($params['delay_value']))          $data['delay_value']          = absint($params['delay_value']);
         if (isset($params['enabled']))              $data['enabled']              = (bool) $params['enabled'];
         if (isset($params['delay_unit']))           $data['delay_unit']           = in_array($params['delay_unit'], ['days', 'hours', 'minutes'], true) ? $params['delay_unit'] : 'days';
+        if (isset($params['delay_type']))           $data['delay_type']           = in_array($params['delay_type'], ['days', 'weekday'], true) ? $params['delay_type'] : 'days';
+        if (isset($params['delay_weekday']))        $data['delay_weekday']        = min(6, max(0, absint($params['delay_weekday'])));
         if (isset($params['channel'])) {
             $data['channel'] = in_array($params['channel'], ['email', 'whatsapp'], true) ? $params['channel'] : 'email';
         }
         if (isset($params['whatsapp_template_id'])) $data['whatsapp_template_id'] = sanitize_text_field($params['whatsapp_template_id']);
 
+        // Block enabling a follow_up_rule rule whose source rule is missing or disabled
+        $final_enabled  = $data['enabled'] ?? ($existing['enabled'] ?? false);
+        $final_trigger  = $data['trigger'] ?? ($existing['trigger'] ?? 'order_completed');
+        $final_fup_id   = $data['follow_up_rule_id'] ?? ($existing['follow_up_rule_id'] ?? '');
+        if ($final_enabled && $final_trigger === 'follow_up_rule' && !empty($final_fup_id)) {
+            $followed = $this->settings->get_automation_rule($final_fup_id);
+            if (!$followed) {
+                return new WP_REST_Response(['success' => false, 'message' => __('The linked rule no longer exists. Please update the trigger before enabling.', 'yay-customer-reviews-woocommerce')], 400);
+            }
+            if (empty($followed['enabled'])) {
+                return new WP_REST_Response(['success' => false, 'message' => sprintf(__('This rule depends on "%s" which is currently disabled. Please enable it first or change the trigger.', 'yay-customer-reviews-woocommerce'), $followed['name'])], 400);
+            }
+        }
+
         if (!$this->settings->update_automation_rule($id, $data)) {
             return new WP_REST_Response(['success' => false, 'message' => __('Failed to update rule.', 'yay-customer-reviews-woocommerce')], 500);
         }
 
+        // Cascade-disable / cascade-enable all dependent follow-up rules
+        if (isset($data['enabled'])) {
+            if ($data['enabled']) {
+                $this->enable_dependent_rules($id);
+            } else {
+                $this->disable_dependent_rules($id);
+            }
+        }
+
         return new WP_REST_Response([
             'success' => true,
-            'data'    => $this->settings->get_automation_rule($id),
+            'data'    => $this->settings->get_automation_rules(),
             'message' => __('Rule updated successfully.', 'yay-customer-reviews-woocommerce'),
         ], 200);
     }
@@ -153,6 +214,54 @@ class AutomationController extends WP_REST_Controller {
     private function coerce_channel_to_email(array $rule): array {
         $rule['channel'] = 'email';
         return $rule;
+    }
+
+    /**
+     * Recursively disable enabled dependents and mark them so they can be restored later.
+     * Rules already disabled independently (disabled_by_parent=false) are left untouched.
+     */
+    private function disable_dependent_rules(string $rule_id): void {
+        $all_rules = $this->settings->get_automation_rules();
+        foreach ($all_rules as $rule) {
+            if (
+                ($rule['trigger'] ?? '') !== 'follow_up_rule' ||
+                ($rule['follow_up_rule_id'] ?? '') !== $rule_id
+            ) {
+                continue;
+            }
+
+            if (!empty($rule['enabled'])) {
+                $this->settings->update_automation_rule($rule['id'], [
+                    'enabled'           => false,
+                    'disabled_by_parent' => true,
+                ]);
+                $this->disable_dependent_rules($rule['id']);
+            }
+        }
+    }
+
+    /**
+     * Recursively re-enable only rules that were disabled by a parent cascade.
+     * Rules independently disabled (disabled_by_parent=false/unset) are left untouched.
+     */
+    private function enable_dependent_rules(string $rule_id): void {
+        $all_rules = $this->settings->get_automation_rules();
+        foreach ($all_rules as $rule) {
+            if (
+                ($rule['trigger'] ?? '') !== 'follow_up_rule' ||
+                ($rule['follow_up_rule_id'] ?? '') !== $rule_id
+            ) {
+                continue;
+            }
+
+            if (!empty($rule['disabled_by_parent'])) {
+                $this->settings->update_automation_rule($rule['id'], [
+                    'enabled'           => true,
+                    'disabled_by_parent' => false,
+                ]);
+                $this->enable_dependent_rules($rule['id']);
+            }
+        }
     }
 
     private function clone_default_template(string $template_id, string $rule_name): void {

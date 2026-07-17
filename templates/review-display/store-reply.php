@@ -19,7 +19,8 @@ defined('ABSPATH') || exit;
     <div class="yayrev-reply-content">
         <div class="yayrev-reply-meta">
             <span class="yayrev-reply-author"><?php echo esc_html($reply->comment_author); ?></span>
-            <span class="yayrev-reply-date"><?php echo esc_html(get_comment_date('', $reply)); ?></span>
+            <?php // Replies are comment_type 'review', so get_comment_date() runs through the settings filter (format + '' when hidden); default format key matches. ?>
+            <span class="yayrev-reply-date"><?php echo yayrev_time_tag($reply->comment_date_gmt, ['text' => get_comment_date('', $reply)]); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup. ?></span>
         </div>
         <div class="yayrev-reply-text">
             <?php echo wp_kses_post($reply->comment_content); ?>

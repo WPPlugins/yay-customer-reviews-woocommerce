@@ -31,7 +31,13 @@ $avatar_html = '';
 if ($display_service) {
     $avatar_html = $display_service->get_avatar_html($review->get_author_email(), $author_name, 48);
 } else {
-    $avatar_html = get_avatar($review->get_author_email(), 48, '', '', ['class' => 'yayrev-store-review__avatar']);
+    $avatar_html = yayrev_avatar_html([
+        'email' => $review->get_author_email(),
+        'name'  => $author_name,
+        'size'  => 48,
+        'style' => yayrev_get_setting('store_reviews.display_avatar_style', 'gravatar'),
+        'class' => 'yayrev-store-review__avatar',
+    ]);
 }
 
 // Check display settings
@@ -46,10 +52,13 @@ if ($show_review_count && $display_service) {
     $review_count_html = $display_service->format_review_count($count);
 }
 
-// Format date
+// Format date (site-timezone fallback text; the localizer format key drives
+// the browser-timezone rewrite in time-localizer.js)
 $date_html = '';
+$date_localizer_format = 'default';
 if ($show_date && $display_service) {
     $date_html = $display_service->format_date($review->get_created_at());
+    $date_localizer_format = $display_service->get_localizer_format();
 }
 ?>
 
@@ -65,12 +74,7 @@ if ($show_date && $display_service) {
                     <?php endif; ?>
                 </span>
                 <?php if ($show_verified && $review->is_verified_buyer()) : ?>
-                    <span class="yayrev-store-review__verified" title="<?php esc_attr_e('Verified Buyer', 'yay-customer-reviews-woocommerce'); ?>">
-                        <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
-                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-                        </svg>
-                        <?php esc_html_e('Verified', 'yay-customer-reviews-woocommerce'); ?>
-                    </span>
+                    <?php yayrev_verified_badge(); ?>
                 <?php endif; ?>
             </div>
         </div>
@@ -118,20 +122,33 @@ if ($show_date && $display_service) {
     if (!empty($media_items)) :
         // Prepare lightbox data
         $lightbox_data = [];
-        $placeholder_svg = 'data:image/svg+xml,' . rawurlencode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#1a1a2e" width="100" height="100"/><polygon fill="#fff" points="40,30 40,70 70,50" opacity="0.8"/></svg>');
+
+        // Store ratings use the default stars type; provide its lightbox payload
+        // so the gallery panel renders stars consistently with the store display.
+        $rating_type_service = yayrev_container()->get(\YayRev\Services\RatingTypeService::class);
+        $store_rating_type   = $rating_type_service->get('stars');
 
         // Build review data for lightbox panel
         $review_data = [
-            'author'   => $author_name,
-            'avatar'   => [
-                'type' => 'gravatar',
-                'url'  => get_avatar_url($review->get_author_email(), ['size' => 48]),
-            ],
-            'date'     => $date_html ?: date_i18n(get_option('date_format'), strtotime($review->get_created_at())),
-            'rating'   => $review->get_overall_rating(),
-            'verified' => $show_verified && $review->is_verified_buyer(),
-            'title'    => $review->get_title(),
-            'content'  => wp_kses_post(nl2br(esc_html($review->get_content()))),
+            'author'     => $author_name,
+            'avatar'     => yayrev_avatar_data([
+                'email' => $review->get_author_email(),
+                'name'  => $author_name,
+                'size'  => 48,
+                'style' => yayrev_get_setting('store_reviews.display_avatar_style', 'gravatar'),
+            ]),
+            'date'       => $date_html ?: date_i18n(get_option('date_format'), strtotime($review->get_created_at())),
+            // Localizable markup for the lightbox panel (media-gallery.js
+            // prefers dateHtml; the time-localizer rewrites it browser-local).
+            'dateHtml'   => yayrev_time_tag($review->get_created_at_gmt(), [
+                'format' => $date_localizer_format,
+                'text'   => $date_html ?: date_i18n(get_option('date_format'), strtotime($review->get_created_at())),
+            ]),
+            'rating'     => $review->get_overall_rating(),
+            'ratingType' => $rating_type_service->get_lightbox_payload($store_rating_type, (int) round($review->get_overall_rating())),
+            'verified'   => $show_verified && $review->is_verified_buyer(),
+            'title'      => $review->get_title(),
+            'content'    => wp_kses_post(nl2br(esc_html($review->get_content()))),
         ];
 
         // Build lightbox media array
@@ -152,43 +169,36 @@ if ($show_date && $display_service) {
                 'review'    => $review_data,
             ];
         }
+        $items = array_map(function ($m) {
+            return [
+                'type'  => $m->is_video() ? 'video' : 'image',
+                'thumb' => $m->get_thumbnail_url() ?: '',
+                'full'  => $m->get_full_url(),
+                'alt'   => $m->get_alt_text() ?: __('Review image', 'yay-customer-reviews-woocommerce'),
+            ];
+        }, $media_items);
+        yayrev_media_thumbnails([
+            'items'       => $items,
+            'lightbox'    => $lightbox_data,
+            'review_id'   => $review->get_id(),
+            'extra_class' => 'yayrev-store-review__media',
+            'thumb_size'  => 80,
+        ]);
+    endif;
     ?>
-        <div class="yayrev-review-media yayrev-store-review__media" data-review-id="<?php echo esc_attr($review->get_id()); ?>">
-            <div class="yayrev-media-thumbnails">
-                <?php foreach ($media_items as $index => $media) : ?>
-                    <?php $is_video = $media->is_video(); ?>
-                    <div class="yayrev-media-thumb"
-                         data-index="<?php echo esc_attr($index); ?>"
-                         data-type="<?php echo $is_video ? 'video' : 'image'; ?>"
-                         <?php if ($is_video) : ?>data-video-url="<?php echo esc_url($media->get_full_url()); ?>"<?php endif; ?>>
-                        <?php if ($is_video) : ?>
-                            <div class="yayrev-video-thumb">
-                                <img src="<?php echo esc_attr($media->get_thumbnail_url() ?: $placeholder_svg); ?>" alt="" loading="lazy" width="80" height="80"/>
-                                <span class="yayrev-play-icon">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                                        <polygon points="5,3 19,12 5,21"/>
-                                    </svg>
-                                </span>
-                            </div>
-                        <?php else : ?>
-                            <img src="<?php echo esc_url($media->get_thumbnail_url()); ?>"
-                                 alt="<?php echo esc_attr($media->get_alt_text() ?: __('Review image', 'yay-customer-reviews-woocommerce')); ?>"
-                                 loading="lazy" width="80" height="80"/>
-                        <?php endif; ?>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-        </div>
-        <script type="application/json" class="yayrev-media-data">
-        <?php echo wp_json_encode($lightbox_data); ?>
-        </script>
-    <?php endif; ?>
 
     <?php if ($show_date && $date_html) : ?>
         <footer class="yayrev-store-review__footer">
-            <time class="yayrev-store-review__date" datetime="<?php echo esc_attr($review->get_created_at()); ?>">
-                <?php echo esc_html($date_html); ?>
-            </time>
+            <?php
+            echo yayrev_time_tag( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup.
+                $review->get_created_at_gmt(),
+                [
+                    'format' => $date_localizer_format,
+                    'class'  => 'yayrev-store-review__date',
+                    'text'   => $date_html,
+                ]
+            );
+            ?>
         </footer>
     <?php endif; ?>
 
@@ -207,10 +217,16 @@ if ($show_date && $display_service) {
                                 ?>
                             <?php endif; ?>
                         </strong>
-                        <time class="yayrev-store-review__reply-date">
-                            <?php echo esc_html(human_time_diff(strtotime($reply->get_created_at()), current_time('timestamp'))); ?>
-                            <?php esc_html_e('ago', 'yay-customer-reviews-woocommerce'); ?>
-                        </time>
+                        <?php
+                        echo yayrev_time_tag( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup.
+                            $reply->get_created_at_gmt(),
+                            [
+                                'format' => 'relative',
+                                'class'  => 'yayrev-store-review__reply-date',
+                                'text'   => human_time_diff(strtotime($reply->get_created_at_gmt()), time()) . ' ' . __('ago', 'yay-customer-reviews-woocommerce'),
+                            ]
+                        );
+                        ?>
                     </div>
                     <div class="yayrev-store-review__reply-content">
                         <?php echo wp_kses_post(nl2br(esc_html($reply->get_content()))); ?>

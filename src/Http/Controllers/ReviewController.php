@@ -377,9 +377,18 @@ class ReviewController extends WP_REST_Controller {
                         <p class="meta">
                             <strong class="woocommerce-review__author"><?php echo esc_html($reply->comment_author); ?></strong>
                             <span class="woocommerce-review__dash">&ndash;</span>
-                            <time class="woocommerce-review__published-date" datetime="<?php echo esc_attr(get_comment_date('c', $reply)); ?>">
-                                <?php echo esc_html(get_comment_date(wc_date_format(), $reply)); ?>
-                            </time>
+                            <?php
+                            // Replies are comment_type 'review': get_comment_date() runs
+                            // through the settings filter (format + '' when hidden), so the
+                            // helper's settings-default format key matches the text.
+                            echo yayrev_time_tag( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup.
+                                $reply->comment_date_gmt,
+                                [
+                                    'class' => 'woocommerce-review__published-date',
+                                    'text'  => get_comment_date(wc_date_format(), $reply),
+                                ]
+                            );
+                            ?>
                         </p>
                         <div class="description">
                             <?php echo wp_kses_post($reply->comment_content); ?>

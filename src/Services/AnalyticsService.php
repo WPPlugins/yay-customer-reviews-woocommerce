@@ -546,6 +546,7 @@ class AnalyticsService {
                 'productName' => $product ? $product->get_name() : __('Unknown Product', 'yay-customer-reviews-woocommerce'),
                 'productId' => (int) $row['product_id'],
                 'productImage' => $product ? (get_the_post_thumbnail_url($row['product_id'], 'thumbnail') ?: null) : null,
+                'productUrl' => $product ? get_permalink($row['product_id']) : null,
                 'rating' => (int) ($row['rating'] ?? 5),
                 'author' => $row['author'],
                 'content' => wp_trim_words($row['content'], 20),

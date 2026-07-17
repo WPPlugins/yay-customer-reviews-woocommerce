@@ -326,12 +326,16 @@ body.yayrev-gallery-open {
     width: 380px;
     flex-shrink: 0;
     background: #fff;
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     position: relative;
 }
 
 .yayrev-gallery-review-content {
     padding: 32px 28px;
+    flex: 1;
+    overflow-y: auto;
 }
 
 /* Review Header */
@@ -345,8 +349,8 @@ body.yayrev-gallery-open {
 .yayrev-gallery-review-avatar {
     width: 48px;
     height: 48px;
-    border-radius: 50%;
-    object-fit: cover;
+    /* font-size for the initials variant (rendered with size 0 → CSS-controlled). */
+    font-size: 19px;
 }
 
 .yayrev-gallery-review-meta {
@@ -455,15 +459,6 @@ body.yayrev-gallery-open {
 }
 
 /* Verified Badge */
-.yayrev-gallery-badge--verified {
-    background: #ecfdf5;
-    color: #047857;
-}
-
-.yayrev-gallery-badge--verified svg {
-    flex-shrink: 0;
-}
-
 /* Review Variation Attributes */
 .yayrev-gallery-review-variation-attributes {
     font-size: 13px;
@@ -558,6 +553,48 @@ body.yayrev-gallery-open {
     margin-bottom: 0;
 }
 
+/* Product footer */
+.yayrev-gallery-review-product {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-top: 1px solid #e2e8f0;
+    background: #fff;
+    flex-shrink: 0;
+}
+
+.yayrev-gallery-review-product__img {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+    background: #f1f5f9;
+}
+
+.yayrev-gallery-review-product__name {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    color: #0f172a;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.yayrev-gallery-review-product__link {
+    font-size: 13px;
+    color: #0f172a;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.yayrev-gallery-review-product__link:hover {
+    text-decoration: underline;
+}
+
 /* Drag handle — mobile layout */
 .yayrev-gallery-panel-handle {
     display: none;
@@ -570,9 +607,9 @@ body.yayrev-gallery-open {
 .yayrev-product-media {
     margin: 2em 0;
     border-radius: 8px;
-    max-width: 750px;
 }
 
+.yayrev-media-grid__header,
 .yayrev-product-media-header {
     display: flex;
     align-items: center;
@@ -581,6 +618,10 @@ body.yayrev-gallery-open {
     gap: 1em;
 }
 
+/* Shared media grid — neutral `.yayrev-media-grid*` classes are emitted dual with
+   the legacy `.yayrev-product-media*` classes on every grid (product/store/wall),
+   so both selector families are kept here and style all three surfaces identically. */
+.yayrev-media-grid__view-all,
 .yayrev-product-media-view-all {
     display: inline-flex;
     align-items: center;
@@ -595,21 +636,25 @@ body.yayrev-gallery-open {
     text-decoration: underline;
 }
 
+.yayrev-media-grid__view-all svg,
 .yayrev-product-media-view-all svg {
     transition: transform 0.2s ease;
 }
 
+.yayrev-media-grid__view-all:hover svg,
 .yayrev-product-media-view-all:hover svg {
     transform: translateX(2px);
 }
 
-/* Product Media Grid */
+/* Media Grid */
+.yayrev-media-grid__grid,
 .yayrev-product-media-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
     gap: 0.75em;
 }
 
+.yayrev-media-grid__item,
 .yayrev-product-media-item {
     position: relative;
     aspect-ratio: 1;
@@ -621,10 +666,12 @@ body.yayrev-gallery-open {
     transition: transform 0.2s ease, outline-color 0.2s ease;
 }
 
+.yayrev-media-grid__item:hover,
 .yayrev-product-media-item:hover {
     outline-color: #0000009b;
 }
 
+.yayrev-media-grid__item img,
 .yayrev-product-media-item img {
     width: 100%;
     height: 100%;
@@ -632,18 +679,21 @@ body.yayrev-gallery-open {
 }
 
 /* Video indicator */
+.yayrev-media-grid__video,
 .yayrev-product-media-video {
     position: relative;
     width: 100%;
     height: 100%;
 }
 
+.yayrev-media-grid__video img,
 .yayrev-product-media-video img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
+.yayrev-media-grid__play,
 .yayrev-product-media-play {
     position: absolute;
     top: 50%;
@@ -660,16 +710,19 @@ body.yayrev-gallery-open {
     transition: background 0.2s ease, transform 0.2s ease;
 }
 
+.yayrev-media-grid__item:hover .yayrev-media-grid__play,
 .yayrev-product-media-item:hover .yayrev-product-media-play {
     background: rgba(0, 0, 0, 0.8);
     transform: translate(-50%, -50%) scale(1.1);
 }
 
+.yayrev-media-grid__play svg,
 .yayrev-product-media-play svg {
     margin-left: 3px;
 }
 
 /* More overlay */
+.yayrev-media-grid__more,
 .yayrev-product-media-more {
     position: absolute;
     top: 0;
@@ -686,6 +739,7 @@ body.yayrev-gallery-open {
     transition: background 0.2s ease;
 }
 
+.yayrev-media-grid__item:hover .yayrev-media-grid__more,
 .yayrev-product-media-item:hover .yayrev-product-media-more {
     background: rgba(0, 0, 0, 0.75);
 }
@@ -880,20 +934,24 @@ body.yayrev-gallery-open {
         padding: 1em;
     }
 
+    .yayrev-media-grid__header,
     .yayrev-product-media-header {
         flex-wrap: wrap;
     }
 
+    .yayrev-media-grid__grid,
     .yayrev-product-media-grid {
         grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
         gap: 0.5em;
     }
 
+    .yayrev-media-grid__play,
     .yayrev-product-media-play {
         width: 28px;
         height: 28px;
     }
 
+    .yayrev-media-grid__play svg,
     .yayrev-product-media-play svg {
         width: 16px;
         height: 16px;

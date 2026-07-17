@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
-        'name' => 'yaycommerce/yay-reviews',
+        'name' => 'yaycommerce/your-plugin',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => '7efbd21fca8a8998d5ee29c1e9d2befd80ae634c',
+        'reference' => '4d7c2f56a52ae821924b50de3799097b72d86efa',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -19,10 +19,10 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'yaycommerce/yay-reviews' => array(
+        'yaycommerce/your-plugin' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '7efbd21fca8a8998d5ee29c1e9d2befd80ae634c',
+            'reference' => '4d7c2f56a52ae821924b50de3799097b72d86efa',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

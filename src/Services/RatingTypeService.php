@@ -971,6 +971,50 @@ class RatingTypeService {
     }
 
     /**
+     * Build the client-side rating-type payload consumed by rating-render.js
+     * (media-gallery lightbox etc.). Single source of the JS payload shape.
+     *
+     * @param array $type      Rating type configuration
+     * @param int   $wc_rating WooCommerce rating (1-5)
+     * @return array
+     */
+    public function get_lightbox_payload(array $type, int $wc_rating): array {
+        $levels = (int) ($type['levels'] ?? 5);
+
+        return [
+            'id'           => $type['id'] ?? 'stars',
+            'type'         => $type['type'] ?? 'emoji',
+            'levels'       => $levels,
+            'displayMode'  => $type['display_mode'] ?? 'progressive',
+            'icons'        => $this->get_display_icons($type),
+            'labels'       => $this->get_display_labels($type),
+            'showLabel'    => $type['show_label'] ?? false,
+            'displayLevel' => $this->wc_rating_to_level($wc_rating, $levels),
+        ];
+    }
+
+    /**
+     * Render a single rating icon for a given display level (emoji or image).
+     *
+     * For one-off icon labels — distribution-bar labels, rating filter buttons,
+     * compact badges — where only one icon is shown next to a number, not a full
+     * rating row. Returns just the icon markup; callers keep their own wrapper.
+     *
+     * @param array $type  Rating type configuration
+     * @param int   $level Display level (1..levels); defaults to the top level
+     * @return string Icon HTML (emoji text or <img>)
+     */
+    public function render_single_icon(array $type, int $level = 0): string {
+        $icons = $this->get_display_icons($type);
+
+        if ($level < 1) {
+            $level = $this->correct_levels((int) ($type['levels'] ?? 5));
+        }
+
+        return $this->render_icon_markup($icons[$level] ?? '⭐');
+    }
+
+    /**
      * Render rating HTML with fractional support
      *
      * @param float  $rating     Rating value (can be fractional like 3.7)
@@ -1003,7 +1047,7 @@ class RatingTypeService {
         $show_tooltip = !$show_label;
         $label = $display_labels[$display_level] ?? '';
 
-        $html = '<span class="' . esc_attr($css_class) . ' ' . esc_attr($css_class) . '--' . esc_attr($type['id']) . ' ' . esc_attr($css_class) . '--' . esc_attr($display_mode) . '">';
+        $html = '<span class="' . esc_attr($css_class) . ' ' . esc_attr($css_class) . '--' . esc_attr($type['id'] ?? 'stars') . ' ' . esc_attr($css_class) . '--' . esc_attr($display_mode) . '">';
 
         if ($display_mode === 'single') {
             // Single mode: show only the icon matching the rounded rating

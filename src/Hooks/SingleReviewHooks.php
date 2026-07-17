@@ -140,7 +140,7 @@ class SingleReviewHooks {
             wp_enqueue_script(
                 'yayrev-media-gallery',
                 YAYREV_PLUGIN_URL . 'assets/js/frontend/media-gallery.js',
-                ['jquery'],
+                ['jquery', 'yayrev-rating-render', 'yayrev-avatar-render'],
                 YAYREV_VERSION,
                 true
             );
@@ -153,17 +153,7 @@ class SingleReviewHooks {
                 true
             );
 
-            wp_localize_script('yayrev-media-gallery', 'yayrevGalleryI18n', [
-                'verified' => __('Verified Purchase', 'yay-customer-reviews-woocommerce'),
-                'featured' => __('Featured', 'yay-customer-reviews-woocommerce'),
-                'allMedia' => __('Customer Photos & Videos', 'yay-customer-reviews-woocommerce'),
-            ]);
-
-            wp_localize_script('yayrev-media-gallery', 'yayrevGallerySettings', [
-                'showVerifiedBadge' => (bool) $this->settings->get('display.show_verified_badge', true),
-                'showReviewDate'    => (bool) $this->settings->get('display.show_review_date', true),
-                'showReviewTitle'   => (bool) $this->settings->get('display.show_review_title', true),
-            ]);
+            yayrev_localize_gallery('yayrev-media-gallery');
         }
     }
 

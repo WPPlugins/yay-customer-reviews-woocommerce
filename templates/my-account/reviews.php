@@ -78,9 +78,10 @@ function yayrev_render_my_account_review(array $review): void {
                     <?php if (!empty($review['rating_html'])) : ?>
                         <?php echo $review['rating_html']; ?>
                     <?php else : ?>
-                        <?php for ($i = 1; $i <= 5; $i++) : ?>
-                            <span class="star <?php echo $i <= $review['rating'] ? 'star--filled' : ''; ?>">★</span>
-                        <?php endfor; ?>
+                        <?php
+                        // Fallback when the server omitted rating_html.
+                        echo yayrev_rating_html((float) $review['rating'], yayrev_rating_type((int) ($review['product']['id'] ?? 0)), 'yayrev-my-review__render'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                        ?>
                     <?php endif; ?>
                 </div>
             </div>
@@ -140,7 +141,7 @@ function yayrev_render_my_account_review(array $review): void {
 
         <div class="yayrev-my-review__meta">
             <span class="yayrev-my-review__date">
-                <?php echo esc_html($review['date_formatted']); ?>
+                <?php echo yayrev_time_tag($review['date'], ['text' => $review['date_formatted']]); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup. ?>
             </span>
 
             <span class="yayrev-my-review__status <?php echo esc_attr($status_class); ?>">
@@ -165,7 +166,7 @@ function yayrev_render_my_account_review(array $review): void {
             <div class="yayrev-my-review__reply">
                 <strong><?php echo esc_html($review['store_reply']['author']); ?>:</strong>
                 <p><?php echo wp_kses_post($review['store_reply']['content']); ?></p>
-                <span class="yayrev-my-review__reply-date"><?php echo esc_html($review['store_reply']['date_formatted']); ?></span>
+                <span class="yayrev-my-review__reply-date"><?php echo yayrev_time_tag($review['store_reply']['date'], ['text' => $review['store_reply']['date_formatted']]); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup. ?></span>
             </div>
         <?php endif; ?>
 

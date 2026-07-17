@@ -58,6 +58,7 @@ class AllReviewsShortcode {
         'show_verified'   => 'true',
         'show_badges'     => 'true',
         'show_media'      => 'true',
+        'show_media_wall' => 'false',
     ];
 
     /**
@@ -115,13 +116,26 @@ class AllReviewsShortcode {
             'sort'        => $effective_sort,
         ]);
 
+        // Media wall: cross-product photos/videos via the shared aggregation API
+        // (product context with id 0 = all products), only when enabled + media is
+        // on. Full pool (50) feeds the lightbox.
+        $wall_data = ($atts['show_media_wall'] && $this->media_service->is_enabled())
+            ? $this->media_service->get_aggregated_media('product', 0, [
+                'limit'      => 50,
+                'min_rating' => $effective_min_rating,
+            ])
+            : ['media' => [], 'counts' => ['total' => 0, 'images' => 0, 'videos' => 0]];
+
         // Render template
         $output = yayrev_get_template_html('widgets/all-reviews/layout.php', [
-            'atts'         => $atts,
-            'reviews'      => $result['reviews'],
-            'total'        => $result['total'],
-            'pages'        => $result['pages'],
-            'current_page' => $url_filters['page'],
+            'atts'               => $atts,
+            'reviews'            => $result['reviews'],
+            'total'              => $result['total'],
+            'pages'              => $result['pages'],
+            'current_page'       => $url_filters['page'],
+            'wall_media'         => $wall_data['media'],
+            'wall_counts'        => $wall_data['counts'],
+            'wall_preview_count' => (int) $this->settings->get('display.product_media_preview_count', 6),
         ]);
 
         return str_replace("\n", '', $output); // Disable auto-formatting by WordPress
@@ -185,6 +199,7 @@ class AllReviewsShortcode {
             'show_verified',
             'show_badges',
             'show_media',
+            'show_media_wall',
         ];
 
         foreach ($bool_keys as $key) {
@@ -267,7 +282,7 @@ class AllReviewsShortcode {
             wp_enqueue_script(
                 'yayrev-media-gallery',
                 YAYREV_PLUGIN_URL . 'assets/js/frontend/media-gallery.js',
-                ['jquery'],
+                ['jquery', 'yayrev-rating-render', 'yayrev-avatar-render'],
                 YAYREV_VERSION,
                 true
             );
@@ -281,22 +296,8 @@ class AllReviewsShortcode {
                 true
             );
 
-            // Localize media gallery script
-            wp_localize_script('yayrev-media-gallery', 'yayrevGalleryI18n', [
-                'close'    => __('Close', 'yay-customer-reviews-woocommerce'),
-                'previous' => __('Previous', 'yay-customer-reviews-woocommerce'),
-                'next'     => __('Next', 'yay-customer-reviews-woocommerce'),
-                'verified' => __('Verified Purchase', 'yay-customer-reviews-woocommerce'),
-                'featured' => __('Featured', 'yay-customer-reviews-woocommerce'),
-                'allMedia' => __('Customer Photos & Videos', 'yay-customer-reviews-woocommerce'),
-            ]);
-
-            // Pass display settings to JS for lightbox
-            wp_localize_script('yayrev-media-gallery', 'yayrevGallerySettings', [
-                'showVerifiedBadge' => (bool) $this->settings->get('display.show_verified_badge', true),
-                'showReviewDate'    => (bool) $this->settings->get('display.show_review_date', true),
-                'showReviewTitle'   => (bool) $this->settings->get('display.show_review_title', true),
-            ]);
+            // Localize shared media gallery lightbox data (single source)
+            yayrev_localize_gallery('yayrev-media-gallery');
 
             $widget_js_deps[] = 'yayrev-media-gallery';
         }

@@ -69,6 +69,12 @@ class WidgetController {
                     'type'              => 'integer',
                     'sanitize_callback' => 'absint',
                 ],
+                'ids' => [
+                    'required'          => false,
+                    'type'              => 'string',
+                    'default'           => '',
+                    'sanitize_callback' => 'sanitize_text_field',
+                ],
                 'limit' => [
                     'type'              => 'integer',
                     'default'           => 20,
@@ -254,6 +260,40 @@ class WidgetController {
         $term = $request->get_param('term');
         $limit = $request->get_param('limit');
         $product_id = $request->get_param('product_id');
+        $ids_param = $request->get_param('ids');
+
+        // Precedence when multiple params are sent: ids -> product_id -> term
+        // If a batch of ids is requested, resolve them all in one round trip
+        if (!empty($ids_param)) {
+            $valid_ids = array_values(array_unique(array_filter(
+                array_map('absint', explode(',', $ids_param))
+            )));
+
+            if (empty($valid_ids)) {
+                return new WP_REST_Response([
+                    'success' => true,
+                    'data'    => [],
+                ], 200);
+            }
+
+            $products = wc_get_products([
+                'include' => $valid_ids,
+                'orderby' => 'title',
+                'order'   => 'ASC',
+                'status'  => ['publish', 'private', 'draft'],
+            ]);
+
+            return new WP_REST_Response([
+                'success' => true,
+                'data'    => array_map(function ($product) {
+                    return [
+                        'id'    => $product->get_id(),
+                        'name'  => $product->get_name(),
+                        'image' => wp_get_attachment_image_url($product->get_image_id(), 'thumbnail') ?: '',
+                    ];
+                }, $products),
+            ], 200);
+        }
 
         // If specific product_id requested, return just that product
         if ($product_id) {
@@ -264,7 +304,7 @@ class WidgetController {
                     'data'    => [[
                         'id'    => $product->get_id(),
                         'name'  => $product->get_name(),
-                        'image' => wp_get_attachment_image_url($product->get_image_id(), 'thumbnail'),
+                        'image' => wp_get_attachment_image_url($product->get_image_id(), 'thumbnail') ?: '',
                     ]],
                 ], 200);
             }
