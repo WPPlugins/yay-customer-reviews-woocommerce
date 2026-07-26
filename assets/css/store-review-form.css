@@ -84,33 +84,14 @@
     gap: 8px;
 }
 
-.yayrev-store-review-form .yayrev-stars {
-    display: flex;
+/* Icons come from the shared rating input component; only the scale differs. */
+.yayrev-store-review-form .yayrev-rating-input {
+    --yayrev-rating-icon-size: 32px;
 }
 
-.yayrev-store-review-form .yayrev-star-rating input[type="radio"] {
-    display: none;
-}
-
-.yayrev-store-review-form .yayrev-star {
-    cursor: pointer;
-    transition: transform 0.15s;
-}
-
-.yayrev-store-review-form .yayrev-star svg {
-    width: 32px;
-    height: 32px;
-    color: var(--gray-color);
-    transition: color 0.15s, fill 0.15s;
-}
-
-.yayrev-store-review-form .yayrev-star.active svg {
-    fill: var(--yayrev-star-color);
-    color: var(--yayrev-star-color);
-}
-
-.yayrev-store-review-form .yayrev-star:hover {
-    transform: scale(1.1);
+/* The component's own label sits inline beside the icons in this form. */
+.yayrev-store-review-form .yayrev-star-rating .yayrev-rating-input__selected-label {
+    margin-top: 0;
 }
 
 .yayrev-store-review-form .yayrev-rating-text {
@@ -120,9 +101,8 @@
 }
 
 /* Small Star Rating (for criteria) */
-.yayrev-store-review-form .yayrev-star-rating-small .yayrev-star svg {
-    width: 24px;
-    height: 24px;
+.yayrev-store-review-form .yayrev-star-rating-small .yayrev-rating-input {
+    --yayrev-rating-icon-size: 24px;
 }
 
 /* Criteria Section */

@@ -22,22 +22,12 @@
             this.settings = window.yayrevStoreReview || {};
 
             this.bindEvents();
+            this.initRatingInputs();
             this.initCharCount();
         },
 
         bindEvents: function() {
             var self = this;
-
-            // Star rating interaction
-            $('.yayrev-star').on('click', function() {
-                var $container = $(this).closest('.yayrev-star-rating');
-                var $field = $container.closest('.yayrev-field');
-                var value = $(this).data('value');
-                self.updateRatingText($container, value);
-                // Clear error state on selection
-                $field.removeClass('has-error');
-                $field.find('.yayrev-field-error').remove();
-            });
 
             // File upload
             $('#review_media').on('change', function(e) {
@@ -69,6 +59,30 @@
             });
         },
 
+        /**
+         * Wire every rating field to the shared YayRevRatingSelector component so
+         * store reviews use the configured rating type (icons, labels, modes).
+         */
+        initRatingInputs: function() {
+            var self = this;
+
+            this.form.find('.yayrev-rating-input').each(function() {
+                var container = this;
+                var selector = new window.YayRevRatingSelector(container);
+
+                selector.on('change', function(detail) {
+                    var $wrapper = $(container).closest('.yayrev-star-rating');
+                    var $field = $(container).closest('.yayrev-field');
+
+                    self.updateRatingText($wrapper, detail.value, detail.label);
+
+                    // Clear error state on selection
+                    $field.removeClass('has-error');
+                    $field.find('.yayrev-field-error').remove();
+                });
+            });
+        },
+
         initCharCount: function() {
             var content = $('#review_content');
             if (content.length) {
@@ -76,7 +90,12 @@
             }
         },
 
-        updateRatingText: function($container, value) {
+        updateRatingText: function($container, value, label) {
+            if (label) {
+                $container.find('.yayrev-rating-text').text(label);
+                return;
+            }
+
             var texts = {
                 1: this.settings.i18n?.rating1 || 'Poor',
                 2: this.settings.i18n?.rating2 || 'Fair',
@@ -218,7 +237,7 @@
             this.form.find('.yayrev-field-error').remove();
 
             // Overall rating required
-            if (!$('input[name="overall_rating"]:checked').length) {
+            if (!this.form.find('input[name="overall_rating"]').val()) {
                 this.addError('.yayrev-overall-rating', this.settings.i18n?.ratingRequired || 'Please select a rating');
                 valid = false;
             }

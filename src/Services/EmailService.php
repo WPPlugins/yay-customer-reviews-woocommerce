@@ -4,6 +4,7 @@ namespace YayRev\Services;
 use YayRev\Contracts\SettingsInterface;
 use YayRev\Models\EmailQueue;
 use YayRev\Repositories\EmailQueueRepository;
+use YayRev\Support\ProductExclusionFilter;
 use WP_Error;
 
 defined('ABSPATH') || exit;
@@ -14,6 +15,7 @@ defined('ABSPATH') || exit;
 class EmailService {
     private SettingsInterface $settings;
     private EmailQueueRepository $repository;
+    private ProductExclusionFilter $exclusion_filter;
     private ?EmailTrackingService $tracking_service = null;
     private ?array $pending_custom_template = null;
 
@@ -25,10 +27,12 @@ class EmailService {
     public function __construct(
         SettingsInterface $settings,
         EmailQueueRepository $repository,
+        ProductExclusionFilter $exclusion_filter,
         ?EmailTrackingService $tracking_service = null
     ) {
         $this->settings = $settings;
         $this->repository = $repository;
+        $this->exclusion_filter = $exclusion_filter;
         $this->tracking_service = $tracking_service;
     }
 
@@ -54,83 +58,6 @@ class EmailService {
      */
     public function get_max_attempts(): int {
         return (int) $this->settings->get('email.max_attempts', 3);
-    }
-
-    /**
-     * Schedule review request email for order
-     *
-     * @return int|WP_Error Queue ID or error
-     */
-    public function schedule_review_request(int $order_id) {
-        if (!$this->is_enabled()) {
-            return new WP_Error('disabled', __('Email system is disabled.', 'yay-customer-reviews-woocommerce'));
-        }
-
-        $order = wc_get_order($order_id);
-        if (!$order) {
-            return new WP_Error('invalid_order', __('Order not found.', 'yay-customer-reviews-woocommerce'));
-        }
-
-        // Check if already scheduled
-        if ($this->repository->exists_for_order($order_id, EmailQueue::TYPE_REVIEW_REQUEST)) {
-            return new WP_Error('already_scheduled', __('Email already scheduled for this order.', 'yay-customer-reviews-woocommerce'));
-        }
-
-        // Get customer info
-        $customer_email = $order->get_billing_email();
-        if (!$customer_email || !is_email($customer_email)) {
-            return new WP_Error('invalid_email', __('Invalid customer email.', 'yay-customer-reviews-woocommerce'));
-        }
-
-        // Check if customer opted out
-        if ($this->is_unsubscribed($customer_email)) {
-            return new WP_Error('unsubscribed', __('Customer has unsubscribed from review emails.', 'yay-customer-reviews-woocommerce'));
-        }
-
-        // Get product IDs from order
-        $product_ids = $this->get_order_product_ids($order);
-        if (empty($product_ids)) {
-            return new WP_Error('no_products', __('Order has no reviewable products.', 'yay-customer-reviews-woocommerce'));
-        }
-
-        // Filter out already reviewed products
-        $product_ids = $this->filter_unreviewed_products($product_ids, $customer_email);
-        if (empty($product_ids)) {
-            return new WP_Error('all_reviewed', __('Customer has already reviewed all products.', 'yay-customer-reviews-woocommerce'));
-        }
-
-        // Get delay from first enabled automation rule, fallback to 7 days
-        $rules = $this->settings->get_automation_rules();
-        $delay_value = 7;
-        $unit_string = 'days';
-        $scheduled_at = date('Y-m-d H:i:s', strtotime("+{$delay_value} {$unit_string}"));
-
-        // Create queue entry
-        $email = new EmailQueue();
-        $email->order_id = $order_id;
-        $email->customer_email = $customer_email;
-        $email->customer_name = $order->get_billing_first_name();
-        $email->product_ids = $product_ids;
-        $email->email_type = EmailQueue::TYPE_REVIEW_REQUEST;
-        $email->status = EmailQueue::STATUS_SCHEDULED;
-        $email->scheduled_at = $scheduled_at;
-
-        $queue_id = $this->repository->create($email);
-
-        if ($queue_id) {
-            // Schedule with Action Scheduler
-            $this->schedule_action($queue_id, $scheduled_at);
-
-            // scheduled_at is a UTC wall-clock string; wp_date() converts the true
-            // UTC timestamp to the site timezone so the note shows the admin's local
-            // send time. (date_i18n() would render the UTC clock as-is — 7h off on
-            // non-UTC sites — because it expects an already-offset local timestamp.)
-            $this->log_order_note_by_code($order_id, 'scheduled', wp_date(get_option('date_format') . ' ' . get_option('time_format'), strtotime($scheduled_at)));
-
-            do_action('yayrev_email_scheduled', $queue_id, $order_id);
-        }
-
-        return $queue_id;
     }
 
     /**
@@ -170,11 +97,17 @@ class EmailService {
             return new WP_Error('no_products', __('Order has no reviewable products.', 'yay-customer-reviews-woocommerce'));
         }
 
-        // Filter out already reviewed products
-        $product_ids = $this->filter_unreviewed_products($product_ids, $customer_email);
-        if (empty($product_ids)) {
-            return new WP_Error('all_reviewed', __('Customer has already reviewed all products.', 'yay-customer-reviews-woocommerce'));
+        // Filter out already reviewed products, then rule-excluded products/categories
+        $filtered = $this->filter_reminder_eligible_products($product_ids, $customer_email, $rule);
+        if (empty($filtered['product_ids'])) {
+            return new WP_Error(
+                $filtered['reason'],
+                $filtered['reason'] === 'all_excluded'
+                    ? __('All remaining products are excluded from reminder emails.', 'yay-customer-reviews-woocommerce')
+                    : __('Customer has already reviewed all products.', 'yay-customer-reviews-woocommerce')
+            );
         }
+        $product_ids = $filtered['product_ids'];
 
         // Use rule-specific delay with configurable unit (hours/minutes for dev testing)
         $delay_value  = 7;
@@ -244,9 +177,10 @@ class EmailService {
             return new WP_Error('unsubscribed', __('Customer has unsubscribed.', 'yay-customer-reviews-woocommerce'));
         }
 
+        $rule = !empty($email->rule_id) ? $this->settings->get_automation_rule($email->rule_id) : null;
+
         // Cancel follow-up if customer already opened the source email
-        if ($this->tracking_service && !empty($email->rule_id)) {
-            $rule = $this->settings->get_automation_rule($email->rule_id);
+        if ($this->tracking_service && $rule) {
             if (
                 !empty($rule['skip_if_opened']) &&
                 ($rule['trigger'] ?? '') === 'follow_up_rule' &&
@@ -260,12 +194,20 @@ class EmailService {
             }
         }
 
-        // Filter products that haven't been reviewed yet
-        $product_ids = $this->filter_unreviewed_products($email->product_ids, $email->customer_email);
-        if (empty($product_ids)) {
-            $this->cancel_unless_previously_sent($queue_id, $email, 'cancelled_all_reviewed');
-            return new WP_Error('all_reviewed', __('All products already reviewed.', 'yay-customer-reviews-woocommerce'));
+        // Filter products that haven't been reviewed yet, then re-check rule exclusions
+        // (the rule may have been edited to exclude more products since scheduling)
+        $filtered = $this->filter_reminder_eligible_products($email->product_ids, $email->customer_email, $rule ?? []);
+        if (empty($filtered['product_ids'])) {
+            $note_code = $filtered['reason'] === 'all_excluded' ? 'cancelled_all_excluded' : 'cancelled_all_reviewed';
+            $this->cancel_unless_previously_sent($queue_id, $email, $note_code);
+            return new WP_Error(
+                $filtered['reason'],
+                $filtered['reason'] === 'all_excluded'
+                    ? __('All remaining products are excluded from reminder emails.', 'yay-customer-reviews-woocommerce')
+                    : __('All products already reviewed.', 'yay-customer-reviews-woocommerce')
+            );
         }
+        $product_ids = $filtered['product_ids'];
 
         try {
             // Build and send email
@@ -744,6 +686,27 @@ class EmailService {
     }
 
     /**
+     * Runs both reminder-eligibility filters in sequence (review status, then rule exclusions —
+     * the latter delegated to ProductExclusionFilter, shared with the WhatsApp channel) and
+     * reports which one (if any) emptied the list, so callers can log/return the right reason.
+     *
+     * @return array{product_ids: int[], reason: ?string} reason is 'all_reviewed'|'all_excluded'|null
+     */
+    private function filter_reminder_eligible_products(array $product_ids, string $email, array $rule): array {
+        $product_ids = $this->filter_unreviewed_products($product_ids, $email);
+        if (empty($product_ids)) {
+            return ['product_ids' => [], 'reason' => 'all_reviewed'];
+        }
+
+        $product_ids = $this->exclusion_filter->filter_excluded_products($product_ids, $rule);
+        if (empty($product_ids)) {
+            return ['product_ids' => [], 'reason' => 'all_excluded'];
+        }
+
+        return ['product_ids' => $product_ids, 'reason' => null];
+    }
+
+    /**
      * Check if customer has reviewed a product
      */
     private function has_reviewed_product(int $product_id, string $email): bool {
@@ -992,6 +955,8 @@ class EmailService {
                 return __('Automated review request cancelled: customer already opened the source email.', 'yay-customer-reviews-woocommerce');
             case 'cancelled_all_reviewed':
                 return __('Automated review request cancelled: all products already reviewed.', 'yay-customer-reviews-woocommerce');
+            case 'cancelled_all_excluded':
+                return __('Automated review request cancelled: all remaining products are excluded from reminder emails.', 'yay-customer-reviews-woocommerce');
             case 'cancelled_admin':
                 return __('Automated review request cancelled by admin.', 'yay-customer-reviews-woocommerce');
             case 'cancelled_pending_order':

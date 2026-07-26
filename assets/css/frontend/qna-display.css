@@ -18,6 +18,7 @@
     border: 1px solid #ddd;
     border-radius: 4px;
     background: #fff;
+    color: #000;
     cursor: pointer;
     font-size: 13px;
     transition: background 0.15s, border-color 0.15s;
@@ -25,8 +26,8 @@
 }
 
 .yayrev-qna-filter-btn.is-active {
-    background: #3858e9;
-    border-color: #3858e9;
+    background: #000;
+    border-color: #000;
     color: #fff;
 }
 

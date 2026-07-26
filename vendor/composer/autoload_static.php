@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitYayReviews
+class ComposerStaticInit6b6f5776a9ab1104b7429b3102a5a0e0
 {
     public static $prefixLengthsPsr4 = array (
         'Y' => 
@@ -41,6 +41,7 @@ class ComposerStaticInitYayReviews
         'YayCommerce\\AdminShell\\Pages\\HelpPage' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Pages/HelpPage.php',
         'YayCommerce\\AdminShell\\Pages\\LicensesPage' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Pages/LicensesPage.php',
         'YayCommerce\\AdminShell\\Pages\\RecommendedPluginsPage' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Pages/RecommendedPluginsPage.php',
+        'YayCommerce\\AdminShell\\Pages\\WooCommerceRequiredPage' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Pages/WooCommerceRequiredPage.php',
         'YayCommerce\\AdminShell\\Registry\\AddonBridge' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Registry/AddonBridge.php',
         'YayCommerce\\AdminShell\\Registry\\AddonLicenseAdapter' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Registry/AddonLicenseAdapter.php',
         'YayCommerce\\AdminShell\\Registry\\LegacyBridge' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Registry/LegacyBridge.php',
@@ -68,6 +69,7 @@ class ComposerStaticInitYayReviews
         'YayReviewsScoped\\YayCommerce\\AdminShell\\Pages\\HelpPage' => __DIR__ . '/../..' . '/vendor-prefixed/src/Pages/HelpPage.php',
         'YayReviewsScoped\\YayCommerce\\AdminShell\\Pages\\LicensesPage' => __DIR__ . '/../..' . '/vendor-prefixed/src/Pages/LicensesPage.php',
         'YayReviewsScoped\\YayCommerce\\AdminShell\\Pages\\RecommendedPluginsPage' => __DIR__ . '/../..' . '/vendor-prefixed/src/Pages/RecommendedPluginsPage.php',
+        'YayReviewsScoped\\YayCommerce\\AdminShell\\Pages\\WooCommerceRequiredPage' => __DIR__ . '/../..' . '/vendor-prefixed/src/Pages/WooCommerceRequiredPage.php',
         'YayReviewsScoped\\YayCommerce\\AdminShell\\Registry\\AddonBridge' => __DIR__ . '/../..' . '/vendor-prefixed/src/Registry/AddonBridge.php',
         'YayReviewsScoped\\YayCommerce\\AdminShell\\Registry\\AddonLicenseAdapter' => __DIR__ . '/../..' . '/vendor-prefixed/src/Registry/AddonLicenseAdapter.php',
         'YayReviewsScoped\\YayCommerce\\AdminShell\\Registry\\LegacyBridge' => __DIR__ . '/../..' . '/vendor-prefixed/src/Registry/LegacyBridge.php',
@@ -82,9 +84,9 @@ class ComposerStaticInitYayReviews
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitYayReviews::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitYayReviews::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitYayReviews::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit6b6f5776a9ab1104b7429b3102a5a0e0::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit6b6f5776a9ab1104b7429b3102a5a0e0::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit6b6f5776a9ab1104b7429b3102a5a0e0::$classMap;
 
         }, null, ClassLoader::class);
     }

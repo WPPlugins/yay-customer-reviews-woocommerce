@@ -1,8 +1,8 @@
 {
-    "name": "yaycommerce/your-plugin",
+    "name": "yaycommerce/yay-reviews",
     "type": "wordpress-plugin",
     "require": {
-        "yaycommerce/admin-shell": "^2.7"
+        "yaycommerce/admin-shell": "^2.5"
     },
     "repositories": {
         "admin-shell": {
@@ -19,8 +19,5 @@
             "vendor-prefixed/src",
             "YayrevPluginAdapter.php"
         ]
-    },
-    "config": {
-    "autoloader-suffix": "YayReviews"
     }
 }

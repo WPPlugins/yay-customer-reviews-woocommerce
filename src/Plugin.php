@@ -16,6 +16,7 @@ use YayRev\Services\ReviewService;
 use YayRev\Services\ReviewPurchaseService;
 use YayRev\Services\MediaService;
 use YayRev\Support\Sanitize;
+use YayRev\Support\ProductExclusionFilter;
 use YayRev\Services\EmailService;
 use YayRev\Services\EmailTrackingService;
 use YayRev\Services\AnalyticsService;
@@ -226,11 +227,17 @@ class Plugin {
             return new EmailTrackingService();
         });
 
+        // Product Exclusion Filter (shared by every reminder channel: email, WhatsApp, …)
+        $this->container->singleton(ProductExclusionFilter::class, function ($c) {
+            return new ProductExclusionFilter($c->get(SettingsInterface::class));
+        });
+
         // Email Service
         $this->container->singleton(EmailService::class, function ($c) {
             return new EmailService(
                 $c->get(SettingsInterface::class),
                 $c->get(EmailQueueRepository::class),
+                $c->get(ProductExclusionFilter::class),
                 $c->get(EmailTrackingService::class)
             );
         });
@@ -632,14 +639,15 @@ class Plugin {
 
         $this->container->get(RegisterFacade::class)->register();
         $this->container->get(AdminMenu::class)->register();
-        // Review form hooks
-        $this->container->get(ReviewFormHooks::class)->register();
+        if ( apply_filters( 'yayrev_enable_product_review_ui', true ) ) {
+            // Review form hooks
+            $this->container->get(ReviewFormHooks::class)->register();
+            // Review display hooks
+            $this->container->get(ReviewDisplayHooks::class)->register();
+        }
 
         // Media upload hooks
         $this->container->get(MediaUploadHooks::class)->register();
-
-        // Review display hooks
-        $this->container->get(ReviewDisplayHooks::class)->register();
 
         // Assets
         $this->container->get(Assets::class)->register();

@@ -177,10 +177,22 @@ class AutomationController extends WP_REST_Controller {
         }
         if (isset($params['whatsapp_template_id'])) $data['whatsapp_template_id'] = sanitize_text_field($params['whatsapp_template_id']);
 
+        // Resolved early so the exclusion fields below can be gated on the FINAL trigger (a
+        // request may change trigger and send stale exclusion fields in the same payload).
+        $final_enabled = $data['enabled'] ?? ($existing['enabled'] ?? false);
+        $final_trigger = $data['trigger'] ?? ($existing['trigger'] ?? 'order_completed');
+        $final_fup_id  = $data['follow_up_rule_id'] ?? ($existing['follow_up_rule_id'] ?? '');
+
+        // Follow-up rules never persist their own exclusion config — it's always resolved live from the parent rule instead
+        // Existing stored values are left untouched (simply omitted from $data) so
+        // switching the trigger back to order_completed later restores them.
+        if ($final_trigger !== 'follow_up_rule') {
+            if (isset($params['exclude_mode']))         $data['exclude_mode']         = in_array($params['exclude_mode'], ['product', 'category'], true) ? $params['exclude_mode'] : 'product';
+            if (isset($params['exclude_product_ids']))  $data['exclude_product_ids']  = array_map('absint', (array) $params['exclude_product_ids']);
+            if (isset($params['exclude_category_ids'])) $data['exclude_category_ids'] = array_map('absint', (array) $params['exclude_category_ids']);
+        }
+
         // Block enabling a follow_up_rule rule whose source rule is missing or disabled
-        $final_enabled  = $data['enabled'] ?? ($existing['enabled'] ?? false);
-        $final_trigger  = $data['trigger'] ?? ($existing['trigger'] ?? 'order_completed');
-        $final_fup_id   = $data['follow_up_rule_id'] ?? ($existing['follow_up_rule_id'] ?? '');
         if ($final_enabled && $final_trigger === 'follow_up_rule' && !empty($final_fup_id)) {
             $followed = $this->settings->get_automation_rule($final_fup_id);
             if (!$followed) {

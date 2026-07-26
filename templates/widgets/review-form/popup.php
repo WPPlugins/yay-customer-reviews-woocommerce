@@ -23,7 +23,7 @@
 
 defined('ABSPATH') || exit;
 
-$button_text = !empty($atts['button_text']) ? $atts['button_text'] : __('Start write your review', 'yay-customer-reviews-woocommerce');
+$button_text = !empty($atts['button_text']) ? $atts['button_text'] : __('Start writing your review', 'yay-customer-reviews-woocommerce');
 $button_classes = 'button yayrev-popup-trigger yayrev-form-prompt__button';
 $prompt_title = $product->get_review_count() > 0
     ? __('Add your review', 'yay-customer-reviews-woocommerce')
@@ -101,11 +101,6 @@ $modal_id = $instance_id . '-modal';
                         'selected_order_item_id' => absint($selected_order_item_id ?? 0),
                     ]);
                     ?>
-                </div>
-
-                <div class="yayrev-review-form__loading" style="display: none;">
-                    <div class="yayrev-review-form__spinner"></div>
-                    <span><?php esc_html_e('Submitting...', 'yay-customer-reviews-woocommerce'); ?></span>
                 </div>
 
                 <div class="yayrev-review-form__success" style="display: none;">

@@ -20,5 +20,6 @@ class YayrevPluginAdapter implements \YayReviewsScoped\YayCommerce\AdminShell\Co
     public function get_settings_label(): string     { return 'Settings'; }
     public function get_docs_url(): string           { return 'https://docs.yaycommerce.com/yayreviews/'; }
     public function get_pro_url(): string            { return 'https://yaycommerce.com/yayreviews-advanced-customer-reviews-for-woocommerce/'; }
+    public function needs_woocommerce_screen(): bool { return ! function_exists( 'WC' ); }
 
 }

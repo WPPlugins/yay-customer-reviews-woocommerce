@@ -66,8 +66,9 @@ if ($type === 'product') {
     $subject_url  = home_url();
     $subject_img  = '';
 
+    // Store reviews are not tied to a product, so they follow the global rating type.
     $rating_type_service = yayrev_container()->get(\YayRev\Services\RatingTypeService::class);
-    $rating_html         = $rating_type_service->render_rating_html($rating, [], 'yayrev-widget-review-rating');
+    $rating_html         = $rating_type_service->render_rating_html($rating, $rating_type_service->get_global(), 'yayrev-widget-review-rating');
 }
 
 // Store reviews use their own avatar-style setting, not the global product one.
@@ -215,7 +216,7 @@ $show_verified_badge = (bool) $settings->get('display.show_verified_badge', true
             // prefers dateHtml and the time-localizer rewrites it browser-local.
             'dateHtml'            => yayrev_time_tag($date),
             'rating'              => (int) $rating,
-            'ratingType'          => $rating_type_service->get_lightbox_payload($rating_type_service->get('stars'), (int) round($rating)),
+            'ratingType'          => $rating_type_service->get_lightbox_payload($rating_type_service->get_global(), (int) round($rating)),
             'title'               => $title,
             'content'             => wp_kses_post($content),
             'verified'            => (bool) $is_verified,

@@ -50,6 +50,12 @@ class ReviewFormHooks {
         // Control review approval based on plugin setting
         add_filter('pre_comment_approved', [$this, 'set_approval_status'], 10, 2);
 
+        // Persist rating meta as early as possible so every comment_post consumer
+        // (admin notification, rewards, AI summary, badges) sees it. WooCommerce core
+        // only writes rating from $_POST (classic form); JSON/REST inserts carry the
+        // value in yayrev_rating instead and would otherwise land after this cascade.
+        add_action('comment_post', [$this, 'persist_rating_meta'], 1, 3);
+
         // Save review meta
         add_action('comment_post', [$this, 'save_review_meta'], 10, 3);
 
@@ -414,6 +420,30 @@ class ReviewFormHooks {
         $comment_data = apply_filters('yayrev_validated_comment_data', $comment_data, $form_data);
 
         return $comment_data;
+    }
+
+    /**
+     * Persist the rating meta before later comment_post consumers run.
+     *
+     * WooCommerce core writes the `rating` meta at priority 1, but only when the
+     * rating arrives via $_POST (classic comment form). JSON/REST submissions carry
+     * it in $comment_data['yayrev_rating'], so without this the meta is written after
+     * the cascade and consumers (admin notification, rewards, AI summary, badges)
+     * read an empty value as 0. Idempotent: skips when the meta already exists.
+     */
+    public function persist_rating_meta(int $comment_id, $comment_approved, array $comment_data): void {
+        if (empty($comment_data['yayrev_rating'])) {
+            return;
+        }
+
+        if (get_comment_meta($comment_id, 'rating', true) !== '') {
+            return;
+        }
+
+        $rating = max(0, min(5, (int) $comment_data['yayrev_rating']));
+        if ($rating > 0) {
+            update_comment_meta($comment_id, 'rating', $rating);
+        }
     }
 
     /**

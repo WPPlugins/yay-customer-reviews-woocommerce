@@ -262,6 +262,7 @@ class RatingDisplayHooks {
             .yayrev-rating {
                 display: inline-flex;
                 gap: 0.125rem;
+                align-items: center;
             }
 
             .yayrev-rating-icon {
@@ -300,20 +301,17 @@ class RatingDisplayHooks {
                 opacity: 0.3;
             }
 
+            /* The fill layer stays full-size and is clipped to the fill ratio, so the
+               icon inside is never squeezed by theme rules like img{max-width:100%}. */
             .yayrev-rating-icon--partial .yayrev-icon-fill {
                 position: absolute;
                 left: 0;
                 top: 0;
+                width: 100%;
                 height: 100%;
                 overflow: hidden;
                 white-space: nowrap;
-            }
-            
-            .yayrev-rating-icon--partial .yayrev-icon-fill .yayrev-rating-icon-image {
-                width: var(--yayrev-rating-icon-size);
-                height: var(--yayrev-rating-icon-size);
-                max-width: none;
-                max-height: none;
+                clip-path: inset(0 calc(100% - var(--yayrev-icon-fill, 100%)) 0 0);
             }
 
             .yayrev-rating-icon[data-tooltip]:hover::before {

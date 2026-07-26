@@ -25,6 +25,9 @@ class MyAccountHooks {
         // Add query var
         add_filter('query_vars', [$this, 'add_query_vars']);
 
+        // Let a real page win over the reviews endpoint when their paths collide
+        add_filter('request', [$this, 'give_pages_precedence']);
+
         // Add menu item
         add_filter('woocommerce_account_menu_items', [$this, 'add_menu_item']);
 
@@ -55,7 +58,7 @@ class MyAccountHooks {
      * Register the reviews endpoint
      */
     public function add_endpoint(): void {
-        add_rewrite_endpoint('reviews', EP_ROOT | EP_PAGES);
+        add_rewrite_endpoint('reviews', EP_PAGES);
     }
 
     /**
@@ -64,6 +67,49 @@ class MyAccountHooks {
     public function add_query_vars(array $vars): array {
         $vars[] = 'reviews';
         return $vars;
+    }
+
+    /**
+     * Give a real published page precedence over the reviews endpoint.
+     *
+     * The reviews endpoint is registered with EP_PAGES, whose rewrite rule
+     * captures any request path ending in /reviews (e.g. a site's own child
+     * page /parent/reviews), parsing it as pagename=parent&reviews=''. That
+     * hijacks the page. When the captured path is actually a real page, restore
+     * it so WordPress renders the page. The account tab path (e.g.
+     * my-account/reviews) has no page there, so the endpoint is left intact.
+     */
+    public function give_pages_precedence(array $query_vars): array {
+        // Only relevant when the reviews EP_PAGES rule captured this request.
+        if (!array_key_exists('reviews', $query_vars)) {
+            return $query_vars;
+        }
+
+        $path = trim((string) parse_url(
+            isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '',
+            PHP_URL_PATH
+        ), '/');
+
+        // Strip a subdirectory install prefix so get_page_by_path() sees a
+        // site-relative path.
+        $home_path = trim((string) parse_url(home_url(), PHP_URL_PATH), '/');
+        if ($home_path !== '' && strpos($path . '/', $home_path . '/') === 0) {
+            $path = trim(substr($path, strlen($home_path)), '/');
+        }
+
+        if ($path === '') {
+            return $query_vars;
+        }
+
+        // Scoped to the 'page' post type (get_page_by_path default); hierarchical
+        // CPTs sharing a /.../reviews path are out of scope.
+        $page = get_page_by_path($path);
+        if ($page instanceof \WP_Post && $page->post_status === 'publish') {
+            unset($query_vars['reviews']);
+            $query_vars['pagename'] = $path;
+        }
+
+        return $query_vars;
     }
 
     /**
@@ -190,7 +236,7 @@ class MyAccountHooks {
      * Flush rewrite rules on plugin activation
      */
     public static function flush_rewrite_rules(): void {
-        add_rewrite_endpoint('reviews', EP_ROOT | EP_PAGES);
+        add_rewrite_endpoint('reviews', EP_PAGES);
         flush_rewrite_rules();
     }
 
@@ -199,6 +245,13 @@ class MyAccountHooks {
      */
     public function render_order_item_review_button(int $item_id, $item, $order, bool $plain_text): void {
         if ($plain_text || is_admin()) {
+            return;
+        }
+
+        // Strictly limit to the WooCommerce My Account pages. The
+        // woocommerce_order_item_meta_end hook also fires inside order emails and
+        // the order-received/thank-you page, so gate those contexts out here.
+        if (!function_exists('is_account_page') || !is_account_page()) {
             return;
         }
 

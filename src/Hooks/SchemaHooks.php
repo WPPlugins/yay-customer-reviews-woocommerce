@@ -16,6 +16,9 @@ defined('ABSPATH') || exit;
 class SchemaHooks {
     private SchemaService $schema_service;
 
+    /** @var bool True once we've injected into WooCommerce's native Product schema */
+    private bool $wc_product_schema_injected = false;
+
     public function __construct(SchemaService $schema_service) {
         $this->schema_service = $schema_service;
     }
@@ -40,8 +43,16 @@ class SchemaHooks {
             return;
         }
 
-        // Standalone fallback (only if no SEO plugin)
-        add_action('wp_head', [$this, 'output_standalone_schema'], 5);
+        // No supported SEO plugin (e.g. Slim SEO, or none): take over WooCommerce's own
+        // Product schema instead of printing a second one. Emitting a separate Product node
+        // alongside WooCommerce core's produces two aggregateRating blocks on the same URL,
+        // which Google rejects ("Review has multiple aggregate ratings").
+        add_filter('woocommerce_structured_data_product', [$this, 'inject_into_wc_product_schema'], 20, 2);
+
+        // Fallback: if WooCommerce core did not emit Product structured data (e.g. some block
+        // themes never fire woocommerce_single_product_summary), print our own in the footer
+        // AFTER WC's output (priority 10) so a product page is never left without schema.
+        add_action('wp_footer', [$this, 'output_standalone_schema_fallback'], 20);
     }
 
     /**
@@ -149,6 +160,63 @@ class SchemaHooks {
         }
 
         return $entity;
+    }
+
+    /**
+     * Inject review data into WooCommerce's native Product structured data.
+     *
+     * WooCommerce core already outputs a Product JSON-LD block (with its own
+     * aggregateRating from _wc_average_rating) on single product pages. We overwrite that
+     * aggregateRating with our own review data so there is exactly one Product node and one
+     * aggregateRating on the page.
+     *
+     * @param array       $markup  WooCommerce Product schema markup
+     * @param \WC_Product $product Current product
+     * @return array Modified markup
+     */
+    public function inject_into_wc_product_schema(array $markup, $product): array {
+        if (!is_a($product, 'WC_Product')) {
+            return $markup;
+        }
+
+        $product_id = $product->get_id();
+
+        // Replace WC's aggregateRating with ours (single source of truth on-page)
+        $aggregate = $this->schema_service->build_aggregate_rating($product_id);
+        if ($aggregate) {
+            $markup['aggregateRating'] = $aggregate;
+        } else {
+            // No reviews: drop any rating WC added so we don't advertise an empty rating
+            unset($markup['aggregateRating']);
+        }
+
+        // Add individual reviews if enabled
+        if ($this->schema_service->should_include_reviews()) {
+            $reviews = $this->schema_service->build_reviews_schema(
+                $product_id,
+                $this->schema_service->get_max_reviews()
+            );
+            if (!empty($reviews)) {
+                $markup['review'] = $reviews;
+            }
+        }
+
+        // Mark handled so the footer fallback does not print a duplicate Product node
+        $this->wc_product_schema_injected = true;
+
+        return $markup;
+    }
+
+    /**
+     * Footer fallback: emit standalone Product schema only when WooCommerce core did not
+     * output its own Product structured data (so we injected into nothing).
+     */
+    public function output_standalone_schema_fallback(): void {
+        if ($this->wc_product_schema_injected) {
+            return;
+        }
+
+        $this->output_standalone_schema();
     }
 
     /**

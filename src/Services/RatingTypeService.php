@@ -242,6 +242,53 @@ class RatingTypeService {
     }
 
     /**
+     * Get the globally configured rating type
+     *
+     * Used by surfaces that are not tied to a product (store reviews), so they
+     * follow the same custom rating type products fall back to.
+     *
+     * @return array Rating type data (falls back to the "stars" preset)
+     */
+    public function get_global(): array {
+        return $this->get($this->get_global_default()) ?? $this->get('stars');
+    }
+
+    /**
+     * Build the config array consumed by templates/components/rating-input.php
+     * and the YayRevRatingSelector JS component.
+     *
+     * @param array $type Rating type data
+     * @return array
+     */
+    public function get_input_config(array $type): array {
+        return [
+            'levels'      => $this->correct_levels((int) ($type['levels'] ?? 5)),
+            'displayMode' => $type['display_mode'] ?? 'progressive',
+            'icons'       => $this->get_display_icons($type),
+            'labels'      => $this->get_display_labels($type),
+            'showLabel'   => $type['show_label'] ?? false,
+        ];
+    }
+
+    /**
+     * Convert a submitted display level to a WooCommerce rating (1-5)
+     *
+     * Levels come from the rating input component (1..levels of the type), while
+     * reviews are always stored on WooCommerce's 1-5 scale.
+     *
+     * @param int   $level Submitted level (0 when nothing was selected)
+     * @param array $type  Rating type the level was selected from
+     * @return int WooCommerce rating (1-5), or 0 when no level was selected
+     */
+    public function submitted_level_to_wc_rating(int $level, array $type): int {
+        if ($level < 1) {
+            return 0;
+        }
+
+        return $this->level_to_wc_rating($level, $this->correct_levels((int) ($type['levels'] ?? 5)));
+    }
+
+    /**
      * Set global default rating type
      *
      * @param string $id Rating type ID (default: 'stars')
@@ -917,7 +964,13 @@ class RatingTypeService {
             );
         }
 
-        return esc_html($icon);
+        // Encode as numeric HTML character references (pure ASCII output).
+        // WooCommerce's Product Collection/Query Loop block re-parses "inherited"
+        // descendant blocks (like woocommerce/product-rating) with a charset-unsafe
+        // pass on some versions, mangling raw multi-byte UTF-8 emoji on archive/shop
+        // pages while the same markup renders fine on the single product page. ASCII
+        // entity references survive that mis-decoding untouched.
+        return mb_convert_encoding(esc_html($icon), 'HTML-ENTITIES', 'UTF-8');
     }
 
     /**
@@ -1080,7 +1133,7 @@ class RatingTypeService {
                     $html .= sprintf(
                         '<span class="yayrev-rating-icon yayrev-rating-icon--partial" title="%s">
                             <span class="yayrev-icon-base">%s</span>
-                            <span class="yayrev-icon-fill" style="width: %d%%;">%s</span>
+                            <span class="yayrev-icon-fill" style="--yayrev-icon-fill: %d%%;">%s</span>
                         </span>',
                         esc_attr($current_label),
                         $icon_markup,

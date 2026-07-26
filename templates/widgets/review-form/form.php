@@ -253,4 +253,8 @@ $rating_type = $config['ratingType'];
 
     <?php // General error message area ?>
     <div class="yayrev-review-form__error" role="alert" aria-live="assertive" style="display: none;"></div>
+    <div class="yayrev-review-form__loading" style="display: none;">
+        <div class="yayrev-review-form__spinner"></div>
+        <span><?php esc_html_e('Submitting...', 'yay-customer-reviews-woocommerce'); ?></span>
+    </div>
 </form>

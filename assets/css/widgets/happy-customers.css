@@ -35,6 +35,12 @@
   line-height: 1;
 }
 
+.yayrev-hc__hero-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
 .yayrev-hc__hero-rating .yayrev-rating-icon {
   width: 24px;
   height: 24px;
@@ -382,6 +388,10 @@
 }
 
 @media (max-width: 640px) {
+
+  .yayrev-hc__review {
+    grid-template-columns: 1fr;
+  }
 
   .yayrev-hc__toolbar-row {
     flex-direction: column;

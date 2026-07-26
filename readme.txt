@@ -4,7 +4,7 @@ Tags: review reminder, email automation, customer reviews, product reviews, rewa
 Requires at least: 4.7
 Tested up to: 7.0
 Requires PHP: 5.4  
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -113,13 +113,30 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 
 == Changelog ==
 
+= Jul 26, 2026 – Version 1.3.1 =
+- Added: Exclude specific products or categories from review reminder emails (Pro)
+- Added: Optional notice linking to the product's other reviews in the review form (Pro)
+- Added: WooCommerce required screen on the settings page when WooCommerce is inactive
+- Added: yayrev_enable_product_review_ui filter to disable the review form and review display
+- Updated: Store reviews now use the rating type set as global default instead of always showing stars
+- Updated: Loading state of the review form widget
+- Updated: Q&A section styling
+- Fixed: Partially filled rating icons displayed at the wrong size when using image icons
+- Fixed: Custom emoji rating icons broken on shop and archive pages
+- Fixed: Duplicate review schema on single product pages
+- Fixed: A site page with a /reviews URL being overridden by the My Account reviews tab
+- Fixed: Review button on order items showing outside My Account pages
+- Fixed: Rating not saved when another plugin processed the review first
+- Fixed: Button text of the review form in Popup and Sidebar layouts
+- Fixed: All Reviews widget items overflowing on small screens
+
 = Jul 17, 2026 – Version 1.3.0 =
 - Added: Happy Customers widget to showcase satisfied buyers (Pro)
 - Added: User Generated Content (UGC) media widget (Pro)
 - Added: Gutenberg blocks for displaying reviews (Pro)
 - Added: Product Recommendations element for YayMail emails, now available in the free version
 - Added: Review form layouts: Popup and Sidebar (Pro)
--Added: Reviews anchor button in Single product page (Pro)
+- Added: Reviews anchor button in Single product page (Pro)
 - Added: Create reviews manually from the admin dashboard
 - Added: Manually send a review reminder email from the order screen (Pro)
 - Added: Bulk send review requests to past customers (Pro)

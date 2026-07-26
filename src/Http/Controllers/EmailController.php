@@ -137,23 +137,6 @@ class EmailController {
             ],
         ]);
 
-        // Schedule email for order
-        register_rest_route(self::NAMESPACE, '/emails/schedule', [
-            'methods' => WP_REST_Server::CREATABLE,
-            'callback' => [$this, 'schedule_email'],
-            'permission_callback' => [$this, 'check_admin_permission'],
-            'args' => [
-                'order_id' => [
-                    'type' => 'integer',
-                    'required' => true,
-                ],
-                'email_type' => [
-                    'type' => 'string',
-                    'default' => EmailQueue::TYPE_REVIEW_REQUEST,
-                ],
-            ],
-        ]);
-
         // Process queue manually
         register_rest_route(self::NAMESPACE, '/emails/process', [
             'methods' => WP_REST_Server::CREATABLE,
@@ -336,29 +319,6 @@ class EmailController {
         return new WP_REST_Response([
             'success' => true,
             'message' => __('Email deleted.', 'yay-customer-reviews-woocommerce'),
-        ]);
-    }
-
-    /**
-     * Schedule email for order
-     */
-    public function schedule_email(WP_REST_Request $request) {
-        $order_id = $request->get_param('order_id');
-
-        $result = $this->email_service->schedule_review_request($order_id);
-
-        if (is_wp_error($result)) {
-            return new WP_Error(
-                $result->get_error_code(),
-                $result->get_error_message(),
-                ['status' => 400]
-            );
-        }
-
-        return new WP_REST_Response([
-            'success' => true,
-            'queue_id' => $result,
-            'message' => __('Email scheduled successfully.', 'yay-customer-reviews-woocommerce'),
         ]);
     }
 

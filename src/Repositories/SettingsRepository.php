@@ -327,7 +327,7 @@ class SettingsRepository implements SettingsInterface {
                         'channel' => 'email', // 'email' | 'whatsapp'
                         'whatsapp_template_id' => 'tpl_wa_default_review_request',
                         'enabled' => true,
-                    ],
+                        ],
                 ],
             ],
             'rating_types' => [

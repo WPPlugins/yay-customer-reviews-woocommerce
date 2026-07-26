@@ -123,10 +123,10 @@ if ($show_date && $display_service) {
         // Prepare lightbox data
         $lightbox_data = [];
 
-        // Store ratings use the default stars type; provide its lightbox payload
-        // so the gallery panel renders stars consistently with the store display.
+        // Store ratings follow the global rating type; provide its lightbox payload
+        // so the gallery panel renders icons consistently with the store display.
         $rating_type_service = yayrev_container()->get(\YayRev\Services\RatingTypeService::class);
-        $store_rating_type   = $rating_type_service->get('stars');
+        $store_rating_type   = $rating_type_service->get_global();
 
         // Build review data for lightbox panel
         $review_data = [

@@ -386,6 +386,7 @@ body.yayrev-gallery-open {
     display: flex;
     gap: 2px;
     margin-bottom: 12px;
+    align-items: center;
 }
 
 .yayrev-gallery-review-rating .yayrev-star {

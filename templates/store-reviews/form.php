@@ -15,11 +15,13 @@
  * @var int $max_image_size Maximum image size in MB
  * @var int $max_video_size Maximum video size in MB
  * @var bool $allow_video Whether video uploads are allowed
+ * @var array $rating_type Rating input config (levels, displayMode, icons, labels, showLabel)
  */
 
 defined('ABSPATH') || exit;
 
 $criteria_options = $criteria ?? [];
+$rating_type = $rating_type ?? [];
 ?>
 
 <div class="yayrev-store-review-form" data-vendor="<?php echo esc_attr($vendor_id); ?>">
@@ -44,17 +46,16 @@ $criteria_options = $criteria ?? [];
                 <span class="required">*</span>
             </label>
             <div class="yayrev-star-rating" data-name="overall_rating">
-                <div class="yayrev-stars">
-                    <?php for ($i = 1; $i <= 5; $i++) : ?>
-                        <input type="radio" name="overall_rating" value="<?php echo $i; ?>" id="overall_<?php echo $i; ?>">
-                        <label for="overall_<?php echo $i; ?>" class="yayrev-star" data-value="<?php echo $i; ?>" title="<?php echo $i; ?> <?php echo _n('star', 'stars', $i, 'yay-customer-reviews-woocommerce'); ?>">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                            </svg>
-                        </label>
-                    <?php endfor; ?>
-                </div>
-                <span class="yayrev-rating-text"></span>
+                <?php yayrev_get_template('components/rating-input.php', [
+                    'rating_type' => $rating_type,
+                    'name'        => 'overall_rating',
+                    'required'    => true,
+                    'instance_id' => 'store-review-overall',
+                ]); ?>
+                <?php // The component prints its own label when the rating type shows labels. ?>
+                <?php if (empty($rating_type['showLabel'])) : ?>
+                    <span class="yayrev-rating-text"></span>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -73,16 +74,12 @@ $criteria_options = $criteria ?? [];
                     <div class="yayrev-field yayrev-criteria-rating">
                         <label class="yayrev-field-label"><?php echo esc_html($label); ?></label>
                         <div class="yayrev-star-rating yayrev-star-rating-small" data-name="criteria[<?php echo esc_attr($key); ?>]">
-                            <div class="yayrev-stars">
-                                <?php for ($i = 1; $i <= 5; $i++) : ?>
-                                    <input type="radio" name="criteria[<?php echo esc_attr($key); ?>]" value="<?php echo $i; ?>" id="<?php echo esc_attr($key); ?>_<?php echo $i; ?>">
-                                    <label for="<?php echo esc_attr($key); ?>_<?php echo $i; ?>" class="yayrev-star" data-value="<?php echo $i; ?>">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                        </svg>
-                                    </label>
-                                <?php endfor; ?>
-                            </div>
+                            <?php yayrev_get_template('components/rating-input.php', [
+                                'rating_type' => $rating_type,
+                                'name'        => 'criteria[' . $key . ']',
+                                'required'    => false,
+                                'instance_id' => 'store-review-criteria-' . $key,
+                            ]); ?>
                         </div>
                     </div>
                 <?php endforeach; ?>

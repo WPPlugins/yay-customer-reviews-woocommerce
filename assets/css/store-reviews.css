@@ -53,9 +53,11 @@
     position: absolute;
     left: 0;
     top: 0;
+    width: 100%;
     height: 100%;
     overflow: hidden;
     white-space: nowrap;
+    clip-path: inset(0 calc(100% - var(--yayrev-icon-fill, 100%)) 0 0);
 }
 
 .yayrev-star-icon {
@@ -383,6 +385,10 @@ a.yayrev-store-badge:hover {
 
 .yayrev-store-reviews__filters .yayrev-filter-btn--active .yayrev-star-icon {
     color: #fff;
+}
+
+.yayrev-store-reviews__filters .yayrev-filter-btn .yayrev-star-icon {
+    width: 14px;
 }
 
 /* Reviews List */

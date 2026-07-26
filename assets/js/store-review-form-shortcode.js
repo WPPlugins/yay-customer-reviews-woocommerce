@@ -31,8 +31,8 @@
   function initForm($form) {
     var formId = $form.attr('id');
 
-    // Star rating interaction
-    initStarRatings($form);
+    // Rating inputs (shared rating type component)
+    initRatingInputs($form);
 
     // Character counter
     initCharCounter($form);
@@ -48,59 +48,25 @@
   }
 
   /**
-   * Initialize star rating interactions
+   * Wire every rating field to the shared YayRevRatingSelector component so
+   * store reviews use the configured rating type (icons, labels, modes).
    */
-  function initStarRatings($form) {
-    $form.find('.yayrev-star-rating').each(function () {
-      var $rating = $(this);
-      var $stars = $rating.find('.yayrev-star');
-      var $text = $rating.find('.yayrev-rating-text');
+  function initRatingInputs($form) {
+    $form.find('.yayrev-rating-input').each(function () {
+      var container = this;
+      var selector = new window.YayRevRatingSelector(container);
 
-      // Hover effect
-      $stars.on('mouseenter', function () {
-        var value = $(this).data('value');
-        highlightStars($stars, value);
-        if ($text.length && ratingTexts[value]) {
-          $text.text(ratingTexts[value]);
+      selector.on('change', function (detail) {
+        var $text = $(container).closest('.yayrev-star-rating').find('.yayrev-rating-text');
+        if ($text.length) {
+          $text.text(detail.label || ratingTexts[detail.value] || '');
         }
-      });
 
-      $rating.on('mouseleave', function () {
-        var selectedValue = $rating.find('input:checked').val();
-        if (selectedValue) {
-          highlightStars($stars, parseInt(selectedValue));
-          if ($text.length && ratingTexts[selectedValue]) {
-            $text.text(ratingTexts[selectedValue]);
-          }
-        } else {
-          highlightStars($stars, 0);
-          $text.text('');
-        }
-      });
-
-      // Click to select
-      $stars.on('click', function () {
-        var value = $(this).data('value');
-        $(this).prev('input').prop('checked', true).trigger('change');
-        highlightStars($stars, value);
-        if ($text.length && ratingTexts[value]) {
-          $text.text(ratingTexts[value]);
-        }
         // Clear error state on selection
-        var $field = $rating.closest('.yayrev-field');
+        var $field = $(container).closest('.yayrev-field');
         $field.removeClass('has-error');
         $field.find('.yayrev-field-error').remove();
       });
-    });
-  }
-
-  /**
-   * Highlight stars up to given value
-   */
-  function highlightStars($stars, value) {
-    $stars.each(function () {
-      var starValue = $(this).data('value');
-      $(this).toggleClass('active', starValue <= value);
     });
   }
 
@@ -267,8 +233,7 @@
     var valid = true;
 
     // Overall rating required
-    var $rating = $form.find('input[name="overall_rating"]:checked');
-    if (!$rating.length) {
+    if (!$form.find('input[name="overall_rating"]').val()) {
       addFieldError($form, '.yayrev-overall-rating', i18n.ratingRequired || 'Please select a rating.');
       valid = false;
     }

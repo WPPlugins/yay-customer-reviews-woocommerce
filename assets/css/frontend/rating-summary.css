@@ -74,20 +74,17 @@
     opacity: 0.3;
 }
 
+/* Full-size fill layer clipped to the fill ratio (see the shared partial-fill
+   rules in RatingDisplayHooks) — keeps the icon from being squeezed. */
 .yayrev-rating-summary__stars .yayrev-rating-icon--partial .yayrev-icon-fill {
     position: absolute;
     left: 0;
     top: 0;
+    width: 100%;
     height: 100%;
     overflow: hidden;
     white-space: nowrap;
-}
-
-.yayrev-rating-summary__stars .yayrev-rating-icon--partial .yayrev-icon-fill .yayrev-rating-icon-image {
-    width: var(--yayrev-summary-icon-size);
-    height: var(--yayrev-summary-icon-size);
-    max-width: none;
-    max-height: none;
+    clip-path: inset(0 calc(100% - var(--yayrev-icon-fill, 100%)) 0 0);
 }
 
 .yayrev-rating-summary__count {

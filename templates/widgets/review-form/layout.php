@@ -56,11 +56,6 @@ defined('ABSPATH') || exit;
         ?>
     </div>
 
-    <div class="yayrev-review-form__loading" style="display: none;">
-        <div class="yayrev-review-form__spinner"></div>
-        <span><?php esc_html_e('Submitting...', 'yay-customer-reviews-woocommerce'); ?></span>
-    </div>
-
     <div class="yayrev-review-form__success" style="display: none;">
         <?php
         yayrev_get_template('widgets/review-form/messages.php', [

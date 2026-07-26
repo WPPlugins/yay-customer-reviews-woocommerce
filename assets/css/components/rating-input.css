@@ -47,6 +47,10 @@
     outline: none;
 }
 
+.yayrev-rating-input__option .yayrev-rating-input__icon img{
+    height: 100%;
+}
+
 .yayrev-rating-input__icon {
     font-size: var(--yayrev-rating-icon-size);
     line-height: 1;

@@ -437,6 +437,7 @@
   margin-bottom: 0.75rem;
   border-bottom: 1px solid var(--yayrev-border);
   font-size: 0.8125rem;
+  flex-wrap: wrap;
 }
 
 .yayrev-widget-review__product-label {
@@ -506,6 +507,12 @@
   display: flex;
   gap: 2px;
   font-size: 1rem;
+}
+
+.yayrev-widget-review__rating .yayrev-widget-review-rating {
+  display: inline-flex;
+  gap: 0.125rem;
+  align-items: center;
 }
 
 .yayrev-star--filled {
