@@ -2,9 +2,9 @@
 Contributors: YayCommerce
 Tags: review reminder, email automation, customer reviews, product reviews, rewards
 Requires at least: 4.7
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 5.4  
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -112,6 +112,16 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 6. Improve WooCommerce SEO with rich snippet support
 
 == Changelog ==
+
+= Aug 9, 2026 – Version 1.3.2 =
+- Added: Nuggets - highlight standout excerpts from reviews and showcase them with a shortcode or block in slider, grid, or masonry layouts (Pro)
+- Added: Referral rewards - reviewers get a coupon to share with friends, applied automatically for the referred customer (Pro)
+- Added: Quick search for settings and features in the admin dashboard (Cmd/Ctrl + K)
+- Added: Require login to view product reviews and store reviews
+- Updated: Error messages on the product and store review forms
+- Fixed: Used and expired claims missing from the rewards history
+- Fixed: Read more link in the Testimonials widget
+- Fixed: PHP deprecation notice from mb_convert_encoding()
 
 = Jul 26, 2026 – Version 1.3.1 =
 - Added: Exclude specific products or categories from review reminder emails (Pro)

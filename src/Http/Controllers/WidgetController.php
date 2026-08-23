@@ -7,9 +7,11 @@
 
 namespace YayRev\Http\Controllers;
 
+use WP_Error;
 use WP_REST_Server;
 use WP_REST_Request;
 use WP_REST_Response;
+use YayRev\Services\ReviewAccessService;
 use YayRev\Services\WidgetReviewService;
 use YayRev\Support\RateLimiter;
 
@@ -48,7 +50,7 @@ class WidgetController {
         register_rest_route(self::NAMESPACE, '/widgets/all-reviews/filter', [
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'filter_reviews'],
-            'permission_callback' => '__return_true',
+            'permission_callback' => [$this, 'check_permission'], // Public unless login-required setting is on
             'args'                => $this->get_filter_args(),
         ]);
 
@@ -180,6 +182,26 @@ class WidgetController {
                 'sanitize_callback' => 'rest_sanitize_boolean',
             ],
         ];
+    }
+
+    /**
+     * Permission callback - blocks guests when "reviews login required" is enabled
+     *
+     * @return bool|WP_Error
+     */
+    public function check_permission() {
+        /** @var ReviewAccessService $review_access */
+        $review_access = yayrev_container()->get(ReviewAccessService::class);
+
+        if (!$review_access->can_view_product_reviews()) {
+            return new WP_Error(
+                'yayrev_login_required',
+                __('Please log in to view reviews.', 'yay-customer-reviews-woocommerce'),
+                ['status' => 403]
+            );
+        }
+
+        return true;
     }
 
     /**

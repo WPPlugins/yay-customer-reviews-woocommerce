@@ -44,6 +44,11 @@ class ReviewFormHooks {
         // Allow duplicate rating-only reviews (bypass WordPress duplicate check)
         add_filter('duplicate_comment_id', [$this, 'allow_duplicate_rating_only'], 10, 2);
 
+        // WP core's own exact-content duplicate check (wp_allow_comment()) runs after
+        // preprocess_comment and calls its own raw wp_die() — intercept it for product
+        // reviews so it gets the same themed redirect as our validate_review() checks.
+        add_action('comment_duplicate_trigger', [$this, 'handle_core_duplicate_comment']);
+
         // Validate review before saving
         add_filter('preprocess_comment', [$this, 'validate_review']);
 
@@ -783,17 +788,62 @@ class ReviewFormHooks {
     }
 
     /**
+     * Catch WP core's own exact-content duplicate-comment guard (wp_allow_comment())
+     * for product reviews and route it through our themed redirect instead of letting
+     * core's raw wp_die() fire.
+     */
+    public function handle_core_duplicate_comment(array $commentdata): void {
+        $product_id = isset($commentdata['comment_post_ID']) ? absint($commentdata['comment_post_ID']) : 0;
+
+        if (!$product_id || 'product' !== get_post_type($product_id)) {
+            return;
+        }
+
+        $this->die_with_validation_error(
+            __('You have already submitted a review for this product.', 'yay-customer-reviews-woocommerce')
+        );
+    }
+
+    /**
      * Stop submission with a validation message
+     *
+     * Redirects back to the product page with a themed WooCommerce error notice
+     * instead of showing WordPress's raw wp_die() page, since this validation runs
+     * on preprocess_comment (before the theme is bootstrapped).
      */
     private function die_with_validation_error(string $message): void {
-        wp_die(
-            '<p><strong>' . esc_html__('Error:', 'yay-customer-reviews-woocommerce') . '</strong> ' . esc_html($message) . '</p>',
-            esc_html__('Review Submission Error', 'yay-customer-reviews-woocommerce'),
-            [
-                'response' => 200,
-                'back_link' => true,
-            ]
-        );
+        if (!function_exists('wc_add_notice')) {
+            wp_die(
+                '<p><strong>' . esc_html__('Error:', 'yay-customer-reviews-woocommerce') . '</strong> ' . esc_html($message) . '</p>',
+                esc_html__('Review Submission Error', 'yay-customer-reviews-woocommerce'),
+                [
+                    'response' => 200,
+                    'back_link' => true,
+                ]
+            );
+            return;
+        }
+
+        // Guests without an existing WC session cookie never get their notice
+        // persisted (WC_Session_Handler::save_data() is a no-op without one) —
+        // force the cookie so the notice survives the redirect.
+        if (function_exists('WC') && WC()->session && !WC()->session->has_session()) {
+            WC()->session->set_customer_session_cookie(true);
+        }
+
+        wc_add_notice($message, 'error');
+
+        $product_id = isset($_POST['comment_post_ID']) ? absint(wp_unslash($_POST['comment_post_ID'])) : 0;
+        $redirect   = $product_id ? get_permalink($product_id) : '';
+
+        if ($redirect) {
+            $redirect .= '#reviews';
+        } else {
+            $redirect = wp_get_referer() ?: home_url('/');
+        }
+
+        wp_safe_redirect($redirect);
+        exit;
     }
 
     /**

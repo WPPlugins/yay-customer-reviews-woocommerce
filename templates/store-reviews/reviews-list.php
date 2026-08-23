@@ -19,6 +19,8 @@
  * @var bool $can_review
  * @var string|null $cannot_review_reason
  * @var string $review_form_html
+ * @var bool $reviews_login_required
+ * @var string $login_gate_html
  */
 
 defined('ABSPATH') || exit;
@@ -46,6 +48,10 @@ $store_rating_type = yayrev_rating_type();
             ?>
         </div>
     <?php endif; ?>
+
+    <?php if (!empty($reviews_login_required)) : ?>
+        <?php echo $login_gate_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+    <?php else : ?>
 
     <?php if (!empty($show_media_gallery) && !empty($media_gallery)) : ?>
         <div class="yayrev-store-reviews__media-gallery">
@@ -160,6 +166,7 @@ $store_rating_type = yayrev_rating_type();
             <p><?php esc_html_e('No reviews yet. Be the first to share your experience!', 'yay-customer-reviews-woocommerce'); ?></p>
         </div>
 
+    <?php endif; ?>
     <?php endif; ?>
 
     <?php if (!empty($show_review_button)) : ?>

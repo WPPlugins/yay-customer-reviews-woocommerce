@@ -970,7 +970,13 @@ class RatingTypeService {
         // pass on some versions, mangling raw multi-byte UTF-8 emoji on archive/shop
         // pages while the same markup renders fine on the single product page. ASCII
         // entity references survive that mis-decoding untouched.
-        return mb_convert_encoding(esc_html($icon), 'HTML-ENTITIES', 'UTF-8');
+        //
+        // mb_convert_encoding(..., 'HTML-ENTITIES', ...) is deprecated as of PHP 8.2;
+        // mb_encode_numericentity() is the direct replacement. The convmap covers the
+        // full Unicode range (0x80-0x10FFFF) so astral-plane emoji are included — the
+        // commonly copy-pasted [0x80, 0xFFFF, ...] example only covers the Basic
+        // Multilingual Plane and would silently skip most emoji.
+        return mb_encode_numericentity(esc_html($icon), [0x80, 0x10FFFF, 0, 0xFFFFFF], 'UTF-8');
     }
 
     /**

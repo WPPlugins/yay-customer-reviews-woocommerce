@@ -17,6 +17,7 @@
 
 use YayRev\Http\Requests\ReviewFilterRequest;
 use YayRev\Contracts\SettingsInterface;
+use YayRev\Services\ReviewAccessService;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -41,6 +42,13 @@ $wrapper_class = apply_filters('yayrev_reviews_wrapper_class', 'woocommerce-Revi
 			?>
 		</h3>
 
+		<?php
+		/** @var ReviewAccessService $review_access */
+		$review_access = yayrev_container()->get( ReviewAccessService::class );
+		if ( ! $review_access->can_view_product_reviews() ) :
+			echo $review_access->render_login_gate();
+		else :
+		?>
 		<?php do_action('yayrev_before_reviews_list'); ?>
 		<h3 class="yayrev-reviews-list-title">
 			<?php esc_html_e( 'Customer reviews', 'yay-customer-reviews-woocommerce' ); ?>
@@ -95,6 +103,7 @@ $wrapper_class = apply_filters('yayrev_reviews_wrapper_class', 'woocommerce-Revi
            );
 		endif; ?>
 		<?php do_action('yayrev_after_reviews_list'); ?>
+		<?php endif; ?>
 	</div>
 
 	<?php if ( get_option( 'woocommerce_review_rating_verification_required' ) === 'no' || wc_customer_bought_product( '', get_current_user_id(), $product->get_id() ) ) : ?>

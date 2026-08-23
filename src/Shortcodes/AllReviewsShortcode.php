@@ -9,6 +9,7 @@ namespace YayRev\Shortcodes;
 
 use YayRev\Contracts\SettingsInterface;
 use YayRev\Services\MediaService;
+use YayRev\Services\ReviewAccessService;
 use YayRev\Services\WidgetReviewService;
 
 defined('ABSPATH') || exit;
@@ -85,6 +86,12 @@ class AllReviewsShortcode {
      * @return string
      */
     public function render(array $atts = []): string {
+        /** @var ReviewAccessService $review_access */
+        $review_access = yayrev_container()->get(ReviewAccessService::class);
+        if (!$review_access->can_view_product_reviews()) {
+            return $review_access->render_login_gate();
+        }
+
         $atts = shortcode_atts(self::DEFAULTS, $atts, 'yayrev_all_reviews');
         $atts = $this->normalize_atts($atts);
 

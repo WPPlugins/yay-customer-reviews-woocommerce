@@ -172,9 +172,10 @@ class EmailController {
         ]);
 
         $fully_reviewed_map = $this->build_fully_reviewed_map($result['items']);
+        $fully_excluded_map = $this->build_fully_excluded_map($result['items']);
 
         $items = array_map(
-            fn($email) => $this->format_email($email, $fully_reviewed_map[$email->id] ?? null),
+            fn($email) => $this->format_email($email, $fully_reviewed_map[$email->id] ?? null, $fully_excluded_map[$email->id] ?? null),
             $result['items']
         );
 
@@ -205,8 +206,9 @@ class EmailController {
         }
 
         $fully_reviewed_map = $this->build_fully_reviewed_map([$email]);
+        $fully_excluded_map = $this->build_fully_excluded_map([$email]);
 
-        return new WP_REST_Response($this->format_email($email, $fully_reviewed_map[$email->id] ?? null));
+        return new WP_REST_Response($this->format_email($email, $fully_reviewed_map[$email->id] ?? null, $fully_excluded_map[$email->id] ?? null));
     }
 
     /**
@@ -226,6 +228,27 @@ class EmailController {
         }
 
         return $this->email_service->batch_is_fully_reviewed($resendable);
+    }
+
+    /**
+     * Batch-compute is_fully_excluded only for rows where it's actionable (mirrors
+     * build_fully_reviewed_map() above) — lets a "Resend" that would exclude every
+     * remaining product be hidden/disabled instead of failing after the click.
+     *
+     * @param EmailQueue[] $emails
+     * @return array<int,bool>
+     */
+    private function build_fully_excluded_map(array $emails): array {
+        $resendable = array_values(array_filter(
+            $emails,
+            fn($email) => in_array($email->status, [EmailQueue::STATUS_SENT, EmailQueue::STATUS_FAILED], true)
+        ));
+
+        if (empty($resendable)) {
+            return [];
+        }
+
+        return $this->email_service->batch_is_fully_excluded($resendable);
     }
 
     /**
@@ -274,11 +297,12 @@ class EmailController {
             $this->email_service->log_order_note_by_code($email->order_id, 'manual_resent', $email->customer_email);
         }
         $fully_reviewed_map = $email ? $this->build_fully_reviewed_map([$email]) : [];
+        $fully_excluded_map = $email ? $this->build_fully_excluded_map([$email]) : [];
 
         return new WP_REST_Response([
             'success' => true,
             'message' => __('Email resent successfully.', 'yay-customer-reviews-woocommerce'),
-            'email' => $email ? $this->format_email($email, $fully_reviewed_map[$email->id] ?? null) : null,
+            'email' => $email ? $this->format_email($email, $fully_reviewed_map[$email->id] ?? null, $fully_excluded_map[$email->id] ?? null) : null,
         ]);
     }
 
@@ -344,7 +368,7 @@ class EmailController {
     /**
      * Format email for response
      */
-    private function format_email($email, ?bool $is_fully_reviewed = null): array {
+    private function format_email($email, ?bool $is_fully_reviewed = null, ?bool $is_fully_excluded = null): array {
         $order = $email->get_order();
 
         $data = [
@@ -370,6 +394,7 @@ class EmailController {
             'updated_at' => $this->to_iso8601($email->updated_at),
             'can_send' => $email->can_send(),
             'is_fully_reviewed' => $is_fully_reviewed,
+            'is_fully_excluded' => $is_fully_excluded,
         ];
 
         // Add tracking stats if available

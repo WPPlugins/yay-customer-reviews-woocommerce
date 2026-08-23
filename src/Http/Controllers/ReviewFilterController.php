@@ -4,7 +4,9 @@ namespace YayRev\Http\Controllers;
 use WP_REST_Server;
 use WP_REST_Request;
 use WP_REST_Response;
+use WP_Error;
 use YayRev\Http\Requests\ReviewFilterRequest;
+use YayRev\Services\ReviewAccessService;
 use YayRev\Services\ReviewFilterService;
 
 defined('ABSPATH') || exit;
@@ -31,9 +33,29 @@ class ReviewFilterController {
         register_rest_route(self::NAMESPACE, '/reviews/filter', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [$this, 'filter_reviews'],
-            'permission_callback' => '__return_true', // Public endpoint
+            'permission_callback' => [$this, 'check_permission'], // Public unless login-required setting is on
             'args' => $this->get_filter_args(),
         ]);
+    }
+
+    /**
+     * Permission callback - blocks guests when "reviews login required" is enabled
+     *
+     * @return bool|WP_Error
+     */
+    public function check_permission() {
+        /** @var ReviewAccessService $review_access */
+        $review_access = yayrev_container()->get(ReviewAccessService::class);
+
+        if (!$review_access->can_view_product_reviews()) {
+            return new WP_Error(
+                'yayrev_login_required',
+                __('Please log in to view reviews.', 'yay-customer-reviews-woocommerce'),
+                ['status' => 403]
+            );
+        }
+
+        return true;
     }
 
     /**

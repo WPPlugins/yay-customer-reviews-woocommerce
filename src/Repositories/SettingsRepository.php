@@ -198,6 +198,8 @@ class SettingsRepository implements SettingsInterface {
                 'guest_review_enabled' => true,
                 // Guest reviewer field requirements: 'name_email', 'name_only', 'email_only'
                 'guest_required_fields' => 'name_email',
+                // Require visitors to be logged in to view the product review list
+                'reviews_login_required' => false,
                 // WooCommerce settings are injected dynamically in get_all()
             ],
             'admin_notifications' => [

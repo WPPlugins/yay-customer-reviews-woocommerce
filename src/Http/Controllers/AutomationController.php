@@ -315,7 +315,11 @@ class AutomationController extends WP_REST_Controller {
             if ($template['type'] === 'default') {
                 foreach ($rewards as $reward) {
                     if (($reward['template_id'] ?? '') === $template['id']) {
-                        $template['linked_reward'] = ['id' => $reward['id'], 'name' => $reward['name']];
+                        $template['linked_reward'] = [
+                            'id' => $reward['id'],
+                            'name' => $reward['name'],
+                            'type' => $reward['type'] ?? 'personal',
+                        ];
                         $template['type']          = 'reward';
                         break;
                     }
@@ -367,10 +371,11 @@ class AutomationController extends WP_REST_Controller {
     public function preview_template(WP_REST_Request $request): WP_REST_Response {
         $params       = $request->get_json_params();
         $type         = sanitize_key($params['type'] ?? 'automation');
+        $reward_type  = sanitize_key($params['reward_type'] ?? 'personal');
         $subject      = sanitize_text_field($params['subject'] ?? '');
         $heading      = sanitize_text_field($params['heading'] ?? '');
         $body         = wp_kses_post($params['body'] ?? '');
-        $placeholders = $this->get_preview_placeholders($type);
+        $placeholders = $this->get_preview_placeholders($type, $reward_type);
         $subject      = $this->replace_preview_placeholders($subject, $placeholders);
 
         if ($type === 'automation') {
@@ -378,7 +383,8 @@ class AutomationController extends WP_REST_Controller {
         } else {
             $html = $this->render_reward_preview(
                 $this->replace_preview_placeholders($heading, $placeholders),
-                $this->replace_preview_placeholders($body, $placeholders)
+                $this->replace_preview_placeholders($body, $placeholders),
+                $reward_type
             );
         }
 
@@ -394,10 +400,11 @@ class AutomationController extends WP_REST_Controller {
         }
 
         $type         = sanitize_key($params['type'] ?? 'automation');
+        $reward_type  = sanitize_key($params['reward_type'] ?? 'personal');
         $subject      = sanitize_text_field($params['subject'] ?? '');
         $heading      = sanitize_text_field($params['heading'] ?? '');
         $body         = wp_kses_post($params['body'] ?? '');
-        $placeholders = $this->get_preview_placeholders($type);
+        $placeholders = $this->get_preview_placeholders($type, $reward_type);
         $subject      = '[TEST] ' . $this->replace_preview_placeholders($subject, $placeholders);
 
         if ($type === 'automation') {
@@ -405,7 +412,8 @@ class AutomationController extends WP_REST_Controller {
         } else {
             $html = $this->render_reward_preview(
                 $this->replace_preview_placeholders($heading, $placeholders),
-                $this->replace_preview_placeholders($body, $placeholders)
+                $this->replace_preview_placeholders($body, $placeholders),
+                $reward_type
             );
         }
 
@@ -440,11 +448,18 @@ class AutomationController extends WP_REST_Controller {
         return !empty($products) ? $products : [];
     }
 
-    private function get_preview_placeholders(string $type): array {
+    private function get_preview_placeholders(string $type, string $reward_type = 'personal'): array {
         $common = ['customer_name' => 'Sarah', 'store_name' => get_bloginfo('name') ?: 'Your Store'];
 
         if ($type === 'reward') {
-            return array_merge($common, ['product_name' => 'Wireless Headphones', 'coupon_code' => 'REWARD-XXXX', 'discount' => '10%', 'expires_days' => '30']);
+            $shop_url = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop');
+            return array_merge($common, [
+                'product_name' => 'Wireless Headphones',
+                'coupon_code' => 'REWARD-XXXX',
+                'discount' => '10%',
+                'expires_days' => '30',
+                'referral_link' => $reward_type === 'referral' ? add_query_arg('yr_ref', 'SAMPLE1', $shop_url) : '',
+            ]);
         }
 
         return array_merge($common, ['order_id' => '1042', 'product_name' => 'Wireless Headphones']);
@@ -457,11 +472,13 @@ class AutomationController extends WP_REST_Controller {
         return $text;
     }
 
-    private function render_reward_preview(string $heading, string $body): string {
+    private function render_reward_preview(string $heading, string $body, string $reward_type = 'personal'): string {
         $store_name     = get_bloginfo('name') ?: 'Your Store';
         $shop_url       = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop');
         $sample_coupon  = 'REWARD-XXXX';
         $sample_expiry  = date_i18n(get_option('date_format'), strtotime('+30 days'));
+        $is_referral    = $reward_type === 'referral';
+        $sample_link    = add_query_arg('yr_ref', 'SAMPLE1', $shop_url);
 
         ob_start();
         ?>
@@ -499,10 +516,17 @@ class AutomationController extends WP_REST_Controller {
 					<tr>
 						<td style="padding:0 40px 30px;">
 							<div style="background:#f8f9fa;border-radius:8px;padding:25px;text-align:center;">
+								<?php if ($is_referral) : ?>
+								<p style="margin:0 0 10px;font-size:14px;color:#666;">
+									<?php esc_html_e('Your shareable link:', 'yay-customer-reviews-woocommerce'); ?></p>
+								<p style="margin:0;font-size:20px;font-weight:bold;color:#333;letter-spacing:2px;">
+									<?php echo esc_html($sample_link); ?></p>
+								<?php else : ?>
 								<p style="margin:0 0 10px;font-size:14px;color:#666;">
 									<?php esc_html_e('Your coupon code:', 'yay-customer-reviews-woocommerce'); ?></p>
 								<p style="margin:0;font-size:28px;font-weight:bold;color:#333;letter-spacing:2px;">
 									<?php echo esc_html($sample_coupon); ?></p>
+								<?php endif; ?>
 								<p style="margin:15px 0 0;font-size:18px;color:#047857;">10%
 									<?php esc_html_e('off your next order', 'yay-customer-reviews-woocommerce'); ?></p>
 							</div>

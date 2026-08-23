@@ -10,7 +10,7 @@
   font-size: 14px;
 }
 
-.yayrev-reviews:not(:has(.commentlist, .yayrev-filter-bar)) #comments{
+.yayrev-reviews:not(:has(.commentlist, .yayrev-filter-bar, .yayrev-reviews-login-required)) #comments{
   display: none;
 }
 
@@ -554,4 +554,36 @@ body:not(.theme-brandy)
 .yayrev-reviews nav.woocommerce-pagination ul li {
   border: none;
   float: unset;
+}
+
+/* Login-required gate shown to guests when reviews are restricted to logged-in users */
+.yayrev-reviews-login-required {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  text-align: center;
+  background: #f9f9f9;
+  border: 1px dashed #ddd;
+  border-radius: 6px;
+}
+
+.yayrev-reviews-login-required p {
+  margin: 0;
+  color: #555;
+  font-size: 14px;
+}
+
+.yayrev-reviews-login-required .yayrev-btn {
+  background: #272829;
+  color: #ffffff;
+  border-color: #272829;
+  text-decoration: none;
+}
+
+.yayrev-reviews-login-required .yayrev-btn:hover {
+  background: #000000;
+  border-color: #000000;
+  color: #ffffff;
 }

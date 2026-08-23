@@ -811,6 +811,33 @@ class EmailService {
     }
 
     /**
+     * Batch equivalent of ProductExclusionFilter::filter_excluded_products() for
+     * list-rendering contexts (e.g. the admin queue table) —
+     * answers "would resending this row exclude every one of its product_ids,
+     * per the row's rule CURRENT config?"
+     *
+     * @param EmailQueue[] $emails Keyed by queue id in the returned map
+     * @return array<int,bool> queue id => true if every product_id on that
+     *                         row would be stripped by the rule's exclusion config
+     */
+    public function batch_is_fully_excluded(array $emails): array {
+        $result = [];
+
+        foreach ($emails as $email) {
+            if (empty($email->product_ids)) {
+                $result[$email->id] = false;
+                continue;
+            }
+
+            $rule = !empty($email->rule_id) ? $this->settings->get_automation_rule($email->rule_id) : null;
+            $remaining = $this->exclusion_filter->filter_excluded_products($email->product_ids, $rule ?? []);
+            $result[$email->id] = empty($remaining);
+        }
+
+        return $result;
+    }
+
+    /**
      * Most recent review-request send for an order, combining both send paths:
      * the automated queue (this->repository, keyed by email_type/status) and
      * the manual reminder button's order meta (_yayrev_manual_reminder_sent_at,

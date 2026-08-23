@@ -27,6 +27,7 @@ $truncated = $is_truncated
     ? mb_substr($content, 0, $excerpt_length) . "\xe2\x80\xa6"
     : $content;
 $product_url = $product ? ($product['url'] ?? '') : '';
+$review_url = \YayRev\Hooks\SingleReviewHooks::get_review_url($review_id);
 ?>
 <div class="yayrev-testimonial-card" role="group"
      aria-label="<?php printf(esc_attr__('Testimonial by %s', 'yay-customer-reviews-woocommerce'), esc_attr($author)); ?>">
@@ -41,8 +42,8 @@ $product_url = $product ? ($product['url'] ?? '') : '';
     <!-- Quote -->
     <blockquote class="yayrev-testimonial-card__quote">
         <p><?php echo esc_html($truncated); ?></p>
-        <?php if ($is_truncated && $product_url): ?>
-            <a href="<?php echo esc_url($product_url . '#reviews'); ?>" class="yayrev-testimonial-card__readmore">
+        <?php if ($is_truncated): ?>
+            <a href="<?php echo esc_url($review_url); ?>" class="yayrev-testimonial-card__readmore">
                 <?php esc_html_e('Read more', 'yay-customer-reviews-woocommerce'); ?>
             </a>
         <?php endif; ?>

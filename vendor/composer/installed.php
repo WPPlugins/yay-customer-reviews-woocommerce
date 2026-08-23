@@ -3,7 +3,7 @@
         'name' => 'yaycommerce/yay-reviews',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => '2ffd8c7e3aa900295082671d3ae1ebbc504d3df0',
+        'reference' => '820c16edf2807e1212c233aaadab9208961f770d',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'yaycommerce/admin-shell' => array(
-            'pretty_version' => 'v2.8.0',
-            'version' => '2.8.0.0',
-            'reference' => 'c284159b0bb10ae4db683154aded05b124808e40',
+            'pretty_version' => 'v2.8.1',
+            'version' => '2.8.1.0',
+            'reference' => 'f3d48d7fd5cd93b0e3357f18f412b5765b2e9f54',
             'type' => 'library',
             'install_path' => __DIR__ . '/../yaycommerce/admin-shell',
             'aliases' => array(),
@@ -22,7 +22,7 @@
         'yaycommerce/yay-reviews' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '2ffd8c7e3aa900295082671d3ae1ebbc504d3df0',
+            'reference' => '820c16edf2807e1212c233aaadab9208961f770d',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

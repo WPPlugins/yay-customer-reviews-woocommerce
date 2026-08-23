@@ -1,0 +1,140 @@
+/* Nugget highlight + selection popover — shared across all 3 admin surfaces
+   the unified assets/js/admin/nugget-attach.js attaches to: the WC Product
+   Reviews list page, the React dashboard/Add-Nugget dialog, and the single
+   review-edit page's <textarea> (backdrop-overlay rules further below). */
+
+mark.yayrev-nugget {
+	background: #fef3c7;
+	border-bottom: 2px solid #f59e0b;
+	border-radius: 2px;
+	padding: 0 1px;
+	color: inherit;
+}
+
+.yayrev-nugget-content {
+	cursor: text;
+	white-space: pre-wrap; /* raw content replaces wpautop paragraphs — keep line breaks */
+}
+
+.yayrev-nugget-popover {
+	position: absolute;
+	z-index: 100000;
+	max-width: 320px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+	padding: 10px 12px;
+}
+
+.yayrev-nugget-popover__excerpt {
+	margin: 0 0 8px;
+	font-size: 12px;
+	line-height: 1.5;
+	color: #50575e;
+	font-style: italic;
+	max-height: 60px;
+	overflow: hidden;
+}
+
+.yayrev-nugget-popover__excerpt.is-error {
+	color: #d63638;
+	font-style: normal;
+}
+
+.yayrev-nugget-popover__actions {
+	display: flex;
+	gap: 6px;
+}
+
+.yayrev-nugget-popover__btn {
+	flex: 1;
+	text-align: center;
+}
+
+.yayrev-nugget-popover__btn--delete {
+	flex: 0 0 auto;
+	color: #d63638;
+	border-color: #d63638;
+}
+
+.yayrev-nugget-popover__btn--delete:hover {
+	background: #d63638;
+	color: #fff;
+}
+
+/* "Nuggets" meta box on the single review edit page */
+
+.yayrev-nugget-meta-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.yayrev-nugget-meta-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 8px 0;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.yayrev-nugget-meta-item:last-child {
+	border-bottom: none;
+}
+
+.yayrev-nugget-meta-item__content {
+	font-size: 13px;
+	font-style: italic;
+	color: #1d2327;
+	white-space: pre-line;
+}
+
+.yayrev-nugget-meta-item__status {
+	flex-shrink: 0;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	padding: 2px 8px;
+	border-radius: 10px;
+	background: #edfaef;
+	color: #1a7f37;
+}
+
+.yayrev-nugget-meta-item__status.is-disabled {
+	background: #f6f7f7;
+	color: #646970;
+}
+
+/* Highlight backdrop behind the single review edit page's <textarea id="content"> */
+
+.yayrev-nugget-editor-wrap {
+	position: relative;
+}
+
+.yayrev-nugget-overlay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	margin: 0;
+	overflow: hidden;
+	pointer-events: none;
+	white-space: pre-wrap;
+	word-wrap: break-word;
+	color: transparent;
+	z-index: 1;
+}
+
+.yayrev-nugget-overlay mark.yayrev-nugget {
+	color: transparent;
+	background: #fef3c7;
+	border-radius: 2px;
+}
+
+.yayrev-nugget-textarea-transparent {
+	position: relative;
+	z-index: 2;
+	background: transparent !important;
+}
