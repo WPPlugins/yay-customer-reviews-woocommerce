@@ -3,7 +3,7 @@
  * UGC Media Grid - Individual media items from customer reviews
  *
  * @var array $media_items Array of media items
- * @var array $atts        Shortcode attributes (columns, media_type, layout, button)
+ * @var array $atts        Shortcode attributes (columns, media_type, layout, button, show_topics)
  */
 
 defined('ABSPATH') || exit;
@@ -15,6 +15,7 @@ if (empty($media_items)) {
 $columns     = (int) $atts['columns'];
 $layout      = $atts['layout'] === 'masonry' ? 'masonry' : 'grid';
 $btn_display = $atts['button'] ?? 'both'; // 'both' | 'shop_now' | 'buy_now'
+$show_topics = !empty($atts['show_topics']);
 
 $show_shop = in_array($btn_display, ['both', 'shop_now'], true);
 $show_buy  = in_array($btn_display, ['both', 'buy_now'], true);
@@ -93,6 +94,8 @@ $show_buy  = in_array($btn_display, ['both', 'buy_now'], true);
                     <?php echo esc_html(wp_trim_words($item['review_content'], 18, '…')); ?>
                 </p>
                 <?php endif; ?>
+
+                <?php if ($show_topics) { do_action('yayrev_widget_review_after_content', (int) $item['review_id']); } ?>
 
                 <?php if ($has_product): ?>
                 <div class="yayrev-ugc-media__actions">

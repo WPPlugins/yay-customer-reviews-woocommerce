@@ -48,7 +48,8 @@ class MyAccountController extends WP_REST_Controller {
                 ],
             ],
         ]);
-    }
+
+        }
 
     /**
      * Permission check - must be logged in
@@ -66,19 +67,6 @@ class MyAccountController extends WP_REST_Controller {
 
         $data = $this->service->get_customer_reviews($page, $per_page);
 
-        // Add formatted amount for rewards
-        foreach ($data['reviews'] as &$review) {
-            if (!empty($review['reward']) && $review['reward']['type'] !== 'percent') {
-                $review['reward']['amount_formatted'] = strip_tags(wc_price($review['reward']['amount']));
-            }
-            if (!empty($review['reward']['expires_at'])) {
-                $review['reward']['expires_formatted'] = date_i18n(
-                    get_option('date_format'),
-                    strtotime($review['reward']['expires_at'])
-                );
-            }
-        }
-
         return new WP_REST_Response([
             'reviews' => $data['reviews'],
             'total' => $data['total'],
@@ -86,4 +74,5 @@ class MyAccountController extends WP_REST_Controller {
             'page' => $page,
         ], 200);
     }
-}
+
+    }

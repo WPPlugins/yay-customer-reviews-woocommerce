@@ -1,0 +1,95 @@
+/**
+ * Admin "Filter by topic" dropdown - Products > Reviews screen
+ *
+ * A closed button + checkbox panel styled to match the native <select>
+ * dropdowns next to it (All types, All ratings), instead of a select2
+ * multi-select (which renders with a taller, chip/tag-style box).
+ */
+
+.yayrev-topic-filter {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.yayrev-topic-filter__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 140px;
+    /* Matches WooCommerce's own .tablenav input/select height (admin.css) - a
+       <button> isn't targeted by that rule, so it needs pinning explicitly here. */
+    height: 32px;
+    padding: 0 8px;
+    background: #fff;
+    border: 1px solid #7e8993;
+    border-radius: 3px;
+    color: #2c3338;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.yayrev-topic-filter__button:hover,
+.yayrev-topic-filter__button[aria-expanded="true"] {
+    border-color: #2271b1;
+}
+
+.yayrev-topic-filter__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.yayrev-topic-filter__caret {
+    flex-shrink: 0;
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid #2c3338;
+}
+
+.yayrev-topic-filter__panel {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 100;
+    min-width: 180px;
+    max-height: 260px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    padding: 4px;
+}
+
+.yayrev-topic-filter__option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 3px;
+    font-size: 13px;
+    font-weight: normal;
+    line-height: 1.4;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.yayrev-topic-filter__option:hover {
+    background: #f0f0f1;
+}
+
+/* Higher specificity than WooCommerce's own
+   .post-type-product .tablenav input { height: 32px; } (assets/css/admin.css) -
+   without it, that rule wins the cascade tie and stretches the checkbox to 32px tall. */
+.yayrev-topic-filter .yayrev-topic-filter__option input[type="checkbox"] {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #2271b1;
+    cursor: pointer;
+}

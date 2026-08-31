@@ -34,6 +34,9 @@ class MyAccountHooks {
         // Render content
         add_action('woocommerce_account_reviews_endpoint', [$this, 'render_content']);
 
+        // Endpoint title (list vs. detail)
+        add_filter('woocommerce_endpoint_reviews_title', [$this, 'get_reviews_endpoint_title'], 10, 2);
+
         // Enqueue assets
         add_action('wp_enqueue_scripts', [$this, 'enqueue_assets']);
 
@@ -42,6 +45,20 @@ class MyAccountHooks {
 
         // review button for each purchased item
         add_action('woocommerce_order_item_meta_end', [$this, 'render_order_item_review_button'], 20, 4);
+
+        }
+
+    /**
+     * My Account endpoint slugs this plugin registers with EP_PAGES.
+     *
+     * EP_PAGES rewrite rules match any request path ending in /{slug}, so
+     * every slug returned here needs give_pages_precedence() to let a real
+     * site page win when paths collide.
+     */
+    private function get_endpoint_slugs(): array {
+        $slugs = ['reviews'];
+
+        return $slugs;
     }
 
     /**
@@ -55,33 +72,44 @@ class MyAccountHooks {
     }
 
     /**
-     * Register the reviews endpoint
+     * Register the My Account endpoint
      */
     public function add_endpoint(): void {
         add_rewrite_endpoint('reviews', EP_PAGES);
-    }
+
+        }
 
     /**
-     * Add reviews to query vars
+     * Add this plugin's endpoint slugs to query vars
      */
     public function add_query_vars(array $vars): array {
         $vars[] = 'reviews';
+
         return $vars;
     }
 
     /**
-     * Give a real published page precedence over the reviews endpoint.
+     * Give a real published page precedence over an EP_PAGES endpoint.
      *
-     * The reviews endpoint is registered with EP_PAGES, whose rewrite rule
-     * captures any request path ending in /reviews (e.g. a site's own child
-     * page /parent/reviews), parsing it as pagename=parent&reviews=''. That
-     * hijacks the page. When the captured path is actually a real page, restore
-     * it so WordPress renders the page. The account tab path (e.g.
-     * my-account/reviews) has no page there, so the endpoint is left intact.
+     * Each endpoint in get_endpoint_slugs() is registered with EP_PAGES, whose
+     * rewrite rule captures any request path ending in /{slug} (e.g. a site's
+     * own child page /parent/reviews), parsing it as pagename=parent&reviews=''.
+     * That hijacks the page. When the captured path is actually a real page,
+     * restore it so WordPress renders the page. Account tab paths (e.g.
+     * my-account/reviews, my-account/rewards) have no page there, so the
+     * endpoint is left intact.
      */
     public function give_pages_precedence(array $query_vars): array {
-        // Only relevant when the reviews EP_PAGES rule captured this request.
-        if (!array_key_exists('reviews', $query_vars)) {
+        // Only relevant when one of our EP_PAGES rules captured this request.
+        $slug = null;
+        foreach ($this->get_endpoint_slugs() as $endpoint_slug) {
+            if (array_key_exists($endpoint_slug, $query_vars)) {
+                $slug = $endpoint_slug;
+                break;
+            }
+        }
+
+        if ($slug === null) {
             return $query_vars;
         }
 
@@ -102,10 +130,10 @@ class MyAccountHooks {
         }
 
         // Scoped to the 'page' post type (get_page_by_path default); hierarchical
-        // CPTs sharing a /.../reviews path are out of scope.
+        // CPTs sharing a /.../{slug} path are out of scope.
         $page = get_page_by_path($path);
         if ($page instanceof \WP_Post && $page->post_status === 'publish') {
-            unset($query_vars['reviews']);
+            unset($query_vars[$slug]);
             $query_vars['pagename'] = $path;
         }
 
@@ -113,7 +141,7 @@ class MyAccountHooks {
     }
 
     /**
-     * Add menu item after Orders
+     * Add menu item(s) after Orders
      */
     public function add_menu_item(array $items): array {
         $new_items = [];
@@ -124,35 +152,109 @@ class MyAccountHooks {
             // Insert after orders
             if ($key === 'orders') {
                 $new_items['reviews'] = __('My Reviews', 'yay-customer-reviews-woocommerce');
-            }
+                }
         }
 
         // Fallback if orders not found
         if (!isset($new_items['reviews'])) {
             $new_items['reviews'] = __('My Reviews', 'yay-customer-reviews-woocommerce');
-        }
+            }
 
         return $new_items;
     }
 
     /**
-     * Render the reviews content
+     * Parse a raw endpoint value into a positive integer ID.
+     *
+     * absint() alone is not safe here: absint('-1') returns 1 (it takes the
+     * absolute value), which would silently treat a negative value as a valid
+     * ID. Reject anything that isn't a plain positive-integer string instead.
      */
-    public function render_content(): void {
-        $data = $this->service->get_customer_reviews(1, 10);
+    private function parse_positive_int($value): ?int {
+        if (!is_scalar($value)) {
+            return null;
+        }
 
-        // Load template
+        $value = trim((string) $value);
+        if ($value === '' || !ctype_digit($value)) {
+            return null;
+        }
+
+        $int = (int) $value;
+        return $int > 0 ? $int : null;
+    }
+
+    /**
+     * Render an "invalid record" notice matching WooCommerce's own
+     * myaccount/view-order.php convention (WC_Shortcode_My_Account::view_order()).
+     */
+    private function render_invalid_record_notice(string $message): void {
+        wc_print_notice(
+            esc_html($message) . ' <a href="' . esc_url(wc_get_page_permalink('myaccount')) . '" class="wc-forward">' .
+                esc_html__('My account', 'yay-customer-reviews-woocommerce') . '</a>',
+            'error'
+        );
+    }
+
+    /**
+     * Render the reviews content (list, or detail when $value carries an ID)
+     *
+     * @param string $value Endpoint value from woocommerce_account_reviews_endpoint.
+     */
+    public function render_content($value = ''): void {
+        $value = is_string($value) ? trim($value) : '';
+
+        if ($value === '') {
+            $data = $this->service->get_customer_reviews(1, 10);
+
+            wc_get_template(
+                'my-account/reviews.php',
+                [
+                    'reviews' => $data['reviews'],
+                    'total' => $data['total'],
+                    'has_more' => $data['has_more'],
+                    'current_page' => 1,
+                ],
+                '',
+                YAYREV_PLUGIN_DIR . 'templates/'
+            );
+            return;
+        }
+
+        $review_id = $this->parse_positive_int($value);
+        if ($review_id === null) {
+            $this->render_invalid_record_notice(__('Invalid review.', 'yay-customer-reviews-woocommerce'));
+            return;
+        }
+
+        // Ownership + status are folded into one check (MyAccountService::
+        // is_customer_review()): another customer's review id, and a
+        // nonexistent one, both hit the same notice below.
+        if (!$this->service->is_customer_review($review_id)) {
+            $this->render_invalid_record_notice(__('Invalid review.', 'yay-customer-reviews-woocommerce'));
+            return;
+        }
+
         wc_get_template(
-            'my-account/reviews.php',
-            [
-                'reviews' => $data['reviews'],
-                'total' => $data['total'],
-                'has_more' => $data['has_more'],
-                'current_page' => 1,
-            ],
+            'my-account/review-detail.php',
+            ['review_id' => $review_id],
             '',
             YAYREV_PLUGIN_DIR . 'templates/'
         );
+    }
+
+    /**
+     * Endpoint title for the reviews tab: list vs. detail view.
+     */
+    public function get_reviews_endpoint_title($title, $endpoint) {
+        global $wp;
+        $value = isset($wp->query_vars['reviews']) ? trim((string) $wp->query_vars['reviews']) : '';
+
+        if ($value !== '' && $this->parse_positive_int($value) !== null) {
+            return __('Review details', 'yay-customer-reviews-woocommerce');
+        }
+
+        return __('My Reviews', 'yay-customer-reviews-woocommerce');
     }
 
     /**
@@ -168,6 +270,11 @@ class MyAccountHooks {
         // Only load on reviews endpoint
         if (!isset($wp_query->query_vars['reviews'])) {
             return;
+        }
+
+        $reviews_value = trim((string) $wp_query->query_vars['reviews']);
+        if ($this->parse_positive_int($reviews_value) !== null) {
+            $this->enqueue_review_detail_assets();
         }
 
         // Shared rating input component
@@ -186,7 +293,10 @@ class MyAccountHooks {
             true
         );
 
-        // My Account reviews styles
+        // My Account reviews styles. The Reviews tab only shows a compact
+        // "Rewarded" badge (styled here), not the full reward-badge
+        // component, so it doesn't depend on reward-badge.css - that's
+        // loaded separately by enqueue_rewards_assets() for the Rewards tab.
         wp_enqueue_style(
             'yayrev-my-account-reviews',
             YAYREV_PLUGIN_URL . 'assets/css/frontend/my-account-reviews.css',
@@ -225,18 +335,75 @@ class MyAccountHooks {
                 'published' => __('Published', 'yay-customer-reviews-woocommerce'),
                 'pending' => __('Pending Approval', 'yay-customer-reviews-woocommerce'),
                 'spam' => __('Spam', 'yay-customer-reviews-woocommerce'),
-                'couponPending' => __('Your reward is being processed', 'yay-customer-reviews-woocommerce'),
-                'couponExpired' => __('This coupon has expired', 'yay-customer-reviews-woocommerce'),
-                'couponUsed' => __('You have already used this coupon', 'yay-customer-reviews-woocommerce'),
+                'rewarded' => __('Rewarded', 'yay-customer-reviews-woocommerce'),
+                'viewDetails' => __('View details', 'yay-customer-reviews-woocommerce'),
             ],
         ]);
     }
 
     /**
-     * Flush rewrite rules on plugin activation
+     * Assets for the review detail sub-view only (not the list): the single
+     * review page's own stylesheet, reused as-is since the detail template
+     * mirrors its markup/class names, plus media gallery assets when media is enabled.
+     */
+    private function enqueue_review_detail_assets(): void {
+        wp_enqueue_style(
+            'yayrev-single-review-page',
+            YAYREV_PLUGIN_URL . 'assets/css/frontend/single-review-page.css',
+            [],
+            YAYREV_VERSION
+        );
+
+        $media_service = yayrev_get_service('media');
+        if (!$media_service || !$media_service->is_enabled()) {
+            return;
+        }
+
+        wp_enqueue_style(
+            'yayrev-review-display',
+            YAYREV_PLUGIN_URL . 'assets/css/frontend/review-display.css',
+            [],
+            YAYREV_VERSION
+        );
+
+        wp_enqueue_style(
+            'yayrev-media-gallery',
+            YAYREV_PLUGIN_URL . 'assets/css/frontend/media-gallery.css',
+            ['yayrev-review-display'],
+            YAYREV_VERSION
+        );
+
+        wp_enqueue_script(
+            'yayrev-media-gallery',
+            YAYREV_PLUGIN_URL . 'assets/js/frontend/media-gallery.js',
+            ['jquery', 'yayrev-rating-render', 'yayrev-avatar-render'],
+            YAYREV_VERSION,
+            true
+        );
+
+        wp_enqueue_script(
+            'yayrev-video-thumbnail',
+            YAYREV_PLUGIN_URL . 'assets/js/frontend/video-thumbnail.js',
+            ['jquery', 'yayrev-media-gallery'],
+            YAYREV_VERSION,
+            true
+        );
+
+        yayrev_localize_gallery('yayrev-media-gallery');
+    }
+
+    /**
+     * Register endpoint(s) and flush rewrite rules on plugin activation.
+     *
+     * Called from Activator::activate(). Activation runs before this plugin's
+     * own `init` callbacks (add_endpoint()) have ever executed — the plugin
+     * file is only just being included at that point — so a bare
+     * flush_rewrite_rules() would flush without our endpoints registered.
+     * Re-register them here first so the flush actually emits their rules.
      */
     public static function flush_rewrite_rules(): void {
         add_rewrite_endpoint('reviews', EP_PAGES);
+
         flush_rewrite_rules();
     }
 

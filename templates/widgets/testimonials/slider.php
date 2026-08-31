@@ -2,7 +2,7 @@
 /**
  * Testimonial Slider - Main container
  *
- * @var array $reviews Array of Review objects
+ * @var array $reviews Array of normalized testimonial data (see TestimonialShortcode)
  * @var array $atts    Shortcode attributes
  */
 

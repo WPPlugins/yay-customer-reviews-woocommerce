@@ -54,6 +54,7 @@ class WidgetReviewService {
             'per_page'    => 10,
             'page'        => 1,
             'sort'        => 'date',
+            'badge_ids'   => null,
         ];
 
         $args = wp_parse_args($args, $defaults);
@@ -65,7 +66,7 @@ class WidgetReviewService {
         $orderby = $this->build_orderby($args);
 
         // Get total count (only cache when no filters applied for accuracy)
-        $has_filters = $args['min_rating'] > 0 || $args['rating'] > 0 || $args['product_id'] || $args['product_ids'] || $args['verified'] || $args['has_media'] || $args['search'];
+        $has_filters = $args['min_rating'] > 0 || $args['rating'] > 0 || $args['product_id'] || $args['product_ids'] || $args['verified'] || $args['has_media'] || $args['search'] || $args['badge_ids'];
 
         if ($has_filters) {
             // Flush comment cache for fresh filter results (Redis Object Cache compatibility)
@@ -243,6 +244,7 @@ class WidgetReviewService {
         $args['rating'] = max(0, min(5, absint($args['rating'])));
         $args['product_id'] = $args['product_id'] ? absint($args['product_id']) : null;
         $args['product_ids'] = !empty($args['product_ids']) ? array_map('absint', array_filter((array) $args['product_ids'])) : null;
+        $args['badge_ids'] = !empty($args['badge_ids']) ? array_values(array_unique(array_map('absint', (array) $args['badge_ids']))) : null;
         $args['per_page'] = max(1, min(50, absint($args['per_page'])));
         $args['page'] = max(1, absint($args['page']));
         $args['search'] = sanitize_text_field($args['search']);
@@ -321,6 +323,17 @@ class WidgetReviewService {
         // Has media filter
         if ($args['has_media'] === true) {
             $where[] = $this->get_media_exists_sql();
+        }
+
+        // Badge filter - review must have at least one of the selected badges
+        if (!empty($args['badge_ids'])) {
+            $placeholders = implode(',', array_fill(0, count($args['badge_ids']), '%d'));
+            $where[] = $wpdb->prepare(
+                "EXISTS (SELECT 1 FROM {$wpdb->prefix}yayrev_badge_assignments ba
+                 WHERE ba.review_id = c.comment_ID AND ba.review_type = 'product'
+                 AND ba.badge_id IN ($placeholders))",
+                ...$args['badge_ids']
+            );
         }
 
         // Search filter (min 3 chars)

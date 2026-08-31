@@ -12,6 +12,16 @@
     var config = window.yayrevFilterManager || {};
     var debounceTimer = null;
     var currentRequest = null;
+    // Per-topic counts respecting all OTHER active filters, refreshed from every
+    // AJAX response (see handleSuccess) - drives the "Customers say" chip badges.
+    var topicFacets = {};
+
+    // True once a filter interaction has written a history entry of ours.
+    // Third-party scripts navigate the fragment on product pages too (quick-view
+    // lightboxes, in-page anchors), and those navigations also fire popstate —
+    // without this flag we would answer their events by rewriting the URL to
+    // #reviews and cancelling whatever they were opening.
+    var hasPushedState = false;
 
     /**
      * Filter state object
@@ -25,6 +35,7 @@
         hasMedia: false,
         hasReply: false,
         sameCountry: false,
+        topicIds: [], // Review Topics chip filter (OR - any of the selected topics)
         sortBy: 'recent',
         page: 1,
         filteredTotal: null // Total reviews matching current filters (null = no filter active)
@@ -57,6 +68,12 @@
         state.hasMedia = params.get('has_media') === '1';
         state.hasReply = params.get('has_reply') === '1';
         state.sameCountry = params.get('same_country') === '1';
+
+        var topicIds = params.get('topic_ids');
+        state.topicIds = topicIds
+            ? topicIds.split(',').map(function(id) { return parseInt(id, 10); }).filter(function(id) { return id > 0; })
+            : [];
+
         state.sortBy = params.get('sort_by') || 'recent';
         state.page = parseInt(params.get('page'), 10) || 1;
     }
@@ -92,6 +109,9 @@
         if (state.sameCountry) {
             params.set('same_country', '1');
         }
+        if (state.topicIds.length > 0) {
+            params.set('topic_ids', state.topicIds.join(','));
+        }
         if (state.sortBy !== 'recent') {
             params.set('sort_by', state.sortBy);
         }
@@ -106,6 +126,7 @@
         }
         newUrl += '#reviews';
 
+        hasPushedState = true;
         window.history.pushState({ yayrevFilters: $.extend({}, state) }, '', newUrl);
     }
 
@@ -130,6 +151,7 @@
             has_reply: state.hasReply,
             same_country: state.sameCountry,
             sort_by: state.sortBy,
+            topic_ids: state.topicIds,
             page: state.page,
             per_page: config.perPage || 10
         };
@@ -216,6 +238,9 @@
 
         // Store filtered total for UI updates
         state.filteredTotal = response.data.total;
+
+        // Refresh topic chip counts to reflect the filters that were just applied
+        topicFacets = response.data.topic_facets || {};
 
         // Sync page from response (handles 'last' page resolution)
         if (response.data.current_page) {
@@ -345,6 +370,7 @@
                 state.hasMedia ||
                 state.hasReply ||
                 state.sameCountry ||
+                state.topicIds.length > 0 ||
                 state.sortBy !== 'recent';
 
             $filterBar.find('.yayrev-clear-all').toggle(hasActiveFilters);
@@ -352,6 +378,61 @@
 
         // Update rating bar active states and filter indicator
         updateRatingBarUI();
+
+        // Update topic chip active state (Review Topics "Customers say" box)
+        updateTopicChipUI();
+    }
+
+    /**
+     * Update topic chip active state (multi-select) and count badge.
+     * Chips live in the "Customers say" box but share this filter mechanism.
+     * The count badge reflects topicFacets (counts under every OTHER active
+     * filter) when available, falling back to the chip's server-rendered
+     * total on initial page load, before any AJAX response has arrived.
+     *
+     * Chips left at 0 by the other active filters are hidden rather than
+     * rendered as a dead "Topic (0)" button - clicking one can only ever
+     * produce an empty list. This mirrors the server-side first-paint rule in
+     * CustomersSayHooks::get_render_data(). Selected chips stay visible even
+     * at 0 so the shopper can always unselect them, and the whole box is
+     * hidden once nothing is left to click.
+     */
+    function updateTopicChipUI() {
+        var $chips = $('[data-filter="topic_id"]');
+        if (!$chips.length) {
+            return;
+        }
+
+        // Facets only exist after an AJAX response; before that the chips carry
+        // their server-rendered counts, which are already filter-aware.
+        var hasFacets = Object.keys(topicFacets).length > 0;
+        var visibleChips = 0;
+
+        $chips.each(function() {
+            var $chip = $(this);
+            var topicId = parseInt($chip.data('value'), 10) || 0;
+            var isActive = state.topicIds.indexOf(topicId) !== -1;
+
+            $chip.toggleClass('is-active', isActive);
+            $chip.attr('aria-pressed', isActive ? 'true' : 'false');
+
+            var isEmpty = false;
+            if (hasFacets) {
+                // A topic missing from the facet map matched no review either.
+                var count = topicFacets[topicId] || 0;
+                $chip.find('.yayrev-customers-say__chip-count').text(count);
+                isEmpty = count === 0 && !isActive;
+            }
+
+            $chip.toggleClass('is-hidden', isEmpty);
+            if (!isEmpty) {
+                visibleChips++;
+            }
+        });
+
+        $chips.first()
+            .closest('.yayrev-customers-say')
+            .toggleClass('is-hidden', visibleChips === 0);
     }
 
     /**
@@ -421,6 +502,7 @@
             hasMedia: false,
             hasReply: false,
             sameCountry: false,
+            topicIds: [],
             sortBy: 'recent',
             page: "last",
             filteredTotal: null
@@ -516,10 +598,18 @@
                 state = $.extend({}, historyState.yayrevFilters);
                 fetchReviews();
                 updateFilterUI();
-            } else {
-                // No state = clear all (back to initial page)
-                clearAllFilters();
+                return;
             }
+
+            // A stateless popstate is only ours to answer once we have written a
+            // history entry. Otherwise it belongs to another script's fragment
+            // navigation, and clearing filters here would overwrite its URL.
+            if (!hasPushedState) {
+                return;
+            }
+
+            // No state = clear all (back to initial page)
+            clearAllFilters();
         });
 
         // Rating summary bar clicks
@@ -553,6 +643,27 @@
             fetchReviews();
             updateUrl();
             updateRatingBarUI();
+        });
+
+        // Topic chips (Review Topics "Customers say" box) - multi-select toggle,
+        // OR-matched: click a chip to add/remove its topic from the filter.
+        $(document).on('click', '[data-filter="topic_id"]', function(e) {
+            e.preventDefault();
+
+            var $chip = $(this);
+            var topicId = parseInt($chip.data('value'), 10) || 0;
+            var index = state.topicIds.indexOf(topicId);
+
+            if (index === -1) {
+                state.topicIds.push(topicId);
+            } else {
+                state.topicIds.splice(index, 1);
+            }
+
+            state.page = 'last';
+            fetchReviews();
+            updateUrl();
+            updateTopicChipUI();
         });
 
         // Mobile filter toggle
@@ -596,7 +707,8 @@
             state.verifiedOnly ||
             state.hasMedia ||
             state.hasReply ||
-            state.sameCountry;
+            state.sameCountry ||
+            state.topicIds.length > 0;
 
         if (hasActiveFilters && !config.initialFiltersApplied) {
             fetchReviews();

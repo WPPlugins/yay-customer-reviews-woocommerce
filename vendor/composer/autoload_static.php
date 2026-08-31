@@ -7,14 +7,14 @@ namespace Composer\Autoload;
 class ComposerStaticInit6b6f5776a9ab1104b7429b3102a5a0e0
 {
     public static $prefixLengthsPsr4 = array (
-        'Y' => 
+        'Y' =>
         array (
             'YayCommerce\\AdminShell\\' => 23,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'YayCommerce\\AdminShell\\' => 
+        'YayCommerce\\AdminShell\\' =>
         array (
             0 => __DIR__ . '/..' . '/yaycommerce/admin-shell/src',
         ),

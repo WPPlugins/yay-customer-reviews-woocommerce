@@ -1,0 +1,45 @@
+/**
+ * "Also Mentioned" (Review Topics) Styles
+ *
+ * Small muted line under a single review's content, listing the topics
+ * assigned to that specific review.
+ */
+
+.yayrev-also-mentioned {
+    margin: 0.5rem 0 0;
+    font-size: 0.8125rem;
+    color: #64748b;
+}
+
+.yayrev-also-mentioned__label {
+    font-weight: 600;
+    color: #334155;
+}
+
+/* Review Gallery card overlay sits on a dark gradient - lighten for contrast. */
+.yayrev-review-gallery__overlay .yayrev-also-mentioned {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.yayrev-review-gallery__overlay .yayrev-also-mentioned__label {
+    color: #fff;
+}
+
+/* UGC Media hover overlay is cramped - smaller text, clamp to 2 lines. */
+.yayrev-ugc-media__hover .yayrev-also-mentioned {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.85);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.yayrev-ugc-media__hover .yayrev-also-mentioned__label {
+    color: #fff;
+}
+
+/* Nuggets respect their own configurable accent color. */
+.yayrev-nuggets__item .yayrev-also-mentioned {
+    color: var(--yayrev-nugget-accent, #64748b);
+}

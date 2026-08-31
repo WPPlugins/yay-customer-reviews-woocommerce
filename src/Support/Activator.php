@@ -27,8 +27,12 @@ class Activator {
             $settings->update($settings->get_defaults());
         }
 
-        // Clear permalinks
-        flush_rewrite_rules();
+        // Clear permalinks. Goes through MyAccountHooks::flush_rewrite_rules()
+        // rather than a bare flush: this request runs before the plugin's own
+        // `init` hooks have fired (the plugin file is only just being included),
+        // so our EP_PAGES endpoints must be re-registered here or the flush
+        // below would emit rewrite rules without them.
+        \YayRev\Hooks\MyAccountHooks::flush_rewrite_rules();
 
         // Set activation flag for welcome notice
         set_transient('yayrev_activated', true, 30);

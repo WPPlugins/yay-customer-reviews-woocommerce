@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: YayReviews Pro - Advanced Customer Reviews for WooCommerce 1.0.6\n"
+"Project-Id-Version: YayReviews Pro - Advanced Customer Reviews for WooCommerce 1.3.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/yay-customer-reviews-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-02-18T03:27:09+00:00\n"
+"POT-Creation-Date: 2026-08-13T07:34:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.9.0\n"
 "X-Domain: yay-customer-reviews-woocommerce\n"
@@ -34,54 +34,119 @@ msgstr ""
 msgid "https://yaycommerce.com"
 msgstr ""
 
-#: includes/functions.php:376
-#: src/Premium/Hooks/SocialProofHooks.php:82
+#: includes/functions.php:208
+#: src/Hooks/OrderEditHooks.php:270
+#: src/Hooks/OrderEditHooks.php:271
+#: src/Premium/Hooks/BadgeAdminHooks.php:627
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:383
+#: templates/qna/qna-form.php:16
+#: templates/store-reviews/reviews-list.php:184
+#: templates/widgets/review-form/popup.php:68
+#: templates/widgets/review-form/sidebar.php:75
+msgid "Close"
+msgstr ""
+
+#: includes/functions.php:209
+#: templates/store-reviews/reviews-list.php:142
+#: templates/widgets/nuggets/showcase.php:54
+#: templates/widgets/review-gallery/slider.php:42
+#: templates/widgets/testimonials/slider.php:42
+msgid "Previous"
+msgstr ""
+
+#: includes/functions.php:210
+#: templates/store-reviews/reviews-list.php:143
+#: templates/widgets/nuggets/showcase.php:55
+#: templates/widgets/review-gallery/slider.php:48
+#: templates/widgets/testimonials/slider.php:48
+msgid "Next"
+msgstr ""
+
+#: includes/functions.php:211
+#: templates/review-display/verified-badge.php:23
+msgid "Verified"
+msgstr ""
+
+#: includes/functions.php:212
+msgid "Featured"
+msgstr ""
+
+#: includes/functions.php:213
+msgid "Customer Photos & Videos"
+msgstr ""
+
+#: includes/functions.php:525
+#: src/Premium/Hooks/SocialProofHooks.php:89
+#: src/Support/Assets.php:106
 msgid "Just now"
 msgstr ""
 
-#: includes/functions.php:380
+#: includes/functions.php:529
+#: src/Premium/Hooks/SocialProofHooks.php:90
+#: src/Premium/Hooks/SocialProofHooks.php:91
+#: src/Support/Assets.php:107
+#: src/Support/Assets.php:108
 msgid "%d minute ago"
 msgid_plural "%d minutes ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/functions.php:386
+#: includes/functions.php:535
+#: src/Premium/Hooks/SocialProofHooks.php:92
+#: src/Premium/Hooks/SocialProofHooks.php:93
+#: src/Support/Assets.php:109
+#: src/Support/Assets.php:110
 msgid "%d hour ago"
 msgid_plural "%d hours ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/functions.php:392
+#: includes/functions.php:541
+#: src/Premium/Hooks/SocialProofHooks.php:94
+#: src/Premium/Hooks/SocialProofHooks.php:95
+#: src/Support/Assets.php:111
+#: src/Support/Assets.php:112
 msgid "%d day ago"
 msgid_plural "%d days ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/functions.php:398
+#: includes/functions.php:547
+#: src/Premium/Hooks/SocialProofHooks.php:96
+#: src/Premium/Hooks/SocialProofHooks.php:97
+#: src/Support/Assets.php:113
+#: src/Support/Assets.php:114
 msgid "%d week ago"
 msgid_plural "%d weeks ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/functions.php:404
+#: includes/functions.php:553
+#: src/Premium/Hooks/SocialProofHooks.php:98
+#: src/Premium/Hooks/SocialProofHooks.php:99
+#: src/Support/Assets.php:115
+#: src/Support/Assets.php:116
 msgid "%d month ago"
 msgid_plural "%d months ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/functions.php:410
+#: includes/functions.php:559
+#: src/Premium/Hooks/SocialProofHooks.php:100
+#: src/Premium/Hooks/SocialProofHooks.php:101
+#: src/Support/Assets.php:117
+#: src/Support/Assets.php:118
 msgid "%d year ago"
 msgid_plural "%d years ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/AdminMenu.php:40
-msgid "YayReviews Settings"
+#: src/Hooks/AdminReviewNotificationHooks.php:49
+msgid "Unknown product"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:41
-#: src/YayCommerceMenu/RegisterMenu.php:175
-msgid "YayReviews"
+#: src/Hooks/AdminReviewNotificationHooks.php:50
+msgid "(no text)"
 msgstr ""
 
 #: src/Hooks/CategoryMetaHooks.php:43
@@ -100,146 +165,287 @@ msgstr ""
 msgid "Select the rating display style for products in this category."
 msgstr ""
 
-#: src/Hooks/EmailSchedulerHooks.php:235
+#: src/Hooks/EmailSchedulerHooks.php:264
 msgid "Invalid unsubscribe link."
 msgstr ""
 
-#: src/Hooks/EmailSchedulerHooks.php:236
+#: src/Hooks/EmailSchedulerHooks.php:265
 msgid "Error"
 msgstr ""
 
-#: src/Hooks/EmailSchedulerHooks.php:261
+#: src/Hooks/EmailSchedulerHooks.php:284
 msgid "Unsubscribed"
 msgstr ""
 
-#: src/Hooks/EmailSchedulerHooks.php:320
+#: src/Hooks/EmailSchedulerHooks.php:299
 msgid "Successfully Unsubscribed"
 msgstr ""
 
-#: src/Hooks/EmailSchedulerHooks.php:322
+#: src/Hooks/EmailSchedulerHooks.php:300
 msgid "You have been unsubscribed from review request emails."
 msgstr ""
 
-#: src/Hooks/EmailSchedulerHooks.php:326
+#: src/Hooks/EmailSchedulerHooks.php:302
 msgid "You will no longer receive review request emails from us."
 msgstr ""
 
-#: src/Hooks/EmailSchedulerHooks.php:329
+#: src/Hooks/EmailSchedulerHooks.php:304
 msgid "Return to Store"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:77
-#: src/Hooks/MyAccountHooks.php:83
+#: src/Hooks/MyAccountHooks.php:170
+#: src/Hooks/MyAccountHooks.php:179
+#: src/Hooks/MyAccountHooks.php:279
 #: templates/my-account/reviews.php:17
 msgid "My Reviews"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:162
+#: src/Hooks/MyAccountHooks.php:172
+#: src/Hooks/MyAccountHooks.php:181
+#: src/Hooks/MyAccountHooks.php:342
+#: templates/my-account/rewards.php:17
+msgid "My Rewards"
+msgstr ""
+
+#: src/Hooks/MyAccountHooks.php:216
+msgid "My account"
+msgstr ""
+
+#: src/Hooks/MyAccountHooks.php:248
+#: src/Hooks/MyAccountHooks.php:256
+#: src/Premium/Services/RewardService.php:77
+msgid "Invalid review."
+msgstr ""
+
+#: src/Hooks/MyAccountHooks.php:276
+msgid "Review details"
+msgstr ""
+
+#: src/Hooks/MyAccountHooks.php:310
+#: src/Hooks/MyAccountHooks.php:319
+msgid "Invalid reward."
+msgstr ""
+
+#: src/Hooks/MyAccountHooks.php:339
+msgid "Reward details"
+msgstr ""
+
+#: src/Hooks/MyAccountHooks.php:407
+#: src/Hooks/MyAccountHooks.php:543
+#: src/Premium/CombinedReviews/Shortcodes/HappyCustomerShortcode.php:282
 #: src/Premium/Hooks/BadgeAdminHooks.php:624
-#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:97
-#: src/Shortcodes/AllReviewsShortcode.php:347
+#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:119
+#: src/Shortcodes/AllReviewsShortcode.php:399
 msgid "Loading..."
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:163
+#: src/Hooks/MyAccountHooks.php:408
+#: src/Hooks/MyAccountHooks.php:544
 #: templates/my-account/reviews.php:45
+#: templates/my-account/rewards.php:45
 msgid "Load More"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:164
-#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:99
+#: src/Hooks/MyAccountHooks.php:409
+#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:121
 msgid "No more reviews"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:165
+#: src/Hooks/MyAccountHooks.php:410
 msgid "Failed to load reviews"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:166
+#: src/Hooks/MyAccountHooks.php:411
 #: src/Hooks/ReviewActionHooks.php:71
-#: templates/my-account/reviews.php:159
+#: templates/my-account/reviews.php:169
 msgid "Edit"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:167
-#: templates/components/rating-input.php:55
+#: src/Hooks/MyAccountHooks.php:412
+#: templates/components/rating-input.php:115
 msgid "Change"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:168
-#: src/Hooks/ReviewActionHooks.php:133
-#: src/Hooks/ReviewActionHooks.php:161
-#: templates/my-account/reviews.php:135
+#: src/Hooks/MyAccountHooks.php:413
+#: src/Hooks/OrderEditHooks.php:304
+#: src/Hooks/ReviewActionHooks.php:150
+#: src/Hooks/ReviewActionHooks.php:178
+#: templates/my-account/reviews.php:136
 msgid "Cancel"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:169
-#: src/Hooks/ReviewActionHooks.php:136
-#: src/Hooks/ReviewActionHooks.php:286
-#: templates/my-account/reviews.php:136
+#: src/Hooks/MyAccountHooks.php:414
+#: src/Hooks/ReviewActionHooks.php:153
+#: src/Hooks/ReviewActionHooks.php:317
+#: templates/my-account/reviews.php:137
 msgid "Save Changes"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:170
-#: src/Hooks/ReviewActionHooks.php:284
+#: src/Hooks/MyAccountHooks.php:415
+#: src/Hooks/ReviewActionHooks.php:315
 msgid "Saving..."
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:171
+#: src/Hooks/MyAccountHooks.php:416
 msgid "Review updated successfully"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:172
+#: src/Hooks/MyAccountHooks.php:417
 msgid "Failed to save review"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:173
+#: src/Hooks/MyAccountHooks.php:418
 msgid "Review content is required"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:174
-#: src/Hooks/ReviewActionHooks.php:115
+#: src/Hooks/MyAccountHooks.php:419
+#: src/Hooks/ReviewActionHooks.php:128
 #: src/Import/GenericParser.php:179
-#: templates/components/rating-input.php:35
-#: templates/my-account/reviews.php:115
+#: templates/components/rating-input.php:58
+#: templates/my-account/reviews.php:116
 msgid "Rating"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:175
-#: src/Hooks/ReviewActionHooks.php:121
-#: templates/my-account/reviews.php:127
+#: src/Hooks/MyAccountHooks.php:420
+#: src/Hooks/MyAccountHooks.php:625
+#: src/Hooks/MyAccountHooks.php:633
+#: src/Hooks/ReviewActionHooks.php:138
+#: templates/my-account/reviews.php:128
 msgid "Review"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:176
-#: templates/my-account/reviews.php:149
+#: src/Hooks/MyAccountHooks.php:421
+#: templates/my-account/reviews.php:150
 msgid "Published"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:177
-#: templates/my-account/reviews.php:150
+#: src/Hooks/MyAccountHooks.php:422
+#: templates/my-account/review-detail.php:106
+#: templates/my-account/reviews.php:151
 msgid "Pending Approval"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:178
-#: templates/my-account/reviews.php:151
+#: src/Hooks/MyAccountHooks.php:423
+#: templates/my-account/reviews.php:152
 #: templates/store-reviews/vendor-dashboard.php:63
 msgid "Spam"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:179
-#: templates/my-account/reviews.php:210
+#: src/Hooks/MyAccountHooks.php:424
+#: templates/my-account/reviews.php:162
+msgid "Rewarded"
+msgstr ""
+
+#: src/Hooks/MyAccountHooks.php:425
+#: src/Hooks/MyAccountHooks.php:552
+#: templates/components/reward-badge.php:87
+#: templates/my-account/reviews.php:184
+#: templates/my-account/rewards.php:83
+msgid "View details"
+msgstr ""
+
+#: src/Hooks/MyAccountHooks.php:545
+msgid "No more rewards"
+msgstr ""
+
+#: src/Hooks/MyAccountHooks.php:546
+msgid "Failed to load rewards"
+msgstr ""
+
+#: src/Hooks/MyAccountHooks.php:547
+#: templates/components/reward-badge.php:34
+msgid "Personal reward"
+msgstr ""
+
+#: src/Hooks/MyAccountHooks.php:548
+#: templates/components/reward-badge.php:35
+msgid "Referral reward"
+msgstr ""
+
+#: src/Hooks/MyAccountHooks.php:549
+#: templates/components/reward-badge.php:74
 msgid "Your reward is being processed"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:180
-#: templates/my-account/reviews.php:214
+#: src/Hooks/MyAccountHooks.php:550
+#: templates/components/reward-badge.php:78
 msgid "This coupon has expired"
 msgstr ""
 
-#: src/Hooks/MyAccountHooks.php:181
-#: templates/my-account/reviews.php:218
+#: src/Hooks/MyAccountHooks.php:551
+#: templates/components/reward-badge.php:82
 msgid "You have already used this coupon"
+msgstr ""
+
+#: src/Hooks/MyAccountHooks.php:553
+#: templates/my-account/reward-detail.php:24
+msgid "Earned for reviewing"
+msgstr ""
+
+#: src/Hooks/OrderEditHooks.php:145
+msgid "Available in YayReviews Pro"
+msgstr ""
+
+#: src/Hooks/OrderEditHooks.php:146
+#: src/Hooks/OrderEditHooks.php:153
+#: src/Hooks/OrderEditHooks.php:267
+msgid "Send Review Reminder"
+msgstr ""
+
+#: src/Hooks/OrderEditHooks.php:147
+msgid "PRO"
+msgstr ""
+
+#: src/Hooks/OrderEditHooks.php:178
+msgid "Review request last sent:"
+msgstr ""
+
+#: src/Hooks/OrderEditHooks.php:206
+#: src/Http/Controllers/AutomationController.php:473
+msgid "How was your order, {customer_name}?"
+msgstr ""
+
+#: src/Hooks/OrderEditHooks.php:207
+#: src/Http/Controllers/AutomationController.php:474
+msgid "We'd love your feedback!"
+msgstr ""
+
+#: src/Hooks/OrderEditHooks.php:208
+#: src/Http/Controllers/AutomationController.php:475
+msgid "Thank you for your recent purchase. We'd love to hear what you think about your order."
+msgstr ""
+
+#: src/Hooks/OrderEditHooks.php:268
+msgid "Choose a template to send to the customer"
+msgstr ""
+
+#: src/Hooks/OrderEditHooks.php:285
+msgid "Subject"
+msgstr ""
+
+#: src/Hooks/OrderEditHooks.php:289
+msgid "Heading"
+msgstr ""
+
+#: src/Hooks/OrderEditHooks.php:293
+msgid "Body"
+msgstr ""
+
+#: src/Hooks/OrderEditHooks.php:303
+msgid "Back"
+msgstr ""
+
+#: src/Hooks/OrderEditHooks.php:305
+msgid "Send"
+msgstr ""
+
+#: src/Hooks/OrderListColumnHooks.php:47
+#: src/Hooks/OrderListColumnHooks.php:52
+msgid "Review Request Last Sent"
+msgstr ""
+
+#: src/Hooks/OrderListColumnHooks.php:94
+msgid "All reviewed"
 msgstr ""
 
 #: src/Hooks/ProductMetaHooks.php:45
@@ -250,15 +456,23 @@ msgstr ""
 msgid "Select the rating display style for this product."
 msgstr ""
 
-#: src/Hooks/RatingSummaryHooks.php:375
+#: src/Hooks/QnaTabHooks.php:46
+msgid "Q&A (%d)"
+msgstr ""
+
+#: src/Hooks/QnaTabHooks.php:47
+msgid "Q&A"
+msgstr ""
+
+#: src/Hooks/RatingSummaryHooks.php:379
 msgid "Showing all reviews"
 msgstr ""
 
-#: src/Hooks/RatingSummaryHooks.php:376
+#: src/Hooks/RatingSummaryHooks.php:380
 msgid "Showing %s-star reviews"
 msgstr ""
 
-#: src/Hooks/RatingSummaryHooks.php:377
+#: src/Hooks/RatingSummaryHooks.php:381
 msgid "Clear filter"
 msgstr ""
 
@@ -266,71 +480,54 @@ msgstr ""
 msgid "Reply"
 msgstr ""
 
-#: src/Hooks/ReviewActionHooks.php:111
-#: templates/widgets/review-form/messages.php:89
+#: src/Hooks/ReviewActionHooks.php:124
+#: templates/widgets/review-form/messages.php:86
 msgid "Edit Your Review"
 msgstr ""
 
-#: src/Hooks/ReviewActionHooks.php:146
+#: src/Hooks/ReviewActionHooks.php:163
 msgid "Reply to Review"
 msgstr ""
 
-#: src/Hooks/ReviewActionHooks.php:155
+#: src/Hooks/ReviewActionHooks.php:172
 msgid "Write your reply..."
 msgstr ""
 
-#: src/Hooks/ReviewActionHooks.php:164
-#: src/Hooks/ReviewActionHooks.php:287
+#: src/Hooks/ReviewActionHooks.php:181
+#: src/Hooks/ReviewActionHooks.php:318
 msgid "Post Reply"
 msgstr ""
 
-#: src/Hooks/ReviewActionHooks.php:198
+#: src/Hooks/ReviewActionHooks.php:215
 #: src/Http/Controllers/ReviewController.php:374
-#: src/Services/MediaService.php:508
+#: src/Services/MediaService.php:494
 #: templates/review-display/store-reply.php:17
-#: templates/store-reviews/single-review.php:202
+#: templates/store-reviews/single-review.php:212
 msgid "Store Response"
 msgstr ""
 
 #. translators: %s: Date when review was edited
-#: src/Hooks/ReviewActionHooks.php:231
+#: src/Hooks/ReviewActionHooks.php:249
+#: templates/single-review-card.php:172
 msgid "Edited on %s"
 msgstr ""
 
-#: src/Hooks/ReviewActionHooks.php:241
+#: src/Hooks/ReviewActionHooks.php:259
+#: templates/single-review-card.php:181
 msgid "Edited"
 msgstr ""
 
-#: src/Hooks/ReviewActionHooks.php:285
+#: src/Hooks/ReviewActionHooks.php:316
 msgid "Posting..."
 msgstr ""
 
-#: src/Hooks/ReviewActionHooks.php:288
+#: src/Hooks/ReviewActionHooks.php:319
 #: src/Premium/Hooks/BadgeAdminHooks.php:628
 msgid "An error occurred. Please try again."
 msgstr ""
 
-#: src/Hooks/ReviewActionHooks.php:289
+#: src/Hooks/ReviewActionHooks.php:320
 msgid "Discard changes?"
-msgstr ""
-
-#: src/Hooks/ReviewDisplayHooks.php:576
-#: src/Import/GenericParser.php:199
-#: src/Shortcodes/AllReviewsShortcode.php:295
-#: templates/review-display/filter-bar.php:148
-#: templates/review-display/verified-badge.php:20
-msgid "Verified Purchase"
-msgstr ""
-
-#: src/Hooks/ReviewDisplayHooks.php:577
-#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:109
-#: src/Shortcodes/AllReviewsShortcode.php:296
-msgid "Featured"
-msgstr ""
-
-#: src/Hooks/ReviewDisplayHooks.php:578
-#: src/Shortcodes/AllReviewsShortcode.php:297
-msgid "Customer Photos & Videos"
 msgstr ""
 
 #: src/Hooks/ReviewEnhancedAdminHooks.php:54
@@ -346,54 +543,55 @@ msgid "Location"
 msgstr ""
 
 #: src/Hooks/ReviewEnhancedAdminHooks.php:122
-#: src/Hooks/ReviewEnhancedAdminHooks.php:372
+#: src/Hooks/ReviewEnhancedAdminHooks.php:371
 msgid "%d image"
 msgid_plural "%d images"
 msgstr[0] ""
 msgstr[1] ""
 
 #: src/Hooks/ReviewEnhancedAdminHooks.php:130
-#: src/Hooks/ReviewEnhancedAdminHooks.php:375
+#: src/Hooks/ReviewEnhancedAdminHooks.php:374
 msgid "%d video"
 msgid_plural "%d videos"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Hooks/ReviewEnhancedAdminHooks.php:258
+#: src/Hooks/ReviewEnhancedAdminHooks.php:257
 #: src/Import/GenericParser.php:184
 #: templates/review-form/title-field.php:23
-#: templates/store-reviews/form-shortcode.php:142
-#: templates/store-reviews/form.php:95
-#: templates/widgets/review-form/form.php:107
+#: templates/store-reviews/form-shortcode.php:134
+#: templates/store-reviews/form.php:92
+#: templates/widgets/review-form/form.php:135
 msgid "Review Title"
 msgstr ""
 
-#: src/Hooks/ReviewEnhancedAdminHooks.php:270
+#: src/Hooks/ReviewEnhancedAdminHooks.php:269
 msgid "Review Media"
 msgstr ""
 
-#: src/Hooks/ReviewEnhancedAdminHooks.php:283
+#: src/Hooks/ReviewEnhancedAdminHooks.php:282
 msgid "Reviewer Location"
 msgstr ""
 
-#: src/Hooks/ReviewEnhancedAdminHooks.php:299
+#: src/Hooks/ReviewEnhancedAdminHooks.php:298
 msgid "No title provided for this review."
 msgstr ""
 
-#: src/Hooks/ReviewEnhancedAdminHooks.php:348
+#: src/Hooks/ReviewEnhancedAdminHooks.php:347
 msgid "View video"
 msgstr ""
 
-#: src/Hooks/ReviewEnhancedAdminHooks.php:361
+#: src/Hooks/ReviewEnhancedAdminHooks.php:360
 msgid "View full size"
 msgstr ""
 
-#: src/Hooks/ReviewEnhancedAdminHooks.php:391
+#: src/Hooks/ReviewEnhancedAdminHooks.php:390
 msgid "No location data for this review."
 msgstr ""
 
 #: src/Hooks/ReviewFilterHooks.php:95
-#: templates/widgets/all-reviews/layout.php:75
+#: templates/widgets/all-reviews/layout.php:84
+#: templates/widgets/happy-customers/layout.php:92
 msgid "Loading reviews..."
 msgstr ""
 
@@ -418,9 +616,9 @@ msgid "Showing %d of %d reviews"
 msgstr ""
 
 #: src/Hooks/ReviewFilterHooks.php:101
-#: src/Services/ReviewFilterService.php:380
-#: templates/review-display/filter-bar.php:174
-#: templates/reviews-section.php:77
+#: src/Services/ReviewFilterService.php:454
+#: templates/review-display/filter-bar.php:206
+#: templates/reviews-section.php:86
 #: templates/widgets/all-reviews/empty.php:22
 msgid "Clear all filters"
 msgstr ""
@@ -433,94 +631,150 @@ msgstr ""
 msgid "%d filters applied"
 msgstr ""
 
-#: src/Hooks/ReviewFormHooks.php:196
-msgid "Error:"
+#: src/Hooks/ReviewFormHooks.php:236
+#: src/Hooks/ReviewFormHooks.php:261
+#: src/Hooks/ReviewFormHooks.php:275
+#: src/Hooks/ReviewFormHooks.php:951
+#: templates/review-form/media-upload.php:43
+#: templates/review-form/purchase-variation.php:24
+#: templates/review-form/title-field.php:27
+#: templates/widgets/review-form/form.php:65
+#: templates/widgets/review-form/form.php:83
+#: templates/widgets/review-form/form.php:139
+#: templates/widgets/review-form/form.php:169
+msgid "optional"
 msgstr ""
 
-#: src/Hooks/ReviewFormHooks.php:197
-msgid "Review Submission Error"
+#: src/Hooks/ReviewFormHooks.php:348
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:218
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:160
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:423
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:639
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:383
+#: src/Support/Assets.php:219
+msgid "Please enter your name."
 msgstr ""
 
-#: src/Hooks/ReviewFormHooks.php:310
+#: src/Hooks/ReviewFormHooks.php:356
+#: src/Hooks/ReviewFormHooks.php:361
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:229
+#: src/Premium/StoreReviews/Services/StoreReviewService.php:166
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:429
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:641
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:385
+msgid "Please enter a valid email address."
+msgstr ""
+
+#: src/Hooks/ReviewFormHooks.php:572
 #: src/Services/ReviewService.php:290
 msgid "Review text is optional. If provided, it must be at least %d characters."
 msgstr ""
 
-#: src/Hooks/ReviewFormHooks.php:415
-#: templates/review-form/media-upload.php:43
-#: templates/review-form/title-field.php:27
-#: templates/widgets/review-form/form.php:111
-#: templates/widgets/review-form/form.php:141
-msgid "optional"
+#: src/Hooks/ReviewFormHooks.php:652
+msgid "Select your purchased variation"
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:191
-#: src/Http/Controllers/SettingsController.php:112
-#: src/Premium/Http/Controllers/AISummaryController.php:244
+#: src/Hooks/ReviewFormHooks.php:653
+msgid "Select a purchased variation"
+msgstr ""
+
+#: src/Hooks/ReviewFormHooks.php:654
+#: src/Hooks/ReviewFormHooks.php:685
+msgid "Please select the purchased variation for this review."
+msgstr ""
+
+#: src/Hooks/ReviewFormHooks.php:733
+#: src/Hooks/ReviewFormHooks.php:825
+msgid "You have already submitted a review for this product."
+msgstr ""
+
+#: src/Hooks/ReviewFormHooks.php:746
+msgid "You can submit another review in %d day."
+msgid_plural "You can submit another review in %d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Hooks/ReviewFormHooks.php:839
+msgid "Error:"
+msgstr ""
+
+#: src/Hooks/ReviewFormHooks.php:840
+msgid "Review Submission Error"
+msgstr ""
+
+#: src/Http/Controllers/AutomationController.php:141
+#: src/Http/Controllers/SettingsController.php:117
+#: src/Premium/Http/Controllers/AISummaryController.php:245
 #: src/Premium/Http/Controllers/RewardController.php:129
 msgid "Settings updated successfully."
 msgstr ""
 
+#: src/Http/Controllers/AutomationController.php:201
+msgid "No rule IDs provided."
+msgstr ""
+
+#: src/Http/Controllers/AutomationController.php:209
+msgid "Rules reordered successfully."
+msgstr ""
+
 #: src/Http/Controllers/AutomationController.php:217
-#: src/Http/Controllers/AutomationController.php:300
-#: src/Http/Controllers/AutomationController.php:355
+#: src/Http/Controllers/AutomationController.php:311
+#: src/Http/Controllers/AutomationController.php:394
 msgid "Rule not found."
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:235
+#: src/Http/Controllers/AutomationController.php:228
 msgid "Maximum of 5 rules reached. Delete a rule to add a new one."
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:263
+#: src/Http/Controllers/AutomationController.php:285
 msgid "Invalid rule data."
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:273
+#: src/Http/Controllers/AutomationController.php:289
 msgid "Failed to create rule."
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:283
+#: src/Http/Controllers/AutomationController.php:300
 msgid "Rule created successfully."
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:329
+#: src/Http/Controllers/AutomationController.php:361
+msgid "The linked rule no longer exists. Please update the trigger before enabling."
+msgstr ""
+
+#: src/Http/Controllers/AutomationController.php:364
+msgid "This rule depends on \"%s\" which is currently disabled. Please enable it first or change the trigger."
+msgstr ""
+
+#: src/Http/Controllers/AutomationController.php:369
 msgid "Failed to update rule."
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:339
+#: src/Http/Controllers/AutomationController.php:384
 msgid "Rule updated successfully."
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:370
+#: src/Http/Controllers/AutomationController.php:405
 msgid "Failed to delete rule."
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:379
+#: src/Http/Controllers/AutomationController.php:411
 msgid "Rule deleted successfully."
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:395
-msgid "How was your order, {customer_name}?"
-msgstr ""
-
-#: src/Http/Controllers/AutomationController.php:396
-msgid "We'd love your feedback!"
-msgstr ""
-
-#: src/Http/Controllers/AutomationController.php:397
-msgid "Thank you for your recent purchase. We'd love to hear what you think about your order."
-msgstr ""
-
-#: src/Http/Controllers/AutomationController.php:475
-#: src/Http/Controllers/AutomationController.php:496
+#: src/Http/Controllers/AutomationController.php:527
+#: src/Http/Controllers/AutomationController.php:539
+#: src/Premium/Http/Controllers/WhatsAppController.php:92
+#: src/Premium/Http/Controllers/WhatsAppController.php:196
 msgid "Template not found."
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:518
+#: src/Http/Controllers/AutomationController.php:556
 msgid "Template updated successfully."
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:574
+#: src/Http/Controllers/AutomationController.php:588
 #: src/Premium/Http/Controllers/KOLController.php:143
 #: src/Premium/Http/Controllers/KOLController.php:181
 msgid "Invalid email address."
@@ -530,70 +784,76 @@ msgstr ""
 msgid "Failed to send test email."
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:621
+#: src/Http/Controllers/AutomationController.php:617
 msgid "Test email sent successfully."
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:726
-#: src/Premium/Services/RewardService.php:455
+#: src/Http/Controllers/AutomationController.php:679
+#: src/Premium/Services/RewardService.php:483
 msgid "Your Review Reward"
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:760
+#: src/Http/Controllers/AutomationController.php:710
+#: src/Premium/Services/RewardService.php:509
+msgid "Your shareable link:"
+msgstr ""
+
+#: src/Http/Controllers/AutomationController.php:715
 #: src/Integrations/YayMail/Emails/RewardEmail.php:173
 #: src/Integrations/YayMail/templates/emails/reward.php:55
-#: src/Premium/Services/RewardService.php:480
+#: src/Premium/Services/RewardService.php:516
 msgid "Your coupon code:"
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:767
-#: src/Premium/Services/RewardService.php:487
+#: src/Http/Controllers/AutomationController.php:720
+#: src/Premium/Services/RewardService.php:524
 msgid "off your next order"
 msgstr ""
 
 #. translators: %s: Expiry date shortcode
 #. translators: %s: Expiry date
-#: src/Http/Controllers/AutomationController.php:777
+#: src/Http/Controllers/AutomationController.php:727
 #: src/Integrations/YayMail/Emails/RewardEmail.php:201
 #: src/Integrations/YayMail/templates/emails/reward.php:79
-#: src/Premium/Services/RewardService.php:498
+#: src/Premium/Services/RewardService.php:535
 msgid "Valid until: %s"
 msgstr ""
 
-#: src/Http/Controllers/AutomationController.php:788
+#: src/Http/Controllers/AutomationController.php:733
 #: src/Integrations/YayMail/Emails/RewardEmail.php:217
 #: src/Integrations/YayMail/templates/emails/reward.php:89
-#: src/Premium/Services/RewardService.php:510
+#: src/Premium/Services/RewardService.php:547
+#: templates/widgets/ugc-media/grid.php:103
 msgid "Shop Now"
 msgstr ""
 
-#: src/Http/Controllers/EmailController.php:203
-#: src/Http/Controllers/EmailController.php:238
+#: src/Http/Controllers/EmailController.php:205
+#: src/Http/Controllers/EmailController.php:317
 msgid "Email not found."
 msgstr ""
 
-#: src/Http/Controllers/EmailController.php:226
+#: src/Http/Controllers/EmailController.php:271
 msgid "Email sent successfully."
 msgstr ""
 
-#: src/Http/Controllers/EmailController.php:242
+#: src/Http/Controllers/EmailController.php:304
+msgid "Email resent successfully."
+msgstr ""
+
+#: src/Http/Controllers/EmailController.php:321
 msgid "Email cannot be cancelled."
 msgstr ""
 
-#: src/Http/Controllers/EmailController.php:249
+#: src/Http/Controllers/EmailController.php:328
 msgid "Email cancelled."
 msgstr ""
 
-#: src/Http/Controllers/EmailController.php:261
+#: src/Http/Controllers/EmailController.php:340
 msgid "Failed to delete email."
 msgstr ""
 
-#: src/Http/Controllers/EmailController.php:266
+#: src/Http/Controllers/EmailController.php:345
 msgid "Email deleted."
-msgstr ""
-
-#: src/Http/Controllers/EmailController.php:289
-msgid "Email scheduled successfully."
 msgstr ""
 
 #: src/Http/Controllers/ImportController.php:161
@@ -663,6 +923,7 @@ msgstr ""
 #: src/Premium/Hooks/BadgeAdminHooks.php:231
 #: src/Premium/Http/Controllers/BadgeController.php:340
 #: src/Premium/Http/Controllers/BadgeController.php:419
+#: src/Premium/Nuggets/Services/NuggetService.php:63
 #: src/Services/ReviewReplyService.php:61
 #: src/Services/ReviewReplyService.php:179
 msgid "Review not found."
@@ -671,9 +932,9 @@ msgstr ""
 #: src/Http/Controllers/MediaController.php:155
 #: src/Http/Controllers/RatingTypeController.php:475
 #: src/Http/Controllers/RatingTypeController.php:619
-#: src/Premium/Http/Controllers/AISummaryController.php:260
-#: src/Premium/Http/Controllers/AISummaryController.php:334
-#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:168
+#: src/Premium/Http/Controllers/AISummaryController.php:261
+#: src/Premium/Http/Controllers/AISummaryController.php:335
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:173
 msgid "Product not found."
 msgstr ""
 
@@ -683,6 +944,20 @@ msgstr ""
 
 #: src/Http/Controllers/MediaController.php:256
 msgid "Media deleted successfully."
+msgstr ""
+
+#: src/Http/Controllers/OrderManualReminderController.php:127
+#: src/Premium/Services/WhatsAppService.php:53
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:85
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:251
+#: src/Services/EmailService.php:84
+#: src/Services/EmailService.php:912
+msgid "Order not found."
+msgstr ""
+
+#: src/Http/Controllers/OrderManualReminderController.php:143
+#: src/Http/Controllers/OrderManualReminderController.php:216
+msgid "Reminder sent successfully."
 msgstr ""
 
 #: src/Http/Controllers/RatingTypeController.php:273
@@ -777,19 +1052,28 @@ msgstr ""
 msgid "Reply posted successfully."
 msgstr ""
 
+#: src/Http/Controllers/ReviewFilterController.php:53
+#: src/Http/Controllers/WidgetController.php:199
+#: src/Premium/CombinedReviews/Http/Controllers/HappyCustomerController.php:55
+#: src/Premium/CombinedReviews/Http/Controllers/HappyCustomerController.php:63
+#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:138
+#: src/Services/ReviewAccessService.php:46
+msgid "Please log in to view reviews."
+msgstr ""
+
 #: src/Http/Controllers/SettingsController.php:101
 msgid "No settings provided."
 msgstr ""
 
-#: src/Http/Controllers/SettingsController.php:126
+#: src/Http/Controllers/SettingsController.php:145
 msgid "Settings group not found."
 msgstr ""
 
-#: src/Http/Controllers/SettingsController.php:145
+#: src/Http/Controllers/SettingsController.php:164
 msgid "Settings reset to defaults."
 msgstr ""
 
-#: src/Http/Controllers/SettingsController.php:185
+#: src/Http/Controllers/SettingsController.php:204
 msgid "Onboarding completed successfully."
 msgstr ""
 
@@ -801,7 +1085,8 @@ msgstr ""
 msgid "Database tables have been repaired/recreated."
 msgstr ""
 
-#: src/Http/Controllers/WidgetController.php:191
+#: src/Http/Controllers/WidgetController.php:219
+#: src/Premium/CombinedReviews/Http/Controllers/HappyCustomerController.php:104
 msgid "Too many requests. Please try again later."
 msgstr ""
 
@@ -886,6 +1171,11 @@ msgstr ""
 msgid "Review date"
 msgstr ""
 
+#: src/Import/GenericParser.php:199
+#: templates/review-display/filter-bar.php:170
+msgid "Verified Purchase"
+msgstr ""
+
 #: src/Import/GenericParser.php:201
 msgid "Is verified purchase (true/false)"
 msgstr ""
@@ -907,14 +1197,17 @@ msgid "Section background"
 msgstr ""
 
 #: src/Integrations/YayMail/Elements/ProductCardsElement.php:71
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:219
 msgid "Card background"
 msgstr ""
 
 #: src/Integrations/YayMail/Elements/ProductCardsElement.php:79
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:227
 msgid "Card border color"
 msgstr ""
 
 #: src/Integrations/YayMail/Elements/ProductCardsElement.php:86
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:234
 msgid "Card border radius"
 msgstr ""
 
@@ -931,18 +1224,21 @@ msgid "Link text"
 msgstr ""
 
 #: src/Integrations/YayMail/Elements/ProductCardsElement.php:113
-#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:239
-#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:275
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:232
 #: src/Integrations/YayMail/templates/elements/product-cards.php:30
 #: src/Services/EmailTemplate.php:516
+#: templates/review-anchor-button.php:20
+#: templates/review-anchor-button.php:34
 msgid "Write a review"
 msgstr ""
 
 #: src/Integrations/YayMail/Elements/ProductCardsElement.php:119
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:243
 msgid "Image size (px)"
 msgstr ""
 
 #: src/Integrations/YayMail/Elements/ProductCardsElement.php:128
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:253
 msgid "Image border radius"
 msgstr ""
 
@@ -950,12 +1246,116 @@ msgstr ""
 msgid "Show product image"
 msgstr ""
 
-#: src/Integrations/YayMail/Elements/StarRatingElement.php:40
-msgid "YayReviews Star Rating"
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:50
+msgid "YayReviews Product Recommendations"
 msgstr ""
 
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:72
 #: src/Integrations/YayMail/Elements/StarRatingElement.php:62
 msgid "Background color"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:80
+#: assets/js/blocks/editor.js:799
+msgid "Text color"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:87
+msgid "Font family"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:96
+msgid "Content"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:97
+msgid "Handle block items settings"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:102
+msgid "Showing items"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:106
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:116
+msgid "Top content"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:107
+msgid "Product image"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:108
+msgid "Product name"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:109
+msgid "Product price"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:110
+msgid "Buy button"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:117
+msgid "YOU MIGHT ALSO LIKE"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:117
+msgid "Highly-rated products our customers love"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:131
+msgid "Product price color"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:150
+msgid "Button"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:151
+msgid "Handle buy button settings"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:158
+msgid "Buy button text"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:159
+#: src/Integrations/YayMail/templates/elements/product-recommendations.php:48
+msgid "BUY NOW"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:167
+msgid "Buy button background color"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:176
+msgid "Buy button text color"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:186
+msgid "Products"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:187
+msgid "Handle minimum 4-star products settings"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:192
+msgid "Max products to display"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:202
+msgid "Product categories"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/ProductRecommendationsElement.php:210
+msgid "Product tags"
+msgstr ""
+
+#: src/Integrations/YayMail/Elements/StarRatingElement.php:40
+msgid "YayReviews Star Rating"
 msgstr ""
 
 #: src/Integrations/YayMail/Elements/StarRatingElement.php:69
@@ -1003,37 +1403,37 @@ msgstr ""
 msgid "Prompt text color"
 msgstr ""
 
-#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:77
-#: src/Models/EmailQueue.php:151
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:83
+#: src/Models/EmailQueue.php:161
 msgid "Review Request"
 msgstr ""
 
-#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:141
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:147
 #: src/Integrations/YayMail/templates/emails/review-request.php:36
 #: src/Services/EmailTemplate.php:101
 msgid "How was your purchase?"
 msgstr ""
 
-#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:173
-#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:57
-#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:142
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:179
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:60
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:144
 #: src/Integrations/YayMail/templates/emails/review-request.php:57
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:65
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:71
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:299
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:69
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:76
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:313
 #: templates/emails/review-request.php:63
-#: templates/store-reviews/reviews-list.php:163
-#: templates/widgets/review-form/layout.php:29
-#: templates/widgets/review-form/popup.php:26
-#: templates/widgets/review-form/popup.php:70
+#: templates/store-reviews/reviews-list.php:183
+#: templates/widgets/review-form/layout.php:31
+#: templates/widgets/review-form/popup.php:77
+#: templates/widgets/review-form/sidebar.php:66
 msgid "Write a Review"
 msgstr ""
 
-#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:188
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:194
 msgid "It only takes a minute and helps us improve!"
 msgstr ""
 
-#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:190
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:196
 #: src/Integrations/YayMail/templates/emails/review-request.php:65
 msgid "Unsubscribe from review requests"
 msgstr ""
@@ -1041,25 +1441,27 @@ msgstr ""
 #. translators: %s: Customer name shortcode
 #. translators: %s: Customer name
 #. translators: %s is customer name
-#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:223
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:229
 #: src/Integrations/YayMail/Emails/RewardEmail.php:251
 #: src/Integrations/YayMail/templates/emails/review-request.php:43
 #: src/Integrations/YayMail/templates/emails/reward.php:42
+#: src/Services/QnaEmailService.php:167
+#: src/Services/QnaEmailService.php:193
 #: templates/store-reviews/emails/store-review-request.php:24
 msgid "Hi %s,"
 msgstr ""
 
 #. translators: %s: Store name shortcode
-#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:232
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:238
 msgid "Thank you for your recent purchase from %s!"
 msgstr ""
 
-#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:238
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:244
 msgid "We'd love to hear your thoughts on the products you received. Your feedback helps other customers and helps us improve."
 msgstr ""
 
-#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:241
-#: templates/store-reviews/form.php:154
+#: src/Integrations/YayMail/Emails/ReviewRequestEmail.php:247
+#: templates/store-reviews/form.php:151
 msgid "Order:"
 msgstr ""
 
@@ -1069,13 +1471,13 @@ msgstr ""
 
 #: src/Integrations/YayMail/Emails/RewardEmail.php:133
 #: src/Integrations/YayMail/templates/emails/reward.php:35
-#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:282
-#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:147
-#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:330
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:387
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:314
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:179
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:384
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:446
 #: src/Premium/StoreReviews/Services/StoreReviewService.php:130
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:586
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:346
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:635
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:379
 #: templates/widgets/review-form/messages.php:49
 msgid "Thank you for your review!"
 msgstr ""
@@ -1095,115 +1497,107 @@ msgstr ""
 msgid "As a token of our appreciation, here is a special reward for your next purchase:"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:37
-msgid "Product name(s) from order"
+#: src/Integrations/YayMail/RenderDataResolver.php:48
+msgid "John"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:43
-msgid "Number of products to review"
+#: src/Integrations/YayMail/RenderDataResolver.php:52
+msgid "Your Store"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:49
-msgid "Review page URL"
-msgstr ""
-
-#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:55
-msgid "Review link with custom text"
-msgstr ""
-
-#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:64
-msgid "Simple product list (names)"
-msgstr ""
-
-#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:70
-msgid "Product cards with images"
-msgstr ""
-
-#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:76
-msgid "Star rating icons"
-msgstr ""
-
-#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:107
-msgid "Sample Product, Another Product"
-msgstr ""
-
-#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:164
-#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:253
-#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:125
-#: src/Integrations/YayMail/templates/elements/product-cards.php:45
+#: src/Integrations/YayMail/RenderDataResolver.php:161
+#: src/Integrations/YayMail/RenderDataResolver.php:198
 msgid "Sample Product"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:165
-#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:254
-#: src/Integrations/YayMail/templates/elements/product-cards.php:49
+#: src/Integrations/YayMail/RenderDataResolver.php:162
 msgid "Another Product"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:41
+#: src/Integrations/YayMail/RenderDataResolver.php:180
+msgid "Sample Product, Another Product"
+msgstr ""
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:40
+msgid "Product name(s) from order"
+msgstr ""
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:46
+msgid "Number of products to review"
+msgstr ""
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:52
+msgid "Review page URL"
+msgstr ""
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:58
+msgid "Review link with custom text"
+msgstr ""
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:67
+msgid "Simple product list (names)"
+msgstr ""
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:73
+msgid "Product cards with images"
+msgstr ""
+
+#: src/Integrations/YayMail/Shortcodes/ReviewRequestShortcodes.php:79
+msgid "Star rating icons"
+msgstr ""
+
+#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:42
 msgid "Reward/discount amount (e.g., \"$10\" or \"10%\")"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:47
+#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:48
 msgid "Reward coupon code"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:53
+#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:54
 msgid "Reward expiry date"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:59
+#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:60
 msgid "Name of the reviewed product"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:65
+#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:66
 msgid "Reward type (percent or fixed)"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/RewardShortcodes.php:135
-msgid "percent"
-msgstr ""
-
-#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:38
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:39
 msgid "Customer first name"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:44
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:45
 msgid "Order ID/number"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:50
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:51
 msgid "Store name"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:56
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:57
 msgid "Shop page URL"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:62
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:63
 msgid "Unsubscribe URL (raw)"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:68
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:69
 msgid "Unsubscribe link with text"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:70
-#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:151
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:71
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:139
 #: templates/store-reviews/emails/store-review-request.php:103
 msgid "Unsubscribe"
 msgstr ""
 
-#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:101
-msgid "John"
-msgstr ""
-
-#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:103
+#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:96
 msgid "Customer"
-msgstr ""
-
-#: src/Integrations/YayMail/Shortcodes/SharedShortcodes.php:120
-msgid "Your Store"
 msgstr ""
 
 #: src/Integrations/YayMail/templates/emails/review-request.php:44
@@ -1219,41 +1613,37 @@ msgstr ""
 msgid "Thank you for taking the time to share your feedback! As a token of our appreciation, here is a special reward for your next purchase:"
 msgstr ""
 
-#. translators: %s: search WooCommerce plugin link
-#: src/License/LicenseHandler.php:84
-msgid "%1$s license key is required. %2$sPlease enter your license key to start using the plugin%3$s."
-msgstr ""
-
-#: src/License/views/not-activate-license-notification.php:3
-msgid "Please activate your license for access to premium features and automatic updates"
-msgstr ""
-
-#: src/Models/EmailQueue.php:136
+#: src/Models/EmailQueue.php:146
 #: src/Models/ImportJob.php:100
-#: src/Premium/Models/RewardClaim.php:84
+#: src/Premium/Models/RewardClaim.php:87
+#: src/Premium/Models/WhatsAppQueue.php:117
 #: templates/store-reviews/vendor-dashboard.php:45
 #: templates/store-reviews/vendor-dashboard.php:62
 msgid "Pending"
 msgstr ""
 
-#: src/Models/EmailQueue.php:137
+#: src/Models/EmailQueue.php:147
+#: src/Premium/Models/WhatsAppQueue.php:118
 msgid "Scheduled"
 msgstr ""
 
-#: src/Models/EmailQueue.php:138
-#: src/Premium/Models/RewardClaim.php:85
-#: src/Services/AnalyticsService.php:1246
+#: src/Models/EmailQueue.php:148
+#: src/Premium/Models/RewardClaim.php:88
+#: src/Premium/Models/WhatsAppQueue.php:119
+#: src/Services/AnalyticsService.php:1335
 msgid "Sent"
 msgstr ""
 
-#: src/Models/EmailQueue.php:139
+#: src/Models/EmailQueue.php:149
 #: src/Models/ImportJob.php:103
+#: src/Premium/Models/WhatsAppQueue.php:120
 msgid "Failed"
 msgstr ""
 
-#: src/Models/EmailQueue.php:140
+#: src/Models/EmailQueue.php:150
 #: src/Models/ImportJob.php:104
-#: src/Premium/Models/RewardClaim.php:88
+#: src/Premium/Models/RewardClaim.php:91
+#: src/Premium/Models/WhatsAppQueue.php:121
 msgid "Cancelled"
 msgstr ""
 
@@ -1294,32 +1684,28 @@ msgstr ""
 msgid "Import reviews exported from CusRev"
 msgstr ""
 
-#: src/Plugin.php:1162
-msgid "Thank you for installing YayReviews! %sGet started%s"
+#: src/Plugin.php:1601
+msgid "Thank you for installing YayReviews! %1$sGet started%2$s"
 msgstr ""
 
-#: src/Plugin.php:1185
+#: src/Plugin.php:1624
 msgid "YayReviews:"
 msgstr ""
 
-#: src/Plugin.php:1186
+#: src/Plugin.php:1625
 msgid "Database migrated to new version. Email queue was reset. Please reconfigure your settings."
 msgstr ""
 
-#: src/Plugin.php:1188
+#: src/Plugin.php:1627
 msgid "Go to Settings"
 msgstr ""
 
-#: src/Plugin.php:1209
-msgid "Settings"
+#: src/Plugin.php:1682
+msgid "Could not read the SVG file."
 msgstr ""
 
-#: src/Plugin.php:1222
-msgid "Docs"
-msgstr ""
-
-#: src/Plugin.php:1223
-msgid "Support"
+#: src/Plugin.php:1688
+msgid "Invalid SVG file."
 msgstr ""
 
 #: src/Premium/Admin/Tools/RetroactiveGeolocation.php:51
@@ -1332,6 +1718,92 @@ msgstr ""
 
 #: src/Premium/Admin/Tools/RetroactiveGeolocation.php:118
 msgid "Geolocation process stopped."
+msgstr ""
+
+#: src/Premium/Blocks/BlockRegistry.php:60
+msgid "YayReviews"
+msgstr ""
+
+#: src/Premium/CombinedReviews/Services/HappyCustomerService.php:607
+msgid "Product review"
+msgstr ""
+
+#: src/Premium/CombinedReviews/Services/HappyCustomerService.php:650
+#: src/Premium/StoreReviews/Repositories/StoreReviewRepository.php:674
+#: templates/widgets/happy-customers/review-item.php:242
+msgid "Store review"
+msgstr ""
+
+#: src/Premium/CombinedReviews/Shortcodes/HappyCustomerShortcode.php:237
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:447
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:636
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:380
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:172
+#: src/Premium/Vote/VoteDisplayHooks.php:175
+#: src/Shortcodes/AllReviewsShortcode.php:381
+#: src/Support/Assets.php:224
+#: templates/widgets/review-form/messages.php:55
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: src/Premium/CombinedReviews/Shortcodes/HappyCustomerShortcode.php:238
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:173
+#: src/Premium/Vote/VoteDisplayHooks.php:176
+#: src/Shortcodes/AllReviewsShortcode.php:382
+msgid "Too many votes. Please wait and try again."
+msgstr ""
+
+#. translators: %d: number of people who found this helpful
+#: src/Premium/CombinedReviews/Shortcodes/HappyCustomerShortcode.php:239
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:104
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:129
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:174
+#: src/Premium/Vote/VoteDisplayHooks.php:108
+#: src/Premium/Vote/VoteDisplayHooks.php:133
+#: src/Premium/Vote/VoteDisplayHooks.php:177
+#: src/Shortcodes/AllReviewsShortcode.php:383
+msgid "%d person found this helpful"
+msgid_plural "%d people found this helpful"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Premium/CombinedReviews/Shortcodes/HappyCustomerShortcode.php:240
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:175
+#: src/Premium/Vote/VoteDisplayHooks.php:178
+#: src/Shortcodes/AllReviewsShortcode.php:384
+msgid "%d people found this helpful"
+msgstr ""
+
+#: src/Premium/CombinedReviews/Shortcodes/HappyCustomerShortcode.php:241
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:176
+#: src/Premium/Vote/VoteDisplayHooks.php:179
+#: src/Shortcodes/AllReviewsShortcode.php:385
+msgid "You found this helpful"
+msgstr ""
+
+#: src/Premium/CombinedReviews/Shortcodes/HappyCustomerShortcode.php:242
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:177
+#: src/Premium/Vote/VoteDisplayHooks.php:180
+#: src/Shortcodes/AllReviewsShortcode.php:386
+msgid "You and %d others found this helpful"
+msgstr ""
+
+#: src/Premium/CombinedReviews/Shortcodes/HappyCustomerShortcode.php:283
+#: src/Services/ReviewFilterService.php:452
+#: src/Shortcodes/AllReviewsShortcode.php:400
+#: templates/reviews-section.php:80
+#: templates/widgets/all-reviews/empty.php:16
+msgid "No reviews found"
+msgstr ""
+
+#: src/Premium/CombinedReviews/Shortcodes/HappyCustomerShortcode.php:284
+#: src/Shortcodes/AllReviewsShortcode.php:401
+msgid "Error loading reviews"
+msgstr ""
+
+#: src/Premium/CombinedReviews/Shortcodes/HappyCustomerShortcode.php:285
+#: src/Shortcodes/AllReviewsShortcode.php:402
+msgid "Retry"
 msgstr ""
 
 #: src/Premium/Hooks/BadgeAdminHooks.php:75
@@ -1371,6 +1843,7 @@ msgstr ""
 #: src/Premium/Hooks/BadgeAdminHooks.php:226
 #: src/Premium/Hooks/BadgeAdminHooks.php:269
 #: src/Premium/Hooks/BadgeAdminHooks.php:294
+#: src/Premium/Shortcodes/UgcMediaShortcode.php:52
 #: src/Services/GeminiClient.php:322
 #: src/Services/ProxyClient.php:186
 msgid "Invalid request."
@@ -1430,64 +1903,81 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: src/Premium/Hooks/BadgeAdminHooks.php:627
-#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:329
-#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:105
-#: src/Shortcodes/AllReviewsShortcode.php:292
-#: templates/store-reviews/reviews-list.php:164
-#: templates/widgets/review-form/popup.php:61
-msgid "Close"
+#. translators: %s: field label
+#: src/Premium/Hooks/CheckoutPhoneFieldHooks.php:74
+#: src/Premium/Hooks/CheckoutPhoneFieldHooks.php:100
+msgid "\"%s\" must be in international format (e.g. +1234567890)."
 msgstr ""
 
-#: src/Premium/Hooks/RewardHooks.php:203
+#: src/Premium/Hooks/CheckoutPhoneFieldHooks.php:119
+msgid "WhatsApp Phone Number"
+msgstr ""
+
+#: src/Premium/Hooks/RewardHooks.php:227
+msgid "You earned a %s discount! Your shareable referral link has been sent to your email."
+msgstr ""
+
+#: src/Premium/Hooks/RewardHooks.php:231
 msgid "You earned a %s discount! Your coupon code %s has been sent to your email."
 msgstr ""
 
-#: src/Premium/Hooks/RewardHooks.php:214
+#: src/Premium/Hooks/RewardHooks.php:242
 msgid "Your coupon code %s has been sent to your email."
 msgstr ""
 
-#: src/Premium/Hooks/SocialProofHooks.php:83
-#: src/Premium/StoreReviews/Services/StoreReviewDisplayService.php:272
-#: templates/store-reviews/single-review.php:212
-msgid "ago"
+#: src/Premium/Hooks/RewardHooks.php:300
+msgid "You've received a referral coupon! It'll be applied automatically at checkout."
 msgstr ""
 
-#: src/Premium/Http/Controllers/AISummaryController.php:270
+#: src/Premium/Hooks/RewardHooks.php:375
+msgid "This referral coupon has expired."
+msgstr ""
+
+#: src/Premium/Hooks/RewardHooks.php:381
+#: src/Premium/Hooks/RewardHooks.php:390
+msgid "This referral coupon has reached its usage limit."
+msgstr ""
+
+#: src/Premium/Hooks/RewardHooks.php:438
+#: src/Premium/Hooks/RewardHooks.php:453
+msgid "You cannot use your own referral coupon."
+msgstr ""
+
+#: src/Premium/Http/Controllers/AISummaryController.php:271
 msgid "No summary available for this product."
 msgstr ""
 
-#: src/Premium/Http/Controllers/AISummaryController.php:291
+#: src/Premium/Http/Controllers/AISummaryController.php:292
 msgid "Summary deleted."
 msgstr ""
 
-#: src/Premium/Http/Controllers/AISummaryController.php:308
-#: src/Premium/Services/AISummaryService.php:264
+#: src/Premium/Http/Controllers/AISummaryController.php:309
+#: src/Premium/Services/AISummaryService.php:265
 msgid "Failed to update summary."
 msgstr ""
 
-#: src/Premium/Http/Controllers/AISummaryController.php:316
+#: src/Premium/Http/Controllers/AISummaryController.php:317
 msgid "Summary updated."
 msgstr ""
 
-#: src/Premium/Http/Controllers/AISummaryController.php:317
+#: src/Premium/Http/Controllers/AISummaryController.php:318
 msgid "Reverted to AI summary."
 msgstr ""
 
-#: src/Premium/Http/Controllers/AISummaryController.php:344
+#: src/Premium/Http/Controllers/AISummaryController.php:345
 msgid "Failed to generate summary."
 msgstr ""
 
-#: src/Premium/Http/Controllers/AISummaryController.php:353
+#: src/Premium/Http/Controllers/AISummaryController.php:354
 msgid "Summary returned from cache."
 msgstr ""
 
-#: src/Premium/Http/Controllers/AISummaryController.php:354
+#: src/Premium/Http/Controllers/AISummaryController.php:355
 msgid "Summary generated successfully."
 msgstr ""
 
-#: src/Premium/Http/Controllers/AISummaryController.php:376
-#: src/Premium/Services/AISummaryService.php:393
+#: src/Premium/Http/Controllers/AISummaryController.php:377
+#: src/Premium/Services/AISummaryService.php:394
 msgid "API key is required for BYOK mode."
 msgstr ""
 
@@ -1571,7 +2061,7 @@ msgid "KOL deleted successfully."
 msgstr ""
 
 #: src/Premium/Http/Controllers/KOLController.php:253
-#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:348
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:349
 #: src/Services/ImportService.php:66
 msgid "Invalid file type. Please upload a CSV file."
 msgstr ""
@@ -1580,72 +2070,125 @@ msgstr ""
 msgid "Import complete: %d imported, %d skipped."
 msgstr ""
 
+#: src/Premium/Http/Controllers/PastCustomersController.php:147
+#: src/Premium/Http/Controllers/PastCustomersController.php:188
+msgid "A send is already in progress. Stop it before starting a new one."
+msgstr ""
+
+#: src/Premium/Http/Controllers/PastCustomersController.php:160
+msgid "No customers selected."
+msgstr ""
+
+#: src/Premium/Http/Controllers/PastCustomersController.php:172
+msgid "No eligible customers found."
+msgstr ""
+
 #: src/Premium/Http/Controllers/RewardController.php:155
-#: src/Premium/Http/Controllers/RewardController.php:232
-#: src/Premium/Http/Controllers/RewardController.php:282
-#: src/Premium/Http/Controllers/RewardController.php:331
+#: src/Premium/Http/Controllers/RewardController.php:242
+#: src/Premium/Http/Controllers/RewardController.php:295
+#: src/Premium/Http/Controllers/RewardController.php:344
 msgid "Reward not found."
 msgstr ""
 
-#: src/Premium/Http/Controllers/RewardController.php:172
+#: src/Premium/Http/Controllers/RewardController.php:181
 msgid "Maximum of 10 rewards reached. Delete a reward to add a new one."
 msgstr ""
 
-#: src/Premium/Http/Controllers/RewardController.php:196
+#: src/Premium/Http/Controllers/RewardController.php:206
 msgid "Invalid reward data."
 msgstr ""
 
-#: src/Premium/Http/Controllers/RewardController.php:206
+#: src/Premium/Http/Controllers/RewardController.php:216
 msgid "Failed to create reward."
 msgstr ""
 
-#: src/Premium/Http/Controllers/RewardController.php:216
+#: src/Premium/Http/Controllers/RewardController.php:226
 msgid "Reward created successfully."
 msgstr ""
 
-#: src/Premium/Http/Controllers/RewardController.php:257
+#: src/Premium/Http/Controllers/RewardController.php:270
 msgid "Failed to update reward."
 msgstr ""
 
-#: src/Premium/Http/Controllers/RewardController.php:267
+#: src/Premium/Http/Controllers/RewardController.php:280
 msgid "Reward updated successfully."
 msgstr ""
 
-#: src/Premium/Http/Controllers/RewardController.php:297
+#: src/Premium/Http/Controllers/RewardController.php:310
 msgid "Failed to delete reward."
 msgstr ""
 
-#: src/Premium/Http/Controllers/RewardController.php:306
+#: src/Premium/Http/Controllers/RewardController.php:319
 msgid "Reward deleted successfully."
 msgstr ""
 
-#: src/Premium/Http/Controllers/RewardController.php:322
+#: src/Premium/Http/Controllers/RewardController.php:335
 msgid "Invalid direction. Use \"up\" or \"down\"."
 msgstr ""
 
-#: src/Premium/Http/Controllers/RewardController.php:341
+#: src/Premium/Http/Controllers/RewardController.php:354
 msgid "Cannot move reward further in that direction."
 msgstr ""
 
-#: src/Premium/Http/Controllers/RewardController.php:351
+#: src/Premium/Http/Controllers/RewardController.php:364
 msgid "Reward reordered successfully."
 msgstr ""
 
-#: src/Premium/Http/Controllers/RewardController.php:381
+#: src/Premium/Http/Controllers/RewardController.php:392
+#: src/Services/MyAccountService.php:587
+#: src/Services/MyAccountService.php:631
 msgid "Deleted Reward"
 msgstr ""
 
-#: src/Premium/Http/Controllers/RewardController.php:454
-#: src/Premium/Services/RewardService.php:381
+#: src/Premium/Http/Controllers/RewardController.php:482
+#: src/Premium/Http/Controllers/RewardController.php:489
+#: src/Premium/Services/RewardService.php:402
 msgid "Thanks for your review! Here's your reward"
 msgstr ""
 
-#: src/Premium/Http/Controllers/RewardController.php:455
+#: src/Premium/Http/Controllers/RewardController.php:483
+#: src/Premium/Http/Controllers/RewardController.php:490
 msgid "You earned a reward!"
 msgstr ""
 
-#: src/Premium/Http/Controllers/RewardController.php:456
+#: src/Premium/Http/Controllers/RewardController.php:484
+msgid "Hi {customer_name}, thanks for reviewing {product_name}! Share your referral link with friends and family - when they shop using your link, they'll enjoy a special discount. Happy sharing!"
+msgstr ""
+
+#: src/Premium/Http/Controllers/RewardController.php:491
 msgid "Hi {customer_name}, thanks for reviewing {product_name}. Use code {coupon_code} for {discount} off your next order. Valid for {expires_days} days."
+msgstr ""
+
+#: src/Premium/Http/Controllers/WhatsAppController.php:117
+msgid "Account SID, Auth Token, and From number are required."
+msgstr ""
+
+#: src/Premium/Http/Controllers/WhatsAppController.php:127
+msgid "Credentials are valid."
+msgstr ""
+
+#: src/Premium/Http/Controllers/WhatsAppController.php:136
+msgid "Phone and Content SID are required."
+msgstr ""
+
+#: src/Premium/Http/Controllers/WhatsAppController.php:201
+msgid "Content Template SID is not set."
+msgstr ""
+
+#: src/Premium/Http/Controllers/WhatsAppController.php:258
+msgid "Message sent."
+msgstr ""
+
+#: src/Premium/Http/Controllers/WhatsAppController.php:266
+msgid "Message not found."
+msgstr ""
+
+#: src/Premium/Http/Controllers/WhatsAppController.php:270
+msgid "Message cannot be cancelled."
+msgstr ""
+
+#: src/Premium/Http/Controllers/WhatsAppController.php:275
+msgid "Message cancelled."
 msgstr ""
 
 #: src/Premium/Models/Reward.php:100
@@ -1681,6 +2224,11 @@ msgid "Review with photo or video"
 msgstr ""
 
 #: src/Premium/Models/Reward.php:147
+#: assets/js/blocks/editor.js:158
+#: assets/js/blocks/editor.js:402
+#: assets/js/blocks/editor.js:492
+#: assets/js/blocks/editor.js:660
+#: assets/js/blocks/editor.js:709
 msgid "Minimum rating"
 msgstr ""
 
@@ -1688,220 +2236,328 @@ msgstr ""
 msgid "Verified purchase only"
 msgstr ""
 
-#: src/Premium/Models/RewardClaim.php:86
-#: src/Services/MyAccountService.php:337
+#: src/Premium/Models/RewardClaim.php:89
+#: src/Services/MyAccountService.php:443
 msgid "Used"
 msgstr ""
 
-#: src/Premium/Models/RewardClaim.php:87
-#: src/Services/MyAccountService.php:325
-#: src/Services/MyAccountService.php:347
+#: src/Premium/Models/RewardClaim.php:90
+#: src/Services/MyAccountService.php:431
+#: src/Services/MyAccountService.php:453
 msgid "Expired"
 msgstr ""
 
-#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:156
+#: src/Premium/Nuggets/Hooks/NuggetAdminHooks.php:69
+msgid "Nuggets"
+msgstr ""
+
+#: src/Premium/Nuggets/Hooks/NuggetAdminHooks.php:80
+msgid "Select text in the content box above, then click \"Add nugget\"."
+msgstr ""
+
+#: src/Premium/Nuggets/Hooks/NuggetAdminHooks.php:91
+msgid "No nuggets yet for this review."
+msgstr ""
+
+#: src/Premium/Nuggets/Hooks/NuggetAdminHooks.php:145
+msgid "Add nugget"
+msgstr ""
+
+#: src/Premium/Nuggets/Hooks/NuggetAdminHooks.php:146
+msgid "Update nugget"
+msgstr ""
+
+#: src/Premium/Nuggets/Hooks/NuggetAdminHooks.php:147
+#: templates/store-reviews/vendor-dashboard.php:155
+msgid "Delete"
+msgstr ""
+
+#: src/Premium/Nuggets/Hooks/NuggetAdminHooks.php:148
+msgid "Saving…"
+msgstr ""
+
+#: src/Premium/Nuggets/Hooks/NuggetAdminHooks.php:149
+msgid "Deleting…"
+msgstr ""
+
+#: src/Premium/Nuggets/Hooks/NuggetAdminHooks.php:150
+#: src/Premium/Nuggets/Services/NuggetService.php:102
+#: src/Premium/Nuggets/Services/NuggetService.php:107
+msgid "Could not save nugget."
+msgstr ""
+
+#: src/Premium/Nuggets/Services/NuggetService.php:71
+msgid "Invalid nugget selection."
+msgstr ""
+
+#: src/Premium/Nuggets/Services/NuggetService.php:79
+msgid "Selection does not match this review's content."
+msgstr ""
+
+#: src/Premium/Nuggets/Services/NuggetService.php:212
+msgid "Invalid status."
+msgstr ""
+
+#: src/Premium/Nuggets/Services/NuggetService.php:215
+#: src/Premium/Nuggets/Services/NuggetService.php:228
+msgid "Nugget not found."
+msgstr ""
+
+#: src/Premium/Nuggets/Services/NuggetService.php:220
+msgid "Could not update nugget."
+msgstr ""
+
+#: src/Premium/Nuggets/Services/NuggetService.php:233
+msgid "Could not delete nugget."
+msgstr ""
+
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:161
 msgid "Too many submissions. Please try again later."
 msgstr ""
 
-#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:186
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:191
 msgid "Rating must be between 1 and %d."
 msgstr ""
 
-#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:200
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:205
 msgid "You cannot review this product."
 msgstr ""
 
-#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:211
-#: src/Premium/StoreReviews/Services/StoreReviewService.php:166
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:409
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:592
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:352
-msgid "Please enter a valid email address."
-msgstr ""
-
-#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:238
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:256
 msgid "Failed to save review."
 msgstr ""
 
-#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:283
-#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:331
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:315
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:385
 #: src/Premium/StoreReviews/Services/StoreReviewService.php:131
 msgid "Thank you! Your review is pending approval."
 msgstr ""
 
-#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:326
+#: src/Premium/ReviewFormWidget/Http/Controllers/ReviewFormWidgetController.php:363
 msgid "Guest"
 msgstr ""
 
-#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:80
-#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:92
-#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:153
-#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:207
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:84
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:100
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:185
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:239
 #: templates/widgets/review-form/messages.php:53
 #: templates/widgets/review-form/messages.php:54
 msgid "You have already reviewed this product."
 msgstr ""
 
-#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:150
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:182
 #: templates/widgets/review-form/messages.php:50
-#: templates/widgets/review-form/messages.php:94
+#: templates/widgets/review-form/messages.php:91
 msgid "Your feedback helps other customers make informed decisions."
 msgstr ""
 
-#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:156
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:188
 msgid "Edit Reviews"
 msgstr ""
 
-#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:187
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:170
-#: templates/store-reviews/reviews-list.php:174
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:219
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:177
+#: templates/store-reviews/reviews-list.php:194
 #: templates/widgets/review-form/messages.php:51
 msgid "Please log in to write a review."
 msgstr ""
 
-#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:197
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:229
 #: templates/widgets/review-form/messages.php:52
 msgid "Only verified buyers can review this product."
 msgstr ""
 
-#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:325
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:386
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:585
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:345
-#: templates/store-reviews/form-shortcode.php:238
-#: templates/store-reviews/form.php:167
-#: templates/widgets/review-form/layout.php:55
-#: templates/widgets/review-form/popup.php:96
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:379
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:445
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:634
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:378
+#: templates/store-reviews/form-shortcode.php:230
+#: templates/store-reviews/form.php:164
+#: templates/widgets/review-form/form.php:258
 msgid "Submitting..."
 msgstr ""
 
-#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:326
-#: templates/store-reviews/form-shortcode.php:233
-#: templates/store-reviews/form.php:162
-#: templates/widgets/review-form/form.php:222
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:380
+#: templates/store-reviews/form-shortcode.php:225
+#: templates/store-reviews/form.php:159
+#: templates/widgets/review-form/form.php:250
 msgid "Submit Review"
 msgstr ""
 
-#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:327
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:389
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:588
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:348
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:381
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:448
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:637
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:381
 msgid "Please select a rating."
 msgstr ""
 
-#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:328
+#: src/Premium/ReviewFormWidget/Services/ReviewFormWidgetService.php:382
 msgid "Error submitting review. Please try again."
 msgstr ""
 
-#: src/Premium/Services/AISummaryService.php:145
+#: src/Premium/Services/AISummaryService.php:146
 msgid "Minimum %d reviews required for AI summary."
 msgstr ""
 
-#: src/Premium/Services/AISummaryService.php:169
+#: src/Premium/Services/AISummaryService.php:170
 msgid "AI client not available. Please configure API settings."
 msgstr ""
 
-#: src/Premium/Services/AISummaryService.php:251
+#: src/Premium/Services/AISummaryService.php:252
 msgid "No AI summary exists for this product."
 msgstr ""
 
-#: src/Premium/Services/AISummaryService.php:412
+#: src/Premium/Services/AISummaryService.php:413
 msgid "AI client not available."
 msgstr ""
 
-#: src/Premium/Services/RewardService.php:76
-msgid "Invalid review."
-msgstr ""
-
-#: src/Premium/Services/RewardService.php:81
+#: src/Premium/Services/RewardService.php:82
 msgid "Reward already claimed for this review."
 msgstr ""
 
-#: src/Premium/Services/RewardService.php:88
+#: src/Premium/Services/RewardService.php:89
 msgid "No active rewards available."
 msgstr ""
 
-#: src/Premium/Services/RewardService.php:109
+#: src/Premium/Services/RewardService.php:110
 msgid "Review does not meet reward conditions."
 msgstr ""
 
-#: src/Premium/Services/RewardService.php:135
+#: src/Premium/Services/RewardService.php:137
 msgid "Failed to create claim record."
 msgstr ""
 
-#: src/Premium/Services/RewardService.php:162
+#: src/Premium/Services/RewardService.php:164
 msgid "Review must be from verified purchase."
 msgstr ""
 
-#: src/Premium/Services/RewardService.php:171
+#: src/Premium/Services/RewardService.php:173
 msgid "Review must have at least %d stars."
 msgstr ""
 
-#: src/Premium/Services/RewardService.php:182
+#: src/Premium/Services/RewardService.php:184
 msgid "Review must have at least %d characters."
 msgstr ""
 
-#: src/Premium/Services/RewardService.php:198
+#: src/Premium/Services/RewardService.php:200
 msgid "Review must include a photo or video."
 msgstr ""
 
-#: src/Premium/Services/RewardService.php:212
+#: src/Premium/Services/RewardService.php:214
 msgid "Reward only available for first review."
 msgstr ""
 
-#: src/Premium/Services/RewardService.php:220
+#: src/Premium/Services/RewardService.php:222
 msgid "This product is not eligible for this reward."
 msgstr ""
 
-#: src/Premium/Services/RewardService.php:229
+#: src/Premium/Services/RewardService.php:231
 msgid "This product category is not eligible for this reward."
 msgstr ""
 
-#: src/Premium/Services/RewardService.php:258
+#: src/Premium/Services/RewardService.php:262
 msgid "Review reward \"%s\" for %s"
 msgstr ""
 
-#: src/Premium/Services/RewardService.php:292
+#: src/Premium/Services/RewardService.php:302
 msgid "Failed to create coupon."
 msgstr ""
 
-#: src/Premium/Services/RewardService.php:422
+#: src/Premium/Services/RewardService.php:444
 msgid "Hi {customer_name}, thanks for reviewing {product_name}. Use code {coupon_code} for {discount} off your next order."
 msgstr ""
 
-#: src/Premium/Services/SocialProofService.php:222
-#: templates/store-reviews/single-review.php:68
-#: templates/store-reviews/vendor-dashboard.php:117
+#: src/Premium/Services/SocialProofService.php:226
 msgid "Verified Buyer"
 msgstr ""
 
-#: src/Premium/Services/SocialProofService.php:241
+#: src/Premium/Services/SocialProofService.php:245
 msgid "Rated %d stars"
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:98
+#: src/Premium/Services/TwilioClient.php:112
+msgid "Content Template not found. Check the SID."
+msgstr ""
+
+#: src/Premium/Services/TwilioClient.php:127
+msgid "Template has no message body."
+msgstr ""
+
+#: src/Premium/Services/TwilioClient.php:170
+msgid "Invalid Twilio credentials."
+msgstr ""
+
+#: src/Premium/Services/TwilioClient.php:174
+msgid "Twilio error: HTTP %d"
+msgstr ""
+
+#: src/Premium/Services/WhatsAppService.php:48
+msgid "WhatsApp system or rule is disabled."
+msgstr ""
+
+#: src/Premium/Services/WhatsAppService.php:57
+msgid "WhatsApp message already scheduled for this rule."
+msgstr ""
+
+#: src/Premium/Services/WhatsAppService.php:68
+msgid "No valid phone number for customer."
+msgstr ""
+
+#: src/Premium/Services/WhatsAppService.php:72
+msgid "Customer has opted out of WhatsApp messages."
+msgstr ""
+
+#: src/Premium/Services/WhatsAppService.php:77
+#: src/Services/EmailService.php:106
+msgid "Order has no reviewable products."
+msgstr ""
+
+#: src/Premium/Services/WhatsAppService.php:82
+#: src/Premium/Services/WhatsAppService.php:149
+msgid "All remaining products are excluded from reminder messages."
+msgstr ""
+
+#: src/Premium/Services/WhatsAppService.php:113
+msgid "Failed to create WhatsApp queue entry."
+msgstr ""
+
+#: src/Premium/Services/WhatsAppService.php:131
+msgid "Message not found in queue."
+msgstr ""
+
+#: src/Premium/Services/WhatsAppService.php:135
+msgid "Message cannot be sent."
+msgstr ""
+
+#: src/Premium/Services/WhatsAppService.php:140
+msgid "Customer has opted out."
+msgstr ""
+
+#: src/Premium/Services/WhatsAppService.php:154
+msgid "WhatsApp Content Template SID is not configured. Set it in Reminder → Templates → Edit Template → WhatsApp tab."
+msgstr ""
+
+#: src/Premium/Shortcodes/UgcMediaShortcode.php:58
+msgid "Product is not available."
+msgstr ""
+
+#: src/Premium/Shortcodes/UgcMediaShortcode.php:295
+msgid "Buying…"
+msgstr ""
+
+#: src/Premium/Shortcodes/UgcMediaShortcode.php:296
+#: templates/widgets/review-form/messages.php:77
+#: templates/widgets/ugc-media/grid.php:110
+msgid "Buy Now"
+msgstr ""
+
+#: src/Premium/Shortcodes/UgcMediaShortcode.php:297
+msgid "Unavailable"
+msgstr ""
+
+#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:120
 msgid "Something went wrong"
-msgstr ""
-
-#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:106
-#: src/Shortcodes/AllReviewsShortcode.php:293
-#: templates/store-reviews/reviews-list.php:123
-msgid "Previous"
-msgstr ""
-
-#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:107
-#: src/Shortcodes/AllReviewsShortcode.php:294
-#: templates/store-reviews/reviews-list.php:124
-msgid "Next"
-msgstr ""
-
-#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:108
-#: templates/widgets/all-reviews/review-item.php:152
-msgid "Verified purchase"
-msgstr ""
-
-#: src/Premium/StoreReviews/Hooks/StoreReviewDisplayHooks.php:110
-msgid "All Media"
 msgstr ""
 
 #. translators: %s is store name
@@ -1909,120 +2565,106 @@ msgstr ""
 msgid "How was your experience with %s?"
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:59
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:63
 msgid "Invalid review link. Please use the link from your email."
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:60
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:64
 msgid "Invalid Link"
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:69
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:73
 msgid "This review link has expired or is invalid."
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:70
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:74
 msgid "Link Expired"
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:81
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:221
-#: src/Services/EmailService.php:79
-#: src/Services/EmailService.php:162
-msgid "Order not found."
-msgstr ""
-
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:82
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:86
 msgid "Order Not Found"
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:91
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:95
 msgid "You are not authorized to review this order."
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:92
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:96
 msgid "Unauthorized"
 msgstr ""
 
 #. translators: 1: Number of days, 2: Date
 #. translators: 1: Number of days, 2: Date when user can review again
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:113
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:206
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:117
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:213
 msgid "Thank you for your previous review! You can submit another review in %1$d day (on %2$s)."
 msgid_plural "Thank you for your previous review! You can submit another review in %1$d days (on %2$s)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:122
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:126
 msgid "Review Cooldown"
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:127
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:186
-#: templates/store-reviews/reviews-list.php:179
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:131
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:193
+#: templates/store-reviews/reviews-list.php:199
 msgid "You have already reviewed this store. Thank you for your feedback!"
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:128
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:132
 msgid "Already Reviewed"
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:137
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:141
 msgid "Store reviews are currently disabled."
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:138
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:142
 msgid "Reviews Disabled"
 msgstr ""
 
 #. translators: %s is store name
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:165
-#: templates/store-reviews/form.php:27
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:192
+#: templates/store-reviews/form.php:29
 msgid "Review %s"
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:203
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:276
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:393
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:233
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:283
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:413
 msgid "Security check failed. Please refresh the page and try again."
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:214
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:244
 msgid "Invalid submission. Your session may have expired."
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:388
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:587
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:347
-#: templates/widgets/review-form/messages.php:55
-msgid "Something went wrong. Please try again."
-msgstr ""
-
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:390
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:449
 #: src/Premium/StoreReviews/Services/StoreReviewService.php:177
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:589
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:349
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:638
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:382
 #: src/Services/ReviewService.php:103
 #: src/Services/ReviewService.php:285
 msgid "Please write a review."
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:391
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:593
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:353
-#: src/Services/MediaService.php:666
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:450
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:642
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:386
+#: src/Services/MediaService.php:756
 msgid "File is too large."
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:392
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:594
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:354
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:451
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:643
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:387
 msgid "Invalid file type."
 msgstr ""
 
-#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:393
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:595
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:355
+#: src/Premium/StoreReviews/Hooks/StoreReviewFormHooks.php:452
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:644
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:388
 msgid "Maximum number of files reached."
 msgstr ""
 
@@ -2030,6 +2672,7 @@ msgstr ""
 #: src/Premium/StoreReviews/Hooks/VendorDashboardHooks.php:119
 #: src/Premium/StoreReviews/Hooks/VendorDashboardHooks.php:164
 #: templates/store-reviews/vendor-dashboard.php:22
+#: assets/js/blocks/editor.js:677
 msgid "Store Reviews"
 msgstr ""
 
@@ -2037,22 +2680,22 @@ msgstr ""
 msgid "You do not have permission to view this page."
 msgstr ""
 
-#: src/Premium/StoreReviews/Http/Controllers/StoreReviewController.php:521
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewController.php:551
 msgid "(Main Store)"
 msgstr ""
 
-#: src/Premium/StoreReviews/Http/Controllers/StoreReviewController.php:570
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewController.php:600
 msgid "Unknown"
 msgstr ""
 
 #. translators: %s: Store name
-#: src/Premium/StoreReviews/Http/Controllers/StoreReviewController.php:630
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewController.php:660
 #: src/Services/ReviewReplyService.php:277
 msgid "%s responded to your review"
 msgstr ""
 
 #. translators: 1: Author name, 2: Store name, 3: Reply content
-#: src/Premium/StoreReviews/Http/Controllers/StoreReviewController.php:636
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewController.php:666
 msgid ""
 "Hi %1$s,\n"
 "\n"
@@ -2065,36 +2708,36 @@ msgid ""
 "%2$s"
 msgstr ""
 
-#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:150
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:151
 msgid "Failed to generate feed file"
 msgstr ""
 
-#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:330
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:331
 msgid "No file uploaded"
 msgstr ""
 
-#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:339
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:340
 msgid "File upload error"
 msgstr ""
 
-#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:360
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:361
 msgid "Failed to read file"
 msgstr ""
 
-#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:382
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:383
 msgid "Row %d: Invalid column count"
 msgstr ""
 
-#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:433
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewExportController.php:434
 msgid "Row %d: Failed to save"
 msgstr ""
 
-#: src/Premium/StoreReviews/Http/Controllers/StoreReviewSettingsController.php:252
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewSettingsController.php:258
 msgid "Test Customer"
 msgstr ""
 
 #. translators: 1: Customer name, 2: Store name, 3: Review URL
-#: src/Premium/StoreReviews/Http/Controllers/StoreReviewSettingsController.php:273
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewSettingsController.php:279
 msgid ""
 "Hi %1$s,\n"
 "\n"
@@ -2107,24 +2750,29 @@ msgid ""
 msgstr ""
 
 #. translators: %s: Email address
-#: src/Premium/StoreReviews/Http/Controllers/StoreReviewSettingsController.php:294
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewSettingsController.php:300
 msgid "Test email sent to %s"
 msgstr ""
 
-#: src/Premium/StoreReviews/Http/Controllers/StoreReviewSettingsController.php:559
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewSettingsController.php:582
 msgid "Email subject is too short"
 msgstr ""
 
-#: src/Premium/StoreReviews/Http/Controllers/StoreReviewSettingsController.php:573
+#: src/Premium/StoreReviews/Http/Controllers/StoreReviewSettingsController.php:596
 msgid "At least one rating criterion must be enabled"
 msgstr ""
 
-#: src/Premium/StoreReviews/Models/StoreReviewReply.php:135
+#: src/Premium/StoreReviews/Models/StoreReviewReply.php:144
 msgid "Store Owner"
 msgstr ""
 
-#: src/Premium/StoreReviews/Services/StoreReviewDisplayService.php:338
-#: src/Services/ReviewDisplayService.php:253
+#: src/Premium/StoreReviews/Services/StoreReviewDisplayService.php:244
+#: templates/store-reviews/single-review.php:226
+msgid "ago"
+msgstr ""
+
+#: src/Premium/StoreReviews/Services/StoreReviewDisplayService.php:326
+#: src/Services/ReviewDisplayService.php:251
 msgid "%d review"
 msgid_plural "%d reviews"
 msgstr[0] ""
@@ -2136,19 +2784,19 @@ msgstr ""
 
 #. translators: 1: Number of days, 2: Date
 #: src/Premium/StoreReviews/Services/StoreReviewService.php:66
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:304
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:311
 msgid "You can submit another review in %1$d day (on %2$s)."
 msgid_plural "You can submit another review in %1$d days (on %2$s)."
 msgstr[0] ""
 msgstr[1] ""
 
 #: src/Premium/StoreReviews/Services/StoreReviewService.php:79
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:316
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:323
 msgid "You have already reviewed this store."
 msgstr ""
 
 #: src/Premium/StoreReviews/Services/StoreReviewService.php:90
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:416
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:436
 msgid "A review has already been submitted with this email address."
 msgstr ""
 
@@ -2157,15 +2805,8 @@ msgid "Failed to save review. Please try again."
 msgstr ""
 
 #: src/Premium/StoreReviews/Services/StoreReviewService.php:151
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:283
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:290
 msgid "You must be logged in to submit a review."
-msgstr ""
-
-#: src/Premium/StoreReviews/Services/StoreReviewService.php:160
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:403
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:590
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:350
-msgid "Please enter your name."
 msgstr ""
 
 #: src/Premium/StoreReviews/Services/StoreReviewService.php:164
@@ -2263,144 +2904,246 @@ msgstr ""
 msgid "Successfully deleted %d migrated reviews."
 msgstr ""
 
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:172
-#: templates/store-reviews/reviews-list.php:176
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:179
+#: src/Services/ReviewAccessService.php:69
+#: templates/store-reviews/reviews-list.php:196
 #: templates/widgets/review-form/messages.php:72
 msgid "Log In"
 msgstr ""
 
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:229
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:326
-#: templates/store-reviews/reviews-list.php:183
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:236
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:333
+#: templates/store-reviews/reviews-list.php:203
 msgid "Only customers who have made a purchase can write a review."
 msgstr ""
 
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:231
-#: templates/store-reviews/reviews-list.php:185
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:238
+#: templates/store-reviews/reviews-list.php:205
 msgid "Browse Products"
 msgstr ""
 
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:386
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:406
 msgid "Guest reviews are not allowed."
 msgstr ""
 
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:591
-#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:351
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewFormShortcode.php:640
+#: src/Premium/StoreReviews/Shortcodes/StoreReviewsShortcode.php:384
 msgid "Please enter your email."
 msgstr ""
 
-#: src/Services/AnalyticsService.php:229
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:69
+#: src/Premium/Vote/VoteDisplayHooks.php:73
+msgid "Was this helpful?"
+msgstr ""
+
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:76
+#: src/Premium/Vote/VoteDisplayHooks.php:80
+msgid "Mark review as helpful"
+msgstr ""
+
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:82
+#: src/Premium/Vote/VoteAdminHooks.php:169
+#: src/Premium/Vote/VoteDisplayHooks.php:86
+#: templates/store-reviews/form-shortcode.php:167
+msgid "Yes"
+msgstr ""
+
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:89
+#: src/Premium/Vote/VoteDisplayHooks.php:93
+msgid "Mark review as not helpful"
+msgstr ""
+
+#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:95
+#: src/Premium/Vote/VoteAdminHooks.php:177
+#: src/Premium/Vote/VoteDisplayHooks.php:99
+#: templates/store-reviews/form-shortcode.php:176
+msgid "No"
+msgstr ""
+
+#: src/Premium/Vote/VoteAdminHooks.php:53
+msgid "Helpful"
+msgstr ""
+
+#: src/Premium/Vote/VoteAdminHooks.php:81
+msgid "Found helpful"
+msgstr ""
+
+#: src/Premium/Vote/VoteAdminHooks.php:89
+msgid "Not helpful"
+msgstr ""
+
+#: src/Premium/Vote/VoteAdminHooks.php:142
+msgid "Helpful Votes"
+msgstr ""
+
+#: src/Premium/Vote/VoteAdminHooks.php:160
+msgid "No votes yet."
+msgstr ""
+
+#: src/Premium/Vote/VoteAdminHooks.php:183
+msgid "Score"
+msgstr ""
+
+#: src/Services/AnalyticsService.php:320
 msgid "Selected Period"
 msgstr ""
 
-#: src/Services/AnalyticsService.php:232
+#: src/Services/AnalyticsService.php:323
 msgid "Previous Period"
 msgstr ""
 
-#: src/Services/AnalyticsService.php:250
+#: src/Services/AnalyticsService.php:341
 msgid "This Year"
 msgstr ""
 
-#: src/Services/AnalyticsService.php:251
-#: src/Services/AnalyticsService.php:255
+#: src/Services/AnalyticsService.php:342
+#: src/Services/AnalyticsService.php:346
 msgid "Previous Year"
 msgstr ""
 
-#: src/Services/AnalyticsService.php:256
-#: src/Services/AnalyticsService.php:260
-#: src/Services/AnalyticsService.php:263
+#: src/Services/AnalyticsService.php:347
+#: src/Services/AnalyticsService.php:351
+#: src/Services/AnalyticsService.php:354
 msgid "%d"
 msgstr ""
 
-#: src/Services/AnalyticsService.php:277
+#: src/Services/AnalyticsService.php:368
 msgid "This Month"
 msgstr ""
 
-#: src/Services/AnalyticsService.php:278
-#: src/Services/AnalyticsService.php:286
+#: src/Services/AnalyticsService.php:369
+#: src/Services/AnalyticsService.php:377
 msgid "Previous Month"
 msgstr ""
 
-#: src/Services/AnalyticsService.php:304
+#: src/Services/AnalyticsService.php:395
 msgid "This Week"
 msgstr ""
 
-#: src/Services/AnalyticsService.php:305
-#: src/Services/AnalyticsService.php:313
+#: src/Services/AnalyticsService.php:396
+#: src/Services/AnalyticsService.php:404
 msgid "Previous Week"
 msgstr ""
 
-#: src/Services/AnalyticsService.php:458
-#: src/Services/MyAccountService.php:117
+#: src/Services/AnalyticsService.php:547
+#: src/Services/MyAccountService.php:126
+#: src/Services/MyAccountService.php:584
+#: src/Services/MyAccountService.php:627
 msgid "Unknown Product"
 msgstr ""
 
-#: src/Services/AnalyticsService.php:1251
+#: src/Services/AnalyticsService.php:1340
 msgid "Opened"
 msgstr ""
 
-#: src/Services/AnalyticsService.php:1258
+#: src/Services/AnalyticsService.php:1347
 msgid "Clicked"
 msgstr ""
 
-#: src/Services/AnalyticsService.php:1265
+#: src/Services/AnalyticsService.php:1354
 msgid "Reviewed"
 msgstr ""
 
-#: src/Services/EmailService.php:74
-msgid "Email system is disabled."
-msgstr ""
-
-#: src/Services/EmailService.php:84
-msgid "Email already scheduled for this order."
-msgstr ""
-
-#: src/Services/EmailService.php:90
-#: src/Services/EmailService.php:173
-msgid "Invalid customer email."
-msgstr ""
-
-#: src/Services/EmailService.php:95
-#: src/Services/EmailService.php:178
-msgid "Customer has unsubscribed from review emails."
-msgstr ""
-
-#: src/Services/EmailService.php:101
-#: src/Services/EmailService.php:184
-msgid "Order has no reviewable products."
-msgstr ""
-
-#: src/Services/EmailService.php:107
-#: src/Services/EmailService.php:190
-msgid "Customer has already reviewed all products."
-msgstr ""
-
-#: src/Services/EmailService.php:157
+#: src/Services/EmailService.php:79
 msgid "Email system or rule is disabled."
 msgstr ""
 
-#: src/Services/EmailService.php:167
+#: src/Services/EmailService.php:89
 msgid "Email already scheduled for this rule."
 msgstr ""
 
-#: src/Services/EmailService.php:235
+#: src/Services/EmailService.php:95
+#: src/Services/EmailService.php:917
+#: src/Services/EmailService.php:986
+msgid "Invalid customer email."
+msgstr ""
+
+#: src/Services/EmailService.php:100
+msgid "Customer has unsubscribed from review emails."
+msgstr ""
+
+#: src/Services/EmailService.php:115
+#: src/Services/EmailService.php:244
+msgid "All remaining products are excluded from reminder emails."
+msgstr ""
+
+#: src/Services/EmailService.php:116
+msgid "Customer has already reviewed all products."
+msgstr ""
+
+#: src/Services/EmailService.php:204
 msgid "Email not found in queue."
 msgstr ""
 
-#: src/Services/EmailService.php:239
+#: src/Services/EmailService.php:209
 msgid "Email cannot be sent."
 msgstr ""
 
-#: src/Services/EmailService.php:245
+#: src/Services/EmailService.php:215
+#: src/Services/EmailService.php:921
+#: src/Services/EmailService.php:990
 msgid "Customer has unsubscribed."
 msgstr ""
 
-#: src/Services/EmailService.php:252
+#: src/Services/EmailService.php:230
+msgid "Customer already opened the source email."
+msgstr ""
+
+#: src/Services/EmailService.php:245
 msgid "All products already reviewed."
 msgstr ""
 
-#: src/Services/EmailService.php:267
+#: src/Services/EmailService.php:266
 msgid "Failed to send email."
+msgstr ""
+
+#: src/Services/EmailService.php:929
+#: src/Services/EmailService.php:1017
+msgid "No unreviewed products found."
+msgstr ""
+
+#: src/Services/EmailService.php:1098
+msgid "Automated review request email scheduled to send on %s."
+msgstr ""
+
+#: src/Services/EmailService.php:1100
+msgid "Automated review request email sent to %s."
+msgstr ""
+
+#: src/Services/EmailService.php:1102
+msgid "Automated review request email failed to send: %s"
+msgstr ""
+
+#: src/Services/EmailService.php:1104
+msgid "Automated review request cancelled: customer unsubscribed."
+msgstr ""
+
+#: src/Services/EmailService.php:1106
+msgid "Automated review request cancelled: customer already opened the source email."
+msgstr ""
+
+#: src/Services/EmailService.php:1108
+msgid "Automated review request cancelled: all products already reviewed."
+msgstr ""
+
+#: src/Services/EmailService.php:1110
+msgid "Automated review request cancelled: all remaining products are excluded from reminder emails."
+msgstr ""
+
+#: src/Services/EmailService.php:1112
+msgid "Automated review request cancelled by admin."
+msgstr ""
+
+#: src/Services/EmailService.php:1114
+msgid "Pending automated review request emails cancelled for this order."
+msgstr ""
+
+#: src/Services/EmailService.php:1116
+msgid "Review reminder manually sent to %s."
+msgstr ""
+
+#: src/Services/EmailService.php:1118
+msgid "Review reminder manually resent to %s."
 msgstr ""
 
 #: src/Services/EmailTemplate.php:74
@@ -2527,31 +3270,31 @@ msgstr ""
 msgid "Video \"%s\" exceeds %dMB limit."
 msgstr ""
 
-#: src/Services/MediaService.php:665
+#: src/Services/MediaService.php:755
 msgid "This file type is not allowed."
 msgstr ""
 
-#: src/Services/MediaService.php:667
+#: src/Services/MediaService.php:757
 msgid "Too many files selected."
 msgstr ""
 
-#: src/Services/MediaService.php:668
+#: src/Services/MediaService.php:758
 msgid "Too many images selected."
 msgstr ""
 
-#: src/Services/MediaService.php:669
+#: src/Services/MediaService.php:759
 msgid "Too many videos selected."
 msgstr ""
 
-#: src/Services/MediaService.php:670
+#: src/Services/MediaService.php:760
 msgid "Video is too long."
 msgstr ""
 
-#: src/Services/MediaService.php:671
+#: src/Services/MediaService.php:761
 msgid "Upload failed. Please try again."
 msgstr ""
 
-#: src/Services/MyAccountService.php:355
+#: src/Services/MyAccountService.php:461
 msgid "Active"
 msgstr ""
 
@@ -2579,10 +3322,50 @@ msgstr ""
 msgid "Service temporarily unavailable."
 msgstr ""
 
+#: src/Services/PurchaseLabelBuilder.php:42
+msgid "Order #%s"
+msgstr ""
+
+#: src/Services/PurchaseLabelBuilder.php:43
+msgid "Order"
+msgstr ""
+
+#: src/Services/PurchaseLabelBuilder.php:47
+msgid "attributes ( %s )"
+msgstr ""
+
+#: src/Services/QnaEmailService.php:134
+msgid "[%s] New product question submitted"
+msgstr ""
+
+#: src/Services/QnaEmailService.php:138
+msgid "New question from %s"
+msgstr ""
+
+#: src/Services/QnaEmailService.php:161
+msgid "Your question has been answered"
+msgstr ""
+
+#: src/Services/QnaEmailService.php:168
+msgid "Your question <em>&ldquo;%s&rdquo;</em> has been answered."
+msgstr ""
+
+#: src/Services/QnaEmailService.php:169
+msgid "View the answer &rarr;"
+msgstr ""
+
+#: src/Services/QnaEmailService.php:188
+msgid "A reply to your question"
+msgstr ""
+
+#: src/Services/QnaEmailService.php:194
+msgid "You asked: <em>&ldquo;%s&rdquo;</em>"
+msgstr ""
+
 #. translators: %s: number of reviews
 #: src/Services/RatingSummaryService.php:172
-#: templates/rating-summary/ai-summary.php:45
-#: templates/rating-summary/rating-summary.php:88
+#: templates/rating-summary/ai-summary.php:47
+#: templates/rating-summary/rating-summary.php:43
 msgid "Based on %s review"
 msgid_plural "Based on %s reviews"
 msgstr[0] ""
@@ -2592,22 +3375,41 @@ msgstr[1] ""
 msgid "%d%% would recommend"
 msgstr ""
 
-#: src/Services/ReviewFilterService.php:378
-#: src/Shortcodes/AllReviewsShortcode.php:348
-#: templates/reviews-section.php:72
-#: templates/widgets/all-reviews/empty.php:16
-msgid "No reviews found"
-msgstr ""
-
-#: src/Services/ReviewFilterService.php:379
-#: templates/reviews-section.php:76
+#: src/Services/ReviewFilterService.php:453
+#: templates/reviews-section.php:85
 msgid "No reviews match your current filters. Try adjusting or clearing your filters to see more reviews."
 msgstr ""
 
-#: src/Services/ReviewFilterService.php:415
-#: templates/store-reviews/reviews-list.php:116
+#: src/Services/ReviewFilterService.php:489
+#: templates/store-reviews/reviews-list.php:135
 #: templates/widgets/all-reviews/pagination.php:15
 msgid "Reviews pagination"
+msgstr ""
+
+#: src/Services/ReviewPurchaseService.php:209
+#: src/Services/ReviewPurchaseService.php:219
+#: src/Services/ReviewPurchaseService.php:233
+msgid "Selected purchase is invalid."
+msgstr ""
+
+#: src/Services/ReviewPurchaseService.php:224
+msgid "Please select a purchased variation."
+msgstr ""
+
+#: src/Services/ReviewPurchaseService.php:228
+msgid "Selected purchase does not match this product."
+msgstr ""
+
+#: src/Services/ReviewPurchaseService.php:237
+msgid "Selected purchase does not belong to your account."
+msgstr ""
+
+#: src/Services/ReviewPurchaseService.php:242
+msgid "Selected purchase is not in a valid order status."
+msgstr ""
+
+#: src/Services/ReviewPurchaseService.php:255
+msgid "This purchased item has already been reviewed."
 msgstr ""
 
 #: src/Services/ReviewReplyService.php:56
@@ -2715,31 +3517,23 @@ msgstr ""
 msgid "Please agree to the privacy policy."
 msgstr ""
 
-#: src/Shortcodes/AllReviewsShortcode.php:349
-msgid "Error loading reviews"
-msgstr ""
-
-#: src/Shortcodes/AllReviewsShortcode.php:350
-msgid "Retry"
-msgstr ""
-
-#: src/Shortcodes/AllReviewsShortcode.php:351
+#: src/Shortcodes/AllReviewsShortcode.php:403
 msgid "Search products..."
 msgstr ""
 
-#: src/Shortcodes/AllReviewsShortcode.php:352
+#: src/Shortcodes/AllReviewsShortcode.php:404
 msgid "Type at least 2 characters..."
 msgstr ""
 
-#: src/Shortcodes/AllReviewsShortcode.php:353
+#: src/Shortcodes/AllReviewsShortcode.php:405
 msgid "Searching..."
 msgstr ""
 
-#: src/Shortcodes/AllReviewsShortcode.php:354
+#: src/Shortcodes/AllReviewsShortcode.php:406
 msgid "No products found"
 msgstr ""
 
-#: src/Shortcodes/AllReviewsShortcode.php:355
+#: src/Shortcodes/AllReviewsShortcode.php:407
 msgid "Search failed"
 msgstr ""
 
@@ -2747,156 +3541,120 @@ msgstr ""
 msgid "YayReviews requires PHP 7.4 or higher."
 msgstr ""
 
-#: src/YayCommerceMenu/OtherPluginsMenu.php:54
-msgid "Other Plugins"
+#: src/Support/Assets.php:211
+msgid "Your question"
 msgstr ""
 
-#: src/YayCommerceMenu/OtherPluginsMenu.php:254
-#: src/YayCommerceMenu/OtherPluginsMenu.php:303
-#: src/YayCommerceMenu/OtherPluginsMenu.php:351
-msgid "Nonce is invalid"
+#: src/Support/Assets.php:212
+msgid "Your name"
 msgstr ""
 
-#: src/YayCommerceMenu/OtherPluginsMenu.php:272
-msgid "Get data success"
+#: src/Support/Assets.php:213
+msgid "Your email"
 msgstr ""
 
-#: src/YayCommerceMenu/OtherPluginsMenu.php:280
-#: src/YayCommerceMenu/OtherPluginsMenu.php:324
-#: src/YayCommerceMenu/OtherPluginsMenu.php:434
-msgid "Error exception."
+#: src/Support/Assets.php:214
+msgid "Notify me by email when my question is answered"
 msgstr ""
 
-#: src/YayCommerceMenu/OtherPluginsMenu.php:289
-#: src/YayCommerceMenu/OtherPluginsMenu.php:333
-#: src/YayCommerceMenu/OtherPluginsMenu.php:443
-msgid "Error."
+#: src/Support/Assets.php:215
+msgid "Submit Question"
 msgstr ""
 
-#: src/YayCommerceMenu/OtherPluginsMenu.php:317
-msgid "Activate success"
+#: src/Support/Assets.php:216
+msgid "Submitting…"
 msgstr ""
 
-#: src/YayCommerceMenu/OtherPluginsMenu.php:400
-msgid "Install success"
+#: src/Support/Assets.php:217
+msgid "Please enter your question."
 msgstr ""
 
-#: src/YayCommerceMenu/OtherPluginsMenu.php:424
-msgid "Update success"
+#: src/Support/Assets.php:218
+msgid "Question must be under 1000 characters."
 msgstr ""
 
-#: src/YayCommerceMenu/RegisterMenu.php:80
-msgid "Help"
+#: src/Support/Assets.php:220
+msgid "Please enter a valid email."
 msgstr ""
 
-#: src/YayCommerceMenu/RegisterMenu.php:117
-msgid "Licenses"
+#: src/Support/Assets.php:221
+msgid "Question submitted!"
 msgstr ""
 
-#: src/YayCommerceMenu/RegisterMenu.php:126
-msgid "Other plugins"
+#: src/Support/Assets.php:222
+msgid "Your question is pending approval. You'll be notified by email when it's answered."
 msgstr ""
 
-#. translators: %s: Plugin name and version.
-#: src/YayCommerceMenu/views/other-plugins-content.php:78
-#: src/YayCommerceMenu/views/other-plugins-content.php:86
-msgctxt "plugin"
-msgid "Install %s now"
+#: src/Support/Assets.php:223
+msgid "Back to Product"
 msgstr ""
 
-#: src/YayCommerceMenu/views/other-plugins-content.php:79
-#: src/YayCommerceMenu/views/other-plugins-content.php:87
-msgid "Install Now"
+#: src/Support/Assets.php:225
+msgid "No questions yet. Be the first to ask!"
 msgstr ""
 
-#: src/YayCommerceMenu/views/other-plugins-content.php:93
-msgctxt "plugin"
-msgid "Cannot Install"
+#: src/Support/Assets.php:226
+msgid "Awaiting answer…"
 msgstr ""
 
-#. translators: %s: Plugin name and version.
-#: src/YayCommerceMenu/views/other-plugins-content.php:110
-#: src/YayCommerceMenu/views/other-plugins-content.php:121
-msgctxt "plugin"
-msgid "Update %s now"
+#: src/Support/Assets.php:227
+msgid "Load more questions"
 msgstr ""
 
-#: src/YayCommerceMenu/views/other-plugins-content.php:112
-#: src/YayCommerceMenu/views/other-plugins-content.php:123
-msgid "Update Now"
+#: src/Support/Assets.php:228
+msgid "Loading questions…"
 msgstr ""
 
-#: src/YayCommerceMenu/views/other-plugins-content.php:129
-msgctxt "plugin"
-msgid "Cannot Update"
+#: src/Support/Assets.php:229
+msgid "Failed to load questions. Please refresh."
 msgstr ""
 
-#: src/YayCommerceMenu/views/other-plugins-content.php:146
-msgctxt "plugin"
-msgid "Activated"
+#: src/Support/Assets.php:230
+msgid "Verified Owner"
 msgstr ""
 
-#: src/YayCommerceMenu/views/other-plugins-content.php:151
-msgid "Activate"
+#: src/Support/Assets.php:231
+msgid "Official Answer"
 msgstr ""
 
-#. translators: %s: Plugin name.
-#: src/YayCommerceMenu/views/other-plugins-content.php:153
-msgctxt "plugin"
-msgid "Activate %s"
+#: src/Support/Assets.php:232
+msgid "Already answered privately."
 msgstr ""
 
-#: src/YayCommerceMenu/views/other-plugins-content.php:164
-msgid "Network Activate"
+#: src/Support/Assets.php:233
+msgid "Private Answer"
 msgstr ""
 
-#. translators: %s: Plugin name.
-#: src/YayCommerceMenu/views/other-plugins-content.php:166
-msgctxt "plugin"
-msgid "Network Activate %s"
+#: src/Support/Assets.php:234
+msgid "Rejected"
 msgstr ""
 
-#: src/YayCommerceMenu/views/other-plugins-content.php:179
-msgctxt "plugin"
-msgid "Cannot Activate"
+#: templates/components/rating-input.php:67
+msgid "Select a rating"
 msgstr ""
 
-#: src/YayCommerceMenu/views/other-plugins-content.php:185
-msgctxt "plugin"
-msgid "Installed"
+#: templates/components/rating-input.php:69
+msgid "Select a rating..."
 msgstr ""
 
-#: src/YayCommerceMenu/views/other-plugins-content.php:215
-msgid "This plugin doesn&#8217;t work with your versions of WordPress and PHP."
+#: templates/components/rating-input.php:73
+msgid "Rating options"
 msgstr ""
 
-#. translators: 1: URL to WordPress Updates screen, 2: URL to Update PHP page.
-#: src/YayCommerceMenu/views/other-plugins-content.php:219
-msgid "<a href=\"%1$s\">Please update WordPress</a>, and then <a href=\"%2$s\">learn more about updating PHP</a>."
+#: templates/components/rating-input.php:77
+msgid "Level %d"
 msgstr ""
 
-#. translators: %s: URL to WordPress Updates screen.
-#: src/YayCommerceMenu/views/other-plugins-content.php:227
-#: src/YayCommerceMenu/views/other-plugins-content.php:243
-msgid "<a href=\"%s\">Please update WordPress</a>."
-msgstr ""
-
-#. translators: %s: URL to Update PHP page.
-#: src/YayCommerceMenu/views/other-plugins-content.php:233
-#: src/YayCommerceMenu/views/other-plugins-content.php:252
-msgid "<a href=\"%s\">Learn more about updating PHP</a>."
-msgstr ""
-
-#: src/YayCommerceMenu/views/other-plugins-content.php:239
-msgid "This plugin doesn&#8217;t work with your version of WordPress."
-msgstr ""
-
-#: src/YayCommerceMenu/views/other-plugins-content.php:248
-msgid "This plugin doesn&#8217;t work with your version of PHP."
-msgstr ""
-
-#: templates/components/rating-input.php:48
+#: templates/components/rating-input.php:107
 msgid "Rating %d of %d"
+msgstr ""
+
+#: templates/components/reward-badge.php:56
+msgid "off"
+msgstr ""
+
+#: templates/components/reward-badge.php:67
+msgid "Expires: %s"
 msgstr ""
 
 #: templates/emails/review-request.php:52
@@ -2908,11 +3666,34 @@ msgstr ""
 msgid "It only takes a minute and means a lot to us!"
 msgstr ""
 
+#: templates/my-account/review-detail.php:48
+msgid "Back to My Reviews"
+msgstr ""
+
+#: templates/my-account/review-detail.php:62
+#: templates/review-page/single-review-page.php:62
+#: templates/widgets/happy-customers/review-item.php:159
+msgid "Review for"
+msgstr ""
+
+#: templates/my-account/review-detail.php:70
+#: templates/my-account/review-detail.php:77
+#: templates/review-page/single-review-page.php:70
+#: templates/review-page/single-review-page.php:77
+msgid "View Product"
+msgstr ""
+
+#: templates/my-account/review-detail.php:126
+#: templates/review-page/single-review-page.php:123
+msgid "%d out of 5 stars"
+msgstr ""
+
 #: templates/my-account/reviews.php:21
 msgid "You haven't written any reviews yet."
 msgstr ""
 
 #: templates/my-account/reviews.php:23
+#: templates/my-account/rewards.php:23
 msgid "Start Shopping"
 msgstr ""
 
@@ -2922,137 +3703,238 @@ msgid_plural "You have written %d reviews"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/my-account/reviews.php:192
-msgid "off"
+#: templates/my-account/reward-detail.php:13
+msgid "Back to My Rewards"
 msgstr ""
 
-#: templates/my-account/reviews.php:203
-msgid "Expires: %s"
+#: templates/my-account/reward-detail.php:29
+msgid "View review"
 msgstr ""
 
-#: templates/rating-summary/ai-summary.php:39
-msgid "AI Summary"
+#: templates/my-account/reward-detail.php:50
+msgid "Coupon Terms"
 msgstr ""
 
-#: templates/rating-summary/rating-summary.php:96
-msgid "Rating distribution"
+#. translators: %s: formatted minimum spend amount
+#: templates/my-account/reward-detail.php:57
+msgid "Minimum spend: %s"
 msgstr ""
 
-#: templates/rating-summary/rating-summary.php:111
-msgid "Filter by %d-star reviews (%d reviews)"
+#: templates/my-account/reward-detail.php:64
+msgid "Can't be combined with other coupons"
 msgstr ""
 
-#: templates/rating-summary/rating-summary.php:142
-msgid "of customers recommend the product"
+#: templates/my-account/reward-detail.php:67
+msgid "Excludes sale items"
 msgstr ""
 
-#: templates/review-display/filter-bar.php:42
-msgid "Most Recent"
+#: templates/my-account/reward-detail.php:75
+msgid "Redemptions"
 msgstr ""
 
-#: templates/review-display/filter-bar.php:44
-#: templates/store-reviews/reviews-list.php:76
-msgid "Highest Rated"
+#. translators: 1: times redeemed so far, 2: total redemption limit
+#: templates/my-account/reward-detail.php:81
+msgid "%1$d of %2$d"
 msgstr ""
 
-#: templates/review-display/filter-bar.php:45
-#: templates/store-reviews/reviews-list.php:79
-msgid "Lowest Rated"
+#. translators: %d: times redeemed so far
+#: templates/my-account/reward-detail.php:88
+msgid "%d (unlimited)"
 msgstr ""
 
-#: templates/review-display/filter-bar.php:49
-msgid "All Time"
+#: templates/my-account/rewards.php:21
+msgid "You haven't earned any rewards yet."
 msgstr ""
 
-#: templates/review-display/filter-bar.php:50
-msgid "Past Month"
+#: templates/my-account/rewards.php:30
+msgid "You have earned %d reward"
+msgid_plural "You have earned %d rewards"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: product name
+#: templates/my-account/rewards.php:72
+msgid "Earned for reviewing %s"
 msgstr ""
 
-#: templates/review-display/filter-bar.php:51
-msgid "Past 6 Months"
-msgstr ""
-
-#: templates/review-display/filter-bar.php:52
-msgid "Past Year"
-msgstr ""
-
-#: templates/review-display/filter-bar.php:56
-msgid "Any Length"
-msgstr ""
-
-#: templates/review-display/filter-bar.php:57
-msgid "Brief (<25 words)"
-msgstr ""
-
-#: templates/review-display/filter-bar.php:58
-msgid "Detailed (>75 words)"
-msgstr ""
-
-#: templates/review-display/filter-bar.php:70
-msgid "Filter reviews"
-msgstr ""
-
-#: templates/review-display/filter-bar.php:74
-msgid "Filter & Sort"
-msgstr ""
-
-#: templates/review-display/filter-bar.php:82
-msgid "Filters active"
-msgstr ""
-
-#: templates/review-display/filter-bar.php:92
-#: templates/widgets/all-reviews/filters.php:108
-msgid "Sort by"
-msgstr ""
-
-#: templates/review-display/filter-bar.php:108
-msgid "Time"
-msgstr ""
-
-#: templates/review-display/filter-bar.php:124
-msgid "Length"
-msgstr ""
-
-#: templates/review-display/filter-bar.php:140
-msgid "Show only"
-msgstr ""
-
-#: templates/review-display/filter-bar.php:156
-msgid "With Photos/Videos"
-msgstr ""
-
-#: templates/review-display/filter-bar.php:164
-msgid "With Store Reply"
-msgstr ""
-
-#: templates/review-display/filter-bar.php:175
-msgid "Same Country Reviews"
-msgstr ""
-
-#: templates/review-display/product-media.php:31
-#: templates/store-reviews/store-media.php:31
+#: templates/partials/media-grid.php:72
 msgid "Customer photos & videos (%d)"
 msgstr ""
 
-#: templates/review-display/product-media.php:36
-#: templates/store-reviews/store-media.php:36
+#: templates/partials/media-grid.php:77
 msgid "Customer videos (%d)"
 msgstr ""
 
-#: templates/review-display/product-media.php:41
-#: templates/store-reviews/store-media.php:41
+#: templates/partials/media-grid.php:82
 msgid "Customer photos (%d)"
 msgstr ""
 
-#: templates/review-display/product-media.php:49
-#: templates/store-reviews/store-media.php:49
+#: templates/partials/media-grid.php:90
+#: templates/widgets/review-form/other-reviews-notice.php:29
 msgid "See all"
 msgstr ""
 
-#. translators: %s: anonymous display text
-#: templates/review-form/anonymous-checkbox.php:27
-#: templates/widgets/review-form/form.php:214
-msgid "Post this review anonymously (your name will be shown as \"%s\")"
+#: templates/partials/media-grid.php:127
+msgid "More"
+msgstr ""
+
+#: templates/partials/rating-distribution-bars.php:39
+msgid "Filter by %1$d-star reviews (%2$d reviews)"
+msgstr ""
+
+#: templates/qna/qna-display.php:9
+msgid "Search questions…"
+msgstr ""
+
+#: templates/qna/qna-display.php:10
+msgid "Search Q&A"
+msgstr ""
+
+#: templates/qna/qna-display.php:15
+#: templates/store-reviews/reviews-list.php:109
+#: templates/store-reviews/vendor-dashboard.php:60
+msgid "All"
+msgstr ""
+
+#: templates/qna/qna-display.php:19
+msgid "Answered"
+msgstr ""
+
+#: templates/qna/qna-display.php:24
+msgid "Unanswered"
+msgstr ""
+
+#: templates/qna/qna-display.php:30
+#: templates/review-display/filter-bar.php:113
+#: templates/widgets/all-reviews/filters.php:108
+#: templates/widgets/happy-customers/filters.php:76
+msgid "Sort by"
+msgstr ""
+
+#: templates/qna/qna-display.php:31
+msgid "Newest"
+msgstr ""
+
+#: templates/qna/qna-display.php:32
+msgid "Oldest"
+msgstr ""
+
+#: templates/qna/qna-form.php:18
+#: templates/qna/qna-tab.php:10
+msgid "Ask a Question"
+msgstr ""
+
+#: templates/qna/qna-tab.php:4
+msgid "Questions & Answers"
+msgstr ""
+
+#: templates/rating-summary/ai-summary.php:41
+msgid "AI Summary"
+msgstr ""
+
+#: templates/rating-summary/rating-summary.php:54
+msgid "Rating distribution"
+msgstr ""
+
+#: templates/rating-summary/rating-summary.php:69
+msgid "of customers recommend the product"
+msgstr ""
+
+#: templates/review-anchor-button.php:20
+msgid "View customer reviews"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:52
+msgid "Most Recent"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:53
+#: templates/store-reviews/reviews-list.php:92
+msgid "Highest Rated"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:54
+#: templates/store-reviews/reviews-list.php:95
+msgid "Lowest Rated"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:61
+#: templates/store-reviews/reviews-list.php:99
+#: templates/widgets/all-reviews/filters.php:120
+msgid "Most Helpful"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:66
+msgid "All Time"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:67
+msgid "Past Month"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:68
+msgid "Past 6 Months"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:69
+msgid "Past Year"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:73
+msgid "Any Length"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:74
+msgid "Brief (<25 words)"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:75
+msgid "Detailed (>75 words)"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:90
+msgid "Filter reviews"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:94
+msgid "Filter & Sort"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:102
+msgid "Filters active"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:129
+msgid "Time"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:145
+msgid "Length"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:162
+msgid "Show only"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:178
+msgid "With Photos/Videos"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:186
+msgid "With Store Reply"
+msgstr ""
+
+#: templates/review-display/filter-bar.php:195
+msgid "Same Country Reviews"
+msgstr ""
+
+#. translators: %s: anonymous display name
+#: templates/review-form/anonymous-checkbox.php:15
+msgid "Your name will be shown as \"%s\""
+msgstr ""
+
+#: templates/review-form/anonymous-checkbox.php:30
+msgid "Post this review anonymously"
 msgstr ""
 
 #: templates/review-form/media-upload.php:22
@@ -3075,13 +3957,27 @@ msgstr ""
 msgid "browse"
 msgstr ""
 
-#: templates/reviews-section.php:74
+#: templates/reviews-section.php:54
+msgid "Customer reviews"
+msgstr ""
+
+#: templates/reviews-section.php:83
 msgid "No reviews found. Be the first to review this product."
 msgstr ""
 
-#: templates/single-review-card.php:122
-#: templates/store-reviews/single-review.php:72
-msgid "Verified"
+#: templates/single-review-card.php:127
+#: templates/single-review.php:57
+msgid "Copy link"
+msgstr ""
+
+#: templates/single-review-card.php:128
+#: templates/single-review.php:58
+msgid "Copied!"
+msgstr ""
+
+#: templates/single-review-card.php:129
+#: templates/single-review.php:59
+msgid "Copy review link"
 msgstr ""
 
 #: templates/store-reviews/emails/store-review-request.php:31
@@ -3116,183 +4012,165 @@ msgstr ""
 msgid "Don't want to receive these emails?"
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:40
+#: templates/store-reviews/form-shortcode.php:42
 msgid "Share your experience with %s"
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:60
+#: templates/store-reviews/form-shortcode.php:62
 msgid "Your Name"
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:65
+#: templates/store-reviews/form-shortcode.php:67
 msgid "Enter your name"
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:70
+#: templates/store-reviews/form-shortcode.php:72
 msgid "Email Address"
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:75
+#: templates/store-reviews/form-shortcode.php:77
 msgid "Enter your email"
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:76
+#: templates/store-reviews/form-shortcode.php:78
 msgid "Your email will not be published."
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:84
-#: templates/store-reviews/form.php:43
+#: templates/store-reviews/form-shortcode.php:86
+#: templates/store-reviews/form.php:45
 msgid "Overall Rating"
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:94
-#: templates/store-reviews/form.php:50
-msgid "star"
-msgid_plural "stars"
-msgstr[0] ""
-msgstr[1] ""
-
-#: templates/store-reviews/form-shortcode.php:108
-#: templates/store-reviews/form.php:64
+#: templates/store-reviews/form-shortcode.php:106
+#: templates/store-reviews/form.php:65
 msgid "Rate specific aspects (optional)"
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:146
+#: templates/store-reviews/form-shortcode.php:138
 msgid "Summarize your experience"
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:153
-#: templates/store-reviews/form.php:104
-#: templates/widgets/review-form/form.php:137
+#: templates/store-reviews/form-shortcode.php:145
+#: templates/store-reviews/form.php:101
+#: templates/widgets/review-form/form.php:165
 msgid "Your Review"
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:158
+#: templates/store-reviews/form-shortcode.php:150
 msgid "Share your experience..."
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:159
-#: templates/store-reviews/form.php:109
+#: templates/store-reviews/form-shortcode.php:151
+#: templates/store-reviews/form.php:106
 msgid "characters"
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:166
+#: templates/store-reviews/form-shortcode.php:158
 msgid "Would you recommend this store?"
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:175
-msgid "Yes"
-msgstr ""
-
-#: templates/store-reviews/form-shortcode.php:184
-msgid "No"
-msgstr ""
-
-#: templates/store-reviews/form-shortcode.php:194
-#: templates/store-reviews/form.php:114
+#: templates/store-reviews/form-shortcode.php:186
+#: templates/store-reviews/form.php:111
 msgid "Add Photos/Videos (optional)"
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:205
+#: templates/store-reviews/form-shortcode.php:197
 msgid "Drag & drop or click to upload"
 msgstr ""
 
 #. translators: 1: max files, 2: max image size in MB, 3: max video size in MB
-#: templates/store-reviews/form-shortcode.php:210
-#: templates/store-reviews/form.php:131
+#: templates/store-reviews/form-shortcode.php:202
+#: templates/store-reviews/form.php:128
 msgid "Max %1$d files. Images up to %2$dMB, videos up to %3$dMB."
 msgstr ""
 
 #. translators: 1: max files, 2: max image size in MB
-#: templates/store-reviews/form-shortcode.php:217
-#: templates/store-reviews/form.php:139
+#: templates/store-reviews/form-shortcode.php:209
+#: templates/store-reviews/form.php:136
 msgid "Max %1$d files. Images up to %2$dMB."
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:249
-#: templates/store-reviews/form.php:178
+#: templates/store-reviews/form-shortcode.php:241
+#: templates/store-reviews/form.php:175
 msgid "Thank You!"
 msgstr ""
 
-#: templates/store-reviews/form-shortcode.php:250
-#: templates/store-reviews/form.php:179
+#: templates/store-reviews/form-shortcode.php:242
+#: templates/store-reviews/form.php:176
 msgid "Your review has been submitted successfully."
 msgstr ""
 
-#: templates/store-reviews/form.php:29
+#: templates/store-reviews/form.php:31
 msgid "Share your shopping experience to help other customers."
 msgstr ""
 
-#: templates/store-reviews/form.php:98
+#: templates/store-reviews/form.php:95
 msgid "Summarize your experience in a few words"
 msgstr ""
 
-#: templates/store-reviews/form.php:108
+#: templates/store-reviews/form.php:105
 msgid "What did you like or dislike? How was the shipping and customer service?"
 msgstr ""
 
-#: templates/store-reviews/form.php:125
+#: templates/store-reviews/form.php:122
 msgid "Drag & drop files or click to upload"
 msgstr ""
 
-#: templates/store-reviews/form.php:181
+#: templates/store-reviews/form.php:178
 msgid "Continue Shopping"
 msgstr ""
 
-#: templates/store-reviews/rating-summary.php:26
+#: templates/store-reviews/rating-summary.php:29
 msgid "Customer Reviews for %s"
 msgstr ""
 
-#: templates/store-reviews/rating-summary.php:42
+#: templates/store-reviews/rating-summary.php:45
 msgid "Based on %d review"
 msgid_plural "Based on %d reviews"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/store-reviews/reviews-list.php:66
+#: templates/store-reviews/reviews-list.php:82
 msgid "Sort reviews"
 msgstr ""
 
-#: templates/store-reviews/reviews-list.php:70
+#: templates/store-reviews/reviews-list.php:86
 msgid "Newest First"
 msgstr ""
 
-#: templates/store-reviews/reviews-list.php:73
+#: templates/store-reviews/reviews-list.php:89
 msgid "Oldest First"
 msgstr ""
 
-#: templates/store-reviews/reviews-list.php:84
+#: templates/store-reviews/reviews-list.php:105
 #: templates/widgets/all-reviews/filters.php:61
 msgid "Filter by rating"
 msgstr ""
 
-#: templates/store-reviews/reviews-list.php:88
-#: templates/store-reviews/vendor-dashboard.php:60
-msgid "All"
-msgstr ""
-
-#: templates/store-reviews/reviews-list.php:147
+#: templates/store-reviews/reviews-list.php:166
 msgid "No reviews yet. Be the first to share your experience!"
 msgstr ""
 
-#: templates/store-reviews/reviews-list.php:155
+#: templates/store-reviews/reviews-list.php:175
 msgid "Have you shopped with us?"
 msgstr ""
 
-#: templates/store-reviews/reviews-list.php:181
+#: templates/store-reviews/reviews-list.php:201
 msgid "Thank you for your previous review! You can submit another review soon."
 msgstr ""
 
-#: templates/store-reviews/single-review.php:92
+#: templates/store-reviews/single-review.php:96
 msgid "This reviewer received an incentive for this review."
 msgstr ""
 
-#: templates/store-reviews/single-review.php:175
-#: templates/widgets/all-reviews/review-item.php:227
+#: templates/store-reviews/single-review.php:177
+#: templates/widgets/all-reviews/review-item.php:203
+#: templates/widgets/happy-customers/review-item.php:198
+#: templates/widgets/happy-customers/review-item.php:270
 msgid "Review image"
 msgstr ""
 
-#: templates/store-reviews/single-review.php:206
+#: templates/store-reviews/single-review.php:216
 msgid "User"
 msgstr ""
 
@@ -3336,10 +4214,6 @@ msgstr ""
 msgid "Are you sure you want to delete this review?"
 msgstr ""
 
-#: templates/store-reviews/vendor-dashboard.php:155
-msgid "Delete"
-msgstr ""
-
 #: templates/store-reviews/vendor-dashboard.php:165
 msgid "No reviews found."
 msgstr ""
@@ -3349,10 +4223,13 @@ msgid "Try adjusting your filters or search term."
 msgstr ""
 
 #: templates/widgets/all-reviews/filters.php:30
+#: templates/widgets/happy-customers/filters.php:56
+#: templates/widgets/happy-customers/filters.php:63
 msgid "Search reviews"
 msgstr ""
 
 #: templates/widgets/all-reviews/filters.php:35
+#: templates/widgets/happy-customers/filters.php:68
 msgid "Search reviews..."
 msgstr ""
 
@@ -3378,15 +4255,18 @@ msgid "With photos/videos"
 msgstr ""
 
 #: templates/widgets/all-reviews/filters.php:112
+#: templates/widgets/happy-customers/filters.php:79
 msgid "Most recent"
 msgstr ""
 
 #: templates/widgets/all-reviews/filters.php:115
+#: templates/widgets/happy-customers/filters.php:80
 msgid "Highest rated"
 msgstr ""
 
 #. translators: %s: review count
-#: templates/widgets/all-reviews/layout.php:35
+#: templates/widgets/all-reviews/layout.php:44
+#: templates/widgets/happy-customers/layout.php:57
 msgid "%s review"
 msgid_plural "%s reviews"
 msgstr[0] ""
@@ -3400,115 +4280,537 @@ msgstr ""
 msgid "Next page"
 msgstr ""
 
-#: templates/widgets/all-reviews/review-item.php:68
+#: templates/widgets/all-reviews/review-item.php:67
 msgid "Review for:"
 msgstr ""
 
-#: templates/widgets/all-reviews/review-item.php:140
+#. translators: %d: rating
+#. translators: %d: star rating
+#: templates/widgets/all-reviews/review-item.php:139
+#: templates/widgets/happy-customers/review-item.php:114
+#: templates/widgets/nuggets/showcase.php:34
 msgid "Rated %d out of 5"
 msgstr ""
 
-#: templates/widgets/review-form/form.php:41
-msgid "Name"
+#: templates/widgets/happy-customers/filters.php:25
+msgid "Product reviews"
 msgstr ""
 
-#: templates/widgets/review-form/form.php:55
-msgid "Email"
+#: templates/widgets/happy-customers/filters.php:26
+msgid "Store reviews"
 msgstr ""
 
-#: templates/widgets/review-form/form.php:76
-msgid "Save my name and email in this browser for the next time I review."
+#: templates/widgets/happy-customers/filters.php:36
+msgid "Review type"
 msgstr ""
 
-#: templates/widgets/review-form/form.php:87
-msgid "Your Rating"
+#: templates/widgets/happy-customers/filters.php:81
+msgid "Pictures first"
 msgstr ""
 
-#: templates/widgets/review-form/form.php:165
-msgid "If provided, review must be at least %d characters."
+#: templates/widgets/happy-customers/filters.php:83
+msgid "Most helpful"
 msgstr ""
 
-#: templates/widgets/review-form/form.php:178
-msgid "Photos & Videos"
+#: templates/widgets/happy-customers/review-item.php:128
+msgid "Review earned a reward"
 msgstr ""
 
-#: templates/widgets/review-form/messages.php:77
-msgid "Buy Now"
+#. translators: %s: average rating
+#: templates/widgets/happy-customers/summary.php:29
+msgid "Rated %s out of 5"
 msgstr ""
 
-#: yay-customer-reviews-woocommerce.php:64
-msgid "YayReviews requires %1$sWooCommerce%2$s to be installed and active."
-msgstr ""
-
-#. translators: General label for customer reviews section
-msgid "Customer reviews"
-msgstr ""
-
-#: src/Premium/Vote/VoteDisplayHooks.php:73
-#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:69
-msgid "Was this helpful?"
-msgstr ""
-
-#: src/Premium/Vote/VoteDisplayHooks.php:80
-#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:76
-msgid "Mark review as helpful"
-msgstr ""
-
-#: src/Premium/Vote/VoteDisplayHooks.php:93
-#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:89
-msgid "Mark review as not helpful"
-msgstr ""
-
-#: src/Premium/Vote/VoteDisplayHooks.php:108
-#: src/Premium/Vote/VoteDisplayHooks.php:177
-#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:104
-#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:174
-#. translators: %d: number of people who found this helpful (singular)
-msgid "%d person found this helpful"
-msgid_plural "%d people found this helpful"
+#. translators: %s: review count
+#: templates/widgets/happy-customers/summary.php:38
+msgid "(%s review)"
+msgid_plural "(%s reviews)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Premium/Vote/VoteDisplayHooks.php:179
-#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:176
-msgid "You found this helpful"
+#: templates/widgets/happy-customers/summary.php:50
+msgid "Filter reviews by rating"
 msgstr ""
 
-#: src/Premium/Vote/VoteDisplayHooks.php:180
-#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:177
-#. translators: %d: number of other people who found this helpful
-msgid "You and %d others found this helpful"
+#: templates/widgets/happy-customers/summary.php:54
+msgid "%1$d star reviews: %2$d"
 msgstr ""
 
-#: src/Premium/Vote/VoteDisplayHooks.php:176
-#: src/Premium/StoreReviews/Vote/StoreReviewVoteDisplayHooks.php:173
-msgid "Too many votes. Please wait and try again."
+#. translators: %s: numeric average rating e.g. 3.8
+#: templates/widgets/product-rating/rating.php:24
+msgid "%s out of %d"
 msgstr ""
 
-#: src/Premium/Vote/VoteAdminHooks.php:53
-msgid "Helpful"
+#: templates/widgets/review-form/form.php:38
+msgid "Which purchase are you reviewing?"
 msgstr ""
 
-#: src/Premium/Vote/VoteAdminHooks.php:81
-msgid "Found helpful"
+#: templates/widgets/review-form/form.php:39
+msgid "Select your purchase..."
 msgstr ""
 
-#: src/Premium/Vote/VoteAdminHooks.php:89
-msgid "Not helpful"
+#: templates/widgets/review-form/form.php:40
+msgid "Please select the purchased variation."
 msgstr ""
 
-#: src/Premium/Vote/VoteAdminHooks.php:142
-msgid "Helpful Votes"
+#: templates/widgets/review-form/form.php:61
+msgid "Name"
 msgstr ""
 
-#: src/Premium/Vote/VoteAdminHooks.php:160
-msgid "No votes yet."
+#: templates/widgets/review-form/form.php:79
+msgid "Email"
 msgstr ""
 
-#: src/Premium/Vote/VoteAdminHooks.php:183
-msgid "Score"
+#: templates/widgets/review-form/form.php:104
+msgid "Save my name and email in this browser for the next time I review."
 msgstr ""
 
-#: templates/store-reviews/reviews-list.php:83
-msgid "Most Helpful"
+#: templates/widgets/review-form/form.php:115
+msgid "Your Rating"
+msgstr ""
+
+#: templates/widgets/review-form/form.php:193
+msgid "If provided, review must be at least %d characters."
+msgstr ""
+
+#: templates/widgets/review-form/form.php:206
+msgid "Photos & Videos"
+msgstr ""
+
+#: templates/widgets/review-form/form.php:242
+msgid "Post this review anonymously (your name will be shown as \"%s\")"
+msgstr ""
+
+#: templates/widgets/review-form/popup.php:26
+#: templates/widgets/review-form/sidebar.php:27
+msgid "Start writing your review"
+msgstr ""
+
+#: templates/widgets/review-form/popup.php:29
+#: templates/widgets/review-form/sidebar.php:30
+msgid "Add your review"
+msgstr ""
+
+#. translators: %s: product name
+#: templates/widgets/review-form/popup.php:31
+#: templates/widgets/review-form/sidebar.php:32
+msgid "Be the first to review \"%s\""
+msgstr ""
+
+#: templates/widgets/review-form/popup.php:45
+#: templates/widgets/review-form/sidebar.php:42
+msgid "Write a review to share your experience with other customers."
+msgstr ""
+
+#: templates/widgets/review-gallery/card.php:52
+msgid "Photo review by %s"
+msgstr ""
+
+#: templates/widgets/review-gallery/card.php:57
+#: templates/widgets/ugc-media/grid.php:78
+msgid "Review photo by %s"
+msgstr ""
+
+#: templates/widgets/review-gallery/card.php:79
+msgid "%d photos"
+msgstr ""
+
+#: templates/widgets/review-gallery/card.php:85
+msgid "Previous photo"
+msgstr ""
+
+#: templates/widgets/review-gallery/card.php:91
+msgid "Next photo"
+msgstr ""
+
+#: templates/widgets/review-gallery/slider.php:25
+msgid "Customer Photo Reviews"
+msgstr ""
+
+#: templates/widgets/review-gallery/slider.php:55
+msgid "Gallery pages"
+msgstr ""
+
+#: templates/widgets/testimonials/card.php:33
+msgid "Testimonial by %s"
+msgstr ""
+
+#: templates/widgets/testimonials/card.php:47
+msgid "Read more"
+msgstr ""
+
+#: templates/widgets/testimonials/slider.php:25
+msgid "Customer Testimonials"
+msgstr ""
+
+#: templates/widgets/testimonials/slider.php:55
+msgid "Testimonial pages"
+msgstr ""
+
+#: templates/widgets/ugc-media/grid.php:26
+msgid "Customer Media Gallery"
+msgstr ""
+
+#: templates/widgets/ugc-media/grid.php:57
+msgid "Review media by %s"
+msgstr ""
+
+#: templates/widgets/ugc-media/grid.php:67
+msgid "Review video by %s"
+msgstr ""
+
+#: yay-customer-reviews-woocommerce.php:77
+msgid "YayReviews requires %1$sWooCommerce%2$s to be installed and active."
+msgstr ""
+
+#: assets/js/blocks/editor.js:87
+msgid "Settings"
+msgstr ""
+
+#: assets/js/blocks/editor.js:123
+msgid "All Reviews"
+msgstr ""
+
+#: assets/js/blocks/editor.js:125
+msgid "Display all reviews from your products."
+msgstr ""
+
+#: assets/js/blocks/editor.js:152
+#: assets/js/blocks/editor.js:703
+msgid "Reviews per page"
+msgstr ""
+
+#: assets/js/blocks/editor.js:165
+#: assets/js/blocks/editor.js:622
+#: assets/js/blocks/editor.js:765
+msgid "Layout"
+msgstr ""
+
+#: assets/js/blocks/editor.js:171
+msgid "Default sort"
+msgstr ""
+
+#: assets/js/blocks/editor.js:177
+msgid "Show filters bar"
+msgstr ""
+
+#: assets/js/blocks/editor.js:182
+msgid "Show search bar"
+msgstr ""
+
+#: assets/js/blocks/editor.js:187
+msgid "Filter: rating"
+msgstr ""
+
+#: assets/js/blocks/editor.js:192
+msgid "Filter: verified"
+msgstr ""
+
+#: assets/js/blocks/editor.js:197
+msgid "Filter: media"
+msgstr ""
+
+#: assets/js/blocks/editor.js:202
+msgid "Filter: product"
+msgstr ""
+
+#: assets/js/blocks/editor.js:207
+#: assets/js/blocks/editor.js:459
+msgid "Show product name"
+msgstr ""
+
+#: assets/js/blocks/editor.js:212
+msgid "Show author"
+msgstr ""
+
+#: assets/js/blocks/editor.js:217
+msgid "Show date"
+msgstr ""
+
+#: assets/js/blocks/editor.js:222
+#: assets/js/blocks/editor.js:464
+msgid "Show verified badge"
+msgstr ""
+
+#: assets/js/blocks/editor.js:227
+msgid "Show badges"
+msgstr ""
+
+#: assets/js/blocks/editor.js:232
+msgid "Show media"
+msgstr ""
+
+#: assets/js/blocks/editor.js:237
+msgid "Show media wall (all customer photos & videos)"
+msgstr ""
+
+#: assets/js/blocks/editor.js:247
+msgid "Product Rating"
+msgstr ""
+
+#: assets/js/blocks/editor.js:249
+msgid "Display the star rating for a product."
+msgstr ""
+
+#: assets/js/blocks/editor.js:261
+#: assets/js/blocks/editor.js:587
+msgid "Product ID (empty = current product)"
+msgstr ""
+
+#: assets/js/blocks/editor.js:269
+msgid "Show overall rating count"
+msgstr ""
+
+#: assets/js/blocks/editor.js:279
+msgid "Review Form"
+msgstr ""
+
+#: assets/js/blocks/editor.js:281
+msgid "Display the review submission form."
+msgstr ""
+
+#: assets/js/blocks/editor.js:302
+msgid "Product ID (\"auto\" = current product)"
+msgstr ""
+
+#: assets/js/blocks/editor.js:310
+msgid "Display mode"
+msgstr ""
+
+#: assets/js/blocks/editor.js:316
+msgid "Button text"
+msgstr ""
+
+#: assets/js/blocks/editor.js:321
+msgid "Button CSS class"
+msgstr ""
+
+#: assets/js/blocks/editor.js:326
+msgid "If already reviewed"
+msgstr ""
+
+#: assets/js/blocks/editor.js:330
+msgid "Display user reviews link"
+msgstr ""
+
+#: assets/js/blocks/editor.js:338
+msgid "Allow new review"
+msgstr ""
+
+#: assets/js/blocks/editor.js:346
+#: assets/js/blocks/editor.js:856
+msgid "Redirect URL after submit"
+msgstr ""
+
+#: assets/js/blocks/editor.js:354
+msgid "Success message"
+msgstr ""
+
+#: assets/js/blocks/editor.js:359
+msgid "Success subtext"
+msgstr ""
+
+#: assets/js/blocks/editor.js:364
+msgid "Already reviewed message"
+msgstr ""
+
+#: assets/js/blocks/editor.js:372
+msgid "Edit review button text"
+msgstr ""
+
+#: assets/js/blocks/editor.js:382
+msgid "Testimonials"
+msgstr ""
+
+#: assets/js/blocks/editor.js:384
+msgid "Display testimonials in a slider."
+msgstr ""
+
+#: assets/js/blocks/editor.js:409
+msgid "Number of reviews"
+msgstr ""
+
+#: assets/js/blocks/editor.js:415
+#: assets/js/blocks/editor.js:505
+msgid "Slides per view"
+msgstr ""
+
+#: assets/js/blocks/editor.js:422
+#: assets/js/blocks/editor.js:512
+msgid "Excerpt length (chars)"
+msgstr ""
+
+#: assets/js/blocks/editor.js:429
+#: assets/js/blocks/editor.js:519
+msgid "Product ID (single)"
+msgstr ""
+
+#: assets/js/blocks/editor.js:434
+#: assets/js/blocks/editor.js:524
+#: assets/js/blocks/editor.js:667
+msgid "Product IDs (comma-separated)"
+msgstr ""
+
+#: assets/js/blocks/editor.js:442
+#: assets/js/blocks/editor.js:532
+msgid "Product category slug"
+msgstr ""
+
+#: assets/js/blocks/editor.js:447
+#: assets/js/blocks/editor.js:537
+msgid "Autoplay"
+msgstr ""
+
+#: assets/js/blocks/editor.js:452
+#: assets/js/blocks/editor.js:542
+msgid "Autoplay speed (ms)"
+msgstr ""
+
+#: assets/js/blocks/editor.js:471
+msgid "Review Gallery"
+msgstr ""
+
+#: assets/js/blocks/editor.js:473
+msgid "Display a gallery of review photos and videos."
+msgstr ""
+
+#: assets/js/blocks/editor.js:499
+msgid "Number of photos"
+msgstr ""
+
+#: assets/js/blocks/editor.js:551
+msgid "Review Overall"
+msgstr ""
+
+#: assets/js/blocks/editor.js:553
+msgid "Display an overall rating across multiple products."
+msgstr ""
+
+#: assets/js/blocks/editor.js:564
+msgid "Product IDs (comma-separated, empty = all)"
+msgstr ""
+
+#: assets/js/blocks/editor.js:574
+msgid "Review Summary"
+msgstr ""
+
+#: assets/js/blocks/editor.js:576
+msgid "Display an AI-powered review summary."
+msgstr ""
+
+#: assets/js/blocks/editor.js:597
+msgid "UGC Media"
+msgstr ""
+
+#: assets/js/blocks/editor.js:599
+msgid "Display a user-generated content media gallery."
+msgstr ""
+
+#: assets/js/blocks/editor.js:616
+msgid "Media type"
+msgstr ""
+
+#: assets/js/blocks/editor.js:628
+msgid "Action buttons"
+msgstr ""
+
+#: assets/js/blocks/editor.js:631
+msgid "Shop Now + Buy Now"
+msgstr ""
+
+#: assets/js/blocks/editor.js:635
+msgid "Shop Now only"
+msgstr ""
+
+#: assets/js/blocks/editor.js:639
+msgid "Buy Now only"
+msgstr ""
+
+#: assets/js/blocks/editor.js:647
+msgid "Columns"
+msgstr ""
+
+#: assets/js/blocks/editor.js:654
+msgid "Number of items"
+msgstr ""
+
+#: assets/js/blocks/editor.js:679
+msgid "Display store reviews."
+msgstr ""
+
+#: assets/js/blocks/editor.js:694
+#: assets/js/blocks/editor.js:837
+msgid "Vendor ID (0 = main store)"
+msgstr ""
+
+#: assets/js/blocks/editor.js:716
+msgid "Show rating summary"
+msgstr ""
+
+#: assets/js/blocks/editor.js:721
+msgid "Show media gallery"
+msgstr ""
+
+#: assets/js/blocks/editor.js:726
+msgid "Media preview count"
+msgstr ""
+
+#: assets/js/blocks/editor.js:732
+msgid "Show review button"
+msgstr ""
+
+#: assets/js/blocks/editor.js:737
+msgid "Review button text"
+msgstr ""
+
+#: assets/js/blocks/editor.js:744
+msgid "Nuggets Showcase"
+msgstr ""
+
+#: assets/js/blocks/editor.js:746
+msgid "Display highlighted review excerpts as social proof."
+msgstr ""
+
+#: assets/js/blocks/editor.js:771
+msgid "Columns (grid/masonry)"
+msgstr ""
+
+#: assets/js/blocks/editor.js:778
+msgid "Max nuggets"
+msgstr ""
+
+#: assets/js/blocks/editor.js:785
+msgid "Product ID (0 = all products)"
+msgstr ""
+
+#: assets/js/blocks/editor.js:794
+msgid "Card background color"
+msgstr ""
+
+#: assets/js/blocks/editor.js:804
+msgid "Quote accent color"
+msgstr ""
+
+#: assets/js/blocks/editor.js:809
+msgid "Show reviewer name"
+msgstr ""
+
+#: assets/js/blocks/editor.js:814
+msgid "Show product"
+msgstr ""
+
+#: assets/js/blocks/editor.js:821
+msgid "Store Review Form"
+msgstr ""
+
+#: assets/js/blocks/editor.js:823
+msgid "Display the store review submission form."
+msgstr ""
+
+#: assets/js/blocks/editor.js:846
+msgid "Form title"
+msgstr ""
+
+#: assets/js/blocks/editor.js:851
+msgid "Show form title"
 msgstr ""

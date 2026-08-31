@@ -187,6 +187,20 @@ PROMPT;
      * Call Gemini API
      */
     private function call_api(string $prompt): array {
+        $result = $this->request_generate_content($prompt);
+
+        if (!$result['success']) {
+            return $result;
+        }
+
+        return $this->parse_response($result['text']);
+    }
+
+    /**
+     * Send prompt to Gemini generateContent endpoint and extract the raw text part.
+     * Shared HTTP/extraction step for both summary and classification calls.
+     */
+    private function request_generate_content(string $prompt): array {
         $url = sprintf(
             '%s/%s:generateContent?key=%s',
             $this->base_url,
@@ -240,13 +254,6 @@ PROMPT;
             return $this->handle_error($status_code, $body);
         }
 
-        return $this->parse_response($body);
-    }
-
-    /**
-     * Parse API response
-     */
-    private function parse_response(string $body): array {
         $data = json_decode($body, true);
 
         if (json_last_error() !== JSON_ERROR_NONE) {
@@ -257,7 +264,6 @@ PROMPT;
             ];
         }
 
-        // Extract generated content
         $candidates = $data['candidates'] ?? [];
         if (empty($candidates)) {
             return [
@@ -277,17 +283,33 @@ PROMPT;
             ];
         }
 
-        // Parse the JSON response from the model
-        $summary_data = json_decode($text, true);
+        return ['success' => true, 'text' => $text];
+    }
 
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            // Try to extract JSON from potential markdown code block
-            if (preg_match('/```json\s*(.*?)\s*```/s', $text, $matches)) {
-                $summary_data = json_decode($matches[1], true);
-            } elseif (preg_match('/\{[\s\S]*\}/s', $text, $matches)) {
-                $summary_data = json_decode($matches[0], true);
-            }
+    /**
+     * Decode JSON from model text, falling back to markdown-fenced or embedded JSON
+     */
+    private function decode_json_from_text(string $text): ?array {
+        $decoded = json_decode($text, true);
+
+        if (json_last_error() === JSON_ERROR_NONE) {
+            return $decoded;
         }
+
+        if (preg_match('/```json\s*(.*?)\s*```/s', $text, $matches)) {
+            $decoded = json_decode($matches[1], true);
+        } elseif (preg_match('/\{[\s\S]*\}/s', $text, $matches)) {
+            $decoded = json_decode($matches[0], true);
+        }
+
+        return is_array($decoded) ? $decoded : null;
+    }
+
+    /**
+     * Parse API response
+     */
+    private function parse_response(string $text): array {
+        $summary_data = $this->decode_json_from_text($text);
 
         if (!$summary_data || !isset($summary_data['summary'])) {
             return [

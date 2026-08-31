@@ -132,6 +132,7 @@
                 </div>
                 <p class="yayrev-qna-text">${escHtml(q.question_text)}</p>
                 <span class="yayrev-qna-date">${buildDateHtml(q.created_at)}</span>
+                ${buildVoteControls('question', q.id, q.vote)}
             </div>
             ${answersHtml}
         `;
@@ -159,9 +160,89 @@
                     </div>
                     <div class="yayrev-qna-answer-text">${answer.answer_text}</div>
                     <span class="yayrev-qna-date">${answerDate}</span>
+                    ${buildVoteControls('answer', answer.id, answer.vote)}
                 </div>
             </div>
         `;
+    }
+
+    // ── Vote controls ────────────────────────────────────────────────────────
+    const VOTE_ICON_YES = '<svg class="yayrev-qna-vote__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>';
+    const VOTE_ICON_NO  = '<svg class="yayrev-qna-vote__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg>';
+
+    function buildVoteControls(entityType, entityId, vote) {
+        const vc = window.yayrevQnaVote;
+        if (!vc || !vc.enabled || !vote || !vote.enabled) return '';
+
+        const yes = (vote.counts && vote.counts.yes) || 0;
+        const userVote = vote.user_vote; // 'yes' | 'no' | null
+
+        // Read-only summary for the entity's own author / ineligible voters
+        if (vote.can_vote === false) {
+            return yes > 0
+                ? `<div class="yayrev-qna-vote yayrev-qna-vote--readonly">
+                        ${VOTE_ICON_YES}
+                        <span class="yayrev-qna-vote__summary">${summaryText(yes, userVote)}</span>
+                   </div>`
+                : '';
+        }
+
+        const showDown = !!(vc.showDownvote && vote.show_downvote);
+
+        return `
+            <div class="yayrev-qna-vote" data-entity-type="${entityType}" data-entity-id="${entityId}">
+                <span class="yayrev-qna-vote__label">${vc.i18n.prompt}</span>
+                <div class="yayrev-qna-vote__buttons">
+                    <button
+                        type="button"
+                        class="yayrev-qna-vote__btn yayrev-qna-vote__btn--yes${userVote === 'yes' ? ' yayrev-qna-vote__btn--voted' : ''}"
+                        data-type="yes"
+                        aria-pressed="${userVote === 'yes' ? 'true' : 'false'}"
+                    >
+                        ${VOTE_ICON_YES}
+                        <span class="yayrev-qna-vote__text">${vc.i18n.yes}</span>
+                    </button>
+                    ${showDown ? `
+                    <button
+                        type="button"
+                        class="yayrev-qna-vote__btn yayrev-qna-vote__btn--no${userVote === 'no' ? ' yayrev-qna-vote__btn--voted' : ''}"
+                        data-type="no"
+                        aria-pressed="${userVote === 'no' ? 'true' : 'false'}"
+                    >
+                        ${VOTE_ICON_NO}
+                        <span class="yayrev-qna-vote__text">${vc.i18n.no}</span>
+                    </button>` : ''}
+                </div>
+                <span class="yayrev-qna-vote__summary${yes > 0 ? '' : ' yayrev-qna-vote__summary--hidden'}" data-yes="${yes}" aria-live="polite">${yes > 0 ? summaryText(yes, userVote) : ''}</span>
+            </div>
+        `;
+    }
+
+    /**
+     * Format the helpful-vote summary text - personalized when the current
+     * user voted yes (mirrors qna-vote.js's formatSummary(), which takes over
+     * once the widget re-renders after a click).
+     */
+    function summaryText(count, userVote) {
+        const i18n = (window.yayrevQnaVote && window.yayrevQnaVote.i18n) || {};
+
+        if (userVote === 'yes') {
+            const others = count - 1;
+
+            if (others <= 0) {
+                return i18n.helpfulYou || 'You found this helpful';
+            }
+
+            const youTemplate = others === 1
+                ? (i18n.helpfulYouAndOne || 'You and %d person found this helpful')
+                : (i18n.helpfulYouAndOthers || 'You and %d people found this helpful');
+            return youTemplate.replace('%d', others);
+        }
+
+        const template = count === 1
+            ? (i18n.helpful || '%d person found this helpful')
+            : (i18n.helpfulPlural || '%d people found this helpful');
+        return template.replace('%d', count);
     }
 
     function buildLoadMoreBtn() {

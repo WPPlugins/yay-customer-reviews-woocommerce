@@ -36,6 +36,13 @@ defined('ABSPATH') || exit;
         </div>
     </div>
 
+    <?php
+    yayrev_get_template('widgets/review-form/other-reviews-notice.php', [
+        'product' => $product,
+        'atts'    => $atts,
+    ]);
+    ?>
+
     <div class="yayrev-review-form__body">
         <?php
         yayrev_get_template('widgets/review-form/form.php', [

@@ -549,13 +549,26 @@ class AnalyticsService {
                 'productUrl' => $product ? get_permalink($row['product_id']) : null,
                 'rating' => (int) ($row['rating'] ?? 5),
                 'author' => $row['author'],
-                'content' => wp_trim_words($row['content'], 20),
+                'content' => $this->format_dashboard_review_content($row['content']),
                 'date' => gmdate('c', strtotime($row['date'])),
                 'status' => $status,
             ];
         }
 
         return $reviews;
+    }
+
+    /**
+     * Format a recent-review's content for the dashboard list.
+     *
+     * Free tier: plain trimmed text (no nugget-selection UI to support).
+     * Premium: full content, comment-safe HTML kept (not stripped) —
+     * collapsed row truncates via CSS; the expanded nugget-selection view
+     * needs the untrimmed markup, and textContent of it still matches
+     * NuggetService::normalize_plaintext() for offset parity.
+     */
+    private function format_dashboard_review_content(string $content): string {
+        return wp_trim_words($content, 20);
     }
 
     /**

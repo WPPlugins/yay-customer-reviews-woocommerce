@@ -103,6 +103,25 @@
   object-fit: cover;
 }
 
+/* Store-sourced card label — mirrors .yayrev-nuggets__product minus the link affordance. */
+.yayrev-nuggets__store {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.yayrev-nuggets__store-title {
+  opacity: 0.75;
+}
+
+.yayrev-nuggets__store-title::before {
+  content: "\2014";
+  margin-right: 6px;
+}
+
 /* Grid */
 .yayrev-nuggets--grid .yayrev-nuggets__track {
   display: grid;

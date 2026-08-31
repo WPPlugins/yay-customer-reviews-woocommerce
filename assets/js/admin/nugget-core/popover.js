@@ -4,8 +4,10 @@
  * Surfaces differ only in how they get a selection and anchor point; this
  * module owns the popover DOM, REST calls, and global dismiss handling.
  */
-import { intersects } from './offset-math.js';
-import { restRequest } from './rest.js';
+// Dynamic + versioned — see the comment in nugget-attach.js.
+var ver = new URL(import.meta.url).search;
+var { intersects } = await import('./offset-math.js' + ver);
+var { restRequest } = await import('./rest.js' + ver);
 
 var popoverEl = null;
 var isOrigin = null; // (target) => bool, set per-open, used by the outside-click dismiss
@@ -17,8 +19,17 @@ var isOrigin = null; // (target) => bool, set per-open, used by the outside-clic
  * listen and invalidate its own cache (see apps/admin-settings/src/api/nuggets.ts).
  */
 var CHANGE_EVENT = 'yayrev:nugget-changed';
-function broadcastChange(reviewId) {
-  window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { reviewId: reviewId } }));
+function broadcastChange(reviewId, reviewType) {
+  window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { reviewId: reviewId, reviewType: reviewType } }));
+}
+
+/** Surfaces mounted inside the React admin app (see api/nuggets.ts's
+ * useNuggetErrorToast) turn this into a toast; the inline excerpt-text error
+ * (set alongside every call site below) is what shows on the two WP-classic
+ * surfaces this script also runs on, which have no React/toast to bridge to. */
+var ERROR_EVENT = 'yayrev:nugget-error';
+function broadcastError(message) {
+  window.dispatchEvent(new CustomEvent(ERROR_EVENT, { detail: { message: message } }));
 }
 
 function request(config, path, options) {
@@ -45,11 +56,12 @@ export function isPopoverTarget(target) {
  * @param {{rect:DOMRect}|{x:number,y:number,keepSelection?:boolean}} opts.anchor
  * @param {Array<{id:number,start_offset:number,end_offset:number,orphaned:boolean}>} opts.existingNuggets
  * @param {number} opts.reviewId
+ * @param {'product'|'store'} [opts.reviewType] defaults to 'product' (the two existing surfaces don't pass it)
  * @param {{restUrl:string,nonce:string,i18n:object}} opts.config
  * @param {(nextNuggets: object[]) => void} opts.onChange called with the updated nugget list on save/delete
  * @param {(target: EventTarget) => boolean} [opts.isOrigin] treated as "inside" for outside-click dismiss
  */
-export function openPopover({ sel, anchor, existingNuggets, reviewId, config, onChange, isOrigin: origin }) {
+export function openPopover({ sel, anchor, existingNuggets, reviewId, reviewType, config, onChange, isOrigin: origin }) {
   closePopover();
   isOrigin = origin || null;
 
@@ -101,6 +113,7 @@ export function openPopover({ sel, anchor, existingNuggets, reviewId, config, on
       method: 'POST',
       body: JSON.stringify({
         review_id: reviewId,
+        review_type: reviewType || 'product',
         content: sel.text,
         start_offset: sel.start,
         end_offset: sel.end,
@@ -113,14 +126,16 @@ export function openPopover({ sel, anchor, existingNuggets, reviewId, config, on
         });
         next.push(data.nugget);
         onChange(next);
-        broadcastChange(reviewId);
+        broadcastChange(reviewId, reviewType || 'product');
         closeIfStillCurrent();
       })
       .catch(function (err) {
         saveBtn.disabled = false;
         saveBtn.textContent = label;
-        excerpt.textContent = err.message || config.i18n.error;
+        var message = err.message || config.i18n.error;
+        excerpt.textContent = message;
         excerpt.classList.add('is-error');
+        broadcastError(message);
       });
   });
   actions.appendChild(saveBtn);
@@ -143,15 +158,17 @@ export function openPopover({ sel, anchor, existingNuggets, reviewId, config, on
             return n.id !== exactMatch.id;
           });
           onChange(next);
-          broadcastChange(reviewId);
+          broadcastChange(reviewId, reviewType || 'product');
           closeIfStillCurrent();
         })
         .catch(function (err) {
           deleteBtn.disabled = false;
           saveBtn.disabled = false;
           deleteBtn.textContent = config.i18n.delete;
-          excerpt.textContent = err.message || config.i18n.error;
+          var message = err.message || config.i18n.error;
+          excerpt.textContent = message;
           excerpt.classList.add('is-error');
+          broadcastError(message);
         });
     });
     actions.appendChild(deleteBtn);

@@ -5,11 +5,19 @@
  * @var \YayRev\Premium\StoreReviews\Models\StoreReview $review
  * @var \YayRev\Premium\StoreReviews\Services\StoreReviewDisplayService|null $display_service
  * @var array $criteria_options
+ * @var bool $show_copy_link Optional, default true. The single store review page
+ *                            (templates/store-reviews/single-store-review-page.php) sets this
+ *                            false - copying a link to the page you're already on is moot,
+ *                            same reason templates/review-page/single-review-page.php never
+ *                            had one for product reviews.
  */
 
 defined('ABSPATH') || exit;
 
+use YayRev\Premium\StoreReviews\Hooks\StoreSingleReviewHooks;
 use YayRev\Premium\StoreReviews\Services\StoreReviewDisplayService;
+
+$show_copy_link = !isset($show_copy_link) || $show_copy_link;
 
 // Get display service if not provided
 if (!isset($display_service) || !$display_service) {
@@ -63,14 +71,32 @@ if ($show_date && $display_service) {
 ?>
 
 <article class="yayrev-store-review" id="store-review-<?php echo esc_attr($review->get_id()); ?>">
+    <?php do_action('yayrev_store_review_before_header', $review); ?>
     <header class="yayrev-store-review__header">
         <div class="yayrev-store-review__author">
             <?php echo $avatar_html; ?>
             <div class="yayrev-store-review__author-info">
-                <span class="yayrev-store-review__author-name">
-                    <?php echo esc_html($author_name); ?>
-                    <?php if ($review_count_html) : ?>
-                        <span class="yayrev-store-review__review-count"><?php echo esc_html($review_count_html); ?></span>
+                <span class="yayrev-store-review__name-row">
+                    <span class="yayrev-store-review__author-name">
+                        <?php echo esc_html($author_name); ?>
+                        <?php if ($review_count_html) : ?>
+                            <span class="yayrev-store-review__review-count"><?php echo esc_html($review_count_html); ?></span>
+                        <?php endif; ?>
+                    </span>
+                    <?php if ($show_copy_link) : ?>
+                        <button
+                            class="yayrev-copy-link"
+                            data-review-url="<?php echo esc_url(StoreSingleReviewHooks::get_review_url($review->get_id())); ?>"
+                            data-tooltip="<?php esc_attr_e('Copy link', 'yay-customer-reviews-woocommerce'); ?>"
+                            data-copied-label="<?php esc_attr_e('Copied!', 'yay-customer-reviews-woocommerce'); ?>"
+                            aria-label="<?php esc_attr_e('Copy review link', 'yay-customer-reviews-woocommerce'); ?>"
+                            type="button"
+                        >
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                            </svg>
+                        </button>
                     <?php endif; ?>
                 </span>
                 <?php if ($show_verified && $review->is_verified_buyer()) : ?>
@@ -205,33 +231,7 @@ if ($show_date && $display_service) {
     <?php if (!empty($review->get_replies())) : ?>
         <div class="yayrev-store-review__replies">
             <?php foreach ($review->get_replies() as $reply) : ?>
-                <div class="yayrev-store-review__reply <?php echo !empty($reply->is_owner_reply()) ? 'yayrev-store-review__reply--owner' : ''; ?>">
-                    <div class="yayrev-store-review__reply-header">
-                        <strong class="yayrev-store-review__reply-author">
-                            <?php if (!empty($reply->is_owner_reply())) : ?>
-                                <?php esc_html_e('Store Response', 'yay-customer-reviews-woocommerce'); ?>
-                            <?php else : ?>
-                                <?php
-                                $user = get_userdata($reply->get_user_id() ?? 0);
-                                echo esc_html($user ? $user->display_name : __('User', 'yay-customer-reviews-woocommerce'));
-                                ?>
-                            <?php endif; ?>
-                        </strong>
-                        <?php
-                        echo yayrev_time_tag( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup.
-                            $reply->get_created_at_gmt(),
-                            [
-                                'format' => 'relative',
-                                'class'  => 'yayrev-store-review__reply-date',
-                                'text'   => human_time_diff(strtotime($reply->get_created_at_gmt()), time()) . ' ' . __('ago', 'yay-customer-reviews-woocommerce'),
-                            ]
-                        );
-                        ?>
-                    </div>
-                    <div class="yayrev-store-review__reply-content">
-                        <?php echo wp_kses_post(nl2br(esc_html($reply->get_content()))); ?>
-                    </div>
-                </div>
+                <?php yayrev_get_template('store-reviews/review-reply.php', ['reply' => $reply]); ?>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>

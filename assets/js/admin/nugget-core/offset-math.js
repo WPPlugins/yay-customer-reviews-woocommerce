@@ -116,20 +116,35 @@ function rawOffsetOf(container, node, offset) {
 /**
  * Current selection inside container -> { start, end, text } in normalized coords.
  * Trims whitespace edges. Returns null when empty/outside.
+ *
+ * A selection endpoint can legitimately land OUTSIDE `container` even when the
+ * user's intent is "select this review's text" — e.g. triple-click ("select
+ * paragraph") commonly extends the Range's end into the next sibling element
+ * (a badge, a button) when there's no hard block boundary between them, and a
+ * drag can overshoot past the container's edge the same way. Requiring BOTH
+ * endpoints strictly inside `container` made those selections silently no-op
+ * (no error, `openPopover` just never got called) — clamp to the container's
+ * own bounds instead, matching what the user actually meant.
  */
 export function selectionToOffsets(container, selection) {
   if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
     return null;
   }
   var range = selection.getRangeAt(0);
-  if (!container.contains(range.startContainer) || !container.contains(range.endContainer)) {
-    return null;
+  if (!range.intersectsNode(container)) {
+    return null; // selection doesn't touch this container at all
   }
   var raw = container.textContent || '';
   var map = buildOffsetMap(raw);
   var normText = normalize(raw);
-  var start = map[Math.min(rawOffsetOf(container, range.startContainer, range.startOffset), raw.length)];
-  var end = map[Math.min(rawOffsetOf(container, range.endContainer, range.endOffset), raw.length)];
+  var startRaw = container.contains(range.startContainer)
+    ? rawOffsetOf(container, range.startContainer, range.startOffset)
+    : 0; // start landed before/outside the container -> clamp to its beginning
+  var endRaw = container.contains(range.endContainer)
+    ? rawOffsetOf(container, range.endContainer, range.endOffset)
+    : raw.length; // end overshot past the container -> clamp to its end
+  var start = map[Math.max(0, Math.min(startRaw, raw.length))];
+  var end = map[Math.max(0, Math.min(endRaw, raw.length))];
   while (start < end && normText[start] === ' ') {
     start++;
   }

@@ -224,3 +224,17 @@ if (!defined('YAYREV_REVIEW_VOTES_TABLE')) {
 if (!defined('YAYREV_STORE_REVIEW_VOTES_TABLE')) {
     define('YAYREV_STORE_REVIEW_VOTES_TABLE', 'yayrev_store_review_votes');
 }
+
+/**
+ * Q&A votes table (Premium)
+ */
+if (!defined('YAYREV_QNA_VOTES_TABLE')) {
+    define('YAYREV_QNA_VOTES_TABLE', 'yayrev_qna_votes');
+}
+
+ /**
+ * Nuggets table (Premium)
+ */
+if (!defined('YAYREV_NUGGETS_TABLE')) {
+    define('YAYREV_NUGGETS_TABLE', 'yayrev_nuggets');
+}

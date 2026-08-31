@@ -2,24 +2,27 @@
 /**
  * Testimonial Card - Single testimonial display
  *
- * @var \YayRev\Models\Review $review Review object
- * @var array                 $atts   Shortcode attributes
- * @var int                   $index  Card index
+ * One rendering path shared by both product and store reviews: the shortcode's
+ * data-fetching layer normalizes either source into this same shape before the
+ * template ever sees it (see TestimonialShortcode::normalize_product_review()
+ * and normalize_store_review()).
+ *
+ * @var array $review Normalized testimonial data: id, rating, content, author,
+ *                     is_verified, product (array|null), rating_type, review_url
+ * @var array $atts   Shortcode attributes
+ * @var int   $index  Card index
  */
 
 defined('ABSPATH') || exit;
 
-$review_id = $review->get_id();
-$rating = $review->get_rating();
-$content = $review->get_content();
-$author = $review->get_author();
-$product = $review->product;
-$is_verified = $review->is_verified_purchase();
+$rating = $review['rating'];
+$content = $review['content'];
+$author = $review['author'];
+$product = $review['product'];
+$is_verified = $review['is_verified'];
+$rating_type = $review['rating_type'];
+$review_url = $review['review_url'];
 $excerpt_length = (int) $atts['excerpt_length'];
-
-// Rating type service for custom rating display
-$product_id = $review->get_product_id();
-$rating_type = yayrev_rating_type($product_id);
 
 // Truncate review text
 $is_truncated = mb_strlen($content) > $excerpt_length;
@@ -27,7 +30,6 @@ $truncated = $is_truncated
     ? mb_substr($content, 0, $excerpt_length) . "\xe2\x80\xa6"
     : $content;
 $product_url = $product ? ($product['url'] ?? '') : '';
-$review_url = \YayRev\Hooks\SingleReviewHooks::get_review_url($review_id);
 ?>
 <div class="yayrev-testimonial-card" role="group"
      aria-label="<?php printf(esc_attr__('Testimonial by %s', 'yay-customer-reviews-woocommerce'), esc_attr($author)); ?>">
@@ -42,12 +44,14 @@ $review_url = \YayRev\Hooks\SingleReviewHooks::get_review_url($review_id);
     <!-- Quote -->
     <blockquote class="yayrev-testimonial-card__quote">
         <p><?php echo esc_html($truncated); ?></p>
-        <?php if ($is_truncated): ?>
+        <?php if ($is_truncated && $review_url): ?>
             <a href="<?php echo esc_url($review_url); ?>" class="yayrev-testimonial-card__readmore">
                 <?php esc_html_e('Read more', 'yay-customer-reviews-woocommerce'); ?>
             </a>
         <?php endif; ?>
     </blockquote>
+
+    <?php if (!empty($atts['show_topics'])) { do_action('yayrev_widget_review_after_content', (int) $review['id']); } ?>
 
     <!-- Author -->
     <footer class="yayrev-testimonial-card__footer">

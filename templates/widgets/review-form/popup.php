@@ -80,6 +80,12 @@ $modal_id = $instance_id . '-modal';
                         <?php echo wp_kses_post($product->get_image('woocommerce_gallery_thumbnail')); ?>
                         <span class="yayrev-popup__product-name"><?php echo esc_html($product->get_name()); ?></span>
                     </div>
+                    <?php
+                    yayrev_get_template('widgets/review-form/other-reviews-notice.php', [
+                        'product' => $product,
+                        'atts'    => $atts,
+                    ]);
+                    ?>
                 </div>
 
                 <div class="yayrev-popup__body">

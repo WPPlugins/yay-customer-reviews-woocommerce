@@ -155,6 +155,15 @@ function yayrev_render_my_account_review(array $review): void {
                 ?>
             </span>
 
+            <?php if (!empty($review['reward'])) : ?>
+                <a href="<?php echo esc_url($review['reward']['detail_url']); ?>" class="yayrev-my-review__reward-badge">
+                    <span class="yayrev-my-review__reward-badge-icon">🎁</span>
+                    <span class="yayrev-my-review__reward-badge-text">
+                        <?php esc_html_e('Rewarded', 'yay-customer-reviews-woocommerce'); ?>
+                    </span>
+                </a>
+            <?php endif; ?>
+
             <?php if ($review['can_edit']) : ?>
                 <button type="button" class="yayrev-my-review__edit-btn">
                     <?php esc_html_e('Edit', 'yay-customer-reviews-woocommerce'); ?>
@@ -170,57 +179,10 @@ function yayrev_render_my_account_review(array $review): void {
             </div>
         <?php endif; ?>
 
-        <?php if (!empty($review['reward'])) :
-            $reward_status = $review['reward']['status'];
-            $reward_icons = [
-                'pending' => '⏳',
-                'sent' => '🎁',
-                'used' => '✓',
-                'expired' => '⏰',
-                'cancelled' => '✗',
-            ];
-            $reward_icon = $reward_icons[$reward_status] ?? '🎁';
-        ?>
-            <div class="yayrev-my-review__reward yayrev-reward--<?php echo esc_attr($reward_status); ?>">
-                <span class="yayrev-my-review__reward-icon"><?php echo $reward_icon; ?></span>
-                <div class="yayrev-my-review__reward-info">
-                    <span class="yayrev-my-review__reward-code"><?php echo esc_html($review['reward']['coupon_code']); ?></span>
-                    <span class="yayrev-my-review__reward-amount">
-                        <?php
-                        if ($review['reward']['type'] === 'percent') {
-                            printf('%s%% off', esc_html($review['reward']['amount']));
-                        } else {
-                            echo wp_kses_post(wc_price($review['reward']['amount'])) . ' ' . esc_html__('off', 'yay-customer-reviews-woocommerce');
-                        }
-                        ?>
-                    </span>
-                    <span class="yayrev-my-review__reward-status yayrev-reward-status--<?php echo esc_attr($reward_status); ?>">
-                        <?php echo esc_html($review['reward']['status_label']); ?>
-                    </span>
-                    <?php if ($reward_status === 'sent' && $review['reward']['expires_at']) : ?>
-                        <span class="yayrev-my-review__reward-expires">
-                            <?php
-                            printf(
-                                esc_html__('Expires: %s', 'yay-customer-reviews-woocommerce'),
-                                date_i18n(get_option('date_format'), strtotime($review['reward']['expires_at']))
-                            );
-                            ?>
-                        </span>
-                    <?php elseif ($reward_status === 'pending') : ?>
-                        <span class="yayrev-my-review__reward-expires">
-                            <?php esc_html_e('Your reward is being processed', 'yay-customer-reviews-woocommerce'); ?>
-                        </span>
-                    <?php elseif ($reward_status === 'expired') : ?>
-                        <span class="yayrev-my-review__reward-expires">
-                            <?php esc_html_e('This coupon has expired', 'yay-customer-reviews-woocommerce'); ?>
-                        </span>
-                    <?php elseif ($reward_status === 'used') : ?>
-                        <span class="yayrev-my-review__reward-expires">
-                            <?php esc_html_e('You have already used this coupon', 'yay-customer-reviews-woocommerce'); ?>
-                        </span>
-                    <?php endif; ?>
-                </div>
-            </div>
+        <?php if (!empty($review['view_url'])) : ?>
+            <a href="<?php echo esc_url($review['view_url']); ?>" class="yayrev-my-review__view">
+                <?php esc_html_e('View details', 'yay-customer-reviews-woocommerce'); ?>
+            </a>
         <?php endif; ?>
     </div>
     <?php

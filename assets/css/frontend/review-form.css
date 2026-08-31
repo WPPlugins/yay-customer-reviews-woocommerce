@@ -59,6 +59,35 @@ align-items: center;
 gap: 0.5em;
 }
 
+/* Shopper topic checkboxes (default WooCommerce/WP core review form).
+   Uses a <p> wrapper (not <fieldset>) because this markup is injected via
+   comment_form_submit_button, whose output ends up inside <p class="form-submit">
+   — a block-level <fieldset> there forces the browser to auto-close that <p>
+   early, breaking layout. <p>-in-<p> reparents the same way but keeps every
+   child on one flex line, matching the anonymous/GDPR checkboxes above. */
+#review_form_wrapper #commentform .yayrev-form-field--topics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0.5em;
+    margin: 0 0 1rem;
+    padding: 0;
+}
+
+#review_form_wrapper #commentform .yayrev-form-field--topics__legend {
+    flex-basis: 100%;
+    font-weight: 600;
+    margin-bottom: 0.5em;
+}
+
+#review_form_wrapper #commentform .yayrev-form-field--topics .yayrev-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0 1.25em 0 0;
+    font-weight: 400;
+}
+
 #review_form_wrapper #commentform .comment-form-cookies-consent {
     margin-bottom: .5rem;
 }

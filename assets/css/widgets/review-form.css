@@ -26,6 +26,7 @@
     --yayrev-error: #ef4444;
     --yayrev-success: #22c55e;
     --yayrev-star: #fbbf24;
+    --yayrev-wp-blue: #007cba;
     --yayrev-transition: 0.2s ease;
 
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
@@ -39,6 +40,59 @@
 .yayrev-sidebar-overlay *,
 .yayrev-form-layout-wrapper * {
     box-sizing: border-box;
+}
+
+/* ==========================================================================
+   Other Reviews Notice
+   ========================================================================== */
+
+.yayrev-review-form__other-reviews-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    background: var(--yayrev-wp-blue);
+    color: #ffffff;
+    padding: 0.75rem 1rem;
+    border-radius: var(--yayrev-radius);
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.yayrev-review-form__other-reviews-text {
+    flex: 1 1 auto;
+}
+
+.yayrev-review-form__other-reviews-link {
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: underline;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.yayrev-review-form__other-reviews-link:hover,
+.yayrev-review-form__other-reviews-link:focus {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+/* Popup/sidebar: notice lives inside the header (after the product row), so it
+   sits above the header's own border-bottom instead of touching it. Header
+   padding already insets it horizontally — only a top gap is needed here. */
+.yayrev-popup__header .yayrev-review-form__other-reviews-notice {
+    margin: 0.75rem 0 0;
+}
+
+.yayrev-sidebar__header {
+    flex-wrap: wrap;
+}
+
+.yayrev-sidebar__header .yayrev-review-form__other-reviews-notice {
+    flex: 1 0 100%;
+    margin: 0.75rem 0 0;
 }
 
 /* ==========================================================================

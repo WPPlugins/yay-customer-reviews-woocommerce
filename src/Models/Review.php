@@ -26,6 +26,14 @@ class Review {
     public ?array $product = null;
 
     /**
+     * Store reply comments for widget display (only populated when the caller
+     * opts in, e.g. HappyCustomerService::get_reviews(['with_replies' => true]))
+     *
+     * @var \WP_Comment[]
+     */
+    public array $replies = [];
+
+    /**
      * Create Review from WP_Comment
      */
     public static function from_comment(\WP_Comment $comment): self {

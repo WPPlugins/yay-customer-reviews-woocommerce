@@ -5,6 +5,12 @@
  * text with <mark> spans; the real textarea sits on top with a transparent
  * background so its native editing/caret/selection keep working unmodified.
  */
+// Stays a STATIC import (unlike its sibling vanilla-only files): this file is
+// ALSO consumed by apps/admin-settings via the `@nugget-core` Vite alias
+// (see nugget-core/index.js), and Vite/Rollup can't statically bundle a
+// computed dynamic import specifier. render.js is small/stable and reached
+// via a versioned dynamic import from its own callers (dom-mark-surface.js,
+// textarea-surface.js), so this residual unversioned edge is low-risk.
 import { buildHighlightHtml } from './render.js';
 
 var COPIED_STYLES = [

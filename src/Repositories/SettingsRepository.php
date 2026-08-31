@@ -383,7 +383,7 @@ class SettingsRepository implements SettingsInterface {
                     ],
                 ],
             ],
-        ];
+            ];
     }
 
     /**
@@ -422,12 +422,7 @@ class SettingsRepository implements SettingsInterface {
         $rules = $this->get('automation.rules', []);
 
         if ( count($rules) > 0 ) {
-            $rules = array_map(function($rule) {
-                if ( isset( $rule['channel'] ) ) {
-                    $rule['channel'] = 'email';
-                }
-                return $rule;
-            }, $rules);
+            $rules = array_map([$this, 'coerce_automation_rule_to_free_tier'], $rules);
             return [ array_shift($rules) ];
         }
 
@@ -435,9 +430,39 @@ class SettingsRepository implements SettingsInterface {
     }
 
     /**
+     * Clamp a rule's premium-only fields to their free-tier value.
+     *
+     * A rule can carry premium-only data (custom delay unit/value, weekday
+     * scheduling, follow-up chaining, WhatsApp, exclusions) if it was saved
+     * while the site had a license, or restored from a pro backup/clone.
+     * Without this, the raw stored value leaks to the REST response and the
+     * UI shows it verbatim (e.g. a disabled "Minutes" dropdown) even though
+     * the site is running free — inconsistent with the free-tier-only "7
+     * days" summary shown elsewhere. Mirrors the client-side clamps in
+     * apps/admin-settings/src/components/automation/RuleDialog.tsx.
+     */
+    private function coerce_automation_rule_to_free_tier(array $rule): array {
+        $rule['channel'] = 'email';
+        if (($rule['trigger'] ?? '') === 'follow_up_rule') {
+            $rule['trigger'] = 'order_completed';
+        }
+        $rule['follow_up_rule_id'] = '';
+        $rule['delay_type'] = 'days';
+        $rule['delay_value'] = 7;
+        $rule['delay_unit'] = 'days';
+        $rule['delay_weekday'] = 1;
+        $rule['exclude_mode'] = 'product';
+        $rule['exclude_product_ids'] = [];
+        $rule['exclude_category_ids'] = [];
+        return $rule;
+    }
+
+    /**
      * Get single automation rule by ID
      */
     public function get_automation_rule(string $id): ?array {
+        // Already clamped to free-tier values on free (single source of
+        // truth — see coerce_automation_rule_to_free_tier() above).
         $rules = $this->get_automation_rules();
         foreach ($rules as $rule) {
             if ($rule['id'] === $id) {

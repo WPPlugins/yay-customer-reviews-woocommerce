@@ -167,15 +167,43 @@ class AutomationController extends WP_REST_Controller {
             $incoming_fup_id = sanitize_text_field($params['follow_up_rule_id']);
             }
         if (isset($params['skip_if_opened']))       $data['skip_if_opened']       = !empty($params['skip_if_opened']);
-        if (isset($params['delay_value']))          $data['delay_value']          = absint($params['delay_value']);
         if (isset($params['enabled']))              $data['enabled']              = (bool) $params['enabled'];
-        if (isset($params['delay_unit']))           $data['delay_unit']           = in_array($params['delay_unit'], ['days', 'hours', 'minutes'], true) ? $params['delay_unit'] : 'days';
-        if (isset($params['delay_type']))           $data['delay_type']           = in_array($params['delay_type'], ['days', 'weekday'], true) ? $params['delay_type'] : 'days';
-        if (isset($params['delay_weekday']))        $data['delay_weekday']        = min(6, max(0, absint($params['delay_weekday'])));
-        if (isset($params['channel'])) {
-            $data['channel'] = in_array($params['channel'], ['email', 'whatsapp'], true) ? $params['channel'] : 'email';
+        // Custom delay value/unit, weekday scheduling, and WhatsApp are premium-only —
+        // gated the same way as trigger/follow_up_rule_id above so a free-tier request
+        // (bypassing the disabled form fields) can't persist a value the free UI has
+        // no way to display or edit back. Read-side fallback in
+        // SettingsRepository::coerce_automation_rule_to_free_tier() covers rules that
+        // already carry such data from before a downgrade.
+        if (isset($params['delay_value'])) {
+            $incoming_delay_value = absint($params['delay_value']);
+            if (!isset($data['delay_value'])) {
+                $data['delay_value'] = 7;
+            }
         }
-        if (isset($params['whatsapp_template_id'])) $data['whatsapp_template_id'] = sanitize_text_field($params['whatsapp_template_id']);
+        if (isset($params['delay_unit'])) {
+            $incoming_delay_unit = in_array($params['delay_unit'], ['days', 'hours', 'minutes'], true) ? $params['delay_unit'] : 'days';
+            if (!isset($data['delay_unit'])) {
+                $data['delay_unit'] = 'days';
+            }
+        }
+        if (isset($params['delay_type'])) {
+            $incoming_delay_type = in_array($params['delay_type'], ['days', 'weekday'], true) ? $params['delay_type'] : 'days';
+            if (!isset($data['delay_type'])) {
+                $data['delay_type'] = 'days';
+            }
+        }
+        if (isset($params['delay_weekday'])) {
+            $incoming_delay_weekday = min(6, max(0, absint($params['delay_weekday'])));
+            }
+        if (isset($params['channel'])) {
+            $incoming_channel = in_array($params['channel'], ['email', 'whatsapp'], true) ? $params['channel'] : 'email';
+            if (!isset($data['channel'])) {
+                $data['channel'] = 'email';
+            }
+        }
+        if (isset($params['whatsapp_template_id'])) {
+            $incoming_whatsapp_template_id = sanitize_text_field($params['whatsapp_template_id']);
+            }
 
         // Resolved early so the exclusion fields below can be gated on the FINAL trigger (a
         // request may change trigger and send stale exclusion fields in the same payload).
@@ -186,11 +214,9 @@ class AutomationController extends WP_REST_Controller {
         // Follow-up rules never persist their own exclusion config — it's always resolved live from the parent rule instead
         // Existing stored values are left untouched (simply omitted from $data) so
         // switching the trigger back to order_completed later restores them.
+        // Exclusions are also premium-only (gated the same way as delay/channel above).
         if ($final_trigger !== 'follow_up_rule') {
-            if (isset($params['exclude_mode']))         $data['exclude_mode']         = in_array($params['exclude_mode'], ['product', 'category'], true) ? $params['exclude_mode'] : 'product';
-            if (isset($params['exclude_product_ids']))  $data['exclude_product_ids']  = array_map('absint', (array) $params['exclude_product_ids']);
-            if (isset($params['exclude_category_ids'])) $data['exclude_category_ids'] = array_map('absint', (array) $params['exclude_category_ids']);
-        }
+            }
 
         // Block enabling a follow_up_rule rule whose source rule is missing or disabled
         if ($final_enabled && $final_trigger === 'follow_up_rule' && !empty($final_fup_id)) {

@@ -9,11 +9,14 @@
  * @var bool $show_verified Whether to show verified badge
  * @var bool $show_badges Whether to show review badges
  * @var bool $show_media Whether to show media attachments
+ * @var bool $show_topics Whether to show the "Also mentioned" topics line
  *
  * @package YayReviews
  */
 
 defined('ABSPATH') || exit;
+
+$show_topics = isset($show_topics) ? (bool) $show_topics : true;
 
 $rating = $review->get_rating();
 $meta = $review->get_meta();
@@ -175,6 +178,8 @@ $show_review_date = $display_service->should_show_review_date();
     endif;
     endif; // $media_enabled
     ?>
+
+    <?php if ($show_topics) : do_action('yayrev_widget_review_after_content', (int) $review_id); endif; ?>
 
     <?php ?>
 

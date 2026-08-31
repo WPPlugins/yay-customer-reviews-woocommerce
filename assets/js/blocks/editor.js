@@ -10,6 +10,8 @@
   var TextControl = wp.components.TextControl;
   var ToggleControl = wp.components.ToggleControl;
   var SelectControl = wp.components.SelectControl;
+  var CheckboxControl = wp.components.CheckboxControl;
+  var BaseControl = wp.components.BaseControl;
   var Placeholder = wp.components.Placeholder;
   // NumberControl: stable in WP 5.9+, experimental before
   var NumberControl =
@@ -51,6 +53,32 @@
         options: cfg.options,
         onChange: onChange,
       });
+    }
+    if (cfg.type === "multi-select") {
+      // Stored as a comma-separated string (e.g. "product,store"), same convention
+      // as the admin-settings shortcode builder's multi-select combobox.
+      var selected = (attributes[cfg.key] || "").split(",").filter(Boolean);
+      return el(
+        BaseControl,
+        { key: cfg.key, label: cfg.label },
+        cfg.options.map(function (o) {
+          return el(CheckboxControl, {
+            key: o.value,
+            label: o.label,
+            checked: selected.indexOf(o.value) !== -1,
+            onChange: function (checked) {
+              var next = checked
+                ? selected.concat([o.value])
+                : selected.filter(function (v) {
+                    return v !== o.value;
+                  });
+              var patch = {};
+              patch[cfg.key] = next.join(",");
+              setAttributes(patch);
+            },
+          });
+        }),
+      );
     }
     if (cfg.type === "number") {
       // Fall back to TextControl when NumberControl is unavailable
@@ -144,6 +172,7 @@
       show_badges: { type: "boolean", default: true },
       show_media: { type: "boolean", default: true },
       show_media_wall: { type: "boolean", default: false },
+      show_topics: { type: "boolean", default: true },
     },
     [
       {
@@ -238,6 +267,11 @@
           "Show media wall (all customer photos & videos)",
           "yay-customer-reviews-woocommerce",
         ),
+      },
+      {
+        type: "toggle",
+        key: "show_topics",
+        label: __("Show review topics", "yay-customer-reviews-woocommerce"),
       },
     ],
   );
@@ -383,6 +417,7 @@
     "format-quote",
     __("Display testimonials in a slider.", "yay-customer-reviews-woocommerce"),
     {
+      source: { type: "string", default: "product" },
       min_rating: { type: "integer", default: 4 },
       count: { type: "integer", default: 8 },
       product_id: { type: "string", default: "" },
@@ -392,10 +427,26 @@
       speed: { type: "integer", default: 5000 },
       show_product: { type: "boolean", default: true },
       show_verified: { type: "boolean", default: true },
+      show_topics: { type: "boolean", default: true },
       excerpt_length: { type: "integer", default: 150 },
       slides_per_view: { type: "integer", default: 3 },
     },
     [
+      {
+        type: "multi-select",
+        key: "source",
+        label: __("Review source", "yay-customer-reviews-woocommerce"),
+        options: opts([
+          {
+            label: __("Product reviews", "yay-customer-reviews-woocommerce"),
+            value: "product",
+          },
+          {
+            label: __("Store reviews", "yay-customer-reviews-woocommerce"),
+            value: "store",
+          },
+        ]),
+      },
       {
         type: "number",
         key: "min_rating",
@@ -463,6 +514,11 @@
         key: "show_verified",
         label: __("Show verified badge", "yay-customer-reviews-woocommerce"),
       },
+      {
+        type: "toggle",
+        key: "show_topics",
+        label: __("Show review topics", "yay-customer-reviews-woocommerce"),
+      },
     ],
   );
 
@@ -484,6 +540,7 @@
       speed: { type: "integer", default: 4000 },
       slides_per_view: { type: "integer", default: 4 },
       excerpt_length: { type: "integer", default: 80 },
+      show_topics: { type: "boolean", default: true },
     },
     [
       {
@@ -542,6 +599,11 @@
         label: __("Autoplay speed (ms)", "yay-customer-reviews-woocommerce"),
         min: 1000,
         max: 15000,
+      },
+      {
+        type: "toggle",
+        key: "show_topics",
+        label: __("Show review topics", "yay-customer-reviews-woocommerce"),
       },
     ],
   );
@@ -608,6 +670,7 @@
       columns: { type: "integer", default: 4 },
       layout: { type: "string", default: "grid" },
       button: { type: "string", default: "both" },
+      show_topics: { type: "boolean", default: true },
     },
     [
       {
@@ -668,6 +731,11 @@
           "Product IDs (comma-separated)",
           "yay-customer-reviews-woocommerce",
         ),
+      },
+      {
+        type: "toggle",
+        key: "show_topics",
+        label: __("Show review topics", "yay-customer-reviews-woocommerce"),
       },
     ],
   );
@@ -735,6 +803,89 @@
         type: "text",
         key: "review_button_text",
         label: __("Review button text", "yay-customer-reviews-woocommerce"),
+      },
+    ],
+  );
+
+  register(
+    "yayreviews/nuggets",
+    __("Nuggets Showcase", "yay-customer-reviews-woocommerce"),
+    "format-quote",
+    __(
+      "Display highlighted review excerpts as social proof.",
+      "yay-customer-reviews-woocommerce",
+    ),
+    {
+      layout: { type: "string", default: "slider" },
+      columns: { type: "integer", default: 3 },
+      limit: { type: "integer", default: 10 },
+      product: { type: "integer", default: 0 },
+      card_bg: { type: "string", default: "#fbfbfb" },
+      text_color: { type: "string", default: "#111111" },
+      accent_color: { type: "string", default: "#686868" },
+      show_reviewer: { type: "boolean", default: true },
+      show_product: { type: "boolean", default: false },
+      show_topics: { type: "boolean", default: true },
+    },
+    [
+      {
+        type: "select",
+        key: "layout",
+        label: __("Layout", "yay-customer-reviews-woocommerce"),
+        options: opts(["slider", "grid", "masonry"]),
+      },
+      {
+        type: "number",
+        key: "columns",
+        label: __("Columns (grid/masonry)", "yay-customer-reviews-woocommerce"),
+        min: 1,
+        max: 4,
+      },
+      {
+        type: "number",
+        key: "limit",
+        label: __("Max nuggets", "yay-customer-reviews-woocommerce"),
+        min: 1,
+        max: 50,
+      },
+      {
+        type: "number",
+        key: "product",
+        label: __(
+          "Product ID (0 = all products)",
+          "yay-customer-reviews-woocommerce",
+        ),
+        min: 0,
+      },
+      {
+        type: "text",
+        key: "card_bg",
+        label: __("Card background color", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "text",
+        key: "text_color",
+        label: __("Text color", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "text",
+        key: "accent_color",
+        label: __("Quote accent color", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "show_reviewer",
+        label: __("Show reviewer name", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "show_product",
+        label: __("Show product", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
+        key: "show_topics",
+        label: __("Show review topics", "yay-customer-reviews-woocommerce"),
       },
     ],
   );

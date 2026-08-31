@@ -70,4 +70,9 @@
 
     // Re-init after AJAX review loads (pagination, filters).
     document.addEventListener('yayrev_reviews_loaded', function () { init(); });
+
+    // Re-init after the Happy Customers widget replaces its review list via AJAX
+    // (assets/js/widgets/happy-customers.js dispatches these on load-more/filter).
+    document.addEventListener('yayrev:reviews_updated', function () { init(); });
+    document.addEventListener('yayrev:store_reviews_updated', function () { init(); });
 }());

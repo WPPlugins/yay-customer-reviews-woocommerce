@@ -156,6 +156,17 @@ get_header();
                 </div>
             <?php endif; ?>
 
+            <?php
+            /**
+             * Fires after the review content/media on the standalone single
+             * review page (/reviews/{id}/). Same extension point Review Topics'
+             * "Also mentioned: ..." line uses on the product page's review list
+             * (woocommerce_review_after_comment_text) - this template doesn't go
+             * through that hook, so it needs its own.
+             */
+            do_action('yayrev_single_review_page_after_content', $comment);
+            ?>
+
             <?php if (!empty($store_replies)) : ?>
                 <div class="yayrev-store-replies">
                     <?php foreach ($store_replies as $reply) : ?>

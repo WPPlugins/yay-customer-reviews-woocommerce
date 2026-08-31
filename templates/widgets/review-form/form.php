@@ -244,6 +244,8 @@ $rating_type = $config['ratingType'];
         </p>
     <?php endif; ?>
 
+    <?php do_action('yayrev_review_topics_fields', $product); ?>
+
     <?php // Submit button ?>
     <p class="yayrev-form-field yayrev-form-field--submit">
         <button type="submit" class="button yayrev-submit-button">

@@ -16,6 +16,8 @@ class QnaAnswer {
     public string  $status          = self::STATUS_HIDDEN;
     public bool    $is_official     = true;
     public ?string $internal_note   = null;
+    public int     $helpful_yes     = 0;
+    public int     $helpful_no      = 0;
     public string  $created_at      = '';
     public string  $updated_at      = '';
     public ?string $published_at    = null;
@@ -30,6 +32,8 @@ class QnaAnswer {
         $a->status          = $row->status ?? self::STATUS_HIDDEN;
         $a->is_official     = (bool) ($row->is_official ?? true);
         $a->internal_note   = $row->internal_note ?? null;
+        $a->helpful_yes     = (int) ($row->helpful_yes ?? 0);
+        $a->helpful_no      = (int) ($row->helpful_no ?? 0);
         $a->created_at      = $row->created_at ?? '';
         $a->updated_at      = $row->updated_at ?? '';
         $a->published_at    = $row->published_at ?? null;

@@ -18,6 +18,7 @@ $product_url = $review_data['product_url'];
 $media_url = $media_items[0]['url'];
 $is_video  = $media_items[0]['is_video'];
 
+$review_id      = $review->get_id();
 $rating         = $review->get_rating();
 $content        = $review->get_content();
 $author         = $review->get_author();
@@ -107,6 +108,8 @@ if ($media_count > 1) {
         <?php if (!empty($truncated)): ?>
             <p class="yayrev-review-gallery__excerpt"><?php echo esc_html($truncated); ?></p>
         <?php endif; ?>
+
+        <?php if (!empty($atts['show_topics'])) { do_action('yayrev_widget_review_after_content', (int) $review_id); } ?>
 
         <span class="yayrev-review-gallery__author">&mdash; <?php echo esc_html($author); ?></span>
     </div>

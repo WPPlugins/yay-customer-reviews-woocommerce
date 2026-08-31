@@ -1,0 +1,315 @@
+/**
+ * My Account Rewards Styles
+ */
+
+ .woocommerce-MyAccount-navigation ul li.woocommerce-MyAccount-navigation-link--rewards a::before {
+    content: '\f171';
+ }
+
+.yayrev-my-rewards {
+    max-width: 100%;
+}
+
+.yayrev-my-rewards h2 {
+    margin-bottom: 1rem;
+}
+
+.yayrev-my-rewards__count {
+    color: #666;
+    margin-bottom: 1.5rem;
+}
+
+.yayrev-my-rewards__empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    background: #f9f9f9;
+    border-radius: 8px;
+}
+
+.yayrev-my-rewards__empty p {
+    margin-bottom: 1rem;
+    color: #666;
+}
+
+/* Reward List */
+.yayrev-my-rewards__list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Single Reward Row */
+.yayrev-my-reward {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 1.25rem;
+}
+
+.yayrev-my-reward__product {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.yayrev-my-reward__image {
+    flex-shrink: 0;
+}
+
+.yayrev-my-reward__image img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #e0e0e0;
+}
+
+.yayrev-my-reward__product-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+}
+
+.yayrev-my-reward__name {
+    font-weight: 600;
+    color: #333;
+}
+
+.yayrev-my-reward__earned-for {
+    font-size: 0.875rem;
+    color: #666;
+}
+
+.yayrev-my-reward__date {
+    font-size: 0.75rem;
+    color: #888;
+}
+
+.yayrev-my-reward__view {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    color: #0073aa;
+    text-decoration: none;
+}
+
+.yayrev-my-reward__view:hover {
+    text-decoration: underline;
+}
+
+/* Load More */
+.yayrev-my-rewards__load-more {
+    text-align: center;
+    margin-top: 1.5rem;
+}
+
+.yayrev-my-rewards__load-more .button {
+    min-width: 150px;
+}
+
+/* Detail View */
+.yayrev-my-rewards--detail {
+    --yrv-border: #e4e4e7;
+    --yrv-foreground: #18181b;
+    --yrv-muted-foreground: #71717a;
+    --yrv-muted: #f4f4f5;
+    --yrv-radius: 0.75rem;
+}
+
+.yayrev-reward-detail__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-bottom: 1rem;
+    color: var(--yrv-muted-foreground);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.yayrev-reward-detail__back::before {
+    content: '←';
+}
+
+.yayrev-reward-detail__back:hover {
+    color: var(--yrv-foreground);
+}
+
+.yayrev-reward-detail-card {
+    background: #fff;
+    border: 1px solid var(--yrv-border);
+    border-radius: var(--yrv-radius);
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+    padding: 1.5rem;
+}
+
+.yayrev-reward-detail-card__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.25rem;
+}
+
+.yayrev-reward-detail-card__title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--yrv-foreground);
+    letter-spacing: -0.01em;
+}
+
+.yayrev-reward-detail-card__date {
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    color: var(--yrv-muted-foreground);
+}
+
+/* Earned-for card */
+.yayrev-reward-earned-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: #fff;
+    border: 1px solid var(--yrv-border);
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.yayrev-reward-earned-card__thumb {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 0.375rem;
+    overflow: hidden;
+}
+
+.yayrev-reward-earned-card__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.yayrev-reward-earned-card__info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.yayrev-reward-earned-card__label {
+    font-size: 0.6875rem;
+    color: var(--yrv-muted-foreground);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.yayrev-reward-earned-card__product-name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--yrv-foreground);
+}
+
+.yayrev-reward-earned-card .yayrev-single-review-page__btn {
+    flex-shrink: 0;
+}
+
+.yayrev-reward-detail-card__badge {
+    margin-bottom: 1.25rem;
+}
+
+.yayrev-reward-detail-card__badge .yayrev-my-review__reward {
+    margin-top: 0;
+}
+
+.yayrev-reward-detail__section {
+    padding-top: 1.25rem;
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--yrv-border);
+}
+
+.yayrev-reward-detail__section-title {
+    margin: 0 0 0.625rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--yrv-foreground);
+}
+
+.yayrev-reward-detail__terms-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    color: var(--yrv-muted-foreground);
+}
+
+.yayrev-reward-detail__terms-list li {
+    position: relative;
+    padding-left: 1rem;
+}
+
+.yayrev-reward-detail__terms-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--yrv-muted-foreground);
+}
+
+.yayrev-reward-detail__redemption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.yayrev-reward-detail__redemption-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--yrv-foreground);
+}
+
+.yayrev-reward-detail__redemption-value {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.625rem;
+    border-radius: 9999px;
+    background: var(--yrv-muted);
+    color: var(--yrv-foreground);
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .yayrev-my-reward__product {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .yayrev-my-reward__image img {
+        width: 50px;
+        height: 50px;
+    }
+
+    .yayrev-reward-earned-card {
+        flex-wrap: wrap;
+    }
+
+    .yayrev-reward-earned-card .yayrev-single-review-page__btn {
+        margin-left: auto;
+    }
+}

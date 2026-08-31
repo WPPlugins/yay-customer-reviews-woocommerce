@@ -576,6 +576,12 @@
                 data.media_ids = mediaInput.value.split(',').map(id => parseInt(id.trim(), 10)).filter(Boolean);
             }
 
+            // Review topics (shopper self-tagging)
+            const topicInputs = this.form.querySelectorAll('input[name="topics[]"]:checked');
+            if (topicInputs.length) {
+                data.topics = Array.from(topicInputs).map(el => parseInt(el.value, 10)).filter(Boolean);
+            }
+
             return data;
         }
 

@@ -161,10 +161,11 @@
                         <span class="yayrev-my-review__status ${statusClasses[review.status] || ''}">
                             ${statusLabels[review.status] || review.status}
                         </span>
+                        ${review.reward ? this.renderReward(review.reward) : ''}
                         ${editButton}
                     </div>
                     ${review.store_reply ? this.renderStoreReply(review.store_reply) : ''}
-                    ${review.reward ? this.renderReward(review.reward) : ''}
+                    ${review.view_url ? this.renderViewLink(review.view_url) : ''}
                 </div>
             `;
 
@@ -238,6 +239,10 @@
             `;
         },
 
+        renderViewLink: function(url) {
+            return `<a href="${this.escapeHtml(url)}" class="yayrev-my-review__view">${this.config.i18n?.viewDetails || 'View details'}</a>`;
+        },
+
         renderStoreReply: function(reply) {
             return `
                 <div class="yayrev-my-review__reply">
@@ -248,44 +253,15 @@
             `;
         },
 
+        // Compact "Rewarded" badge shown next to the status pill, regardless
+        // of the underlying claim status - mirrors the PHP template
+        // (templates/my-account/reviews.php). Icon matches the "sent" icon
+        // used by the full badge in components/reward-badge.php.
         renderReward: function(reward) {
-            const status = reward.status;
-            const amountText = reward.type === 'percent'
-                ? `${reward.amount}% off`
-                : `${reward.amount_formatted} off`;
-
-            const icons = {
-                'pending': '⏳',
-                'sent': '🎁',
-                'used': '✓',
-                'expired': '⏰',
-                'cancelled': '✗'
-            };
-            const icon = icons[status] || '🎁';
-
-            let expiresText = '';
-            if (status === 'sent' && reward.expires_at) {
-                expiresText = `<span class="yayrev-my-review__reward-expires">Expires: ${this.escapeHtml(reward.expires_formatted)}</span>`;
-            } else if (status === 'pending') {
-                expiresText = `<span class="yayrev-my-review__reward-expires">${this.config.i18n?.couponPending || 'Your reward is being processed'}</span>`;
-            } else if (status === 'expired') {
-                expiresText = `<span class="yayrev-my-review__reward-expires">${this.config.i18n?.couponExpired || 'This coupon has expired'}</span>`;
-            } else if (status === 'used') {
-                expiresText = `<span class="yayrev-my-review__reward-expires">${this.config.i18n?.couponUsed || 'You have already used this coupon'}</span>`;
-            }
-
             return `
-                <div class="yayrev-my-review__reward yayrev-reward--${this.escapeHtml(status)}">
-                    <span class="yayrev-my-review__reward-icon">${icon}</span>
-                    <div class="yayrev-my-review__reward-info">
-                        <span class="yayrev-my-review__reward-code">${this.escapeHtml(reward.coupon_code)}</span>
-                        <span class="yayrev-my-review__reward-amount">${amountText}</span>
-                        <span class="yayrev-my-review__reward-status yayrev-reward-status--${this.escapeHtml(status)}">
-                            ${this.escapeHtml(reward.status_label)}
-                        </span>
-                        ${expiresText}
-                    </div>
-                </div>
+                <a href="${this.escapeHtml(reward.detail_url)}" class="yayrev-my-review__reward-badge">
+                    <span class="yayrev-my-review__reward-badge-icon">🎁</span>${this.config.i18n?.rewarded || 'Rewarded'}
+                </a>
             `;
         },
 

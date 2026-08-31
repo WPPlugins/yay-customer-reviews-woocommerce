@@ -27,6 +27,22 @@ class QnaQuestionRepository {
         return $row ? QnaQuestion::from_row($row) : null;
     }
 
+    /**
+     * Persist denormalized helpful_yes/helpful_no vote counters onto the question row.
+     * Used by the Premium Q&A vote feature (see YayRev\Premium\Qna\QnaVote\QnaVoteService).
+     */
+    public function update_vote_counts(int $id, int $yes, int $no): void {
+        global $wpdb;
+
+        $wpdb->update(
+            $this->table,
+            ['helpful_yes' => $yes, 'helpful_no' => $no],
+            ['id' => $id],
+            ['%d', '%d'],
+            ['%d']
+        );
+    }
+
     public function create(QnaQuestion $question): int {
         global $wpdb;
 

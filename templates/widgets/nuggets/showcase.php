@@ -5,6 +5,8 @@
  * + small stars + reviewer name; slider nav = minimal chevrons bottom-right.
  *
  * @var \YayRev\Premium\Nuggets\Models\Nugget[] $nuggets
+ * @var string $review_type Widget-level selection: product|store|all (each $nugget also
+ *                          carries its own review_type; per-card branches key off that).
  * @var string $layout  slider|grid|masonry
  * @var int    $columns
  * @var string $card_bg
@@ -12,6 +14,7 @@
  * @var string $accent_color
  * @var bool   $show_reviewer
  * @var bool   $show_product
+ * @var bool   $show_topics Whether to show the "Also mentioned" topics line
  */
 
 defined('ABSPATH') || exit;
@@ -38,6 +41,14 @@ $style = sprintf(
 						<span class="yayrev-nuggets__reviewer"><?php echo esc_html($nugget->reviewer_name); ?></span>
 					<?php endif; ?>
 				</div>
+				<?php
+				// Review Topics (yayrev_review_topic_assignments) keys on comment_id and is
+				// product-only. Store review ids are an independent sequence and WILL collide
+				// with product comment ids, so this hook must never fire for a store nugget.
+				if ($show_topics && $nugget->review_id && 'product' === $nugget->review_type) {
+					do_action('yayrev_widget_review_after_content', (int) $nugget->review_id);
+				}
+				?>
 				<?php if ($show_product && $nugget->product_id) : ?>
 					<a class="yayrev-nuggets__product" href="<?php echo esc_url(get_permalink($nugget->product_id)); ?>">
 						<?php if ($nugget->product_image) : ?>
@@ -45,6 +56,13 @@ $style = sprintf(
 						<?php endif; ?>
 						<span><?php echo esc_html($nugget->product_name); ?></span>
 					</a>
+				<?php elseif ($show_product && 'store' === $nugget->review_type) : ?>
+					<span class="yayrev-nuggets__store">
+						<span><?php echo get_bloginfo('name'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_bloginfo('name') already returns HTML-entity-encoded text (WP core's sanitize_option() runs esc_html() on blogname at save time); re-escaping here double-encodes special characters (e.g. "Daisy&#039;s Store" shows literally instead of "Daisy's Store"). ?></span>
+						<?php if ('' !== $nugget->store_review_title) : ?>
+							<span class="yayrev-nuggets__store-title"><?php echo esc_html($nugget->store_review_title); ?></span>
+						<?php endif; ?>
+					</span>
 				<?php endif; ?>
 			</div>
 		<?php endforeach; ?>

@@ -25,6 +25,8 @@ class QnaAdminController {
         'email_admin_on_new_question'  => true,
         'email_customer_when_answered' => true,
         'spam_protection'              => true,
+        'enable_qna_vote'              => false,
+        'qna_vote_downvote'            => false,
     ];
 
     private array $email_template_defaults = [

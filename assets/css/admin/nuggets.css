@@ -18,7 +18,17 @@ mark.yayrev-nugget {
 
 .yayrev-nugget-popover {
 	position: absolute;
-	z-index: 100000;
+	/* Must outrank every overlay it can appear inside — the Store Reviews
+	   "Review Details" Dialog (z-100002) and shadcn Select dropdowns
+	   (z-100005) are the highest stacking contexts in the admin app;
+	   otherwise the popover renders but is stuck visually behind them. */
+	z-index: 100010;
+	/* Radix's modal Dialog sets `pointer-events: none` directly on <body>
+	   while open, to block interaction with anything behind it. The popover
+	   is appended straight to document.body (it must portal above the
+	   Dialog's own DOM subtree), so it inherits that `none` and renders fine
+	   but silently swallows every click — restore it explicitly. */
+	pointer-events: auto;
 	max-width: 320px;
 	background: #fff;
 	border: 1px solid #dcdcde;

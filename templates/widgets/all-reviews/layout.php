@@ -62,6 +62,7 @@ $widget_id = 'yayrev-all-reviews-' . wp_unique_id();
                         'show_verified' => $atts['show_verified'] ?? true,
                         'show_badges'  => $atts['show_badges'] ?? true,
                         'show_media'   => $atts['show_media'] ?? true,
+                        'show_topics'  => $atts['show_topics'] ?? true,
                     ]); ?>
                 <?php endforeach; ?>
             <?php endif; ?>

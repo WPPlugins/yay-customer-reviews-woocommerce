@@ -78,6 +78,12 @@ $prompt_title = $product->get_review_count() > 0
                             <line x1="6" y1="6" x2="18" y2="18"></line>
                         </svg>
                     </button>
+                    <?php
+                    yayrev_get_template('widgets/review-form/other-reviews-notice.php', [
+                        'product' => $product,
+                        'atts'    => $atts,
+                    ]);
+                    ?>
                 </div>
 
                 <div class="yayrev-sidebar__body">

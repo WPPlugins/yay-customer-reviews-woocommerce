@@ -4,7 +4,7 @@ Tags: review reminder, email automation, customer reviews, product reviews, rewa
 Requires at least: 4.7
 Tested up to: 7.1
 Requires PHP: 5.4  
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -112,6 +112,23 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 6. Improve WooCommerce SEO with rich snippet support
 
 == Changelog ==
+
+= Sept 1, 2026 – Version 1.3.3 =
+- Added: Review topics - group reviews into topics with sentiment, then let shoppers filter reviews by topic (Pro)
+- Added: Surveys - build custom survey forms, send them to customers after purchase, and collect responses in the dashboard (Pro)
+- Added: Voting on questions and answers in the Q&A section (Pro)
+- Added: Standalone page for a single store review, with a shareable link (Pro)
+- Added: My Rewards tab in the customer account page, plus a rewarded badge in My Reviews (Pro)
+- Added: Badges for store reviews (Pro)
+- Added: Store reviews as a review source in the Testimonials widget (Pro)
+- Added: Filter reviews by badge in the Testimonials widget (Pro)
+- Added: Store owner replies in the Happy Customers widget (Pro)
+- Added: Nuggets now source from store reviews in addition to product reviews (Pro)
+- Updated: Translations
+- Fixed: Review filters overriding in-page navigation from other plugins, such as quick view popups
+- Fixed: Verified buyer badge on store reviews
+- Fixed: Unanswered questions shown incorrectly in the Q&A section (Pro)
+- Fixed: Minor bugs
 
 = Aug 9, 2026 – Version 1.3.2 =
 - Added: Nuggets - highlight standout excerpts from reviews and showcase them with a shortcode or block in slider, grid, or masonry layouts (Pro)

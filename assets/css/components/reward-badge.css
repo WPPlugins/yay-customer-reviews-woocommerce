@@ -1,0 +1,196 @@
+/**
+ * Reward Badge Component Styles
+ *
+ * Styles for templates/components/reward-badge.php - the shared partial
+ * rendered on both the Reviews tab (nested in a review card) and the
+ * Rewards tab (list rows and detail page). Loaded as a dependency by both
+ * my-account-reviews.css and my-account-rewards.css so neither tab has to
+ * duplicate it - keep this the single source of truth for badge styling.
+ */
+
+.yayrev-my-review__reward {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+}
+
+/* Active/Sent Reward */
+.yayrev-reward--sent {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border: 1px solid #28a745;
+}
+
+.yayrev-reward--sent .yayrev-my-review__reward-code {
+    background: #fff;
+    border: 1px dashed #28a745;
+    color: #155724;
+}
+
+.yayrev-reward--sent .yayrev-my-review__reward-amount {
+    color: #28a745;
+}
+
+/* Pending Reward */
+.yayrev-reward--pending {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+    border: 1px solid #ffc107;
+}
+
+.yayrev-reward--pending .yayrev-my-review__reward-code {
+    background: #fff;
+    border: 1px dashed #ffc107;
+    color: #856404;
+}
+
+.yayrev-reward--pending .yayrev-my-review__reward-amount {
+    color: #856404;
+}
+
+/* Used Reward */
+.yayrev-reward--used {
+    background: #f0f0f0;
+    border: 1px solid #ccc;
+}
+
+.yayrev-reward--used .yayrev-my-review__reward-icon {
+    opacity: 0.6;
+}
+
+.yayrev-reward--used .yayrev-my-review__reward-code {
+    background: #e9e9e9;
+    border: 1px solid #bbb;
+    color: #666;
+    text-decoration: line-through;
+}
+
+.yayrev-reward--used .yayrev-my-review__reward-amount {
+    color: #888;
+    text-decoration: line-through;
+}
+
+/* Expired Reward */
+.yayrev-reward--expired {
+    background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%);
+    border: 1px solid #dc3545;
+    opacity: 0.85;
+}
+
+.yayrev-reward--expired .yayrev-my-review__reward-icon {
+    filter: grayscale(0.5);
+}
+
+.yayrev-reward--expired .yayrev-my-review__reward-code {
+    background: #fff;
+    border: 1px dashed #dc3545;
+    color: #721c24;
+    text-decoration: line-through;
+}
+
+.yayrev-reward--expired .yayrev-my-review__reward-amount {
+    color: #dc3545;
+    text-decoration: line-through;
+}
+
+.yayrev-my-review__reward-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.yayrev-my-review__reward-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+/* Reward Type (Personal / Referral) */
+.yayrev-my-review__reward-type {
+    font-size: 0.75rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 4px;
+    font-weight: 500;
+    background: #e2e3e5;
+    color: #383d41;
+}
+
+.yayrev-reward-type--referral .yayrev-my-review__reward-type {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.yayrev-my-review__reward-code {
+    font-family: monospace;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+/* Referral Link (plain, selectable text meant for copying - not a clickable link) */
+.yayrev-my-review__reward-link {
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: break-all;
+    cursor: text;
+    user-select: all;
+}
+
+.yayrev-my-review__reward-amount {
+    font-weight: 600;
+}
+
+.yayrev-my-review__reward-status {
+    font-size: 0.75rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+.yayrev-reward-status--sent {
+    background: #d4edda;
+    color: #155724;
+}
+
+.yayrev-reward-status--pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.yayrev-reward-status--used {
+    background: #e2e3e5;
+    color: #383d41;
+}
+
+.yayrev-reward-status--expired {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.yayrev-my-review__reward-expires {
+    font-size: 0.75rem;
+    color: #666;
+    width: 100%;
+}
+
+.yayrev-my-review__reward-detail-link {
+    display: inline-block;
+    width: fit-content;
+    font-size: 0.75rem;
+    color: #0073aa;
+    text-decoration: none;
+}
+
+.yayrev-my-review__reward-detail-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .yayrev-my-review__reward-info {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

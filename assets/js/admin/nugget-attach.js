@@ -7,8 +7,18 @@
  * whichever surface(s) that screen's config calls for — see
  * nugget-core/{dom-mark-surface,textarea-surface}.js for the actual logic.
  */
-import { startDomMarkSurface } from './nugget-core/dom-mark-surface.js';
-import { startTextareaSurface } from './nugget-core/textarea-surface.js';
+// Dynamic + versioned instead of `import './x.js'`: wp_enqueue_script() only
+// puts WordPress's ?ver= cache-buster on THIS file's own <script> src — a
+// static import specifier can't carry a query string, so bumping the plugin
+// version bumped this file's URL but left every file it imports serving
+// whatever a CDN/browser had cached for its bare (unversioned) URL,
+// potentially indefinitely. import.meta.url is THIS module's own resolved
+// URL, including the ?ver= it was loaded with — reuse that same query string
+// on every relative import so the whole graph busts together. Every other
+// file in nugget-core/ that has its own imports repeats this same pattern.
+var ver = new URL(import.meta.url).search;
+var { startDomMarkSurface } = await import('./nugget-core/dom-mark-surface.js' + ver);
+var { startTextareaSurface } = await import('./nugget-core/textarea-surface.js' + ver);
 
 (function (window, document) {
   'use strict';

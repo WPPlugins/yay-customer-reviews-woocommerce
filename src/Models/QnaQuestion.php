@@ -21,6 +21,8 @@ class QnaQuestion {
     public bool    $is_verified_owner = false;
     public string  $author_ip         = '';
     public string  $source            = 'product_page';
+    public int     $helpful_yes       = 0;
+    public int     $helpful_no        = 0;
     public string  $created_at        = '';
     public string  $updated_at        = '';
     public ?string $published_at      = null;
@@ -41,6 +43,8 @@ class QnaQuestion {
         $q->is_verified_owner = (bool) ($row->is_verified_owner ?? false);
         $q->author_ip         = $row->author_ip ?? '';
         $q->source            = $row->source ?? 'product_page';
+        $q->helpful_yes       = (int) ($row->helpful_yes ?? 0);
+        $q->helpful_no        = (int) ($row->helpful_no ?? 0);
         $q->created_at        = $row->created_at ?? '';
         $q->updated_at        = $row->updated_at ?? '';
         $q->published_at      = $row->published_at ?? null;

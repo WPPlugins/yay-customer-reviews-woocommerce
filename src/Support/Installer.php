@@ -5,7 +5,7 @@ defined('ABSPATH') || exit;
 
 class Installer {
     private const DB_VERSION_KEY = 'yayrev_db_version';
-    private const DB_VERSION = '1.2.2';
+    private const DB_VERSION = '1.4.0';
 
     /**
      * Run installation (also handles upgrades on reactivation)
@@ -40,8 +40,16 @@ class Installer {
      * Run version-specific migrations
      */
     private static function run_migrations(string $from_version): void {
-        // Migration from legacy (pre-1.0.1) version
-        if (version_compare($from_version, '1.0.1', '<') || self::has_legacy_schema()) {
+        // Migration from legacy (pre-1.0.1) version. Trigger on has_legacy_schema()
+        // alone — it inspects the DB directly for actual legacy artifacts (the old
+        // email_data column, legacy tables), so it's accurate regardless of what
+        // $from_version says. version_compare($from_version, '1.0.1', '<') used to
+        // be OR'd in here too, but $from_version defaults to '0' on a genuinely
+        // fresh install (yayrev_db_version option never set) — '0' < '1.0.1' is
+        // always true, so every fresh install falsely ran migrate_from_legacy()
+        // and showed its one-time "Database migrated, please reconfigure your
+        // settings" admin notice even though there was nothing to migrate.
+        if (self::has_legacy_schema()) {
             self::migrate_from_legacy();
         }
 
@@ -94,7 +102,254 @@ class Installer {
         if (version_compare($from_version, '1.2.2', '<')) {
             self::migrate_to_1_2_2();
         }
+
+        // Migration to 1.3.1: Create Review Topics tables for existing installs
+        if (version_compare($from_version, '1.3.1', '<')) {
+            self::migrate_to_1_3_1();
         }
+        
+        // Migration to 1.3.3: Add display_content column to nuggets table
+        if (version_compare($from_version, '1.3.3', '<')) {
+            self::migrate_to_1_3_3();
+        }
+
+        // Migration to 1.3.5: Add reward_type column to reward claims table and backfill it
+        if (version_compare($from_version, '1.3.5', '<')) {
+            self::migrate_to_1_3_5();
+        }
+
+        // Migration to 1.3.6: Create review topic categories table for existing installs
+        // And add customer_id index to reward claims table
+        // (needed to query "my rewards" by the logged-in user)
+        if (version_compare($from_version, '1.3.6', '<')) {
+            self::migrate_to_1_3_6();
+        }
+
+        // Migration to 1.3.7: Add target_review_type to badges and review_type to
+        // badge assignments (Badges applied to Store Reviews)
+        if (version_compare($from_version, '1.3.7', '<')) {
+            self::migrate_to_1_3_7();
+        }
+        
+        // Migration to 1.3.8: Q&A votes table and helpful_yes/helpful_no counters
+        if (version_compare($from_version, '1.3.8', '<')) {
+            self::migrate_to_1_3_8();
+        }
+        
+        // Migration to 1.3.9: Create Survey tables
+        if (version_compare($from_version, '1.3.9', '<')) {
+            self::migrate_to_1_3_9();
+        }
+
+        // Migration to 1.4.0: Nuggets can attach to store reviews (review_type discriminator)
+        if (version_compare($from_version, '1.4.0', '<')) {
+            self::migrate_to_1_4_0();
+        }
+
+        }
+
+    /**
+     * Migration to 1.3.6: Create review_topic_categories join table for existing & indexing customer id in reward claims
+     * installs (new installs get it via create_review_topics_tables() directly).
+     */
+    private static function migrate_to_1_3_6(): void {
+        self::create_review_topics_tables();
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'yayrev_reward_claims';
+
+        $indexes = $wpdb->get_results("SHOW INDEX FROM {$table} WHERE Key_name = 'idx_customer_id'");
+        if (empty($indexes)) {
+            $wpdb->query("ALTER TABLE {$table} ADD INDEX idx_customer_id (customer_id)");
+        }
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.3.6 - customer_id index added to reward claims');
+        }
+    }
+
+    /**
+     * Migration to 1.3.3: Add display_content column to nuggets table (recovers
+     * real line breaks for display; dbDelta doesn't reliably ADD COLUMN on
+     * existing tables from the CREATE TABLE diff alone, so this is explicit).
+     */
+    private static function migrate_to_1_3_3(): void {
+        global $wpdb;
+        $table   = $wpdb->prefix . 'yayrev_nuggets';
+        $columns = $wpdb->get_col("SHOW COLUMNS FROM {$table}", 0);
+        
+        if (!in_array('display_content', $columns, true)) {
+            $wpdb->query("ALTER TABLE {$table} ADD COLUMN display_content TEXT NULL DEFAULT NULL AFTER content");
+        }
+    }
+
+    /**
+     * Idempotent: add the reward_type column to the reward claims table if it's
+     * missing. Single source of truth for that ALTER TABLE, called both from
+     * migrate_to_1_3_5() (the normal upgrade path) and, as a self-heal, from
+     * RewardRepository::create_claim() when an insert fails with "Unknown
+     * column 'reward_type'" - covers sites where the ALTER TABLE below failed
+     * silently the first time (e.g. a DB user without ALTER privilege) and
+     * never got retried because yayrev_db_version was already bumped past 1.3.5.
+     *
+     * @return bool True if the column exists after this call (already did, or was just added).
+     */
+    public static function ensure_reward_type_column(): bool {
+        global $wpdb;
+        $table = $wpdb->prefix . 'yayrev_reward_claims';
+        $columns = $wpdb->get_col("SHOW COLUMNS FROM {$table}", 0);
+
+        if (in_array('reward_type', $columns, true)) {
+            return true;
+        }
+
+        $wpdb->query("ALTER TABLE {$table} ADD COLUMN reward_type VARCHAR(20) NOT NULL DEFAULT '' AFTER coupon_type");
+
+        $columns_after = $wpdb->get_col("SHOW COLUMNS FROM {$table}", 0);
+        return in_array('reward_type', $columns_after, true);
+    }
+
+    /**
+     * Migration to 1.3.5: Add reward_type column to the reward claims table and backfill it.
+     */
+    private static function migrate_to_1_3_5(): void {
+        global $wpdb;
+        $table = $wpdb->prefix . 'yayrev_reward_claims';
+
+        if (!self::ensure_reward_type_column()) {
+            if (function_exists('wc_get_logger')) {
+                wc_get_logger()->error(
+                    sprintf(
+                        'Migration to 1.3.5 failed: could not add reward_type column to %s (%s). Reward claims will fail to save until this is fixed.',
+                        $table,
+                        $wpdb->last_error ?: 'unknown error'
+                    ),
+                    ['source' => 'yayrev-rewards']
+                );
+            }
+        }
+
+        // Backfill (set-based, idempotent - only touches rows not yet backfilled)
+        $wpdb->query(
+            "UPDATE {$table} rc
+            INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = rc.coupon_id AND pm.meta_key = '_yayrev_referral_code'
+            SET rc.reward_type = 'referral'
+            WHERE rc.reward_type = ''"
+        );
+
+        $wpdb->query(
+            "UPDATE {$table} SET reward_type = 'personal' WHERE reward_type = ''"
+        );
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.3.5 - reward_type backfilled on reward claims');
+        }
+    }
+
+    /**
+     * Migration to 1.3.7: Badges applied to Store Reviews.
+     * - Adds `target_review_type` to yayrev_badges (which review type a badge's
+     *   auto-assign rules apply to). Defaults to 'product' so existing badges
+     *   keep behaving exactly as they do today.
+     * - Adds `review_type` to yayrev_badge_assignments and widens the unique
+     *   key to (review_type, review_id, badge_id) so a store review and a
+     *   product review that happen to share a numeric ID can never collide.
+     */
+    private static function migrate_to_1_3_7(): void {
+        global $wpdb;
+
+        $badges_table = $wpdb->prefix . 'yayrev_badges';
+        $badge_columns = $wpdb->get_col("SHOW COLUMNS FROM {$badges_table}", 0);
+
+        if (!in_array('target_review_type', $badge_columns, true)) {
+            $wpdb->query(
+                "ALTER TABLE {$badges_table}
+                 ADD COLUMN target_review_type ENUM('product', 'store', 'both') NOT NULL DEFAULT 'product' AFTER match_type"
+            );
+        }
+
+        $assignments_table = $wpdb->prefix . 'yayrev_badge_assignments';
+        $assignment_columns = $wpdb->get_col("SHOW COLUMNS FROM {$assignments_table}", 0);
+
+        if (!in_array('review_type', $assignment_columns, true)) {
+            $wpdb->query(
+                "ALTER TABLE {$assignments_table}
+                 ADD COLUMN review_type ENUM('product', 'store') NOT NULL DEFAULT 'product' AFTER review_id"
+            );
+        }
+
+        // Widen the unique key to include review_type. All existing rows are
+        // implicitly 'product' (the column above defaults to it), so this is
+        // guaranteed to be at least as permissive as the key it replaces.
+        // SHOW INDEX columns: Table(0), Non_unique(1), Key_name(2), Seq_in_index(3), Column_name(4), ...
+        $existing_indexes = $wpdb->get_col("SHOW INDEX FROM {$assignments_table} WHERE Key_name = 'idx_review_badge'", 4);
+        $has_review_type_in_key = in_array('review_type', $existing_indexes, true);
+
+        if (!$has_review_type_in_key) {
+            if (!empty($existing_indexes)) {
+                $wpdb->query("ALTER TABLE {$assignments_table} DROP INDEX idx_review_badge");
+            }
+            $wpdb->query(
+                "ALTER TABLE {$assignments_table} ADD UNIQUE KEY idx_review_badge (review_type, review_id, badge_id)"
+            );
+        }
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.3.7 - badges now support Store Reviews (target_review_type / review_type)');
+        }
+    }
+  
+    /**
+     * Migration to 1.3.9: Create Survey tables.
+     */
+    private static function migrate_to_1_3_9(): void {
+        self::create_survey_tables();
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.3.9 - Survey tables created');
+        }
+    }
+
+    /**
+     * Migration to 1.4.0: Nuggets can attach to Store Reviews.
+     * - Adds `review_type` to yayrev_nuggets (which source a nugget's review_id
+     *   points into). Defaults to 'product' so existing nuggets keep behaving
+     *   exactly as they do today.
+     * - Widens the review lookup index to (review_type, review_id) so a store
+     *   review and a product review that happen to share a numeric ID can
+     *   never collide (idx_review_id -> idx_review).
+     */
+    private static function migrate_to_1_4_0(): void {
+        global $wpdb;
+
+        $table   = $wpdb->prefix . 'yayrev_nuggets';
+        $columns = $wpdb->get_col("SHOW COLUMNS FROM {$table}", 0);
+
+        if (!in_array('review_type', $columns, true)) {
+            $wpdb->query(
+                "ALTER TABLE {$table}
+                 ADD COLUMN review_type ENUM('product', 'store') NOT NULL DEFAULT 'product' AFTER review_id"
+            );
+        }
+
+        // Replace idx_review_id with a composite (review_type, review_id) index.
+        // All existing rows are implicitly 'product' (the column above defaults
+        // to it), so this is guaranteed to be at least as permissive as the
+        // index it replaces. No backfill needed for the same reason.
+        $old_index = $wpdb->get_results("SHOW INDEX FROM {$table} WHERE Key_name = 'idx_review_id'");
+        if (!empty($old_index)) {
+            $wpdb->query("ALTER TABLE {$table} DROP INDEX idx_review_id");
+        }
+
+        $new_index = $wpdb->get_results("SHOW INDEX FROM {$table} WHERE Key_name = 'idx_review'");
+        if (empty($new_index)) {
+            $wpdb->query("ALTER TABLE {$table} ADD INDEX idx_review (review_type, review_id)");
+        }
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.4.0 - nuggets now support Store Reviews (review_type)');
+        }
+    }
 
     /**
      * Migration to 1.0.6: Add extended fields to KOL registry table
@@ -519,6 +774,7 @@ class Installer {
             coupon_code VARCHAR(50) NOT NULL,
             coupon_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
             coupon_type VARCHAR(20) NOT NULL DEFAULT 'percent',
+            reward_type VARCHAR(20) NOT NULL DEFAULT '',
             status VARCHAR(20) NOT NULL DEFAULT 'pending',
             created_at DATETIME NOT NULL,
             sent_at DATETIME NULL,
@@ -527,6 +783,7 @@ class Installer {
             PRIMARY KEY (id),
             KEY idx_reward_id (reward_id),
             KEY idx_review_id (review_id),
+            KEY idx_customer_id (customer_id),
             KEY idx_customer_email (customer_email(100)),
             KEY idx_coupon_code (coupon_code),
             KEY idx_status (status)
@@ -571,8 +828,51 @@ class Installer {
         // Store Review Vote table (Premium)
         self::create_store_review_vote_table();
 
+        // Nuggets table (Premium)
+        self::create_nuggets_table();
+
         // Q&A tables
         self::create_qna_tables();
+
+        // Q&A votes table (Premium)
+        self::create_qna_votes_table();
+      
+        // Review Topics tables (Premium)
+        self::create_review_topics_tables();
+      
+        // Survey tables (Premium)
+        self::create_survey_tables();
+    }
+
+    /**
+     * Create nuggets table (Premium feature)
+     * Stores highlighted excerpts of product or store reviews (review_type
+     * discriminates); product/rating/reviewer fields derived via JOIN to
+     * comments/commentmeta (product) or yayrev_store_reviews (store).
+     */
+    private static function create_nuggets_table(): void {
+        global $wpdb;
+
+        $charset_collate = $wpdb->get_charset_collate();
+
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+        $sql_nuggets = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_nuggets (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            review_id BIGINT(20) UNSIGNED NOT NULL,
+            review_type ENUM('product', 'store') NOT NULL DEFAULT 'product',
+            content TEXT NOT NULL,
+            display_content TEXT NULL DEFAULT NULL,
+            start_offset INT(11) UNSIGNED NOT NULL DEFAULT 0,
+            end_offset INT(11) UNSIGNED NOT NULL DEFAULT 0,
+            status VARCHAR(20) NOT NULL DEFAULT 'enabled',
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            KEY idx_review (review_type, review_id),
+            KEY idx_status (status)
+        ) {$charset_collate};";
+
+        dbDelta($sql_nuggets);
     }
 
     /**
@@ -678,6 +978,7 @@ class Installer {
             is_auto TINYINT(1) DEFAULT 1,
             auto_rules JSON NULL,
             match_type ENUM('all', 'any') DEFAULT 'all',
+            target_review_type ENUM('product', 'store', 'both') NOT NULL DEFAULT 'product',
             is_active TINYINT(1) DEFAULT 1,
             is_system TINYINT(1) DEFAULT 0,
             created_at DATETIME NOT NULL,
@@ -694,13 +995,14 @@ class Installer {
         $sql_badge_assignments = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_badge_assignments (
             id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
             review_id BIGINT(20) UNSIGNED NOT NULL,
+            review_type ENUM('product', 'store') NOT NULL DEFAULT 'product',
             badge_id BIGINT(20) UNSIGNED NOT NULL,
             source ENUM('auto', 'manual') DEFAULT 'auto',
             is_locked TINYINT(1) DEFAULT 0,
             assigned_at DATETIME NOT NULL,
             assigned_by BIGINT(20) UNSIGNED NULL,
             PRIMARY KEY (id),
-            UNIQUE KEY idx_review_badge (review_id, badge_id),
+            UNIQUE KEY idx_review_badge (review_type, review_id, badge_id),
             KEY idx_badge_id (badge_id),
             KEY idx_source (source)
         ) {$charset_collate};";
@@ -994,6 +1296,8 @@ class Installer {
             is_verified_owner TINYINT(1) NOT NULL DEFAULT 0,
             author_ip VARCHAR(45) NOT NULL DEFAULT '',
             source VARCHAR(50) NOT NULL DEFAULT 'product_page',
+            helpful_yes INT UNSIGNED NOT NULL DEFAULT 0,
+            helpful_no INT UNSIGNED NOT NULL DEFAULT 0,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
             published_at DATETIME NULL,
@@ -1017,6 +1321,8 @@ class Installer {
             is_official TINYINT(1) NOT NULL DEFAULT 1,
             internal_note TEXT NULL,
             helpful_votes INT UNSIGNED NOT NULL DEFAULT 0,
+            helpful_yes INT UNSIGNED NOT NULL DEFAULT 0,
+            helpful_no INT UNSIGNED NOT NULL DEFAULT 0,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
             published_at DATETIME NULL,
@@ -1027,6 +1333,177 @@ class Installer {
         ) {$charset_collate};";
 
         dbDelta($sql_answers);
+    }
+
+    /**
+     * Create Q&A votes table (Premium feature)
+     * Dedup is application-level: by user_id for logged-in, by ip_hash for guests.
+     * No UNIQUE KEY — allows same IP with different user_ids (multi-account on shared network).
+     */
+    private static function create_qna_votes_table(): void {
+        global $wpdb;
+
+        $charset_collate = $wpdb->get_charset_collate();
+
+        $sql = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_qna_votes (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            entity_type ENUM('question','answer') NOT NULL,
+            entity_id BIGINT(20) UNSIGNED NOT NULL,
+            user_id BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+            ip_hash VARCHAR(64) NOT NULL DEFAULT '',
+            vote_type TINYINT(1) NOT NULL DEFAULT 1,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY  (id),
+            KEY idx_entity_user (entity_type, entity_id, user_id),
+            KEY idx_entity_ip (entity_type, entity_id, ip_hash)
+        ) {$charset_collate};";
+
+        dbDelta($sql);
+    }
+    
+     /**
+     * Create Survey tables (Premium feature)
+     */
+    private static function create_survey_tables(): void {
+        global $wpdb;
+
+        $charset_collate = $wpdb->get_charset_collate();
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+        $sql_forms = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_survey_forms (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            title VARCHAR(255) NOT NULL DEFAULT '',
+            status ENUM('active','inactive','archived') NOT NULL DEFAULT 'inactive',
+            success_message LONGTEXT NULL,
+            settings LONGTEXT NULL,
+            shortcode_id VARCHAR(20) NOT NULL DEFAULT '',
+            author_id BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY idx_shortcode_id (shortcode_id),
+            KEY idx_status (status)
+        ) {$charset_collate};";
+
+        dbDelta($sql_forms);
+
+        $sql_questions = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_survey_questions (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            form_id BIGINT(20) UNSIGNED NOT NULL,
+            question_text TEXT NOT NULL,
+            type VARCHAR(30) NOT NULL,
+            options LONGTEXT NULL,
+            is_required TINYINT(1) NOT NULL DEFAULT 0,
+            allow_screenshot TINYINT(1) NOT NULL DEFAULT 0,
+            conditions LONGTEXT NULL,
+            sort_order INT NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            KEY idx_form_id (form_id),
+            KEY idx_form_sort (form_id, sort_order)
+        ) {$charset_collate};";
+
+        dbDelta($sql_questions);
+
+        $sql_responses = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_survey_responses (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            form_id BIGINT(20) UNSIGNED NOT NULL,
+            user_id BIGINT(20) UNSIGNED NULL,
+            customer_name VARCHAR(255) NULL,
+            customer_email VARCHAR(255) NULL,
+            ip_address VARCHAR(45) NOT NULL DEFAULT '',
+            user_agent VARCHAR(255) NOT NULL DEFAULT '',
+            replied_at DATETIME NULL,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            KEY idx_form_id (form_id),
+            KEY idx_user_id (user_id),
+            KEY idx_customer_email (customer_email(100)),
+            KEY idx_created_at (created_at)
+        ) {$charset_collate};";
+
+        dbDelta($sql_responses);
+
+        $sql_answers = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_survey_answers (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            response_id BIGINT(20) UNSIGNED NOT NULL,
+            question_id BIGINT(20) UNSIGNED NOT NULL,
+            answer_value LONGTEXT NOT NULL,
+            screenshot_attachment_ids LONGTEXT NULL,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            KEY idx_response_id (response_id),
+            KEY idx_question_id (question_id)
+        ) {$charset_collate};";
+
+        dbDelta($sql_answers);
+    }
+      
+    /**
+     * Create Review Topics tables (Premium feature)
+     */
+    private static function create_review_topics_tables(): void {
+        global $wpdb;
+
+        $charset_collate = $wpdb->get_charset_collate();
+
+        $sql_review_topics = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_review_topics (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            name VARCHAR(191) NOT NULL,
+            slug VARCHAR(191) NOT NULL,
+            description TEXT NULL,
+            keywords LONGTEXT NULL,
+            status ENUM('active', 'hidden') DEFAULT 'active',
+            sentiment_score DECIMAL(4,3) NULL,
+            confidence_avg DECIMAL(4,3) NULL,
+            review_count INT UNSIGNED NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY idx_name (name),
+            UNIQUE KEY idx_slug (slug),
+            KEY idx_status (status),
+            KEY idx_created_at (created_at)
+        ) {$charset_collate};";
+
+        dbDelta($sql_review_topics);
+
+        $sql_review_topic_assignments = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_review_topic_assignments (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            topic_id BIGINT(20) UNSIGNED NOT NULL,
+            comment_id BIGINT(20) UNSIGNED NOT NULL,
+            product_id BIGINT(20) UNSIGNED NOT NULL,
+            source ENUM('ai', 'shopper', 'admin') DEFAULT 'ai',
+            confidence DECIMAL(4,3) NOT NULL DEFAULT 1.000,
+            sentiment ENUM('positive', 'negative', 'neutral') DEFAULT 'neutral',
+            status ENUM('approved', 'pending', 'rejected') DEFAULT 'pending',
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY idx_topic_comment (topic_id, comment_id),
+            KEY idx_topic_id (topic_id),
+            KEY idx_comment_id (comment_id),
+            KEY idx_product_id (product_id),
+            KEY idx_status (status)
+        ) {$charset_collate};";
+
+        dbDelta($sql_review_topic_assignments);
+
+        // Topic <-> product_cat scoping (many-to-many). No rows for a topic_id =
+        // that topic is global (shown/suggested for every product) - the default,
+        // matching pre-scoping behavior for every topic that existed before this table.
+        $sql_review_topic_categories = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_review_topic_categories (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            topic_id BIGINT(20) UNSIGNED NOT NULL,
+            category_id BIGINT(20) UNSIGNED NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY idx_topic_category (topic_id, category_id),
+            KEY idx_topic_id (topic_id),
+            KEY idx_category_id (category_id)
+        ) {$charset_collate};";
+
+        dbDelta($sql_review_topic_categories);
     }
 
     /**
@@ -1056,6 +1533,44 @@ class Installer {
 
         if (defined('WP_DEBUG') && WP_DEBUG) {
             error_log('YayReviews: Migrated to 1.2.1 - notify_me column added');
+        }
+    }
+  
+     /**
+     * Migration to 1.3.8: Q&A votes table and helpful_yes/helpful_no counters (Premium feature)
+     */
+    private static function migrate_to_1_3_8(): void {
+        global $wpdb;
+
+        self::create_qna_votes_table();
+
+        foreach (['yayrev_qna_questions', 'yayrev_qna_answers'] as $table_name) {
+            $table   = $wpdb->prefix . $table_name;
+            $columns = $wpdb->get_col("SHOW COLUMNS FROM `{$table}`", 0);
+
+            if (!in_array('helpful_yes', $columns, true)) {
+                $wpdb->query("ALTER TABLE `{$table}` ADD COLUMN `helpful_yes` INT UNSIGNED NOT NULL DEFAULT 0");
+            }
+
+            if (!in_array('helpful_no', $columns, true)) {
+                $wpdb->query("ALTER TABLE `{$table}` ADD COLUMN `helpful_no` INT UNSIGNED NOT NULL DEFAULT 0");
+            }
+        }
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.3.8 - Q&A votes table and helpful counters added');
+        }
+    }
+      
+     /**
+     * Migration to 1.3.1: Create Review Topics tables for existing installs.
+     * New installs use create_tables() directly.
+     */
+    private static function migrate_to_1_3_1(): void {
+        self::create_review_topics_tables();
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.3.1 - Review Topics tables created');
         }
     }
 

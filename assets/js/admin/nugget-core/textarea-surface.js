@@ -9,10 +9,12 @@
  * markup), so its review id rides in config.textarea.reviewId — the one
  * justified exception to selector-based self-discovery in this module set.
  */
-import { textareaSelectionToOffsets } from './offset-math.js';
-import { restRequest } from './rest.js';
-import { openPopover, closePopover, isPopoverTarget } from './popover.js';
-import { mount, render as renderOverlay } from './textarea-overlay.js';
+// Dynamic + versioned — see the comment in nugget-attach.js.
+var ver = new URL(import.meta.url).search;
+var { textareaSelectionToOffsets } = await import('./offset-math.js' + ver);
+var { restRequest } = await import('./rest.js' + ver);
+var { openPopover, closePopover, isPopoverTarget } = await import('./popover.js' + ver);
+var { mount, render: renderOverlay } = await import('./textarea-overlay.js' + ver);
 
 export function startTextareaSurface(config) {
   var textareaCfg = config.textarea;

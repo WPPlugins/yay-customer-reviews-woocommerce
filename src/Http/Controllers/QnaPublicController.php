@@ -212,7 +212,7 @@ class QnaPublicController {
     }
 
     private function format_question(object $question, array $answers, bool $has_private_answer = false): array {
-        return [
+        $data = [
             'id'                  => $question->id,
             'question_text'       => $question->question_text,
             'author_name'         => $question->author_name,
@@ -225,10 +225,13 @@ class QnaPublicController {
             'avatar'              => $this->build_avatar_data($question->author_email_hash, $question->author_name),
             'answers'             => array_map([$this, 'format_answer'], $answers),
         ];
+
+        // Allows the Premium Q&A vote feature to attach vote counts/state
+        return apply_filters('yayrev_qna_vote_question_payload', $data, $question);
     }
 
     private function format_answer(object $answer): array {
-        return [
+        $data = [
             'id'          => $answer->id,
             'answer_text' => wp_kses_post($answer->answer_text),
             'is_official' => (bool) $answer->is_official,
@@ -236,6 +239,10 @@ class QnaPublicController {
             'published_at'=> yayrev_iso8601((string) $answer->published_at, false),
             'avatar'      => $this->store_avatar(),
         ];
+
+        // Allows the Premium Q&A vote feature to attach vote counts/state without
+        // this free-tier controller depending on any premium class (see Plugin.php).
+        return apply_filters('yayrev_qna_vote_answer_payload', $data, $answer);
     }
 
     private function build_avatar_data(string $email_hash, string $name, int $size = 36): array {

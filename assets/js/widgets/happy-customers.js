@@ -173,6 +173,8 @@
         show_badges: this.widgetConfig.show_badges !== false,
         show_media: this.widgetConfig.show_media !== false,
         show_votes: this.widgetConfig.show_votes !== false,
+        show_topics: this.widgetConfig.show_topics !== false,
+        show_replies: !!this.widgetConfig.show_replies,
       };
     }
 

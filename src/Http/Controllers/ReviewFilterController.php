@@ -169,6 +169,9 @@ class ReviewFilterController {
                 'pages' => $result['pages'],
                 'current_page' => $result['current_page'],
                 'filters_applied' => $dto->get_active_filters(),
+                // Per-topic counts respecting every OTHER active filter, for the
+                // "Customers say" chip badges (empty [] when Review Topics is off).
+                'topic_facets' => $this->filter_service->get_topic_facet_counts($dto),
             ],
         ], 200);
 

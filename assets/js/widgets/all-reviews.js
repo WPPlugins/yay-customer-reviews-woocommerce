@@ -372,6 +372,7 @@
         show_verified: this.config.show_verified ?? true,
         show_badges: this.config.show_badges ?? true,
         show_media: this.config.show_media ?? true,
+        show_topics: this.config.show_topics ?? true,
       };
     }
 

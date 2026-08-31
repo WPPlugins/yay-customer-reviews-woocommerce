@@ -426,6 +426,12 @@ a.yayrev-store-badge:hover {
     gap: 4px;
 }
 
+.yayrev-store-review__name-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
 .yayrev-store-review__author-name {
     font-weight: 600;
     color: var(--yayrev-text);

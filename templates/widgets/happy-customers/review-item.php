@@ -13,6 +13,8 @@
  * @var bool $show_badges
  * @var bool $show_media
  * @var bool $show_votes
+ * @var bool $show_topics Whether to show the "Also mentioned" topics line (product reviews only)
+ * @var bool $show_replies Whether to show store/vendor replies beneath the review
  *
  * @package YayReviews
  */
@@ -27,6 +29,8 @@ $display_service = yayrev_container()->get(\YayRev\Services\ReviewDisplayService
 $media_service   = yayrev_container()->get(\YayRev\Services\MediaService::class);
 $media_enabled   = $media_service->is_enabled();
 $show_votes      = isset($show_votes) ? (bool) $show_votes : true;
+$show_topics     = isset($show_topics) ? (bool) $show_topics : true;
+$show_replies    = isset($show_replies) ? (bool) $show_replies : false;
 
 if ($type === 'product') {
     /* ---- Product review ---- */
@@ -49,6 +53,7 @@ if ($type === 'product') {
     $rating_type_service = yayrev_container()->get(\YayRev\Services\RatingTypeService::class);
     $rating_type         = $rating_type_service->get_for_product($review->get_product_id());
     $rating_html         = $rating_type_service->render_rating_html($rating, $rating_type, 'yayrev-widget-review-rating');
+    $review_url          = \YayRev\Hooks\SingleReviewHooks::get_review_url($review->get_id());
 } else {
     /* ---- Store review ---- */
     $review_id    = 'store-' . $review->get_id();
@@ -69,6 +74,7 @@ if ($type === 'product') {
     // Store reviews are not tied to a product, so they follow the global rating type.
     $rating_type_service = yayrev_container()->get(\YayRev\Services\RatingTypeService::class);
     $rating_html         = $rating_type_service->render_rating_html($rating, $rating_type_service->get_global(), 'yayrev-widget-review-rating');
+    $review_url          = \YayRev\Premium\StoreReviews\Hooks\StoreSingleReviewHooks::get_review_url($review->get_id());
 }
 
 // Store reviews use their own avatar-style setting, not the global product one.
@@ -96,6 +102,19 @@ $show_verified_badge = (bool) $settings->get('display.show_verified_badge', true
                     <?php if ($show_author) : ?>
                         <span class="yayrev-hc__author-line">
                             <span class="yayrev-hc__author-name"><?php echo esc_html($author_name); ?></span>
+                            <button
+                                class="yayrev-copy-link"
+                                data-review-url="<?php echo esc_url($review_url); ?>"
+                                data-tooltip="<?php esc_attr_e('Copy link', 'yay-customer-reviews-woocommerce'); ?>"
+                                data-copied-label="<?php esc_attr_e('Copied!', 'yay-customer-reviews-woocommerce'); ?>"
+                                aria-label="<?php esc_attr_e('Copy review link', 'yay-customer-reviews-woocommerce'); ?>"
+                                type="button"
+                            >
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                                </svg>
+                            </button>
                             <?php if ($show_verified && $show_verified_badge && $is_verified) : ?>
                                 <?php yayrev_verified_badge(); ?>
                             <?php endif; ?>
@@ -124,6 +143,8 @@ $show_verified_badge = (bool) $settings->get('display.show_verified_badge', true
             <?php echo wp_kses_post($content); ?>
         </div>
 
+        <?php if ($show_topics && $type === 'product') : do_action('yayrev_widget_review_after_content', (int) $review->get_id()); endif; ?>
+
         <?php if ($has_reward) : ?>
             <p class="yayrev-hc__provenance"><?php esc_html_e('Review earned a reward', 'yay-customer-reviews-woocommerce'); ?></p>
         <?php endif; ?>
@@ -144,6 +165,27 @@ $show_verified_badge = (bool) $settings->get('display.show_verified_badge', true
                     <span class="yayrev-hc__product-name"><?php echo esc_html($subject_name); ?></span>
                 </span>
             </a>
+        <?php endif; ?>
+
+        <?php
+        $replies = $type === 'product' ? $review->replies : $review->get_replies();
+        if ($show_replies && !empty($replies)) :
+        ?>
+            <div class="yayrev-hc__replies">
+                <?php if ($type === 'product') : ?>
+                    <div class="yayrev-store-replies">
+                        <?php foreach ($replies as $reply) : ?>
+                            <?php yayrev_get_template('review-display/store-reply.php', ['reply' => $reply, 'reply_id' => $reply->comment_ID]); ?>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else : ?>
+                    <div class="yayrev-store-review__replies">
+                        <?php foreach ($replies as $reply) : ?>
+                            <?php yayrev_get_template('store-reviews/review-reply.php', ['reply' => $reply]); ?>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
         <?php endif; ?>
     </div>
 

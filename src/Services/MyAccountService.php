@@ -116,6 +116,7 @@ class MyAccountService {
             'edit_error' => is_wp_error($can_edit) ? $can_edit->get_error_message() : null,
             'store_reply' => $store_reply,
             'reward' => null,
+            'view_url' => wc_get_endpoint_url('reviews', (string) $comment->comment_ID, wc_get_page_permalink('myaccount')),
         ];
 
         return $review_data;
@@ -169,6 +170,37 @@ class MyAccountService {
             'status' => ['approve', 'hold'],
             'count' => true,
         ]);
+    }
+
+    /**
+     * Whether the given review belongs to the current customer and is in a
+     * status the My Account reviews list would ever show it in (approve or
+     * hold - spam excluded, matching get_customer_reviews()).
+     *
+     * A review that fails this check must be indistinguishable from one that
+     * doesn't exist - callers must not be able to tell the two apart.
+     */
+    public function is_customer_review(int $review_id): bool {
+        $user_id = get_current_user_id();
+        if (!$user_id) {
+            return false;
+        }
+
+        $comment = get_comment($review_id);
+        if (!$comment || $comment->comment_type !== 'review') {
+            return false;
+        }
+
+        if (!in_array($comment->comment_approved, ['1', '0'], true)) {
+            return false;
+        }
+
+        if ($comment->user_id && (int) $comment->user_id === $user_id) {
+            return true;
+        }
+
+        $current_user = wp_get_current_user();
+        return strtolower($comment->comment_author_email) === strtolower($current_user->user_email);
     }
 
     /**

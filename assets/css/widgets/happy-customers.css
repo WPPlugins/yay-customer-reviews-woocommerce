@@ -329,6 +329,18 @@
   white-space: nowrap;
 }
 
+/* Replies: only rendered when non-empty (see review-item.php), so no empty-state
+   rule is needed. .yayrev-hc__review-main is a flex column with its own gap, so
+   the reply components' own top spacing/border is zeroed here to avoid double
+   spacing; their own padding/colors are left untouched for visual consistency
+   with the reply markup elsewhere (single review page, my account, store reviews). */
+.yayrev-hc__replies .yayrev-store-replies,
+.yayrev-hc__replies .yayrev-store-review__replies {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
 /* Right column: first media large, extras as a thumb strip */
 .yayrev-hc__review-media .yayrev-media-thumbnails {
   display: flex;

@@ -181,6 +181,11 @@ class WidgetController {
                 'default'           => true,
                 'sanitize_callback' => 'rest_sanitize_boolean',
             ],
+            'show_topics' => [
+                'type'              => 'boolean',
+                'default'           => true,
+                'sanitize_callback' => 'rest_sanitize_boolean',
+            ],
         ];
     }
 
@@ -366,6 +371,7 @@ class WidgetController {
                 'show_verified' => $request->get_param('show_verified') ?? true,
                 'show_badges'   => $request->get_param('show_badges') ?? true,
                 'show_media'    => $request->get_param('show_media') ?? true,
+                'show_topics'   => $request->get_param('show_topics') ?? true,
             ]);
         }
 

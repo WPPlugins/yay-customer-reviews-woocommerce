@@ -60,6 +60,7 @@ class AllReviewsShortcode {
         'show_badges'     => 'true',
         'show_media'      => 'true',
         'show_media_wall' => 'false',
+        'show_topics'     => 'true',
     ];
 
     /**
@@ -207,6 +208,7 @@ class AllReviewsShortcode {
             'show_badges',
             'show_media',
             'show_media_wall',
+            'show_topics',
         ];
 
         foreach ($bool_keys as $key) {
@@ -263,6 +265,11 @@ class AllReviewsShortcode {
 
         // Trigger RatingDisplayHooks to add inline rating styles
         do_action('yayrev_enqueue_rating_styles');
+
+        // Trigger ReviewItemTopicsHooks (premium) to enqueue "Also mentioned" styles
+        if ($atts['show_topics']) {
+            do_action('yayrev_enqueue_review_topics_styles');
+        }
 
         // Media gallery assets (only if media is enabled)
         $media_enabled = $this->media_service->is_enabled();

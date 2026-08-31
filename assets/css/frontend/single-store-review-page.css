@@ -1,0 +1,20 @@
+/**
+ * Single Store Review Page Styles
+ *
+ * Page-shell wrapper only - the review card itself is styled by
+ * assets/css/store-reviews.css (.yayrev-store-review*), shared with the
+ * reviews list/shortcode/block/AJAX endpoints.
+ *
+ * @package YayReviews
+ */
+
+.yayrev-store-review-page {
+    padding: 2rem 1rem;
+    margin: auto;
+}
+
+.yayrev-store-review-page__container {
+    max-width: 680px;
+    margin: 0 auto;
+    min-width: 360px;
+}
