@@ -16,6 +16,7 @@ class ImportJob {
     public const SOURCE_STAMPED = 'stamped';
     public const SOURCE_GENERIC = 'generic';
     public const SOURCE_CUSREV = 'cusrev';
+    public const SOURCE_YAYREVIEWS = 'yayreviews';
 
     public string $source = self::SOURCE_GENERIC;
     public string $file_path = '';
@@ -118,6 +119,7 @@ class ImportJob {
             self::SOURCE_STAMPED => 'Stamped.io',
             self::SOURCE_GENERIC => __('Generic CSV', 'yay-customer-reviews-woocommerce'),
             self::SOURCE_CUSREV => 'CusRev',
+            self::SOURCE_YAYREVIEWS => 'YayReviews',
         ];
 
         return $labels[$this->source] ?? $this->source;
@@ -188,6 +190,10 @@ class ImportJob {
             self::SOURCE_CUSREV => [
                 'label' => 'CusRev',
                 'description' => __('Import reviews exported from CusRev', 'yay-customer-reviews-woocommerce'),
+            ],
+            self::SOURCE_YAYREVIEWS => [
+                'label' => __('YayReviews (another site)', 'yay-customer-reviews-woocommerce'),
+                'description' => __('Import reviews exported from YayReviews on another site (Tools > Export). Requires YayReviews Pro.', 'yay-customer-reviews-woocommerce'),
             ],
         ];
     }

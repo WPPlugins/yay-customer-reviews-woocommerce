@@ -6,6 +6,7 @@ defined( 'ABSPATH' ) || exit;
 
 use WP_REST_Controller;
 use WP_REST_Response;
+use YayRev\Support\Capabilities;
 
 class AdminController extends WP_REST_Controller {
 
@@ -21,7 +22,7 @@ class AdminController extends WP_REST_Controller {
     }
 
     public function permissions_check(): bool {
-        return current_user_can('manage_options');
+        return Capabilities::can(Capabilities::VIEW);
     }
 
     public function mark_reviewed() {

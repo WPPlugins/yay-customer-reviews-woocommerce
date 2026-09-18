@@ -32,12 +32,16 @@
       patch[cfg.key] = cfg.type === "number" ? parseInt(val, 10) || 0 : val;
       setAttributes(patch);
     };
+    // Optional: another toggle's attribute key that, when true, disables this field
+    // (e.g. product pickers disabled while "Limit to the product being viewed" is on).
+    var disabled = cfg.disabledWhen ? !!attributes[cfg.disabledWhen] : false;
 
     if (cfg.type === "toggle") {
       return el(ToggleControl, {
         key: cfg.key,
         label: cfg.label,
         checked: !!attributes[cfg.key],
+        disabled: disabled,
         onChange: function (val) {
           var patch = {};
           patch[cfg.key] = val;
@@ -51,6 +55,7 @@
         label: cfg.label,
         value: attributes[cfg.key],
         options: cfg.options,
+        disabled: disabled,
         onChange: onChange,
       });
     }
@@ -89,6 +94,7 @@
         value: attributes[cfg.key],
         min: cfg.min !== undefined ? cfg.min : 0,
         max: cfg.max,
+        disabled: disabled,
         onChange: onChange,
       });
     }
@@ -96,6 +102,7 @@
       key: cfg.key,
       label: cfg.label,
       value: attributes[cfg.key] || "",
+      disabled: disabled,
       onChange: onChange,
     });
   }
@@ -422,6 +429,7 @@
       count: { type: "integer", default: 8 },
       product_id: { type: "string", default: "" },
       product_ids: { type: "string", default: "" },
+      current_product: { type: "boolean", default: false },
       category: { type: "string", default: "" },
       autoplay: { type: "boolean", default: true },
       speed: { type: "integer", default: 5000 },
@@ -475,9 +483,18 @@
         max: 500,
       },
       {
+        type: "toggle",
+        key: "current_product",
+        label: __(
+          "Limit to the product being viewed",
+          "yay-customer-reviews-woocommerce",
+        ),
+      },
+      {
         type: "text",
         key: "product_id",
         label: __("Product ID (single)", "yay-customer-reviews-woocommerce"),
+        disabledWhen: "current_product",
       },
       {
         type: "text",
@@ -486,11 +503,13 @@
           "Product IDs (comma-separated)",
           "yay-customer-reviews-woocommerce",
         ),
+        disabledWhen: "current_product",
       },
       {
         type: "text",
         key: "category",
         label: __("Product category slug", "yay-customer-reviews-woocommerce"),
+        disabledWhen: "current_product",
       },
       {
         type: "toggle",
@@ -535,6 +554,7 @@
       count: { type: "integer", default: 12 },
       product_id: { type: "string", default: "" },
       product_ids: { type: "string", default: "" },
+      current_product: { type: "boolean", default: false },
       category: { type: "string", default: "" },
       autoplay: { type: "boolean", default: true },
       speed: { type: "integer", default: 4000 },
@@ -571,9 +591,18 @@
         max: 200,
       },
       {
+        type: "toggle",
+        key: "current_product",
+        label: __(
+          "Limit to the product being viewed",
+          "yay-customer-reviews-woocommerce",
+        ),
+      },
+      {
         type: "text",
         key: "product_id",
         label: __("Product ID (single)", "yay-customer-reviews-woocommerce"),
+        disabledWhen: "current_product",
       },
       {
         type: "text",
@@ -582,11 +611,13 @@
           "Product IDs (comma-separated)",
           "yay-customer-reviews-woocommerce",
         ),
+        disabledWhen: "current_product",
       },
       {
         type: "text",
         key: "category",
         label: __("Product category slug", "yay-customer-reviews-woocommerce"),
+        disabledWhen: "current_product",
       },
       {
         type: "toggle",
@@ -618,6 +649,10 @@
     ),
     {
       product_ids: { type: "string", default: "" },
+      layout: { type: "string", default: "classic" },
+      card_bg: { type: "string", default: "" },
+      text_color: { type: "string", default: "" },
+      accent_color: { type: "string", default: "" },
     },
     [
       {
@@ -627,6 +662,34 @@
           "Product IDs (comma-separated, empty = all)",
           "yay-customer-reviews-woocommerce",
         ),
+      },
+      {
+        // Values mirror RatingSummaryService::LAYOUTS; labels match the admin widget builder.
+        type: "select",
+        key: "layout",
+        label: __("Layout", "yay-customer-reviews-woocommerce"),
+        options: [
+          { value: "classic", label: __("Classic — score card + bars", "yay-customer-reviews-woocommerce") },
+          { value: "ring", label: __("Ring gauge", "yay-customer-reviews-woocommerce") },
+          { value: "badge", label: __("Trust badge — compact, no bars", "yay-customer-reviews-woocommerce") },
+          { value: "hero", label: __("Hero band — full-width accent", "yay-customer-reviews-woocommerce") },
+          { value: "histogram", label: __("Histogram — vertical bars", "yay-customer-reviews-woocommerce") },
+        ],
+      },
+      {
+        type: "text",
+        key: "card_bg",
+        label: __("Card background color, hex (hero band: the band itself; empty = layout default)", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "text",
+        key: "text_color",
+        label: __("Text color, hex (empty = layout default)", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "text",
+        key: "accent_color",
+        label: __("Accent color, hex (bars, ring, histogram columns, badge border; empty = default)", "yay-customer-reviews-woocommerce"),
       },
     ],
   );
@@ -667,6 +730,7 @@
       min_rating: { type: "integer", default: 1 },
       count: { type: "integer", default: 20 },
       product_ids: { type: "string", default: "" },
+      current_product: { type: "boolean", default: false },
       columns: { type: "integer", default: 4 },
       layout: { type: "string", default: "grid" },
       button: { type: "string", default: "both" },
@@ -725,12 +789,21 @@
         max: 5,
       },
       {
+        type: "toggle",
+        key: "current_product",
+        label: __(
+          "Limit to the product being viewed",
+          "yay-customer-reviews-woocommerce",
+        ),
+      },
+      {
         type: "text",
         key: "product_ids",
         label: __(
           "Product IDs (comma-separated)",
           "yay-customer-reviews-woocommerce",
         ),
+        disabledWhen: "current_product",
       },
       {
         type: "toggle",
@@ -816,6 +889,7 @@
       "yay-customer-reviews-woocommerce",
     ),
     {
+      review_types: { type: "string", default: "all" },
       layout: { type: "string", default: "slider" },
       columns: { type: "integer", default: 3 },
       limit: { type: "integer", default: 10 },
@@ -824,20 +898,44 @@
       text_color: { type: "string", default: "#111111" },
       accent_color: { type: "string", default: "#686868" },
       show_reviewer: { type: "boolean", default: true },
+      show_avatar: { type: "boolean", default: false },
       show_product: { type: "boolean", default: false },
       show_topics: { type: "boolean", default: true },
     },
     [
       {
         type: "select",
+        key: "review_types",
+        label: __("Show nuggets from", "yay-customer-reviews-woocommerce"),
+        options: [
+          { value: "all", label: __("Both", "yay-customer-reviews-woocommerce") },
+          { value: "product", label: __("Product reviews", "yay-customer-reviews-woocommerce") },
+          { value: "store", label: __("Store reviews", "yay-customer-reviews-woocommerce") },
+        ],
+      },
+      {
+        // Values mirror NuggetsShortcode::LAYOUTS; labels match the admin widget builder.
+        type: "select",
         key: "layout",
         label: __("Layout", "yay-customer-reviews-woocommerce"),
-        options: opts(["slider", "grid", "masonry"]),
+        options: [
+          { value: "slider", label: __("Slider — minimal card", "yay-customer-reviews-woocommerce") },
+          { value: "grid", label: __("Grid — minimal card", "yay-customer-reviews-woocommerce") },
+          { value: "masonry", label: __("Masonry — minimal card", "yay-customer-reviews-woocommerce") },
+          { value: "highlight", label: __("Highlighter — marker wall", "yay-customer-reviews-woocommerce") },
+          { value: "bubble", label: __("Speech bubbles — masonry", "yay-customer-reviews-woocommerce") },
+          { value: "editorial", label: __("Editorial pull-quote — slider", "yay-customer-reviews-woocommerce") },
+          { value: "spotlight", label: __("Product spotlight — slider", "yay-customer-reviews-woocommerce") },
+          { value: "sticky", label: __("Sticky notes — grid", "yay-customer-reviews-woocommerce") },
+        ],
       },
       {
         type: "number",
         key: "columns",
-        label: __("Columns (grid/masonry)", "yay-customer-reviews-woocommerce"),
+        label: __(
+          "Columns (grid, masonry, highlighter, bubbles, sticky notes)",
+          "yay-customer-reviews-woocommerce",
+        ),
         min: 1,
         max: 4,
       },
@@ -860,7 +958,10 @@
       {
         type: "text",
         key: "card_bg",
-        label: __("Card background color", "yay-customer-reviews-woocommerce"),
+        label: __(
+          "Card background color (unused by highlighter & editorial)",
+          "yay-customer-reviews-woocommerce",
+        ),
       },
       {
         type: "text",
@@ -870,7 +971,7 @@
       {
         type: "text",
         key: "accent_color",
-        label: __("Quote accent color", "yay-customer-reviews-woocommerce"),
+        label: __("Accent color", "yay-customer-reviews-woocommerce"),
       },
       {
         type: "toggle",
@@ -879,8 +980,16 @@
       },
       {
         type: "toggle",
+        key: "show_avatar",
+        label: __("Show reviewer avatar", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "toggle",
         key: "show_product",
-        label: __("Show product", "yay-customer-reviews-woocommerce"),
+        label: __(
+          "Show product (spotlight always shows it)",
+          "yay-customer-reviews-woocommerce",
+        ),
       },
       {
         type: "toggle",

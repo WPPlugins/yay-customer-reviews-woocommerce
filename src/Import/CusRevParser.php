@@ -42,10 +42,11 @@ class CusRevParser extends AbstractReviewParser {
     public function validate_headers(array $headers): bool {
         $headers_lower = array_map('strtolower', $headers);
 
-        // Must have review score and some product identifier
+        // Must have a review score and a matchable product identifier.
+        // product_id alone isn't enough — ImportService::find_product() only
+        // matches on SKU/slug, so accepting it here would just fail every row later.
         $has_score = in_array('review_score', $headers_lower, true) || in_array('rating', $headers_lower, true);
-        $has_product = in_array('product_id', $headers_lower, true)
-            || in_array('product_sku', $headers_lower, true)
+        $has_product = in_array('product_sku', $headers_lower, true)
             || in_array('sku', $headers_lower, true);
 
         return $has_score && $has_product;

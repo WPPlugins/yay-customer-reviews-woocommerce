@@ -60,6 +60,11 @@ interface SettingsInterface {
     public function get_automation_rule(string $id): ?array;
 
     /**
+     * Get a review-request email template (email.templates[<id>]) by ID
+     */
+    public function get_email_template(string $id): ?array;
+
+    /**
      * Add automation rule
      */
     public function add_automation_rule(array $rule): bool;

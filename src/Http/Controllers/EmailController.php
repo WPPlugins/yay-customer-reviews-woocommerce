@@ -9,6 +9,7 @@ use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
 use YayRev\Models\EmailQueue;
+use YayRev\Support\Capabilities;
 
 defined('ABSPATH') || exit;
 
@@ -148,7 +149,7 @@ class EmailController {
         register_rest_route(self::NAMESPACE, '/emails/config', [
             'methods' => WP_REST_Server::READABLE,
             'callback' => [$this, 'get_config'],
-            'permission_callback' => [$this, 'check_admin_permission'],
+            'permission_callback' => [$this, 'view_permission'],
         ]);
     }
 
@@ -156,7 +157,14 @@ class EmailController {
      * Check admin permission
      */
     public function check_admin_permission(): bool {
-        return current_user_can('manage_woocommerce');
+        return Capabilities::can(Capabilities::MANAGE_REMINDERS);
+    }
+
+    /**
+     * Config reads an operational screen fetches on mount: any YayReviews viewer.
+     */
+    public function view_permission(): bool {
+        return Capabilities::can(Capabilities::VIEW);
     }
 
     /**

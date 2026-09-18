@@ -8,6 +8,9 @@
 }
 
 .yayrev-nuggets__item {
+  /* Slider-family items are flex-basis 100%; without border-box the padding
+     pushes them past the overflow-hidden root on themes with no global reset. */
+  box-sizing: border-box;
   background: var(--yayrev-nugget-bg);
   color: var(--yayrev-nugget-text);
   border-radius: 8px;
@@ -83,6 +86,15 @@
 .yayrev-nuggets__reviewer {
   font-size: 13px;
   opacity: 0.85;
+}
+
+/* Avatar (show_avatar) + reviewer name as one unit after the stars. Avatar
+   shape/size come from the shared .yayrev-avatar renderer. */
+.yayrev-nuggets__author {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .yayrev-nuggets__product {

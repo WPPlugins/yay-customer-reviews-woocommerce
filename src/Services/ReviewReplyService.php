@@ -4,6 +4,7 @@ namespace YayRev\Services;
 use YayRev\Contracts\SettingsInterface;
 use YayRev\Repositories\ReviewRepository;
 use WP_Error;
+use YayRev\Support\Capabilities;
 
 defined('ABSPATH') || exit;
 
@@ -156,10 +157,12 @@ class ReviewReplyService {
     }
 
     /**
-     * Check if current user can reply to reviews
+     * Whether the current user may post store replies. A boundary check — call
+     * it from hooks and controllers before create_reply(), which itself stays
+     * user-unaware so cron/CLI callers never trip a capability check.
      */
     public function can_reply(): bool {
-        return current_user_can('manage_woocommerce');
+        return Capabilities::can(Capabilities::MANAGE_REVIEWS);
     }
 
     /**
@@ -170,10 +173,6 @@ class ReviewReplyService {
      * @return int|WP_Error Reply comment ID or error
      */
     public function create_reply(int $review_id, string $content) {
-        if (!$this->can_reply()) {
-            return new WP_Error('no_permission', __('You do not have permission to reply to reviews.', 'yay-customer-reviews-woocommerce'));
-        }
-
         $parent = get_comment($review_id);
         if (!$parent || $parent->comment_type !== 'review') {
             return new WP_Error('not_found', __('Review not found.', 'yay-customer-reviews-woocommerce'));

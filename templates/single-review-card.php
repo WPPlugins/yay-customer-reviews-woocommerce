@@ -6,7 +6,7 @@
  * Closing li is left out on purpose!
  *
  * @package YayReviews\Templates
- * @version 1.2.0
+ * @version 2.6.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

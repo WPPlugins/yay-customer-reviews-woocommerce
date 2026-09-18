@@ -5,7 +5,7 @@ defined('ABSPATH') || exit;
 
 class Installer {
     private const DB_VERSION_KEY = 'yayrev_db_version';
-    private const DB_VERSION = '1.4.0';
+    private const DB_VERSION = '1.4.3';
 
     /**
      * Run installation (also handles upgrades on reactivation)
@@ -21,6 +21,9 @@ class Installer {
         }
 
         self::update_db_version();
+
+        // Grant role capabilities on activation so the first page load is already authorised.
+        Capabilities::install();
     }
 
     /**
@@ -146,7 +149,97 @@ class Installer {
             self::migrate_to_1_4_0();
         }
 
+        // Migration to 1.4.1: email queue gains a meta column (store review request token + vendor)
+        if (version_compare($from_version, '1.4.1', '<')) {
+            self::migrate_to_1_4_1();
         }
+
+        // Migration to 1.4.2: export jobs table gains an updated_at activity column
+        if (version_compare($from_version, '1.4.2', '<')) {
+            self::migrate_to_1_4_2();
+        }
+
+        // Migration to 1.4.3: review link moves from the automation rule to its email template
+        if (version_compare($from_version, '1.4.3', '<')) {
+            self::migrate_to_1_4_3();
+        }
+
+        }
+
+    /**
+     * Migration to 1.4.1: Add meta column to the email queue. Store review requests
+     * store their review token and vendor id here; without the column every
+     * store review INSERT failed silently and nothing was ever scheduled.
+     * Idempotent, because dbDelta doesn't reliably ADD COLUMN on existing tables.
+     */
+    private static function migrate_to_1_4_1(): void {
+        global $wpdb;
+        $table   = $wpdb->prefix . 'yayrev_email_queue';
+        $columns = $wpdb->get_col("SHOW COLUMNS FROM {$table}", 0);
+
+        if (!in_array('meta', $columns, true)) {
+            $wpdb->query("ALTER TABLE {$table} ADD COLUMN meta LONGTEXT NULL AFTER last_error");
+        }
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.4.1 - meta column added to email queue');
+        }
+    }
+
+    /**
+     * Migration to 1.4.2: Add updated_at to the export jobs table. Every
+     * progress write bumps it, so staleness checks can tell "still working
+     * after an hour" from "dead since it started". The table itself is
+     * created by create_tables() (run before this) on installs that predate
+     * the export feature. Idempotent, because dbDelta doesn't reliably ADD
+     * COLUMN on existing tables.
+     */
+    private static function migrate_to_1_4_2(): void {
+        global $wpdb;
+        $table   = $wpdb->prefix . 'yayrev_export_jobs';
+        $columns = $wpdb->get_col("SHOW COLUMNS FROM {$table}", 0);
+
+        if (!in_array('updated_at', $columns, true)) {
+            $wpdb->query("ALTER TABLE {$table} ADD COLUMN updated_at DATETIME NULL AFTER created_at");
+        }
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.4.2 - updated_at column added to export jobs');
+        }
+    }
+
+    /**
+     * Migration to 1.4.3: the per-rule review link (1.4.0) now lives on the
+     * rule's email template. Copy each rule's value onto its template unless
+     * the template already has one, then drop the rule key. Idempotent.
+     */
+    private static function migrate_to_1_4_3(): void {
+        $settings  = get_option('yayrev_settings', []);
+        $rules     = $settings['automation']['rules'] ?? [];
+        $templates = $settings['email']['templates'] ?? [];
+        $changed   = false;
+
+        foreach ($rules as &$rule) {
+            if (!is_array($rule) || !array_key_exists('review_link', $rule)) {
+                continue;
+            }
+            $link        = trim((string) $rule['review_link']);
+            $template_id = (string) ($rule['template_id'] ?? '');
+            if ($link !== '' && $template_id !== '' && isset($templates[$template_id])
+                && trim((string) ($templates[$template_id]['review_link'] ?? '')) === '') {
+                $templates[$template_id]['review_link'] = $link;
+            }
+            unset($rule['review_link']);
+            $changed = true;
+        }
+        unset($rule);
+
+        if ($changed) {
+            $settings['automation']['rules'] = $rules;
+            $settings['email']['templates']  = $templates;
+            update_option('yayrev_settings', $settings);
+        }
+    }
 
     /**
      * Migration to 1.3.6: Create review_topic_categories join table for existing & indexing customer id in reward claims
@@ -712,6 +805,7 @@ class Installer {
             attempts TINYINT(3) UNSIGNED DEFAULT 0,
             last_attempt_at DATETIME NULL,
             last_error TEXT NULL,
+            meta LONGTEXT NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
             PRIMARY KEY (id),
@@ -762,6 +856,28 @@ class Installer {
         ) {$charset_collate};";
 
         dbDelta($sql_import_jobs);
+
+        // Export Jobs table (CSV export)
+        $sql_export_jobs = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_export_jobs (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            type VARCHAR(20) NOT NULL DEFAULT 'product',
+            file_path VARCHAR(500) NOT NULL,
+            filename VARCHAR(255) DEFAULT '',
+            status VARCHAR(20) NOT NULL DEFAULT 'pending',
+            total_rows INT UNSIGNED DEFAULT 0,
+            processed_rows INT UNSIGNED DEFAULT 0,
+            error TEXT NULL,
+            options LONGTEXT NULL,
+            started_at DATETIME NULL,
+            completed_at DATETIME NULL,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NULL,
+            PRIMARY KEY (id),
+            KEY idx_status (status),
+            KEY idx_type (type)
+        ) {$charset_collate};";
+
+        dbDelta($sql_export_jobs);
 
         // Reward Claims table
         $sql_reward_claims = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_reward_claims (

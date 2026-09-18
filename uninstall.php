@@ -16,6 +16,9 @@ require_once YAYREV_PLUGIN_DIR . 'includes/autoload.php';
 // Delete transients
 delete_transient('yayrev_activated');
 
+// Remove the yayrev_* capabilities from every role and the grant version option
+\YayRev\Support\Capabilities::uninstall();
+
 // Clear all scheduled actions
 if (function_exists('as_unschedule_all_actions')) {
     $scheduled_hooks = [
@@ -24,6 +27,8 @@ if (function_exists('as_unschedule_all_actions')) {
         'yayrev_anonymize_tracking_data',
         'yayrev_process_import',
         'yayrev_cleanup_import_files',
+        'yayrev_process_export',
+        'yayrev_cleanup_export_files',
     ];
 
     foreach ($scheduled_hooks as $hook) {
@@ -31,18 +36,24 @@ if (function_exists('as_unschedule_all_actions')) {
     }
 }
 
-// Clean up import files directory
+// Clean up import/export file directories. Export CSVs carry reviewer
+// names/emails, so they must not outlive the plugin.
 $upload_dir = wp_upload_dir();
-$import_dir = $upload_dir['basedir'] . '/yayrev-imports';
-if (is_dir($import_dir)) {
-    $files = glob($import_dir . '/*');
-    foreach ($files as $file) {
-        if (is_file($file)) {
-            @unlink($file);
+$purge_dir = static function (string $dir): void {
+    if (!is_dir($dir)) {
+        return;
+    }
+    // scandir, not glob('*'): both dirs hold a protective .htaccess that a
+    // glob skips, which would leave rmdir() failing silently.
+    foreach (scandir($dir) ?: [] as $entry) {
+        if (is_file($dir . '/' . $entry)) {
+            @unlink($dir . '/' . $entry);
         }
     }
-    @rmdir($import_dir);
-}
+    @rmdir($dir);
+};
+$purge_dir($upload_dir['basedir'] . '/yayrev-imports');
+$purge_dir($upload_dir['basedir'] . '/yayrev-exports');
 
 // Clean up comment meta (optional - uncomment to remove all review metadata)
 // global $wpdb;

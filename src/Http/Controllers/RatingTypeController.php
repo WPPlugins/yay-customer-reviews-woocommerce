@@ -6,6 +6,7 @@ use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
 use YayRev\Services\RatingTypeService;
+use YayRev\Support\Capabilities;
 
 defined('ABSPATH') || exit;
 
@@ -201,7 +202,7 @@ class RatingTypeController extends WP_REST_Controller {
      * Permission check
      */
     public function permissions_check(): bool {
-        return current_user_can('manage_woocommerce');
+        return Capabilities::can(Capabilities::MANAGE_SETTINGS);
     }
 
     /**

@@ -1,23 +1,30 @@
 <?php
 /**
- * Nuggets showcase widget template.
- * Design: minimal testimonial card — serif quote glyph (accent) + bold content
- * + small stars + reviewer name; slider nav = minimal chevrons bottom-right.
+ * Nuggets showcase widget — wrapper, item loop and slider nav.
+ * Each card is rendered by widgets/nuggets/item.php; the root's
+ * `yayrev-nuggets--{layout}` class selects the look in nuggets.css /
+ * nuggets-designs.css, and `data-slider` marks the slider family for
+ * nuggets-slider.js.
  *
  * @var \YayRev\Premium\Nuggets\Models\Nugget[] $nuggets
+ * @var array<int,string> $avatars Pre-rendered avatar HTML keyed by nugget id; empty when show_avatar is off
  * @var string $review_type Widget-level selection: product|store|all (each $nugget also
  *                          carries its own review_type; per-card branches key off that).
- * @var string $layout  slider|grid|masonry
+ * @var string $layout  One of NuggetsShortcode::LAYOUTS
+ * @var bool   $is_slider Whether $layout shows one card at a time (nav + slider JS)
  * @var int    $columns
  * @var string $card_bg
  * @var string $text_color
  * @var string $accent_color
  * @var bool   $show_reviewer
- * @var bool   $show_product
+ * @var bool   $show_product Product/store line; the spotlight layout always shows it (its image panel needs a name)
  * @var bool   $show_topics Whether to show the "Also mentioned" topics line
  */
 
 defined('ABSPATH') || exit;
+
+// Spotlight's image panel is only meaningful with the product/store name beside it.
+$show_product = $show_product || 'spotlight' === $layout;
 
 $style = sprintf(
     '--yayrev-nugget-bg:%s;--yayrev-nugget-text:%s;--yayrev-nugget-accent:%s;--yayrev-nugget-cols:%d;',
@@ -27,47 +34,20 @@ $style = sprintf(
     (int) $columns
 );
 ?>
-<div class="yayrev-nuggets yayrev-nuggets--<?php echo esc_attr($layout); ?>" style="<?php echo esc_attr($style); ?>">
+<div class="yayrev-nuggets yayrev-nuggets--<?php echo esc_attr($layout); ?>"<?php echo $is_slider ? ' data-slider' : ''; ?> style="<?php echo esc_attr($style); ?>">
 	<div class="yayrev-nuggets__track">
 		<?php foreach ($nuggets as $nugget) : ?>
-			<div class="yayrev-nuggets__item">
-				<span class="yayrev-nuggets__quote" aria-hidden="true">&ldquo;</span>
-				<p class="yayrev-nuggets__content"><?php if ($nugget->has_text_before) : ?>&hellip;<?php endif; ?><?php echo esc_html($nugget->display_content); ?><?php if ($nugget->has_text_after) : ?>&hellip;<?php endif; ?></p>
-				<div class="yayrev-nuggets__meta">
-					<span class="yayrev-nuggets__stars" aria-label="<?php echo esc_attr(sprintf(/* translators: %d: star rating */ __('Rated %d out of 5', 'yay-customer-reviews-woocommerce'), $nugget->rating)); ?>">
-						<?php echo yayrev_rating_html((float) $nugget->rating, null, 'yayrev-nuggets__rating'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					</span>
-					<?php if ($show_reviewer && '' !== $nugget->reviewer_name) : ?>
-						<span class="yayrev-nuggets__reviewer"><?php echo esc_html($nugget->reviewer_name); ?></span>
-					<?php endif; ?>
-				</div>
-				<?php
-				// Review Topics (yayrev_review_topic_assignments) keys on comment_id and is
-				// product-only. Store review ids are an independent sequence and WILL collide
-				// with product comment ids, so this hook must never fire for a store nugget.
-				if ($show_topics && $nugget->review_id && 'product' === $nugget->review_type) {
-					do_action('yayrev_widget_review_after_content', (int) $nugget->review_id);
-				}
-				?>
-				<?php if ($show_product && $nugget->product_id) : ?>
-					<a class="yayrev-nuggets__product" href="<?php echo esc_url(get_permalink($nugget->product_id)); ?>">
-						<?php if ($nugget->product_image) : ?>
-							<img src="<?php echo esc_url($nugget->product_image); ?>" alt="<?php echo esc_attr($nugget->product_name); ?>" loading="lazy" />
-						<?php endif; ?>
-						<span><?php echo esc_html($nugget->product_name); ?></span>
-					</a>
-				<?php elseif ($show_product && 'store' === $nugget->review_type) : ?>
-					<span class="yayrev-nuggets__store">
-						<span><?php echo get_bloginfo('name'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_bloginfo('name') already returns HTML-entity-encoded text (WP core's sanitize_option() runs esc_html() on blogname at save time); re-escaping here double-encodes special characters (e.g. "Daisy&#039;s Store" shows literally instead of "Daisy's Store"). ?></span>
-						<?php if ('' !== $nugget->store_review_title) : ?>
-							<span class="yayrev-nuggets__store-title"><?php echo esc_html($nugget->store_review_title); ?></span>
-						<?php endif; ?>
-					</span>
-				<?php endif; ?>
-			</div>
+			<?php yayrev_get_template('widgets/nuggets/item.php', [
+				'nugget'        => $nugget,
+				'layout'        => $layout,
+				'avatar_html'   => $avatars[$nugget->id] ?? '',
+				'show_reviewer' => $show_reviewer,
+				'show_product'  => $show_product,
+				'show_topics'   => $show_topics,
+			]); ?>
 		<?php endforeach; ?>
 	</div>
-	<?php if ('slider' === $layout && count($nuggets) > 1) : ?>
+	<?php if ($is_slider && count($nuggets) > 1) : ?>
 		<div class="yayrev-nuggets__nav">
 			<button type="button" class="yayrev-nuggets__nav-btn yayrev-nuggets__nav-btn--prev" aria-label="<?php esc_attr_e('Previous', 'yay-customer-reviews-woocommerce'); ?>">&lsaquo;</button>
 			<button type="button" class="yayrev-nuggets__nav-btn yayrev-nuggets__nav-btn--next" aria-label="<?php esc_attr_e('Next', 'yay-customer-reviews-woocommerce'); ?>">&rsaquo;</button>

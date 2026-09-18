@@ -17,6 +17,7 @@
  * @var array  $data                 data-* attributes, e.g. ['rating' => 5] or ['level' => 5, 'levels' => 5]. Default [].
  * @var string $aria_label           aria-label text. Default ''.
  * @var string|null $aria_pressed    'true'|'false' for aria-pressed, or null to omit. Default null.
+ * @var string $orientation          'horizontal' (fill width, default) or 'vertical' (fill height).
  */
 
 defined('ABSPATH') || exit;
@@ -28,6 +29,7 @@ $is_empty     = !empty($is_empty);
 $data         = isset($data) && is_array($data) ? $data : [];
 $aria_label   = $aria_label ?? '';
 $aria_pressed = $aria_pressed ?? null;
+$fill_axis    = (($orientation ?? 'horizontal') === 'vertical') ? 'height' : 'width';
 
 $classes = 'yayrev-rating-bar';
 if ($hook_class !== '') {
@@ -60,7 +62,7 @@ if ($aria_label !== '') {
         <span class="yayrev-rating-bar__icon"><?php echo yayrev_rating_icon($rating_type, (int) $level); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
     </span>
     <span class="yayrev-rating-bar__track" aria-hidden="true">
-        <span class="yayrev-rating-bar__fill" style="width: <?php echo esc_attr($percent); ?>%;"></span>
+        <span class="yayrev-rating-bar__fill" style="<?php echo esc_attr($fill_axis); ?>: <?php echo esc_attr($percent); ?>%;"></span>
     </span>
     <span class="yayrev-rating-bar__count"><?php echo esc_html(number_format_i18n($count)); ?></span>
 </<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>

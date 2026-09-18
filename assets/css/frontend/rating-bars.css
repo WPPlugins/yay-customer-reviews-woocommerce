@@ -114,6 +114,47 @@ div.yayrev-rating-bar:hover {
     text-align: right;
 }
 
+/* Vertical mode (opt-in via the partial's `orientation`): one column per level,
+   count on top, fill grows from the bottom, level label underneath. Scoped so the
+   horizontal bars used by product / store / happy-customers are untouched. */
+.yayrev-rating-bars--vertical {
+    display: grid;
+    grid-template-columns: repeat(var(--yayrev-levels, 5), minmax(1.75rem, 1fr));
+    gap: 0.5rem;
+    height: 10rem;
+}
+
+.yayrev-rating-bars--vertical .yayrev-rating-bar {
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.375rem;
+    height: 100%;
+    padding: 0.25rem;
+}
+
+.yayrev-rating-bars--vertical .yayrev-rating-bar__label {
+    min-width: 0;
+}
+
+.yayrev-rating-bars--vertical .yayrev-rating-bar__track {
+    flex: 1 1 auto;
+    align-items: flex-end;
+    width: 100%;
+    max-width: 2.5rem;
+    height: auto;
+}
+
+.yayrev-rating-bars--vertical .yayrev-rating-bar__fill {
+    width: 100%;
+    transition: height 0.3s ease;
+}
+
+.yayrev-rating-bars--vertical .yayrev-rating-bar__count {
+    min-width: 0;
+    text-align: center;
+}
+
 /* Responsive */
 @media (max-width: 480px) {
     .yayrev-rating-bar {

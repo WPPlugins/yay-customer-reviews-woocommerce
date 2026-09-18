@@ -4,6 +4,14 @@
  */
 
 .yayrev-rating-summary {
+    /* Colour tokens read by every layout (classic below, the rest in
+       rating-summary-layouts.css): bg = card/surface, text = type on it,
+       accent = data fill (bars, ring, columns). The Review Overall widget
+       overrides them inline from its card_bg / text_color / accent_color
+       attrs; themes may override them on the wrapper. */
+    --yayrev-summary-bg: #fafafa;
+    --yayrev-summary-text: #111827;
+    --yayrev-summary-accent: #fbbf24;
     display: flex;
     flex-wrap: wrap;
     gap: 1.25rem;
@@ -19,7 +27,7 @@
     align-items: center;
     gap: 0.5rem;
     text-align: center;
-    background-color: #fafafa;
+    background-color: var(--yayrev-summary-bg);
     padding: 1.5rem;
     border-radius: 0.75rem;
 }
@@ -34,7 +42,7 @@
 .yayrev-rating-summary__score {
     font-size: 3.5rem;
     font-weight: 700;
-    color: #111827;
+    color: var(--yayrev-summary-text);
     line-height: 1;
 }
 
@@ -89,13 +97,19 @@
 
 .yayrev-rating-summary__count {
     font-size: 0.875rem;
-    color: #6b7280;
+    /* Follows the text token so a dark card_bg keeps the count readable (default ≈ #6b7280). */
+    color: color-mix(in srgb, var(--yayrev-summary-text) 62%, transparent);
 }
 
 /* Rating Bars Section */
 /* Bars use the shared .yayrev-rating-bar design (assets/css/frontend/rating-bars.css). */
 .yayrev-rating-summary__bars {
     flex: 1;
+}
+
+/* The bar fill is the summary's accent (same amber as the shared default). */
+.yayrev-rating-summary .yayrev-rating-bar__fill {
+    background-color: var(--yayrev-summary-accent);
 }
 
 /* Recommendation Section */

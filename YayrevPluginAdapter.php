@@ -15,7 +15,13 @@ class YayrevPluginAdapter implements \YayReviewsScoped\YayCommerce\AdminShell\Co
         return [ \YayRev\Admin\AdminMenu::class, 'render_settings_page' ];
     }
     public function get_settings_page_position(): ?int { return 40; }
-    public function get_capability(): string         { return 'manage_options'; }
+    /**
+     * Capability for the YayReviews submenu and page. AdminShell also applies it
+     * to the licence REST routes and updater; Capabilities::register_guards()
+     * re-guards the licence routes with manage_options, and every plugin route
+     * carries its own yayrev_* capability.
+     */
+    public function get_capability(): string         { return \YayRev\Support\Capabilities::VIEW; }
     public function get_plugin_basename(): string    { return YAYREV_PLUGIN_BASENAME; }
     public function get_settings_label(): string     { return 'Settings'; }
     public function get_docs_url(): string           { return 'https://docs.yaycommerce.com/yayreviews/'; }

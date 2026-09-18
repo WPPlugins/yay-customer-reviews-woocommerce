@@ -1,5 +1,9 @@
 /**
  * Nuggets slider — minimal vanilla slider (translate track, chevron nav).
+ * Attaches to every layout the template marks with data-slider (slider,
+ * editorial, spotlight — NuggetsShortcode::SLIDER_LAYOUTS). The legacy
+ * `--slider` class is kept as a selector so a theme-overridden copy of the
+ * template from before data-slider existed keeps sliding.
  */
 (function () {
   'use strict';
@@ -29,7 +33,7 @@
   }
 
   function init() {
-    document.querySelectorAll('.yayrev-nuggets--slider').forEach(initSlider);
+    document.querySelectorAll('.yayrev-nuggets[data-slider], .yayrev-nuggets--slider').forEach(initSlider);
   }
 
   if (document.readyState === 'loading') {

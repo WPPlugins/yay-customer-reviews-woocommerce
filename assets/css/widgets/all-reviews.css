@@ -460,8 +460,51 @@
   display: flex;
   margin-left: auto;
 }
+/* Size the thumbnail here rather than through the img width/height attributes:
+   theme rules such as img { height: auto } override those, and a large source
+   image then stretches the product row. Kept for template overrides that still
+   render the thumbnail inline in the product row. */
 .yayrev-widget-review__product-image img {
   border-radius: 3px;
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* Top Area: author + rating on the left, product thumbnail on the right */
+.yayrev-widget-review__top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+/* The spacing below belongs to the whole area now, so it holds whether the
+   author column or the thumbnail is the taller of the two. */
+.yayrev-widget-review__top .yayrev-widget-review__rating-row {
+  margin-bottom: 0;
+}
+
+/* Without this the grid column refuses to shrink below the widest name/date */
+.yayrev-widget-review__top-main {
+  min-width: 0;
+}
+
+/* Taller here than in the product row: the thumbnail stands alongside both the
+   author row and the rating row. object-fit keeps whatever aspect ratio the
+   store's thumbnail size produces.
+
+   Height is deliberately close to that of the author + rating column: whatever
+   the thumbnail has over it becomes empty space between the rating and the
+   review text, since it is the taller of the two that sets the row. */
+.yayrev-widget-review__top > .yayrev-widget-review__product-image img {
+  width: auto;
+  height: 72px;
+  max-width: 96px;
+  object-fit: contain;
+  border-radius: 4px;
 }
 
 /* Review Header */
@@ -806,6 +849,15 @@
   .yayrev-widget-review__header {
     flex-direction: column;
     gap: 0.5rem;
+  }
+
+  .yayrev-widget-review__top {
+    gap: 0.75rem;
+  }
+
+  .yayrev-widget-review__top > .yayrev-widget-review__product-image img {
+    height: 64px;
+    max-width: 56px;
   }
 
   .yayrev-widget-review__rating {

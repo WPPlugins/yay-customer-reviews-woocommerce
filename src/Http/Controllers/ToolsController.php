@@ -7,6 +7,7 @@ use WP_REST_Server;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
+use YayRev\Support\Capabilities;
 
 defined('ABSPATH') || exit;
 
@@ -57,7 +58,7 @@ class ToolsController {
      * Check admin permission
      */
     public function check_admin_permission(): bool {
-        return current_user_can('manage_woocommerce');
+        return Capabilities::can(Capabilities::RUN_TOOLS);
     }
 
     /**

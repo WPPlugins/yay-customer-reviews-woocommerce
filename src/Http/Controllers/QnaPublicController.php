@@ -12,6 +12,7 @@ use YayRev\Services\QnaService;
 use YayRev\Services\QnaSpamService;
 use YayRev\Services\ReviewDisplayService;
 use YayRev\Support\RateLimiter;
+use YayRev\Support\Capabilities;
 
 defined('ABSPATH') || exit;
 
@@ -73,6 +74,14 @@ class QnaPublicController {
         ]);
     }
 
+    /**
+     * Q&A staff skip the question rate limit; administrators too, so a role
+     * reset can never lock them out of their own storefront.
+     */
+    public function is_rate_limit_exempt(): bool {
+        return Capabilities::can(Capabilities::MANAGE_QNA) || Capabilities::is_administrator();
+    }
+
     public function submit_question(WP_REST_Request $request): WP_REST_Response {
         // 1. Q&A enabled
         if (!$this->qna_service->is_enabled()) {
@@ -85,10 +94,9 @@ class QnaPublicController {
             return new WP_REST_Response(['success' => true], 200);
         }
 
-        // 3. Rate limit (skip for admins and store managers)
-        $user_ip       = RateLimiter::get_client_ip();
-        $is_privileged = current_user_can('manage_woocommerce') || current_user_can('manage_options');
-        if (!$is_privileged && $this->spam_service->is_rate_limited($user_ip)) {
+        // 3. Rate limit (skip for Q&A staff and administrators)
+        $user_ip = RateLimiter::get_client_ip();
+        if (!$this->is_rate_limit_exempt() && $this->spam_service->is_rate_limited($user_ip)) {
             return new WP_REST_Response(['success' => false, 'error' => 'rate_limited'], 429);
         }
 

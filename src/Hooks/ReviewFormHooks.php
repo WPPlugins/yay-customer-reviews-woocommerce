@@ -373,9 +373,9 @@ class ReviewFormHooks {
 
         // Gather form data
         $form_data = [
-            'title' => isset($_POST['yayrev_title']) ? sanitize_text_field(wp_unslash($_POST['yayrev_title'])) : '',
+            'title' => $this->read_submitted_title($comment_data),
             'content' => $comment_data['comment_content'] ?? '',
-            'gdpr_consent' => isset($_POST['yayrev_gdpr_consent']),
+            'gdpr_consent' => $this->read_submitted_gdpr_consent($comment_data),
         ];
 
         do_action('yayrev_before_validate_review', $form_data, $comment_data);
@@ -465,16 +465,14 @@ class ReviewFormHooks {
 
         // Gather form data
         $form_data = [
-            'title' => isset($_POST['yayrev_title']) ? sanitize_text_field(wp_unslash($_POST['yayrev_title'])) : '',
-            'gdpr_consent' => isset($_POST['yayrev_gdpr_consent']),
+            'title' => $this->read_submitted_title($comment_data),
+            'gdpr_consent' => $this->read_submitted_gdpr_consent($comment_data),
         ];
 
         // Save meta
         $this->review_service->save_review_meta($comment_id, $form_data);
 
-        $order_item_id = isset($_POST['yayrev_purchase_order_item_id'])
-            ? absint(wp_unslash($_POST['yayrev_purchase_order_item_id']))
-            : 0;
+        $order_item_id = $this->read_submitted_order_item_id($comment_data);
         if ($order_item_id > 0) {
             $user_id = (int) $comment->user_id;
             if ($user_id <= 0) {
@@ -580,6 +578,59 @@ class ReviewFormHooks {
     }
 
     /**
+     * Read a submitted field, preferring the value carried in $comment_data.
+     *
+     * The classic comment form posts these as yayrev_* fields, but REST/widget
+     * submissions (popup/slider) never populate $_POST with them - they hand the
+     * values over through the comment data instead (see
+     * ReviewFormWidgetController::prepare_comment_data()). Reading $_POST alone
+     * made every widget submission look like an empty title / unchecked consent /
+     * unselected variation, which failed validation the shopper had already passed.
+     *
+     * @return mixed Raw submitted value, or null when the field was not submitted
+     */
+    private function read_submitted_value(array $comment_data, string $key) {
+        if (array_key_exists($key, $comment_data)) {
+            return $comment_data[$key];
+        }
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        return isset($_POST[$key]) ? wp_unslash($_POST[$key]) : null;
+    }
+
+    /**
+     * Submitted review title, from either submission path
+     */
+    private function read_submitted_title(array $comment_data): string {
+        $title = $this->read_submitted_value($comment_data, 'yayrev_title');
+
+        return is_scalar($title) ? sanitize_text_field((string) $title) : '';
+    }
+
+    /**
+     * Whether the GDPR consent box was ticked, from either submission path
+     */
+    private function read_submitted_gdpr_consent(array $comment_data): bool {
+        $consent = $this->read_submitted_value($comment_data, 'yayrev_gdpr_consent');
+
+        if ($consent === null) {
+            return false;
+        }
+
+        // Classic form posts the checkbox value ("on"); the widget passes a boolean.
+        return !in_array($consent, ['', '0', 'false', 0, false], true);
+    }
+
+    /**
+     * Selected purchased variation order item, from either submission path
+     */
+    private function read_submitted_order_item_id(array $comment_data): int {
+        $order_item_id = $this->read_submitted_value($comment_data, 'yayrev_purchase_order_item_id');
+
+        return is_scalar($order_item_id) ? absint($order_item_id) : 0;
+    }
+
+    /**
      * Check if this is a review submission (not a reply)
      */
     private function is_review_submission(array $comment_data): bool {
@@ -651,9 +702,7 @@ class ReviewFormHooks {
             return;
         }
 
-        $order_item_id = isset($_POST['yayrev_purchase_order_item_id'])
-            ? absint(wp_unslash($_POST['yayrev_purchase_order_item_id']))
-            : 0;
+        $order_item_id = $this->read_submitted_order_item_id($comment_data);
 
         $options = $this->purchase_service->get_purchased_variation_options($product_id, $user_id);
         $required = $this->purchase_service->is_purchase_dropdown_required($options, $product_id, $user_id);
@@ -812,6 +861,20 @@ class ReviewFormHooks {
      * on preprocess_comment (before the theme is bootstrapped).
      */
     private function die_with_validation_error(string $message): void {
+        // REST submissions (review form widget popup/slider) expect the JSON error
+        // shape the endpoint itself returns; a wp_die() page or a redirect makes the
+        // widget's response.json() throw and the shopper only sees a generic failure.
+        if (defined('REST_REQUEST') && REST_REQUEST) {
+            wp_send_json(
+                [
+                    'success' => false,
+                    'code'    => 'validation_failed',
+                    'message' => $message,
+                ],
+                400
+            );
+        }
+
         if (!function_exists('wc_add_notice')) {
             wp_die(
                 '<p><strong>' . esc_html__('Error:', 'yay-customer-reviews-woocommerce') . '</strong> ' . esc_html($message) . '</p>',

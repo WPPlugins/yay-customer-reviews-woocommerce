@@ -40,11 +40,12 @@ class JudgemeParser extends AbstractReviewParser {
     public function validate_headers(array $headers): bool {
         $headers_lower = array_map('strtolower', $headers);
 
-        // Must have rating and product identifier
+        // Must have a rating and a matchable product identifier.
+        // product_id/product_title alone aren't enough — ImportService::find_product()
+        // only matches on SKU/slug, so accepting them here would just fail every row later.
         $has_rating = in_array('rating', $headers_lower, true);
         $has_product = in_array('product_handle', $headers_lower, true)
-            || in_array('product_id', $headers_lower, true)
-            || in_array('product_title', $headers_lower, true);
+            || in_array('sku', $headers_lower, true);
 
         return $has_rating && $has_product;
     }

@@ -10,6 +10,31 @@ defined('ABSPATH') || exit;
  * RatingSummaryService - Provides rating summary data for products
  */
 class RatingSummaryService {
+    /**
+     * Rating summary looks. Classic is the original score-card + horizontal bars;
+     * each other value is a body partial under templates/rating-summary/layouts/.
+     */
+    public const LAYOUTS = ['classic', 'ring', 'badge', 'hero', 'histogram'];
+
+    /**
+     * Looks the product-page summary may use. Badge has no distribution bars,
+     * and the product page's rating filter lives on those bars, so it is widget-only.
+     */
+    public const PRODUCT_PAGE_LAYOUTS = ['classic', 'ring', 'hero', 'histogram'];
+
+    /**
+     * Colour tokens read by every layout as CSS custom properties
+     * (--yayrev-summary-bg / -text / -accent, declared in rating-summary.css):
+     * bg = the card/surface, text = type on that surface, accent = the data fill
+     * (distribution bars, ring stroke, histogram columns). The Review Overall
+     * widget can override them; the product page uses the defaults. Hero band
+     * declares its own bg/text defaults in CSS (dark band, white type).
+     */
+    public const COLOR_DEFAULTS = ['bg' => '#fafafa', 'text' => '#111827', 'accent' => '#fbbf24'];
+
+    /** Looks whose own defaults differ (hero: dark band, white type). Merged over COLOR_DEFAULTS. */
+    private const LAYOUT_COLOR_DEFAULTS = ['hero' => ['bg' => '#111827', 'text' => '#ffffff']];
+
     private SettingsInterface $settings;
     private ReviewRepository $review_repository;
     private RatingTypeService $rating_type_service;
@@ -43,6 +68,87 @@ class RatingSummaryService {
      */
     public function is_filter_enabled(): bool {
         return (bool) $this->settings->get('display.enable_rating_filter', true);
+    }
+
+    /**
+     * Product-page summary layout from Settings → Display. Whitelisted against
+     * PRODUCT_PAGE_LAYOUTS (badge is widget-only); the Lite build always
+     * renders classic whatever the option holds.
+     */
+    public function get_layout(): string {
+        return 'classic';
+    }
+
+    /**
+     * Resolve a raw layout value (shortcode attr, setting) to a known key.
+     *
+     * @param string[] $allowed Whitelist for the surface; defaults to every layout.
+     */
+    public static function normalize_layout(string $layout, array $allowed = self::LAYOUTS): string {
+        $layout = strtolower(trim($layout));
+
+        return in_array($layout, $allowed, true) ? $layout : 'classic';
+    }
+
+    /**
+     * Effective colour defaults for a layout (hero has its own band colours).
+     *
+     * @return array<string,string>
+     */
+    public static function color_defaults(string $layout): array {
+        return array_merge(self::COLOR_DEFAULTS, self::LAYOUT_COLOR_DEFAULTS[$layout] ?? []);
+    }
+
+    /**
+     * Inline `style` value overriding the colour custom properties — only for
+     * valid hex tokens that differ from the layout's defaults, so default output
+     * carries no attribute. Values are sanitized here because the wrapper
+     * template accepts `$colors` from any caller.
+     *
+     * @param array<string,string> $colors Subset of ['bg','text','accent'] => hex colour.
+     */
+    public static function color_style(array $colors, string $layout = 'classic'): string {
+        $style = '';
+        foreach (self::color_defaults($layout) as $token => $default) {
+            $value = sanitize_hex_color((string) ($colors[$token] ?? ''));
+            if ($value && strtolower($value) !== $default) {
+                $style .= "--yayrev-summary-{$token}:{$value};";
+            }
+        }
+        return $style;
+    }
+
+    /**
+     * Whether a layout needs the designs stylesheet on top of rating-summary.css.
+     */
+    public static function is_custom_layout(string $layout): bool {
+        return $layout !== 'classic';
+    }
+
+    /**
+     * Word grade for an average rating, used by the badge layout.
+     *
+     * Averages are always on the WooCommerce 1..5 scale (whatever the rating
+     * type's display levels), so the thresholds are on average/5:
+     * ≥ .90 Excellent, ≥ .80 Great, ≥ .70 Good, ≥ .50 Fair, else Poor.
+     * Filter `yayrev_rating_summary_grade` ($label, $ratio, $average).
+     */
+    public static function grade_label(float $average): string {
+        $ratio = $average / 5;
+
+        if ($ratio >= 0.9) {
+            $label = __('Excellent', 'yay-customer-reviews-woocommerce');
+        } elseif ($ratio >= 0.8) {
+            $label = __('Great', 'yay-customer-reviews-woocommerce');
+        } elseif ($ratio >= 0.7) {
+            $label = __('Good', 'yay-customer-reviews-woocommerce');
+        } elseif ($ratio >= 0.5) {
+            $label = __('Fair', 'yay-customer-reviews-woocommerce');
+        } else {
+            $label = __('Poor', 'yay-customer-reviews-woocommerce');
+        }
+
+        return (string) apply_filters('yayrev_rating_summary_grade', $label, $ratio, $average);
     }
 
     /**

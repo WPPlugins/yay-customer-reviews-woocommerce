@@ -285,6 +285,7 @@ class SettingsRepository implements SettingsInterface {
                 'date_format' => 'relative',
                 // Rating summary settings
                 'show_rating_summary' => true,
+                'rating_summary_layout' => 'classic', // RatingSummaryService::PRODUCT_PAGE_LAYOUTS; non-classic is Pro
                 'show_recommendation_percentage' => true,
                 'enable_rating_filter' => true,
                 // Product media gallery
@@ -470,6 +471,14 @@ class SettingsRepository implements SettingsInterface {
             }
         }
         return null;
+    }
+
+    /**
+     * Get a review-request email template by ID. The rule's review link lives
+     * here (rule.template_id → template.review_link), shared by every channel.
+     */
+    public function get_email_template(string $id): ?array {
+        return $this->get('email.templates', [])[$id] ?? null;
     }
 
     /**

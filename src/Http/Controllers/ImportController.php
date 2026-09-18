@@ -8,6 +8,7 @@ use WP_REST_Server;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
+use YayRev\Support\Capabilities;
 
 defined('ABSPATH') || exit;
 
@@ -54,7 +55,7 @@ class ImportController {
         register_rest_route(self::NAMESPACE, '/import/jobs', [
             'methods' => WP_REST_Server::READABLE,
             'callback' => [$this, 'get_jobs'],
-            'permission_callback' => [$this, 'check_admin_permission'],
+            'permission_callback' => [$this, 'view_permission'],
             'args' => [
                 'page' => [
                     'type' => 'integer',
@@ -77,7 +78,7 @@ class ImportController {
         register_rest_route(self::NAMESPACE, '/import/(?P<id>\d+)', [
             'methods' => WP_REST_Server::READABLE,
             'callback' => [$this, 'get_job'],
-            'permission_callback' => [$this, 'check_admin_permission'],
+            'permission_callback' => [$this, 'view_permission'],
         ]);
 
         // Cancel job
@@ -141,7 +142,14 @@ class ImportController {
      * Check admin permission
      */
     public function check_admin_permission(): bool {
-        return current_user_can('manage_woocommerce');
+        return Capabilities::can(Capabilities::MANAGE_SETTINGS);
+    }
+
+    /**
+     * Config reads an operational screen fetches on mount: any YayReviews viewer.
+     */
+    public function view_permission(): bool {
+        return Capabilities::can(Capabilities::VIEW);
     }
 
     /**
@@ -164,22 +172,33 @@ class ImportController {
         $source = $request->get_param('source') ?: ImportJob::SOURCE_GENERIC;
         $options = [];
 
-        // Get custom mapping for generic imports
+        // Get custom mapping for generic imports. Validated to actually be
+        // an array before it reaches GenericParser — invalid JSON or a
+        // non-array value (e.g. a bare number) used to pass through as-is,
+        // which GenericParser then silently treated as "no mapping" via its
+        // empty()/foreach checks rather than surfacing a clear error.
         if ($source === ImportJob::SOURCE_GENERIC) {
             $mapping = $request->get_param('mapping');
             if ($mapping) {
-                $options['mapping'] = is_string($mapping) ? json_decode($mapping, true) : $mapping;
+                if (is_string($mapping)) {
+                    $decoded = json_decode($mapping, true);
+                    $options['mapping'] = (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) ? $decoded : [];
+                } else {
+                    $options['mapping'] = is_array($mapping) ? $mapping : [];
+                }
             }
         }
 
         $result = $this->import_service->upload($files['file'], $source, $options);
 
         if (is_wp_error($result)) {
+            $error_data = $result->get_error_data();
+            $status = is_array($error_data) ? ($error_data['status'] ?? 400) : 400;
             return new WP_REST_Response([
                 'success' => false,
                 'message' => $result->get_error_message(),
-                'data' => $result->get_error_data(),
-            ], 400);
+                'data' => $error_data,
+            ], $status);
         }
 
         return new WP_REST_Response([

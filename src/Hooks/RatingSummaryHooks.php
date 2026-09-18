@@ -112,6 +112,7 @@ class RatingSummaryHooks {
                     'show_recommendation' => $this->summary_service->show_recommendation(),
                     'filter_enabled' => $this->summary_service->is_filter_enabled(),
                     'current_filter' => isset($_GET['rating_filter']) ? absint($_GET['rating_filter']) : 0,
+                    'layout' => $this->summary_service->get_layout(),
                 ];
 
                 yayrev_get_template('rating-summary/rating-summary.php', $args);
@@ -344,13 +345,8 @@ class RatingSummaryHooks {
             return;
         }
 
-        // CSS
-        wp_enqueue_style(
-            'yayrev-rating-summary',
-            YAYREV_PLUGIN_URL . 'assets/css/frontend/rating-summary.css',
-            ['yayrev-rating-bars'],
-            YAYREV_VERSION
-        );
+        // CSS (shared with the Review Overall widget)
+        yayrev_enqueue_rating_summary_styles($this->summary_service->get_layout());
 
         // AI Summary CSS (enqueue if feature enabled)
         $this->maybe_enqueue_ai_summary_css($product->get_id());

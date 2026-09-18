@@ -270,7 +270,7 @@ class ReviewActionHooks {
         }
 
         // Only load if either edit or reply could be shown
-        $can_reply = current_user_can('manage_woocommerce');
+        $can_reply = $this->reply_service->can_reply();
         $edit_enabled = $this->reply_service->is_edit_enabled();
 
         if (!$edit_enabled && !$can_reply) {

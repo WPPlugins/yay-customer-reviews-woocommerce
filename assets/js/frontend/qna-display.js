@@ -6,6 +6,19 @@
     const apiUrl = cfg.restUrl;
     const nonce  = cfg.nonce;
 
+    // Fallback copy so the container never degrades to an empty box if the
+    // localized i18n payload is missing (e.g. another plugin deregistered the
+    // yayrev-qna-form handle this string set is attached to).
+    const i18n = cfg.i18n || {};
+    const TXT  = {
+        noQuestions: i18n.noQuestions || 'No questions yet. Be the first to ask!',
+        loading:     i18n.loading     || 'Loading questions…',
+        loadError:   i18n.loadError   || 'Failed to load questions. Please refresh.',
+        loadMore:    i18n.loadMore    || 'Load more questions',
+    };
+
+    let hasLoaded = false;
+
     let state = {
         productId: cfg.productId,
         page: 1,
@@ -19,17 +32,71 @@
     };
 
     // ── Initialise when tab becomes active ──────────────────────────────────
+
+    // Fetch the first page exactly once, whichever activation path fires first.
+    function loadOnce() {
+        if (hasLoaded) return;
+        hasLoaded = true;
+        fetchQuestions(true);
+    }
+
+    function isVisible(el) {
+        return !!el && !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
     function init() {
-        const tabContent = document.querySelector('.woocommerce-Tabs-panel--qna');
-        if (!tabContent) return;
-
-        document.addEventListener('wc_tab_click', (e) => {
-            if (e.detail?.name === 'qna') fetchQuestions(true);
-        });
-
-        if (tabContent.style.display !== 'none') fetchQuestions(true);
+        // The render target is all we actually need. Keying off it (instead of
+        // WooCommerce core's `.woocommerce-Tabs-panel--qna`) keeps us working
+        // under themes that override tabs.php with their own panel markup.
+        const container = document.querySelector('.yayrev-qna-display');
+        if (!container) return;
 
         bindControls();
+
+        // The WC tab panel that wraps us when rendered as a product tab. Absent
+        // when the block is printed directly (shortcode/widget) — load now.
+        const panel =
+            container.closest('.woocommerce-Tabs-panel--qna, #tab-qna') ||
+            document.getElementById('tab-qna') ||
+            container.closest('.wc-tab, .woocommerce-tabs .panel');
+
+        if (!panel || isVisible(panel)) {
+            loadOnce();
+            return;
+        }
+
+        // Otherwise load lazily the first time the tab opens. WooCommerce core
+        // toggles the panel with an inline `display` style and fires no DOM
+        // event we can hook, and our script's execution order relative to
+        // wc-single-product is not guaranteed (defer/delay-JS optimisation
+        // plugins routinely reshuffle it), so the original
+        // `panel.style.display !== 'none'` check silently lost the race on some
+        // sites. Cover every activation path instead:
+        //   1. a click on the Q&A tab link,
+        //   2. a `wc_tab_click` event (emitted by some themes / integrations),
+        //   3. the panel actually becoming visible (accordion themes, etc.).
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('a[href="#tab-qna"], .qna_tab a, [data-tab="qna"]')) {
+                loadOnce();
+            }
+        });
+
+        document.addEventListener('wc_tab_click', (e) => {
+            if (!e.detail || e.detail.name === 'qna') loadOnce();
+        });
+
+        if (typeof MutationObserver !== 'undefined') {
+            const mo = new MutationObserver(() => {
+                if (isVisible(panel)) {
+                    mo.disconnect();
+                    loadOnce();
+                }
+            });
+            mo.observe(panel, {
+                attributes: true,
+                attributeFilter: ['style', 'class', 'hidden', 'aria-hidden'],
+            });
+        }
     }
 
     // ── Fetch ────────────────────────────────────────────────────────────────
@@ -61,10 +128,12 @@
             const res  = await fetch(`${url}${sep}${params}`, {
                 headers: { 'X-WP-Nonce': nonce },
             });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
 
-            state.items   = reset ? data.items : [...state.items, ...data.items];
-            state.hasMore = state.page < data.pages;
+            const batch   = Array.isArray(data.items) ? data.items : [];
+            state.items   = reset ? batch : [...state.items, ...batch];
+            state.hasMore = !!data.pages && state.page < data.pages;
             state.page++;
 
             renderList(data.counts);
@@ -83,7 +152,8 @@
         container.innerHTML = '';
 
         if (state.items.length === 0) {
-            container.innerHTML = `<p class="yayrev-qna-empty">${cfg.i18n.noQuestions}</p>`;
+            container.innerHTML = `<p class="yayrev-qna-empty">${TXT.noQuestions}</p>`;
+            updateFilterCounts(counts);
             return;
         }
 
@@ -248,7 +318,7 @@
     function buildLoadMoreBtn() {
         const btn = document.createElement('button');
         btn.className = 'yayrev-qna-load-more';
-        btn.textContent = cfg.i18n.loadMore;
+        btn.textContent = TXT.loadMore;
         btn.addEventListener('click', () => fetchQuestions(false));
         return btn;
     }
@@ -256,18 +326,19 @@
     function renderLoadingState() {
         const container = document.querySelector('.yayrev-qna-display');
         if (container && state.items.length === 0) {
-            container.innerHTML = `<p class="yayrev-qna-loading">${cfg.i18n.loading}</p>`;
+            container.innerHTML = `<p class="yayrev-qna-loading">${TXT.loading}</p>`;
         }
     }
 
     function renderError() {
         const container = document.querySelector('.yayrev-qna-display');
         if (container) {
-            container.innerHTML = `<p class="yayrev-qna-error">${cfg.i18n.loadError}</p>`;
+            container.innerHTML = `<p class="yayrev-qna-error">${TXT.loadError}</p>`;
         }
     }
 
     function updateFilterCounts(counts) {
+        if (!counts) return;
         document.querySelectorAll('.yayrev-qna-filter-btn').forEach((btn) => {
             const key = btn.dataset.filter;
             const countEl = btn.querySelector('.yayrev-qna-filter-count');

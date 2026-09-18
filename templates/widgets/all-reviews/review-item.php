@@ -59,57 +59,64 @@ $show_review_date = $display_service->should_show_review_date();
                class="yayrev-widget-review__product-link">
                 <?php echo esc_html($product['name']); ?>
             </a>
-            <?php if ( ! empty( $product['image'] ) ) : ?>
-            <a href="<?php echo esc_url($product['url']); ?>" class="yayrev-widget-review__product-image">
-                <img width="30" height="30" src="<?php echo esc_url($product['image']); ?>" alt="<?php echo esc_attr($product['name']); ?>" />
-            </a>
-            <?php endif; ?>
         </div>
     <?php endif; ?>
 
-    <header class="yayrev-widget-review__header">
-        <?php if ($show_author || ($show_review_date && $show_date)) : ?>
-        <div class="yayrev-widget-review__author">
-            <?php if ($show_author): ?>
-                <?php echo yayrev_avatar_html([
-                    'email' => $reviewer_email,
-                    'name'  => $reviewer_name,
-                    'size'  => 32,
-                    'style' => ($avatar_style === 'gravatar' && $is_anonymous) ? 'none' : $avatar_style,
-                    'class' => 'yayrev-widget-review__avatar',
-                ]); ?>
-            <?php endif; ?>
-            <div class="yayrev-widget-review__author-info">
+    <?php // Author/rating on the left, product thumbnail on the right, spanning both rows. ?>
+    <div class="yayrev-widget-review__top">
+        <div class="yayrev-widget-review__top-main">
+        <header class="yayrev-widget-review__header">
+            <?php if ($show_author || ($show_review_date && $show_date)) : ?>
+            <div class="yayrev-widget-review__author">
                 <?php if ($show_author): ?>
-                <span class="yayrev-widget-review__author-name">
-                    <?php echo esc_html($reviewer_name); ?>
-                    <?php if ($show_review_count && $review_count > 0 && !$is_anonymous) : ?>
-                        <span class="yayrev-widget-review__review-count">
-                            <?php echo esc_html($display_service->format_review_count($review_count)); ?>
-                        </span>
-                    <?php endif; ?>
-                </span>
-                <?php endif;?>
-                <?php if ($show_review_date && $show_date) : ?>
-                    <?php echo yayrev_time_tag($review->get_date(), ['class' => 'yayrev-widget-review__date']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup. ?>
+                    <?php echo yayrev_avatar_html([
+                        'email' => $reviewer_email,
+                        'name'  => $reviewer_name,
+                        'size'  => 32,
+                        'style' => ($avatar_style === 'gravatar' && $is_anonymous) ? 'none' : $avatar_style,
+                        'class' => 'yayrev-widget-review__avatar',
+                    ]); ?>
                 <?php endif; ?>
+                <div class="yayrev-widget-review__author-info">
+                    <?php if ($show_author): ?>
+                    <span class="yayrev-widget-review__author-name">
+                        <?php echo esc_html($reviewer_name); ?>
+                        <?php if ($show_review_count && $review_count > 0 && !$is_anonymous) : ?>
+                            <span class="yayrev-widget-review__review-count">
+                                <?php echo esc_html($display_service->format_review_count($review_count)); ?>
+                            </span>
+                        <?php endif; ?>
+                    </span>
+                    <?php endif;?>
+                    <?php if ($show_review_date && $show_date) : ?>
+                        <?php echo yayrev_time_tag($review->get_date(), ['class' => 'yayrev-widget-review__date']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup. ?>
+                    <?php endif; ?>
+                </div>
             </div>
+            <?php endif; ?>
+
+            <?php ?>
+        </header>
+
+        <div class="yayrev-widget-review__rating-row">
+            <?php if ($rating > 0) : ?>
+                <div class="yayrev-widget-review__rating" aria-label="<?php echo esc_attr(sprintf(__('Rated %d out of 5', 'yay-customer-reviews-woocommerce'), $rating)); ?>">
+                    <?php echo yayrev_rating_html($rating, $rating_type, 'yayrev-widget-review-rating'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                </div>
+            <?php endif; ?>
+            <?php if ($show_verified && $show_verified_badge && yayrev_is_verified_review($review_id)) : 
+                yayrev_verified_badge();
+            endif; ?>
         </div>
-        <?php endif; ?>
 
-        <?php ?>
-    </header>
+        </div><?php // .yayrev-widget-review__top-main ?>
 
-    <div class="yayrev-widget-review__rating-row">
-        <?php if ($rating > 0) : ?>
-            <div class="yayrev-widget-review__rating" aria-label="<?php echo esc_attr(sprintf(__('Rated %d out of 5', 'yay-customer-reviews-woocommerce'), $rating)); ?>">
-                <?php echo yayrev_rating_html($rating, $rating_type, 'yayrev-widget-review-rating'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-            </div>
+        <?php if ($show_product && $product && ! empty($product['image'])) : ?>
+            <a href="<?php echo esc_url($product['url']); ?>" class="yayrev-widget-review__product-image">
+                <img src="<?php echo esc_url($product['image']); ?>" alt="<?php echo esc_attr($product['name']); ?>" loading="lazy" />
+            </a>
         <?php endif; ?>
-        <?php if ($show_verified && $show_verified_badge && yayrev_is_verified_review($review_id)) : 
-            yayrev_verified_badge();
-        endif; ?>
-    </div>
+    </div><?php // .yayrev-widget-review__top ?>
 
     <?php if ($meta && $meta->get_title()) : ?>
         <h4 class="yayrev-widget-review__title">

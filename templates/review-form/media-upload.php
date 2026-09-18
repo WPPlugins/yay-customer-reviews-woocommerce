@@ -35,15 +35,20 @@ if ($video_allowed) {
 }
 
 $help_text = implode(' | ', $help_text_parts);
+
+// A page can render this field more than once (inline review form + popup/slider
+// widget), so the file input needs a unique id for its label to stay correct.
+// Everything else is targeted by class - see assets/js/frontend/media-upload.js.
+$field_id = wp_unique_id('yayrev_media_');
 ?>
 
 <div class="yayrev-media-upload-field">
-    <label for="yayrev_media">
+    <label for="<?php echo esc_attr($field_id); ?>">
         <?php esc_html_e('Add Photos/Videos', 'yay-customer-reviews-woocommerce'); ?>
         <span class="optional">(<?php esc_html_e('optional', 'yay-customer-reviews-woocommerce'); ?>)</span>
     </label>
 
-    <div class="yayrev-upload-area" id="yayrev-upload-area">
+    <div class="yayrev-upload-area">
         <div class="yayrev-upload-dropzone">
             <div class="yayrev-upload-icon">
                 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -61,7 +66,7 @@ $help_text = implode(' | ', $help_text_parts);
 
         <input
             type="file"
-            id="yayrev_media"
+            id="<?php echo esc_attr($field_id); ?>"
             name="yayrev_media[]"
             class="yayrev-file-input"
             accept="<?php echo esc_attr($accept); ?>"
@@ -70,9 +75,9 @@ $help_text = implode(' | ', $help_text_parts);
         />
     </div>
 
-    <div class="yayrev-preview-container" id="yayrev-preview-container" style="display: none;">
-        <div class="yayrev-preview-grid" id="yayrev-preview-grid"></div>
+    <div class="yayrev-preview-container" style="display: none;">
+        <div class="yayrev-preview-grid"></div>
     </div>
 
-    <span class="yayrev-error-message" id="yayrev-media-error" style="display: none;"></span>
+    <span class="yayrev-error-message" style="display: none;"></span>
 </div>

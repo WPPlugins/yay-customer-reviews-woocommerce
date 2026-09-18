@@ -33,6 +33,8 @@ class EmailQueue {
     public ?string $last_attempt_at = null;
     public ?string $last_error = null;
     public ?string $rule_id = null;
+    /** Type-specific extras stored as JSON (store review requests keep review_token / vendor_id here). */
+    public array $meta = [];
     public string $created_at = '';
     public string $updated_at = '';
 
@@ -54,6 +56,7 @@ class EmailQueue {
         $email->last_attempt_at = $row->last_attempt_at;
         $email->last_error = $row->last_error;
         $email->rule_id = $row->rule_id ?? null;
+        $email->meta = is_array($decoded = json_decode((string) ($row->meta ?? ''), true)) ? $decoded : [];
         $email->created_at = $row->created_at;
         $email->updated_at = $row->updated_at;
 
@@ -159,6 +162,7 @@ class EmailQueue {
     public function get_type_label(): string {
         $labels = [
             self::TYPE_REVIEW_REQUEST => __('Review Request', 'yay-customer-reviews-woocommerce'),
+            'store_review_request'    => __('Store Review Request', 'yay-customer-reviews-woocommerce'),
         ];
 
         return $labels[$this->email_type] ?? $this->email_type;

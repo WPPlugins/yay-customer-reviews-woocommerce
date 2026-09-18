@@ -72,6 +72,7 @@ use YayRev\Support\Installer;
 use YayRev\Support\Assets;
 use YayRev\Register\RegisterFacade;
 use YayRev\Integrations\YayMail\Bootstrap as YayMailBootstrap;
+use YayRev\Support\Capabilities;
 
 class Plugin {
     private static ?Plugin $instance = null;
@@ -801,7 +802,8 @@ class Plugin {
      * Check the current upload from YayReviews admin page.
      */
     private function is_yayrev_upload(): bool {
-        if (!current_user_can('manage_woocommerce')) {
+        // Only the settings image picker uploads through here (SVG allowed).
+        if (!Capabilities::can(Capabilities::MANAGE_SETTINGS)) {
             return false;
         }
 

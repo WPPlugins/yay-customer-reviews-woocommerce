@@ -130,36 +130,12 @@ abstract class AbstractReviewParser implements ReviewParserInterface {
         return [trim($value)];
     }
 
-    /**
-     * Find product by various identifiers
-     */
-    protected function find_product(string $product_id = '', string $sku = '', string $handle = ''): ?int {
-        // Try product ID first
-        if (!empty($product_id)) {
-            $product = wc_get_product((int) $product_id);
-            if ($product && $product->get_id()) {
-                return $product->get_id();
-            }
-        }
-
-        // Try SKU
-        if (!empty($sku)) {
-            $product_id = wc_get_product_id_by_sku($sku);
-            if ($product_id) {
-                return $product_id;
-            }
-        }
-
-        // Try handle/slug
-        if (!empty($handle)) {
-            $product = get_page_by_path($handle, OBJECT, 'product');
-            if ($product) {
-                return $product->ID;
-            }
-        }
-
-        return null;
-    }
+    // Note: no find_product() helper here — it was dead code (every parser's
+    // rows flow through ImportService::find_product() instead, the one
+    // method actually used on the live import path). That method matches on
+    // SKU or slug/handle only; product ID is never used to match products
+    // for any import source, since a numeric ID is only ever meaningful on
+    // whichever site/import run it came from.
 
     /**
      * Normalize review data structure
@@ -187,7 +163,10 @@ abstract class AbstractReviewParser implements ReviewParserInterface {
      * Check if required fields are present
      */
     protected function has_required_fields(array $data): bool {
-        // Must have either product_id, sku, or handle
+        // Must carry some product identifier. product_id alone can't be
+        // matched (ImportService::find_product() only uses SKU/handle), but
+        // it's accepted here on purpose so the row reaches import_row() and
+        // gets the explicit "not matched by ID" error instead of a silent skip.
         $has_product = !empty($data['product_id']) || !empty($data['product_sku']) || !empty($data['product_handle']);
 
         // Must have content or at least a rating

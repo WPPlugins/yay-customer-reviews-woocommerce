@@ -194,6 +194,32 @@ class EmailTemplate {
     }
 
     /**
+     * Wrap pre-rendered body HTML in the WooCommerce email header/footer.
+     *
+     * For emails that render their own body outside the review-request template
+     * map (e.g. store review requests) but still want WC branding and styling.
+     *
+     * @param string $body Rendered inner HTML
+     * @param string $heading Heading shown in the WC email header
+     * @param string $email_type Email type, exposed to the header/content filters
+     * @return string Full email HTML
+     */
+    public function wrap(string $body, string $heading, string $email_type = ''): string {
+        $this->current_email_type = $email_type;
+        $this->email_heading = $heading;
+
+        ob_start();
+        $this->render_wc_header();
+        echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already-rendered template HTML
+        $this->render_wc_footer();
+        $content = ob_get_clean();
+
+        $content = apply_filters('yayrev_email_content', $content, $email_type, ['body' => $body]);
+
+        return $this->apply_styles($content);
+    }
+
+    /**
      * Get template name for email type
      */
     private function get_template_name(string $email_type): ?string {
@@ -291,23 +317,35 @@ class EmailTemplate {
     }
 
     /**
-     * Apply inline styles and add tracking
+     * Apply inline styles
      */
     private function apply_styles(string $content): string {
-        // Add tracking pixel and wrap links if tracking is enabled
-        if ($this->should_track()) {
-            $content = $this->add_tracking_pixel($content);
-            $content = $this->wrap_links_for_tracking($content);
-        }
-
         /**
-         * Filter content after tracking is applied
+         * Filter the rendered content. Tracking (pixel + link wrapping) is
+         * applied afterwards by the sender via apply_tracking(), so it runs
+         * once for both the built-in and the YayMail render paths.
          *
          * @param string $content The email content
          * @param string $email_type The email type
          * @param int|null $queue_id The queue ID for tracking
          */
         return apply_filters('yayrev_email_styled_content', $content, $this->current_email_type, $this->current_queue_id);
+    }
+
+    /**
+     * Add the open-tracking pixel and wrap every link for click tracking.
+     * No-op when tracking is disabled or no tracking service is wired.
+     */
+    public function apply_tracking(string $content, int $queue_id): string {
+        $this->current_queue_id = $queue_id;
+
+        if (!$this->should_track()) {
+            return $content;
+        }
+
+        $content = $this->add_tracking_pixel($content);
+
+        return $this->wrap_links_for_tracking($content);
     }
 
     /**
@@ -366,7 +404,11 @@ class EmailTemplate {
 
         $content = preg_replace_callback($pattern, function ($matches) {
             $before_href = $matches[1];
-            $url = $matches[2];
+            // The attribute value is HTML (esc_url() wrote `&` as `&#038;`); decode it
+            // back to the real URL before it is urlencoded into the tracking redirect,
+            // otherwise the entity survives the round trip and `#038;…` becomes a
+            // fragment on the landing page, dropping the query and the #reviews anchor.
+            $url = html_entity_decode($matches[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $after_href = $matches[3];
 
             // Skip tracking for certain URLs
@@ -524,56 +566,6 @@ class EmailTemplate {
          * @param string $review_url The review URL
          */
         return apply_filters('yayrev_email_product_card_html', $html, $product, $review_url);
-    }
-
-    /**
-     * Render products list with before/after actions
-     *
-     * @param array $products Array of WC_Product objects
-     * @param array $review_urls Array of review URLs keyed by product ID
-     */
-    public function render_products(array $products, array $review_urls): void {
-        if (empty($products)) {
-            return;
-        }
-
-        /**
-         * Action before products list
-         *
-         * @param array $products The products
-         * @param string $email_type The email type
-         */
-        do_action('yayrev_email_before_products', $products, $this->current_email_type);
-
-        foreach ($products as $product) {
-            $review_url = $review_urls[$product->get_id()] ?? get_permalink($product->get_id()) . '#reviews';
-
-            /**
-             * Action before each product card
-             *
-             * @param \WC_Product $product The product
-             * @param string $review_url The review URL
-             */
-            do_action('yayrev_email_before_product_card', $product, $review_url);
-
-            echo $this->get_product_card($product, $review_url);
-
-            /**
-             * Action after each product card
-             *
-             * @param \WC_Product $product The product
-             * @param string $review_url The review URL
-             */
-            do_action('yayrev_email_after_product_card', $product, $review_url);
-        }
-
-        /**
-         * Action after products list
-         *
-         * @param array $products The products
-         * @param string $email_type The email type
-         */
-        do_action('yayrev_email_after_products', $products, $this->current_email_type);
     }
 
     /**

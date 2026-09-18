@@ -5,6 +5,7 @@ use YayRev\Services\AnalyticsService;
 use WP_REST_Server;
 use WP_REST_Request;
 use WP_REST_Response;
+use YayRev\Support\Capabilities;
 
 defined('ABSPATH') || exit;
 
@@ -28,7 +29,7 @@ class AnalyticsController {
         register_rest_route(self::NAMESPACE, '/dashboard', [
             'methods' => WP_REST_Server::READABLE,
             'callback' => [$this, 'get_dashboard'],
-            'permission_callback' => [$this, 'check_admin_permission'],
+            'permission_callback' => [$this, 'view_permission'],
             'args' => [
                 'start_date' => [
                     'type' => 'string',
@@ -47,7 +48,7 @@ class AnalyticsController {
         register_rest_route(self::NAMESPACE, '/dashboard/products', [
             'methods' => WP_REST_Server::READABLE,
             'callback' => [$this, 'get_dashboard_products'],
-            'permission_callback' => [$this, 'check_admin_permission'],
+            'permission_callback' => [$this, 'view_permission'],
             'args' => [
                 'filter' => [
                     'type' => 'string',
@@ -181,7 +182,7 @@ class AnalyticsController {
         register_rest_route(self::NAMESPACE, '/analytics/export', [
             'methods' => WP_REST_Server::READABLE,
             'callback' => [$this, 'export_data'],
-            'permission_callback' => [$this, 'check_admin_permission'],
+            'permission_callback' => [$this, 'export_permission'],
             'args' => [
                 'type' => [
                     'type' => 'string',
@@ -230,7 +231,21 @@ class AnalyticsController {
      * Check admin permission
      */
     public function check_admin_permission(): bool {
-        return current_user_can('manage_woocommerce');
+        return Capabilities::can(Capabilities::MANAGE_REVIEWS);
+    }
+
+    /**
+     * Config reads an operational screen fetches on mount: any YayReviews viewer.
+     */
+    public function view_permission(): bool {
+        return Capabilities::can(Capabilities::VIEW);
+    }
+
+    /**
+     * Data exports (contain PII).
+     */
+    public function export_permission(): bool {
+        return Capabilities::can(Capabilities::EXPORT_DATA);
     }
 
     /**

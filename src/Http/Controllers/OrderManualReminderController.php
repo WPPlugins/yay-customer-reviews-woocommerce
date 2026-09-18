@@ -7,6 +7,7 @@ use WP_Error;
 use YayRev\Models\EmailQueue;
 use YayRev\Repositories\EmailQueueRepository;
 use YayRev\Services\EmailService;
+use YayRev\Support\Capabilities;
 
 defined('ABSPATH') || exit;
 
@@ -90,10 +91,10 @@ class OrderManualReminderController {
     }
 
     /**
-     * Gate the endpoint to shop managers/admins (WooCommerce management cap).
+     * Gate the endpoint to reminder staff (yayrev_manage_reminders).
      */
     public function check_permission(): bool {
-        return current_user_can('manage_woocommerce');
+        return Capabilities::can(Capabilities::MANAGE_REMINDERS);
     }
 
     /**

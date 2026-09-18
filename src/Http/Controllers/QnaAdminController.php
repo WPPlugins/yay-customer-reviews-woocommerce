@@ -12,6 +12,7 @@ use YayRev\Models\EmailQueue;
 use WP_REST_Server;
 use WP_REST_Request;
 use WP_REST_Response;
+use YayRev\Support\Capabilities;
 
 defined('ABSPATH') || exit;
 
@@ -67,7 +68,7 @@ class QnaAdminController {
             [
                 'methods'             => 'GET',
                 'callback'            => [$this, 'get_settings'],
-                'permission_callback' => [$this, 'check_permission'],
+                'permission_callback' => [$this, 'view_permission'],
             ],
             [
                 'methods'             => 'POST',
@@ -150,11 +151,18 @@ class QnaAdminController {
     }
 
     public function admin_permission(): bool {
-        return current_user_can('manage_woocommerce');
+        return Capabilities::can(Capabilities::MANAGE_QNA);
+    }
+
+    /**
+     * Config reads an operational screen fetches on mount: any YayReviews viewer.
+     */
+    public function view_permission(): bool {
+        return Capabilities::can(Capabilities::VIEW);
     }
 
     public function check_permission(): bool {
-        return current_user_can('manage_options');
+        return Capabilities::can(Capabilities::MANAGE_SETTINGS);
     }
 
     public function get_settings(WP_REST_Request $request): WP_REST_Response {

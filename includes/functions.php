@@ -166,6 +166,34 @@ function yayrev_distribution_bars(array $args): void {
 }
 
 /**
+ * Enqueue the rating-summary stylesheets for a layout.
+ *
+ * rating-summary.css always; rating-summary-layouts.css on top of it only when
+ * the layout is not classic. Shared by the product-page summary and the
+ * Review Overall widget so both surfaces load the same handles.
+ *
+ * @param string $layout One of RatingSummaryService::LAYOUTS.
+ * @return void
+ */
+function yayrev_enqueue_rating_summary_styles(string $layout = 'classic'): void {
+    wp_enqueue_style(
+        'yayrev-rating-summary',
+        YAYREV_PLUGIN_URL . 'assets/css/frontend/rating-summary.css',
+        ['yayrev-rating-bars'],
+        YAYREV_VERSION
+    );
+
+    if (\YayRev\Services\RatingSummaryService::is_custom_layout($layout)) {
+        wp_enqueue_style(
+            'yayrev-rating-summary-layouts',
+            YAYREV_PLUGIN_URL . 'assets/css/frontend/rating-summary-layouts.css',
+            ['yayrev-rating-summary'],
+            YAYREV_VERSION
+        );
+    }
+}
+
+/**
  * Echo the shared review media-thumbnails block.
  *
  * Single source for the `.yayrev-media-thumbnails` strip (and the media-wall

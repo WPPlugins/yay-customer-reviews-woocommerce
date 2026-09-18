@@ -9,7 +9,9 @@ use YayRev\Import\JudgemeParser;
 use YayRev\Import\GenericParser;
 use YayRev\Import\CusRevParser;
 use YayRev\Models\ReviewMeta;
+use YayRev\Support\ReviewCsvSchema;
 use WP_Error;
+use YayRev\Support\Cache;
 
 defined('ABSPATH') || exit;
 
@@ -40,7 +42,16 @@ class ImportService {
                 return new JudgemeParser($options);
 
             case ImportJob::SOURCE_CUSREV:
-                return new CusRevParser($options);               
+                return new CusRevParser($options);
+
+            case ImportJob::SOURCE_YAYREVIEWS:
+                // Premium only — see is_yayreviews_source_available(). upload()
+                // already rejects this source before a job is ever created, so
+                // this branch is only reachable if Premium was deactivated
+                // mid-import; fall back to a parser that fails cleanly (bad
+                // mapping error) instead of a fatal "class not found". The Free
+                // build strips the marked block, so it never references the class.
+                return new GenericParser($options);
 
             case ImportJob::SOURCE_GENERIC:
             default:
@@ -49,18 +60,41 @@ class ImportService {
     }
 
     /**
+     * Whether the "YayReviews (Another Site)" cross-site import source is
+     * available. Premium-only, like Export (which produces the CSV this
+     * source consumes) — enforced here server-side, not just hidden in the UI.
+     */
+    public function is_yayreviews_source_available(): bool {
+        return class_exists('YayRev\\Premium\\Import\\YayReviewsParser');
+    }
+
+    /**
      * Upload and create import job
      *
      * @return ImportJob|WP_Error
      */
     public function upload(array $file, string $source, array $options = []) {
+        if ($source === ImportJob::SOURCE_YAYREVIEWS && !$this->is_yayreviews_source_available()) {
+            return new WP_Error(
+                'premium_required',
+                __('Importing a YayReviews CSV from another site requires YayReviews Pro.', 'yay-customer-reviews-woocommerce'),
+                ['status' => 403]
+            );
+        }
+
         // Validate file
         if (empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
             return new WP_Error('no_file', __('No file uploaded.', 'yay-customer-reviews-woocommerce'));
         }
 
-        // Check file type
-        $mime_type = mime_content_type($file['tmp_name']);
+        // Check file type via finfo (the fileinfo extension WP already
+        // requires) rather than mime_content_type(), which depends on a
+        // magic database that isn't guaranteed on every host.
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime_type = $finfo ? finfo_file($finfo, $file['tmp_name']) : false;
+        if ($finfo) {
+            finfo_close($finfo);
+        }
         $allowed = ['text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel'];
         if (!in_array($mime_type, $allowed, true)) {
             return new WP_Error('invalid_type', __('Invalid file type. Please upload a CSV file.', 'yay-customer-reviews-woocommerce'));
@@ -71,8 +105,18 @@ class ImportService {
         $import_dir = $upload_dir['basedir'] . '/yayrev-imports';
         if (!file_exists($import_dir)) {
             wp_mkdir_p($import_dir);
-            file_put_contents($import_dir . '/.htaccess', 'deny from all');
-            file_put_contents($import_dir . '/index.php', '<?php // Silence');
+
+            // Best-effort defense in depth (uploaded CSVs may carry reviewer
+            // PII). A write failure here (permissions, read-only fs) doesn't
+            // block the upload — most hosts already block direct
+            // wp-content/uploads/* listing at the server level — but log it
+            // so it isn't silently unnoticed.
+            if (false === file_put_contents($import_dir . '/.htaccess', 'deny from all')) {
+                error_log('YayReviews Import: failed to write protective .htaccess to ' . $import_dir);
+            }
+            if (false === file_put_contents($import_dir . '/index.php', '<?php // Silence')) {
+                error_log('YayReviews Import: failed to write protective index.php to ' . $import_dir);
+            }
         }
 
         // Move file
@@ -98,7 +142,7 @@ class ImportService {
             @unlink($filepath);
             return new WP_Error(
                 'invalid_headers',
-                __('CSV headers do not match expected format for this source.', 'yay-customer-reviews-woocommerce'),
+                __('CSV headers do not match the expected format for this source. The file needs a rating column and a product SKU or slug column — product IDs are not used to match products.', 'yay-customer-reviews-woocommerce'),
                 ['headers' => $headers, 'expected' => $parser->get_expected_headers()]
             );
         }
@@ -147,20 +191,25 @@ class ImportService {
         }
 
         // Skip header
-        fgetcsv($handle);
+        ReviewCsvSchema::read_line($handle);
 
         $count = 0;
-        while (($row = fgetcsv($handle)) !== false && $count < $limit) {
+        while (($row = ReviewCsvSchema::read_line($handle)) !== false && $count < $limit) {
             $rows[] = $row;
             $count++;
         }
 
         fclose($handle);
 
-        // Auto-detect column mapping for generic source
+        // Auto-detect column mapping for generic source. yayreviews reads
+        // fixed column names directly (no configurable mapping), but report
+        // an identity mapping anyway so the preview UI doesn't show every
+        // recognized column as "unmapped".
         $detected_mapping = [];
         if ($source === ImportJob::SOURCE_GENERIC) {
             $detected_mapping = $this->detect_column_mapping($headers);
+        } elseif ($source === ImportJob::SOURCE_YAYREVIEWS) {
+            $detected_mapping = $this->detect_yayreviews_mapping($headers);
         }
 
         return [
@@ -177,9 +226,11 @@ class ImportService {
     private function detect_column_mapping(array $headers): array {
         $mapping = [];
 
-        // Common header name patterns for each field
+        // Common header name patterns for each field. No 'product_id' entry:
+        // product ID is never used to match products (see
+        // ImportService::find_product()) so auto-detecting/mapping a column
+        // to it would just be misleading.
         $patterns = [
-            'product_id' => ['product_id', 'product id', 'productid', 'id'],
             'product_sku' => ['sku', 'product_sku', 'product sku', 'productsku'],
             'product_handle' => ['handle', 'slug', 'product_handle', 'product_slug'],
             'author_name' => ['name', 'author', 'reviewer', 'author_name', 'reviewer_name', 'customer_name', 'customer', 'display_name'],
@@ -208,6 +259,27 @@ class ImportService {
     }
 
     /**
+     * Identity mapping for the yayreviews source: every canonical
+     * ReviewCsvSchema column that's actually present in the header row maps
+     * to itself. Matched case-insensitively, mirroring
+     * YayReviewsParser::validate_headers()/get_value() so this reports the
+     * same columns the parser will actually read.
+     */
+    private function detect_yayreviews_mapping(array $headers): array {
+        $mapping = [];
+        $headers_lower = array_map('strtolower', array_map('trim', $headers));
+
+        foreach (ReviewCsvSchema::COLUMNS as $column) {
+            $index = array_search($column, $headers_lower, true);
+            if ($index !== false) {
+                $mapping[$column] = $headers[$index];
+            }
+        }
+
+        return $mapping;
+    }
+
+    /**
      * Get CSV headers from file
      */
     public function get_csv_headers(string $filepath): array {
@@ -216,7 +288,7 @@ class ImportService {
             return [];
         }
 
-        $headers = fgetcsv($handle);
+        $headers = ReviewCsvSchema::read_line($handle);
         fclose($handle);
 
         return is_array($headers) ? $headers : [];
@@ -232,7 +304,7 @@ class ImportService {
         }
 
         $count = 0;
-        while (fgetcsv($handle) !== false) {
+        while (ReviewCsvSchema::read_line($handle) !== false) {
             $count++;
         }
 
@@ -289,11 +361,11 @@ class ImportService {
         }
 
         // Skip header
-        fgetcsv($handle);
+        ReviewCsvSchema::read_line($handle);
 
         // Skip to offset
         for ($i = 0; $i < $offset; $i++) {
-            fgetcsv($handle);
+            ReviewCsvSchema::read_line($handle);
         }
 
         // Process batch
@@ -303,7 +375,7 @@ class ImportService {
         $errors = $job->error_count;
         $batch_count = 0;
 
-        while (($row = fgetcsv($handle)) !== false && $batch_count < self::BATCH_SIZE) {
+        while (($row = ReviewCsvSchema::read_line($handle)) !== false && $batch_count < self::BATCH_SIZE) {
             $processed++;
             $batch_count++;
 
@@ -340,7 +412,7 @@ class ImportService {
 
         if ($is_complete) {
             $this->repository->mark_completed($job_id);
-
+            Cache::flush();
             do_action('yayrev_import_completed', $job);
         } else {
             // Schedule next batch
@@ -372,10 +444,23 @@ class ImportService {
             return false; // Skip invalid rows
         }
 
+        // Store reviews are a Premium-only data model (custom tables); the
+        // core service never touches those tables directly, it just enforces
+        // the Lite/Pro boundary and hands off to Premium via a filter.
+        if (($data['review_type'] ?? 'product') === 'store') {
+            return $this->import_store_review_row($data, $job);
+        }
+
         // Find product
         $product_id = $this->find_product($data);
 
         if (!$product_id) {
+            // A row that only carried a numeric product_id (no SKU/handle)
+            // never had a chance — find_product() doesn't match on it. Say
+            // so explicitly rather than a generic "not found".
+            if (empty($data['product_sku']) && empty($data['product_handle']) && !empty($data['product_id'])) {
+                return __('Row skipped: Product ID is not used to match products (it isn\'t reliable across sites or re-imports) — provide a Product SKU or slug instead.', 'yay-customer-reviews-woocommerce');
+            }
             return 'Product not found';
         }
 
@@ -407,7 +492,31 @@ class ImportService {
     }
 
     /**
-     * Resolve parent comment ID for reply 
+     * Import a store-review row (Premium only).
+     *
+     * Enforced server-side, not just hidden in the UI: on a Lite install
+     * (or if the row somehow reaches here without a matching handler) this
+     * is reported as a row-level error rather than silently dropped or
+     * fatal-erroring the whole batch.
+     *
+     * @return bool|string True=imported, False=skipped (duplicate), String=error
+     */
+    private function import_store_review_row(array $data, ImportJob $job) {
+        if (!class_exists('YayRev\\Premium\\StoreReviews\\Repositories\\StoreReviewRepository')) {
+            return __('Store review import requires YayReviews Pro.', 'yay-customer-reviews-woocommerce');
+        }
+
+        $result = apply_filters('yayrev_import_store_review_row', null, $data, $job);
+
+        if ($result === null) {
+            return __('Store review import is not available.', 'yay-customer-reviews-woocommerce');
+        }
+
+        return $result;
+    }
+
+    /**
+     * Resolve parent comment ID for reply
      */
     private function resolve_parent_comment_id(ImportJob $job, array $data): ?int {
         $parent_source_id = trim((string) ($data['parent_source_id'] ?? ''));
@@ -446,7 +555,17 @@ class ImportService {
     }
 
     /**
-     * Find product by various identifiers
+     * Find product by SKU or slug/handle.
+     *
+     * Deliberately does NOT match on a numeric product ID, for any import
+     * source. A product ID is only ever meaningful on the site it came
+     * from — it's an autoincrement value that commonly collides with a
+     * completely unrelated product on any other site (including "the same
+     * site, re-imported later" once products have been re-created). SKU and
+     * slug are actual business identifiers; a bare numeric ID isn't safe to
+     * trust for matching under any import source, cross-site or not.
+     * Each parser's validate_headers() enforces this at upload time, so a
+     * product_id-only file is rejected up front rather than row by row.
      */
     private function find_product(array $data): ?int {
         // Try SKU
@@ -454,14 +573,6 @@ class ImportService {
             $product_id = wc_get_product_id_by_sku($data['product_sku']);
             if ($product_id) {
                 return $product_id;
-            }
-        }
-                
-        // Try product ID
-        if (!empty($data['product_id'])) {
-            $product = wc_get_product((int) $data['product_id']);
-            if ($product && $product->get_id()) {
-                return $product->get_id();
             }
         }
 
@@ -480,11 +591,15 @@ class ImportService {
      * Check for duplicate review
      */
     private function is_duplicate(int $product_id, array $data): bool {
+        // 'any' (not the default approved|hold): the YayReviews export
+        // includes spam/trash reviews, so a re-import must see them here or
+        // it recreates them every run.
         // Check by source ID
         if (!empty($data['source_id'])) {
             $existing = get_comments([
                 'post_id' => $product_id,
                 'type' => 'review',
+                'status' => 'any',
                 'meta_key' => '_yayrev_import_source_id',
                 'meta_value' => $data['source'] . ':' . $data['source_id'],
                 'count' => true,
@@ -495,22 +610,40 @@ class ImportService {
             }
         }
 
-        // Check by email + content (fuzzy)
+        // Check by email + content. Product+email alone is NOT enough: the
+        // same reviewer commonly leaves several distinct reviews on the same
+        // product (different orders, or — as seen importing a real
+        // cross-site export — a single admin/QA account authoring most of a
+        // catalog's reviews). Without a content comparison this treated
+        // every review after the first from that email on that product as a
+        // duplicate, silently dropping genuinely distinct reviews.
         if (!empty($data['author_email']) && !empty($data['content'])) {
             $existing = get_comments([
                 'post_id' => $product_id,
                 'author_email' => $data['author_email'],
                 'type' => 'review',
-                'count' => true,
+                'status' => 'any',
             ]);
 
-            if ($existing > 0) {
-                // Could do content similarity check here
-                return true;
+            $normalized_new = $this->normalize_whitespace($data['content']);
+            foreach ($existing as $comment) {
+                if ($this->normalize_whitespace($comment->comment_content) === $normalized_new) {
+                    return true;
+                }
             }
         }
 
         return false;
+    }
+
+    /**
+     * Collapse all whitespace (including tabs/newlines, not just leading and
+     * trailing spaces) to single spaces before comparing review content for
+     * duplicates — a plain trim() lets "same text, different line breaks"
+     * slip past as a false negative.
+     */
+    private function normalize_whitespace(string $value): string {
+        return trim(preg_replace('/\s+/u', ' ', $value));
     }
 
     /**
@@ -524,7 +657,11 @@ class ImportService {
             'comment_content' => $data['content'] ?: '',
             'comment_date' => $data['date'] ?: current_time('mysql'),
             'comment_date_gmt' => $data['date'] ? get_gmt_from_date($data['date']) : current_time('mysql', true),
-            'comment_approved' => 1,
+            // Only sources that set 'status' (currently YayReviewsParser) change
+            // approval away from the historical always-approved default, so
+            // other parsers (Yotpo/Judge.me/CusRev/Generic) keep their exact
+            // prior behavior.
+            'comment_approved' => isset($data['status']) ? $this->status_to_approval($data['status']) : 1,
             'comment_type' => 'review',
         ];
 
@@ -562,9 +699,40 @@ class ImportService {
             update_comment_meta($comment_id, '_yayrev_import_source_id', $data['source'] . ':' . $data['source_id']);
         }
 
-        // Import images
-        if (!empty($data['images']) && $this->media_service) {
-            $this->import_images($comment_id, $data['images']);
+        // Import images and videos (both are sideloaded into the same
+        // attachment-ID meta; type is derived from the mime at render time)
+        $media_urls = array_merge($data['images'] ?? [], $data['videos'] ?? []);
+        if (!empty($media_urls) && $this->media_service) {
+            $this->import_images($comment_id, $media_urls);
+        }
+
+        // Helpful vote counters. Score (yes - no) is what "most helpful"
+        // sorting and badge auto-assignment read, and helpful_votes is the
+        // legacy key — mirror VoteService::recalculate_counters() so an
+        // imported review ranks like a native one. Caveat: the votes table
+        // is the source of truth, so the first real vote on this review
+        // recalculates from it and replaces these imported numbers.
+        if (isset($data['helpful_yes']) || isset($data['helpful_no'])) {
+            $helpful_yes = (int) ($data['helpful_yes'] ?? 0);
+            $helpful_no = (int) ($data['helpful_no'] ?? 0);
+            $meta = ReviewMeta::for_review($comment_id);
+            $meta->set_helpful_yes($helpful_yes);
+            $meta->set_helpful_no($helpful_no);
+            $meta->set_helpful_score($helpful_yes - $helpful_no);
+            $meta->set_helpful_votes($helpful_yes);
+        }
+
+        // Re-attach badges by slug (Premium only; no-op on Lite or when the
+        // CSV carries no badges)
+        if (!empty($data['badges'])) {
+            $this->assign_badges_by_slug($comment_id, $data['badges'], 'product');
+        }
+
+        // Re-create reply thread (store/admin replies only — see
+        // import_replies() — safe to recreate since they're never
+        // customer-authored)
+        if (!empty($data['replies'])) {
+            $this->import_replies($comment_id, $product_id, $data['replies']);
         }
 
         // Update product rating
@@ -573,6 +741,67 @@ class ImportService {
         do_action('yayrev_review_imported', $comment_id, $data, $job);
 
         return $comment_id;
+    }
+
+    /**
+     * Map an export `status` value to a wp_insert_comment comment_approved value.
+     */
+    private function status_to_approval(string $status) {
+        $map = [
+            'approve' => 1,
+            'approved' => 1,
+            'pending' => 0,
+            'spam' => 'spam',
+            'trash' => 'trash',
+        ];
+
+        return $map[strtolower($status)] ?? 1;
+    }
+
+    /**
+     * Assign badges to an imported review by slug (Premium only: the Free
+     * build strips the marked block, leaving a no-op; the class_exists guard
+     * covers Pro with the Premium module unavailable).
+     */
+    private function assign_badges_by_slug(int $review_id, array $slugs, string $review_type): void {
+        }
+
+    /**
+     * Re-create the reply thread on an imported product review.
+     *
+     * Safe to recreate (unlike the review's own author) because replies are
+     * never customer-authored — ReviewReplyService::create_reply() gates
+     * replying to `yayrev_manage_reviews` and always sets the reply's author to
+     * the site itself (comment_author = get_bloginfo('name')). We do the
+     * same here rather than keeping `$reply['author']` (the *source* site's
+     * store name from the CSV) — a recreated reply should read as coming
+     * from whoever owns *this* site, matching how a fresh reply written here
+     * would look, not the site the CSV was exported from.
+     */
+    private function import_replies(int $review_id, int $product_id, array $replies): void {
+        $reply_author = get_bloginfo('name');
+        $reply_email = get_option('woocommerce_email_from_address', get_option('admin_email'));
+
+        foreach ($replies as $reply) {
+            $content = trim((string) ($reply['content'] ?? ''));
+            if ($content === '') {
+                continue;
+            }
+
+            $date_gmt = !empty($reply['date']) ? $reply['date'] : current_time('mysql', true);
+
+            wp_insert_comment([
+                'comment_post_ID' => $product_id,
+                'comment_parent' => $review_id,
+                'comment_author' => $reply_author,
+                'comment_author_email' => $reply_email,
+                'comment_content' => $content,
+                'comment_date' => get_date_from_gmt($date_gmt),
+                'comment_date_gmt' => $date_gmt,
+                'comment_type' => 'review', // Keep as review for proper threading (matches ReviewReplyService)
+                'comment_approved' => 1,
+            ]);
+        }
     }
 
     /**
@@ -591,7 +820,7 @@ class ImportService {
             }
 
             // Download and attach image
-            $attachment_id = $this->sideload_image($url);
+            $attachment_id = \YayRev\Support\MediaSideloader::sideload_from_url($url);
 
             if ($attachment_id) {
                 $attachment_ids[] = $attachment_id;
@@ -601,43 +830,6 @@ class ImportService {
         if (!empty($attachment_ids)) {
             update_comment_meta($comment_id, ReviewMeta::MEDIA_IDS, $attachment_ids);
         }
-    }
-
-    /**
-     * Sideload image from URL
-     */
-    private function sideload_image(string $url): ?int {
-        require_once ABSPATH . 'wp-admin/includes/file.php';
-        require_once ABSPATH . 'wp-admin/includes/media.php';
-        require_once ABSPATH . 'wp-admin/includes/image.php';
-
-        // Download file
-        $tmp = download_url($url, 30);
-
-        if (is_wp_error($tmp)) {
-            return null;
-        }
-
-        // Get file info
-        $file_array = [
-            'name' => basename(parse_url($url, PHP_URL_PATH)),
-            'tmp_name' => $tmp,
-        ];
-
-        // Ensure it has an extension
-        if (strpos($file_array['name'], '.') === false) {
-            $file_array['name'] .= '.jpg';
-        }
-
-        // Upload
-        $attachment_id = media_handle_sideload($file_array, 0);
-
-        if (is_wp_error($attachment_id)) {
-            @unlink($tmp);
-            return null;
-        }
-
-        return $attachment_id;
     }
 
     /**

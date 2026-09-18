@@ -3,7 +3,7 @@
  * Plugin Name: YayReviews - Advanced Customer Reviews for WooCommerce
  * Plugin URI: https://wordpress.org/plugins/yay-customer-reviews-woocommerce/
  * Description: Collect more customer reviews with automated reminder emails and reward incentives. It also enhances the way reviews are displayed using modern layouts, filters, and interactive features.
- * Version: 1.3.3
+ * Version: 1.4.0
  * Author: YayCommerce
  * Author URI: https://yaycommerce.com
  * License:     GPLv2 or later
@@ -14,13 +14,13 @@
  * Tested up to: 7.1
  * Requires PHP: 5.4
  * WC requires at least: 9.6
- * WC tested up to: 11.0.1
+ * WC tested up to: 11.1.0
  */
 
 defined('ABSPATH') || exit;
 
 // Core constants
-define('YAYREV_VERSION', '1.3.3');
+define('YAYREV_VERSION', '1.4.0');
 define('YAYREV_EDITION', 'free');
 define('YAYREV_PLUGIN_FILE', __FILE__);
 define('YAYREV_PLUGIN_DIR', plugin_dir_path(__FILE__));
@@ -41,6 +41,15 @@ require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/YayrevPluginAdapter.php';
 
   add_action( 'plugins_loaded', function() {
+      // Capability grants and the license guard live here, not in Plugin::boot():
+      // AdminShell registers the submenu and license REST unconditionally below,
+      // while boot() only runs when WooCommerce is active. Staff access must not
+      // depend on WooCommerce.
+      \YayRev\Support\Capabilities::migrate();
+      \YayRev\Support\Capabilities::register_guards();
+      \YayRev\Support\Capabilities::enforce_default_grants();
+      \YayRev\Support\RoleEditorIntegration::register();
+
       \YayReviewsScoped\YayCommerce\AdminShell\AdminShell::boot();
       \YayReviewsScoped\YayCommerce\AdminShell\AdminShell::register_plugin(
           new \YayrevPluginAdapter()

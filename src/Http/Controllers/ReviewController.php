@@ -8,6 +8,7 @@ use WP_Error;
 use YayRev\Services\ReviewReplyService;
 use YayRev\Services\RatingTypeService;
 use YayRev\Repositories\ReviewRepository;
+use YayRev\Support\Capabilities;
 
 defined('ABSPATH') || exit;
 
@@ -140,7 +141,7 @@ class ReviewController extends WP_REST_Controller {
      * Permission check for replying
      */
     public function reply_permission(): bool {
-        return current_user_can('manage_woocommerce');
+        return Capabilities::can(Capabilities::MANAGE_REVIEWS);
     }
 
     /**

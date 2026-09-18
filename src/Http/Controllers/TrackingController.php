@@ -6,6 +6,7 @@ use YayRev\Support\RateLimiter;
 use WP_REST_Server;
 use WP_REST_Request;
 use WP_REST_Response;
+use YayRev\Support\Capabilities;
 
 defined('ABSPATH') || exit;
 
@@ -103,7 +104,7 @@ class TrackingController {
      * Check admin permission
      */
     public function check_admin_permission(): bool {
-        return current_user_can('manage_woocommerce');
+        return Capabilities::can(Capabilities::MANAGE_REMINDERS);
     }
 
     /**
@@ -173,7 +174,7 @@ class TrackingController {
 
             case 'test':
                 // Test endpoint for debugging - requires admin
-                if (current_user_can('manage_woocommerce')) {
+                if (Capabilities::can(Capabilities::MANAGE_REMINDERS)) {
                     $this->handle_test_request($queue_id);
                 }
                 break;

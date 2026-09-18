@@ -52,8 +52,10 @@ if (!empty($email_body)) {
     <?php esc_html_e('Products from your order:', 'yay-customer-reviews-woocommerce'); ?>
 </p>
 
-<?php foreach ($products as $product) : ?>
-    <?php echo $template->get_product_card($product, $review_url); ?>
+<?php foreach ($products as $product) : 
+    $product_row_review_url = get_permalink($product->get_id()) . '#reviews';
+    ?>
+    <?php echo $template->get_product_card($product, $product_row_review_url); ?>
 <?php endforeach; ?>
 
 <!-- CTA Button -->

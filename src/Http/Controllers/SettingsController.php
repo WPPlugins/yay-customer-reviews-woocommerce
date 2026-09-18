@@ -6,6 +6,7 @@ use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
 use YayRev\Contracts\SettingsInterface;
+use YayRev\Support\Capabilities;
 
 defined('ABSPATH') || exit;
 
@@ -28,7 +29,7 @@ class SettingsController extends WP_REST_Controller {
             [
                 'methods' => 'GET',
                 'callback' => [$this, 'get_settings'],
-                'permission_callback' => [$this, 'permissions_check'],
+                'permission_callback' => [$this, 'view_permission'],
             ],
             [
                 'methods' => 'PUT',
@@ -42,7 +43,7 @@ class SettingsController extends WP_REST_Controller {
             [
                 'methods' => 'GET',
                 'callback' => [$this, 'get_settings_group'],
-                'permission_callback' => [$this, 'permissions_check'],
+                'permission_callback' => [$this, 'view_permission'],
                 'args' => [
                     'group' => [
                         'required' => true,
@@ -76,7 +77,14 @@ class SettingsController extends WP_REST_Controller {
      * Permission check
      */
     public function permissions_check(): bool {
-        return current_user_can('manage_woocommerce');
+        return Capabilities::can(Capabilities::MANAGE_SETTINGS);
+    }
+
+    /**
+     * Config reads an operational screen fetches on mount: any YayReviews viewer.
+     */
+    public function view_permission(): bool {
+        return Capabilities::can(Capabilities::VIEW);
     }
 
     /**
@@ -102,10 +110,8 @@ class SettingsController extends WP_REST_Controller {
             ], 400);
         }
 
-        // Skip masked WhatsApp auth_token — user did not change it
-        if (isset($params['whatsapp']['auth_token']) && str_starts_with((string) $params['whatsapp']['auth_token'], '••••')) {
-            unset($params['whatsapp']['auth_token']);
-        }
+        // The SPA sends the whole settings blob back; a still-masked secret means the user did not change it.
+        $params = $this->strip_masked_secrets($params);
 
         // Sanitize and validate
         $sanitized = $this->sanitize_settings($params);
@@ -119,17 +125,57 @@ class SettingsController extends WP_REST_Controller {
     }
 
     /**
+     * Secrets never returned in clear: settings GETs are readable by every
+     * YayReviews viewer (yayrev_view), not only settings managers.
+     * group => keys.
+     */
+    private const SECRET_KEYS = [
+        'whatsapp'      => ['auth_token'],
+        'ai_summary'    => ['api_key'],
+        'store_reviews' => ['trustpilot_api_key'],
+    ];
+
+    private const MASK_PREFIX = '••••';
+
+    /**
      * Returns all settings with sensitive fields masked
      */
     private function get_masked_settings(): array {
         $data = $this->settings->get_all();
-
-        if (!empty($data['whatsapp']['auth_token'])) {
-            $token = (string) $data['whatsapp']['auth_token'];
-            $data['whatsapp']['auth_token'] = strlen($token) < 4 ? '••••' : ('••••' . substr($token, -4));
+        foreach (self::SECRET_KEYS as $group => $keys) {
+            if (isset($data[$group]) && is_array($data[$group])) {
+                $data[$group] = $this->mask_group($group, $data[$group]);
+            }
         }
-
         return $data;
+    }
+
+    /**
+     * Mask the secrets of one settings group (last 4 characters kept as a hint).
+     */
+    private function mask_group(string $group, array $data): array {
+        foreach (self::SECRET_KEYS[$group] ?? [] as $key) {
+            if (!empty($data[$key])) {
+                $secret     = (string) $data[$key];
+                $data[$key] = strlen($secret) < 4 ? self::MASK_PREFIX : (self::MASK_PREFIX . substr($secret, -4));
+            }
+        }
+        return $data;
+    }
+
+    /**
+     * Drop secrets that come back still masked so a save never overwrites a
+     * stored key with its mask.
+     */
+    private function strip_masked_secrets(array $params): array {
+        foreach (self::SECRET_KEYS as $group => $keys) {
+            foreach ($keys as $key) {
+                if (isset($params[$group][$key]) && str_starts_with((string) $params[$group][$key], self::MASK_PREFIX)) {
+                    unset($params[$group][$key]);
+                }
+            }
+        }
+        return $params;
     }
 
     /**
@@ -148,7 +194,7 @@ class SettingsController extends WP_REST_Controller {
 
         return new WP_REST_Response([
             'success' => true,
-            'data' => $data,
+            'data' => $this->mask_group($group, $data),
         ], 200);
     }
 

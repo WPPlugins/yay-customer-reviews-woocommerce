@@ -149,7 +149,7 @@ use YayRev\Premium\StoreReviews\Services\StoreReviewDisplayService;
                                 </button>
                             <?php endif; ?>
 
-                            <?php if (current_user_can('manage_woocommerce')): ?>
+                            <?php if (\YayRev\Support\Capabilities::can(\YayRev\Support\Capabilities::MANAGE_STORE_REVIEWS)): ?>
                                 <button type="submit" name="yayrev_vendor_action" value="delete" class="button button-link-delete"
                                         onclick="return confirm('<?php esc_attr_e('Are you sure you want to delete this review?', 'yay-customer-reviews-woocommerce'); ?>');">
                                     <?php esc_html_e('Delete', 'yay-customer-reviews-woocommerce'); ?>

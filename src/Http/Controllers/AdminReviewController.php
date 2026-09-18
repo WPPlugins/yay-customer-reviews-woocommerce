@@ -7,13 +7,14 @@ use WP_REST_Server;
 use YayRev\Models\ReviewMeta;
 use YayRev\Repositories\ReviewRepository;
 use YayRev\Support\Cache;
+use YayRev\Support\Capabilities;
 
 defined('ABSPATH') || exit;
 
 /**
  * AdminReviewController - REST API for admin-created reviews.
  *
- * Routes (all under yayrev/v1, permission: manage_woocommerce):
+ * Routes (all under yayrev/v1, permission: yayrev_manage_reviews):
  *   POST /admin/reviews                           → create review
  *   GET  /admin/products/search?q=               → search WC products
  *   GET  /admin/customers/search?q=              → search WC users
@@ -258,6 +259,6 @@ class AdminReviewController {
     // -------------------------------------------------------------------------
 
     public function check_permission(): bool {
-        return current_user_can('manage_woocommerce');
+        return Capabilities::can(Capabilities::MANAGE_REVIEWS);
     }
 }

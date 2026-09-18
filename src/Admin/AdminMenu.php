@@ -8,8 +8,6 @@ use YayRev\Register\ScriptName;
 
 class AdminMenu {
 
-	public static $capability = 'manage_woocommerce';
-
 	public static $position = 0;
 
 	public static $menu_slug = 'yayreviews';
@@ -91,6 +89,8 @@ class AdminMenu {
 				'isDevMode' => defined('YAYREV_DEBUG') && YAYREV_DEBUG,
 				'adminEmail' => wp_get_current_user()->user_email,
 				'hasReviewed' => (bool) get_option( 'yayrev_has_reviewed', false ),
+				// Known at render so the SPA can hide what the user can't do; REST is the gate.
+				'caps'        => \YayRev\Support\Capabilities::payload(),
 			)
 		);
 

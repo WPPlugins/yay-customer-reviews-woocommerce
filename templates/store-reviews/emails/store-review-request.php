@@ -5,35 +5,44 @@
  * This template can be overridden by copying it to:
  * yourtheme/yay-customer-reviews-woocommerce/store-reviews/emails/store-review-request.php
  *
- * @var WC_Order $order Order object
+ * @var WC_Order|null $order Order object (null in admin preview / test send)
  * @var string $customer_name Customer first name
  * @var string $store_name Store/vendor name
+ * @var string $order_number Order number for display
+ * @var string $order_date Localized order date
  * @var string $review_url URL to leave review
  * @var int $vendor_id Vendor ID (0 for main store)
  * @var string $unsubscribe_url Unsubscribe URL
+ * @var string $custom_body Admin-configured body (already placeholder-replaced, kses'd, nl2br'd); empty = use defaults below
  */
 
 defined('ABSPATH') || exit;
 ?>
 
 <div style="margin: 0 0 30px; color: #333; line-height: 1.6; text-align: center;">
-    <p style="font-size: 18px; margin: 0 0 15px;">
-        <?php
-        printf(
-            /* translators: %s is customer name */
-            esc_html__('Hi %s,', 'yay-customer-reviews-woocommerce'),
-            esc_html($customer_name)
-        );
-        ?>
-    </p>
+    <?php if (!empty($custom_body)) : ?>
+        <div style="font-size: 16px; color: #555;">
+            <?php echo $custom_body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized with wp_kses_post() in build_email() ?>
+        </div>
+    <?php else : ?>
+        <p style="font-size: 18px; margin: 0 0 15px;">
+            <?php
+            printf(
+                /* translators: %s is customer name */
+                esc_html__('Hi %s,', 'yay-customer-reviews-woocommerce'),
+                esc_html($customer_name)
+            );
+            ?>
+        </p>
 
-    <p style="font-size: 16px; margin: 0 0 15px; color: #555;">
-        <?php esc_html_e('Thank you for your recent order! We hope everything arrived safely and met your expectations.', 'yay-customer-reviews-woocommerce'); ?>
-    </p>
+        <p style="font-size: 16px; margin: 0 0 15px; color: #555;">
+            <?php esc_html_e('Thank you for your recent order! We hope everything arrived safely and met your expectations.', 'yay-customer-reviews-woocommerce'); ?>
+        </p>
 
-    <p style="font-size: 16px; margin: 0 0 25px; color: #555;">
-        <?php esc_html_e('We would love to hear about your shopping experience. Your feedback helps us improve and helps other customers make informed decisions.', 'yay-customer-reviews-woocommerce'); ?>
-    </p>
+        <p style="font-size: 16px; margin: 0 0 25px; color: #555;">
+            <?php esc_html_e('We would love to hear about your shopping experience. Your feedback helps us improve and helps other customers make informed decisions.', 'yay-customer-reviews-woocommerce'); ?>
+        </p>
+    <?php endif; ?>
 </div>
 
 <!-- Star rating visual -->
@@ -76,11 +85,11 @@ defined('ABSPATH') || exit;
         <td style="padding: 20px;">
             <p style="font-size: 14px; color: #6b7280; margin: 0 0 10px;">
                 <strong><?php esc_html_e('Order Reference:', 'yay-customer-reviews-woocommerce'); ?></strong>
-                #<?php echo esc_html($order->get_order_number()); ?>
+                #<?php echo esc_html($order_number); ?>
             </p>
             <p style="font-size: 14px; color: #6b7280; margin: 0 0 10px;">
                 <strong><?php esc_html_e('Order Date:', 'yay-customer-reviews-woocommerce'); ?></strong>
-                <?php echo esc_html($order->get_date_created()->date_i18n(get_option('date_format'))); ?>
+                <?php echo esc_html($order_date); ?>
             </p>
             <?php if ($vendor_id > 0) : ?>
                 <p style="font-size: 14px; color: #6b7280; margin: 0;">

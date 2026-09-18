@@ -5,6 +5,7 @@ use YayRev\Contracts\SettingsInterface;
 use YayRev\Models\EmailQueue;
 use YayRev\Repositories\EmailQueueRepository;
 use YayRev\Support\ProductExclusionFilter;
+use YayRev\Support\ReviewLinkBuilder;
 use WP_Error;
 
 defined('ABSPATH') || exit;
@@ -166,6 +167,21 @@ class EmailService {
             return new WP_Error('not_found', __('Email not found in queue.', 'yay-customer-reviews-woocommerce'));
         }
 
+        // Other types (Q&A, store review requests) are rendered by their own
+        // services; running them through the product pipeline would cancel them.
+        // Give those services first refusal so Send now / Resend on the queue
+        // page reach them (StoreReviewEmailHooks claims store review requests
+        // this way — it lives in the Premium module, so a direct call is out);
+        // anything unclaimed (or claimed with a malformed result) is refused,
+        // so callers only ever see true or a WP_Error.
+        if ($email->email_type !== EmailQueue::TYPE_REVIEW_REQUEST) {
+            $result = apply_filters('yayrev_send_queued_email', null, $email, $allow_resend, $add_sent_note);
+            if ($result === true || is_wp_error($result)) {
+                return $result;
+            }
+            return new WP_Error('unsupported_type', __('This email type is sent by its own scheduler.', 'yay-customer-reviews-woocommerce'));
+        }
+
         $is_resendable = in_array($email->status, [EmailQueue::STATUS_SENT, EmailQueue::STATUS_FAILED], true);
         if (!$email->can_send() && !($allow_resend && $is_resendable)) {
             return new WP_Error('cannot_send', __('Email cannot be sent.', 'yay-customer-reviews-woocommerce'));
@@ -211,7 +227,7 @@ class EmailService {
 
         try {
             // Build and send email
-            $result = $this->dispatch_email($email, $product_ids);
+            $result = $this->dispatch_email($email, $product_ids, $rule);
 
             if ($result) {
                 $this->repository->mark_sent($queue_id);
@@ -257,7 +273,7 @@ class EmailService {
     /**
      * Dispatch the actual email
      */
-    private function dispatch_email(EmailQueue $email, array $product_ids): bool {
+    private function dispatch_email(EmailQueue $email, array $product_ids, ?array $rule = null): bool {
 
         // Trigger initialization of WC_Emails
         if (class_exists('WC_Emails')) {
@@ -287,7 +303,7 @@ class EmailService {
             'customer_name'   => $email->customer_name,
             'order'           => $order,
             'products'        => $products,
-            'review_url'      => $this->get_review_url($products[0], $order),
+            'review_url'      => $this->get_review_url($products[0], $order, $rule),
             'unsubscribe_url' => $this->get_unsubscribe_url($email->customer_email),
             'rule_id'         => $email->rule_id ?? '',
         ];
@@ -361,11 +377,7 @@ class EmailService {
     private function render_legacy_template(EmailQueue $email, \WC_Order $order, array $products, array $email_data): string {
         $email_template_content = $this->get_template_for_email($email);
 
-        $template = new EmailTemplate($this->settings, $this->tracking_service);
-
-        if ($this->tracking_service && $email->id) {
-            $template->set_queue_id($email->id);
-        }
+        $template = new EmailTemplate($this->settings);
 
         $placeholders = [
             'customer_name' => $email->customer_name,
@@ -404,79 +416,14 @@ class EmailService {
     }
 
     /**
-     * Apply tracking to email content (works for both YayMail and legacy)
+     * Apply tracking pixel and click tracking to email content. Runs once for
+     * both render paths (YayMail and built-in template); EmailTemplate owns
+     * the implementation and its filters.
      */
     private function apply_tracking(string $content, int $queue_id): string {
-        if (!$this->settings->get('email.tracking_enabled', true)) {
-            return $content;
-        }
+        $template = new EmailTemplate($this->settings, $this->tracking_service);
 
-        // Add tracking pixel
-        $pixel_url = $this->tracking_service->get_pixel_url($queue_id);
-        $tracking_pixel = sprintf(
-            '<img src="%s" alt="" width="1" height="1" style="display:block;width:1px;height:1px;border:0;" />',
-            esc_url($pixel_url)
-        );
-
-        if (stripos($content, '</body>') !== false) {
-            $content = str_ireplace('</body>', $tracking_pixel . '</body>', $content);
-        } else {
-            $content .= $tracking_pixel;
-        }
-
-        // Wrap links for click tracking
-        $content = $this->wrap_links_for_tracking($content, $queue_id);
-
-        return $content;
-    }
-
-    /**
-     * Wrap links for click tracking
-     */
-    private function wrap_links_for_tracking(string $content, int $queue_id): string {
-        $pattern = '/<a\s+([^>]*?)href=["\']([^"\']+)["\']([^>]*?)>/i';
-
-        return preg_replace_callback($pattern, function ($matches) use ($queue_id) {
-            $before_href = $matches[1];
-            $url = $matches[2];
-            $after_href = $matches[3];
-
-            // Skip tracking for certain URLs
-            if (
-                strpos($url, 'yayrev_track') !== false ||
-                strpos($url, 'mailto:') === 0 ||
-                strpos($url, 'tel:') === 0 ||
-                strpos($url, '#') === 0
-            ) {
-                return $matches[0];
-            }
-
-            $link_type = $this->detect_link_type($url);
-
-            $tracked_url = $this->tracking_service->get_tracked_link(
-                $queue_id,
-                $url,
-                $link_type
-            );
-
-            return sprintf('<a %shref="%s"%s>', $before_href, esc_url($tracked_url), $after_href);
-        }, $content);
-    }
-
-    /**
-     * Detect link type for analytics
-     */
-    private function detect_link_type(string $url): string {
-        if (strpos($url, '#reviews') !== false || strpos($url, 'yayrev_order') !== false) {
-            return 'review';
-        }
-        if (strpos($url, 'yayrev_unsubscribe') !== false) {
-            return 'unsubscribe';
-        }
-        if (strpos($url, '/product/') !== false || strpos($url, '?product=') !== false) {
-            return 'product';
-        }
-        return 'general';
+        return $template->apply_tracking($content, $queue_id);
     }
 
     /**
@@ -1063,8 +1010,14 @@ class EmailService {
     /**
      * Get review URL for product
      */
-    public function get_review_url(\WC_Product $product, ?\WC_Order $order = null): string {
-        $url = $product->get_permalink() . '#reviews';
+    public function get_review_url(\WC_Product $product, ?\WC_Order $order = null, ?array $rule = null): string {
+        // Per-rule override stored on the rule's email template; falls back to the
+        // product's reviews tab when unset or unusable
+        $template = $rule ? $this->settings->get_email_template((string) ($rule['template_id'] ?? '')) : null;
+        $url      = ReviewLinkBuilder::build((string) ($template['review_link'] ?? ''), $product, $order);
+        if ($url === '') {
+            $url = $product->get_permalink() . '#reviews';
+        }
 
         if ($order) {
             $url = add_query_arg([
@@ -1073,7 +1026,7 @@ class EmailService {
             ], $url);
         }
 
-        return apply_filters('yayrev_review_url', $url, $product, $order);
+        return apply_filters('yayrev_review_url', $url, $product, $order, $rule);
     }
 
     /**

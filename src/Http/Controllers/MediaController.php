@@ -7,6 +7,7 @@ use WP_REST_Response;
 use WP_Error;
 use YayRev\Services\MediaService;
 use YayRev\Repositories\ReviewRepository;
+use YayRev\Support\Capabilities;
 
 defined('ABSPATH') || exit;
 
@@ -108,7 +109,7 @@ class MediaController extends WP_REST_Controller {
      * Admin permission check
      */
     public function admin_permissions_check(): bool {
-        return current_user_can('manage_woocommerce');
+        return Capabilities::can(Capabilities::MANAGE_REVIEWS);
     }
 
     /**

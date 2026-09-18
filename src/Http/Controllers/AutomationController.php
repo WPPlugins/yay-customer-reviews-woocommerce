@@ -6,6 +6,8 @@ use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
 use YayRev\Contracts\SettingsInterface;
+use YayRev\Support\Capabilities;
+use YayRev\Support\ReviewLinkBuilder;
 
 defined('ABSPATH') || exit;
 
@@ -39,6 +41,8 @@ class AutomationController extends WP_REST_Controller {
             ],
         ]);
 
+        // Catch-all: also matches /rules/reorder. WP takes the first registered
+        // match, so the literal route above must stay registered before this one.
         register_rest_route($this->namespace, '/' . $this->rest_base . '/rules/(?P<id>[a-zA-Z0-9_-]+)', [
             [
                 'methods'             => 'GET',
@@ -55,7 +59,7 @@ class AutomationController extends WP_REST_Controller {
             ]);
 
         register_rest_route($this->namespace, '/' . $this->rest_base . '/settings', [
-            ['methods' => 'GET', 'callback' => [$this, 'get_settings'],    'permission_callback' => [$this, 'permissions_check']],
+            ['methods' => 'GET', 'callback' => [$this, 'get_settings'],    'permission_callback' => [$this, 'view_permission']],
             ['methods' => 'PUT', 'callback' => [$this, 'update_settings'], 'permission_callback' => [$this, 'permissions_check']],
         ]);
 
@@ -88,7 +92,14 @@ class AutomationController extends WP_REST_Controller {
     }
 
     public function permissions_check(): bool {
-        return current_user_can('manage_woocommerce');
+        return Capabilities::can(Capabilities::MANAGE_SETTINGS);
+    }
+
+    /**
+     * Config reads an operational screen fetches on mount: any YayReviews viewer.
+     */
+    public function view_permission(): bool {
+        return Capabilities::can(Capabilities::VIEW);
     }
 
     public function get_settings(WP_REST_Request $request): WP_REST_Response {
@@ -302,6 +313,18 @@ class AutomationController extends WP_REST_Controller {
         }
     }
 
+    /**
+     * Sanitize the template's review link (URL template).
+     *
+     * Kept as text (not esc_url_raw) because it may hold {placeholders}, which
+     * esc_url strips, and not sanitize_text_field(), which drops every %xx
+     * escape (a "%20" in a query string would vanish). ReviewLinkBuilder
+     * validates the URL after filling the placeholders in.
+     */
+    private function sanitize_review_link($value): string {
+        return trim(wp_strip_all_tags((string) $value, true));
+    }
+
     private function clone_default_template(string $template_id, string $rule_name): void {
         $templates               = $this->settings->get('email.templates', []);
         $templates[$template_id] = [
@@ -310,6 +333,7 @@ class AutomationController extends WP_REST_Controller {
             'subject' => __('How was your order, {customer_name}?', 'yay-customer-reviews-woocommerce'),
             'heading' => __('We\'d love your feedback!', 'yay-customer-reviews-woocommerce'),
             'body'    => __('Thank you for your recent purchase. We\'d love to hear what you think about your order.', 'yay-customer-reviews-woocommerce'),
+            'review_link' => '',
         ];
         $this->settings->set('email.templates', $templates);
     }
@@ -384,6 +408,9 @@ class AutomationController extends WP_REST_Controller {
         if (isset($params['body'])) {
             $templates[$id]['body'] = wp_kses_post($params['body']);
         }
+        if (isset($params['review_link'])) {
+            $templates[$id]['review_link'] = $this->sanitize_review_link($params['review_link']);
+        }
 
         $this->settings->set('email.templates', $templates);
 
@@ -403,9 +430,10 @@ class AutomationController extends WP_REST_Controller {
         $body         = wp_kses_post($params['body'] ?? '');
         $placeholders = $this->get_preview_placeholders($type, $reward_type);
         $subject      = $this->replace_preview_placeholders($subject, $placeholders);
+        $review_link  = $this->sanitize_review_link($params['review_link'] ?? '');
 
         if ($type === 'automation') {
-            $html = $this->render_automation_preview($heading, $body, $placeholders);
+            $html = $this->render_automation_preview($heading, $body, $placeholders, $review_link);
         } else {
             $html = $this->render_reward_preview(
                 $this->replace_preview_placeholders($heading, $placeholders),
@@ -432,9 +460,10 @@ class AutomationController extends WP_REST_Controller {
         $body         = wp_kses_post($params['body'] ?? '');
         $placeholders = $this->get_preview_placeholders($type, $reward_type);
         $subject      = '[TEST] ' . $this->replace_preview_placeholders($subject, $placeholders);
+        $review_link  = $this->sanitize_review_link($params['review_link'] ?? '');
 
         if ($type === 'automation') {
-            $html = $this->render_automation_preview($heading, $body, $placeholders);
+            $html = $this->render_automation_preview($heading, $body, $placeholders, $review_link);
         } else {
             $html = $this->render_reward_preview(
                 $this->replace_preview_placeholders($heading, $placeholders),
@@ -454,19 +483,38 @@ class AutomationController extends WP_REST_Controller {
         return new WP_REST_Response(['success' => true, 'data' => ['sent' => true], 'message' => __('Test email sent successfully.', 'yay-customer-reviews-woocommerce')], 200);
     }
 
-    private function render_automation_preview(string $heading, string $body, array $placeholders): string {
+    private function render_automation_preview(string $heading, string $body, array $placeholders, string $review_link = ''): string {
         $email_template   = new \YayRev\Services\EmailTemplate($this->settings);
         $template_content = ['subject' => '', 'heading' => $heading, 'body' => $body];
+        $products         = $this->get_sample_products_for_preview();
 
         return $email_template->render(\YayRev\Models\EmailQueue::TYPE_REVIEW_REQUEST, [
             'customer_name'   => $placeholders['customer_name'] ?? 'Customer',
             'order'           => null,
-            'products'        => $this->get_sample_products_for_preview(),
-            'review_url'      => home_url('/#reviews'),
+            'products'        => $products,
+            'review_url'      => $this->preview_review_url($review_link, $products[0] ?? null),
             'unsubscribe_url' => home_url('/?yayrev_unsubscribe=1'),
             'placeholders'    => $placeholders,
             'email_template'  => $template_content,
         ]);
+    }
+
+    /**
+     * Review link for the preview / test email. The editor sends its current
+     * (possibly unsaved) review link template; fill its placeholders from the
+     * sample product and the most recent order so the admin sees the link their
+     * customers will get. Empty or unusable → the generic product link.
+     */
+    private function preview_review_url(string $review_link, ?\WC_Product $product): string {
+        if ($review_link !== '') {
+            $orders = wc_get_orders(['limit' => 1, 'orderby' => 'ID', 'order' => 'DESC']);
+            $url    = ReviewLinkBuilder::build($review_link, $product, $orders[0] ?? null);
+            if ($url !== '') {
+                return $url;
+            }
+        }
+
+        return $product ? $product->get_permalink() . '#reviews' : home_url('/#reviews');
     }
 
     private function get_sample_products_for_preview(): array {

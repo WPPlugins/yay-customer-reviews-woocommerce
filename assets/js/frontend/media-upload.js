@@ -1,5 +1,9 @@
 /**
  * YayReviews - Media Upload Handler
+ *
+ * One instance per .yayrev-media-upload-field: a page can show the field more
+ * than once (inline review form + popup/slider widget), and a shared singleton
+ * left both copies writing into the same file list and preview grid.
  */
 (function($) {
     'use strict';
@@ -11,37 +15,27 @@
 
     const config = yayrevMediaConfig;
     const messages = config.messages || {};
+    const INSTANCE_KEY = 'yayrevMediaUploadField';
 
     /**
-     * Media Upload Handler
+     * Media upload field
+     *
+     * @param {jQuery} $root The .yayrev-media-upload-field wrapper
      */
-    const YayRevMediaUpload = {
-        $uploadArea: null,
-        $fileInput: null,
-        $previewContainer: null,
-        $previewGrid: null,
-        $errorMessage: null,
-        files: [],
-        dataTransfer: null,
+    function MediaUploadField($root) {
+        this.$root = $root;
+        this.$uploadArea = $root.find('.yayrev-upload-area');
+        this.$fileInput = $root.find('.yayrev-file-input');
+        this.$previewContainer = $root.find('.yayrev-preview-container');
+        this.$previewGrid = $root.find('.yayrev-preview-grid');
+        this.$errorMessage = $root.find('.yayrev-error-message');
+        this.files = [];
+        this.dataTransfer = new DataTransfer();
 
-        /**
-         * Initialize
-         */
-        init: function() {
-            if (!config.enabled) return;
+        this.bindEvents();
+    }
 
-            this.$uploadArea = $('#yayrev-upload-area');
-            this.$fileInput = $('#yayrev_media');
-            this.$previewContainer = $('#yayrev-preview-container');
-            this.$previewGrid = $('#yayrev-preview-grid');
-            this.$errorMessage = $('#yayrev-media-error');
-
-            if (!this.$uploadArea.length) return;
-
-            this.dataTransfer = new DataTransfer();
-            this.bindEvents();
-        },
-
+    MediaUploadField.prototype = {
         /**
          * Bind events
          */
@@ -310,50 +304,60 @@
         },
 
         /**
-         * Reinitialize for dynamically added content (popup mode)
-         * Supports optional context parameter to scope selectors
+         * Drop every staged file and clear the previews
+         */
+        reset: function() {
+            this.files = [];
+            this.dataTransfer = new DataTransfer();
+            this.updateFileInput();
+            this.$previewGrid.empty();
+            this.$previewContainer.hide();
+            this.hideError();
+        }
+    };
+
+    /**
+     * Media Upload Handler
+     */
+    const YayRevMediaUpload = {
+        /**
+         * Set up every upload field inside the given context (whole document by
+         * default), creating the instance on first sight and resetting it after.
+         *
+         * @param {jQuery|HTMLElement|string} context - Optional context to search within
+         */
+        init: function(context) {
+            if (!config.enabled) return;
+
+            const $ctx = context ? $(context) : $(document);
+
+            $ctx.find('.yayrev-media-upload-field')
+                .addBack('.yayrev-media-upload-field')
+                .each(function() {
+                    const $root = $(this);
+                    const instance = $root.data(INSTANCE_KEY);
+
+                    if (instance) {
+                        instance.reset();
+                        return;
+                    }
+
+                    // Skip a field an override stripped the input out of
+                    if (!$root.find('.yayrev-file-input').length) {
+                        return;
+                    }
+
+                    $root.data(INSTANCE_KEY, new MediaUploadField($root));
+                });
+        },
+
+        /**
+         * Reinitialize for dynamically added content (popup/slider mode)
          *
          * @param {jQuery|HTMLElement|string} context - Optional context to search within
          */
         reinit: function(context) {
-            if (!config.enabled) return;
-
-            // Reset state
-            this.files = [];
-            this.dataTransfer = new DataTransfer();
-
-            // Find elements (scoped to context if provided)
-            const $ctx = context ? $(context) : $(document);
-            this.$uploadArea = $ctx.find('#yayrev-upload-area').length
-                ? $ctx.find('#yayrev-upload-area')
-                : $('#yayrev-upload-area');
-            this.$fileInput = $ctx.find('#yayrev_media').length
-                ? $ctx.find('#yayrev_media')
-                : $('#yayrev_media');
-            this.$previewContainer = $ctx.find('#yayrev-preview-container').length
-                ? $ctx.find('#yayrev-preview-container')
-                : $('#yayrev-preview-container');
-            this.$previewGrid = $ctx.find('#yayrev-preview-grid').length
-                ? $ctx.find('#yayrev-preview-grid')
-                : $('#yayrev-preview-grid');
-            this.$errorMessage = $ctx.find('#yayrev-media-error').length
-                ? $ctx.find('#yayrev-media-error')
-                : $('#yayrev-media-error');
-
-            if (!this.$uploadArea.length) return;
-
-            // Unbind previous handlers to avoid duplicates
-            this.$uploadArea.find('.yayrev-upload-dropzone').off('click');
-            this.$fileInput.off('change');
-            this.$uploadArea.off('dragover dragenter dragleave dragend drop');
-
-            // Rebind events
-            this.bindEvents();
-
-            // Clear previews
-            this.$previewGrid.empty();
-            this.$previewContainer.hide();
-            this.hideError();
+            this.init(context);
         }
     };
 

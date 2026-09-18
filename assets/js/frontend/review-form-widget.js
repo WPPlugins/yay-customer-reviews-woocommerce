@@ -506,11 +506,12 @@
             try {
                 const response = await fetch(this.config.ajaxUrl, {
                     method: 'POST',
+                    // No Content-Type header: the browser sets multipart/form-data
+                    // with the boundary itself.
                     headers: {
-                        'Content-Type': 'application/json',
                         'X-WP-Nonce': this.config.nonce,
                     },
-                    body: JSON.stringify(formData),
+                    body: this.buildRequestBody(formData),
                 });
 
                 const data = await response.json();
@@ -583,6 +584,46 @@
             }
 
             return data;
+        }
+
+        /**
+         * Build the request body as multipart/form-data.
+         *
+         * The picked files live in the `yayrev_media[]` file input and can only
+         * reach PHP as multipart, so the whole payload is sent that way. The REST
+         * endpoint reads the scalars from $_POST, and MediaUploadHooks::handle_upload()
+         * picks the files up from $_FILES['yayrev_media'] on comment_post - the same
+         * upload pipeline the inline review form uses.
+         */
+        buildRequestBody(data) {
+            const body = new FormData();
+
+            Object.entries(data).forEach(([key, value]) => {
+                if (Array.isArray(value)) {
+                    value.forEach(item => body.append(`${key}[]`, item));
+                    return;
+                }
+
+                if (typeof value === 'boolean') {
+                    body.append(key, value ? '1' : '0');
+                    return;
+                }
+
+                body.append(key, value === null || value === undefined ? '' : value);
+            });
+
+            this.getSelectedFiles().forEach(file => body.append('yayrev_media[]', file));
+
+            return body;
+        }
+
+        /**
+         * Files currently staged in this form's media input
+         */
+        getSelectedFiles() {
+            const input = this.form.querySelector('input[type="file"][name="yayrev_media[]"]');
+
+            return input && input.files ? Array.from(input.files) : [];
         }
 
         /**

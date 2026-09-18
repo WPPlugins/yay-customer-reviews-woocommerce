@@ -4,7 +4,7 @@ Tags: review reminder, email automation, customer reviews, product reviews, rewa
 Requires at least: 4.7
 Tested up to: 7.1
 Requires PHP: 5.4  
-Stable tag: 1.3.3
+Stable tag: 1.4.0
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -113,7 +113,26 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 
 == Changelog ==
 
-= Sept 1, 2026 – Version 1.3.3 =
+= Sep 18, 2026 - Version 1.4.0 =
+- Added: Rating summary layouts - ring, hero and histogram looks for the product-page summary, plus a compact badge look for the Review Overall widget, with card, text and accent colour options (Pro)
+- Added: Nuggets layouts - highlight, bubble, editorial, spotlight and sticky looks for the Nuggets shortcode and block (Pro)
+- Added: Reviewer avatar option in the Nuggets shortcode and block (Pro)
+- Added: Export and import product reviews and store reviews as CSV from Tools, including media, badges and replies (Pro)
+- Added: Settings → Permissions - choose which staff roles can moderate reviews, answer Q&A, manage store reviews, survey responses, reminder queues and rewards without administrator rights (Pro, administrators only)
+- Added: YayReviews permissions appear as a labelled group in the Members and User Role Editor plugins
+- Added: Custom review link per reminder rule, with {product_url}, {order_number} and {my_account_reviews_url} placeholders, used by both email and WhatsApp requests
+- Added: Editable heading, body and review link for the store review request email (Pro)
+- Added: "Limit to the product being viewed" option for the Testimonials, Review Gallery and UGC Media widgets (Pro)
+- Changed: Settings, Tools, exports and extension configuration require the Manage settings / Run tools / Export data permissions (administrators by default)
+- Changed: The storefront review reply button follows the Manage reviews permission; custom roles that relied on the WooCommerce "manage_woocommerce" capability need yayrev_manage_reviews (and yayrev_manage_qna to keep the question rate-limit exemption)
+- Fixed: Store review request emails were never scheduled or sent (Pro)
+- Fixed: Review form widget dropped uploaded media and rejected valid submissions
+- Fixed: Media uploader in the review form attached to the wrong field when several forms were on one page
+- Fixed: Q&A list did not render when the tab was opened before WooCommerce tabs finished initialising
+- Fixed: Shop managers could not open YayReviews at all; default permissions are re-granted automatically if a role reset or staging push wipes them
+- Fixed: Importing a store review the same author already left with identical content created a duplicate (Pro)
+
+= Aug 25, 2026 – Version 1.3.3 =
 - Added: Review topics - group reviews into topics with sentiment, then let shoppers filter reviews by topic (Pro)
 - Added: Surveys - build custom survey forms, send them to customers after purchase, and collect responses in the dashboard (Pro)
 - Added: Voting on questions and answers in the Q&A section (Pro)
@@ -140,7 +159,7 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 - Fixed: Read more link in the Testimonials widget
 - Fixed: PHP deprecation notice from mb_convert_encoding()
 
-= Jul 26, 2026 – Version 1.3.1 =
+= Jul 24, 2026 – Version 1.3.1 =
 - Added: Exclude specific products or categories from review reminder emails (Pro)
 - Added: Optional notice linking to the product's other reviews in the review form (Pro)
 - Added: WooCommerce required screen on the settings page when WooCommerce is inactive
@@ -156,29 +175,30 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 - Fixed: Rating not saved when another plugin processed the review first
 - Fixed: Button text of the review form in Popup and Sidebar layouts
 - Fixed: All Reviews widget items overflowing on small screens
+- Fixed: Duplicate WooCommerce required notice on the Plugins page
 
-= Jul 17, 2026 – Version 1.3.0 =
+= Jul 16, 2026 – Version 1.3.0 =
 - Added: Happy Customers widget to showcase satisfied buyers (Pro)
 - Added: User Generated Content (UGC) media widget (Pro)
 - Added: Gutenberg blocks for displaying reviews (Pro)
 - Added: Product Recommendations element for YayMail emails, now available in the free version
 - Added: Review form layouts: Popup and Sidebar (Pro)
-- Added: Reviews anchor button in Single product page (Pro)
+-Added: Reviews anchor button in Single product page (Pro)
 - Added: Create reviews manually from the admin dashboard
-- Added: Manually send a review reminder email from the order screen (Pro)
+- Added: Manually send a review reminder email from the order screen
 - Added: Bulk send review requests to past customers (Pro)
 - Added: Custom email template for past customers (Pro)
 - Added: Follow-up review request emails (Pro)
 - Added: Resend emails from the automation queue
 - Added: Automatic review approval option
-- Added: Settings for Allow Guest Reviews
+- Added: Settings for Allow Guest Reviews nha
 - Added: Review request last-sent date and "All reviewed" status on the orders list
 - Updated: Dashboard and admin UI
 - Updated: Automation rule sorting and configuration
 - Updated: Order notes styling with panel refresh after manual send
 - Updated: Q&A UI and rejected question handling
 - Updated: Support for Divi theme
-- Updated: WooCommerce tested up to 10.9.4
+- Updated: WooCommerce tested up to 10.8
 - Fixed: Timezone handling for review dates, email queue, order notes, and social proof
 - Fixed: Email incorrectly triggered on live sites
 - Fixed: Floating button and block registration for the review form

@@ -70,15 +70,21 @@ class EmailQueueRepository {
         // every row look overdue by the gmt_offset on non-UTC sites.
         $now = gmdate('Y-m-d H:i:s');
 
+        // Only product review requests: EmailService::send() knows how to render
+        // just that type. Q&A rows send immediately via their own service and
+        // store review requests have their own Action Scheduler hook; picking
+        // those up here would cancel them as "all products reviewed".
         $rows = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT * FROM {$this->table}
                 WHERE status IN (%s, %s)
+                AND email_type = %s
                 AND scheduled_at <= %s
                 ORDER BY scheduled_at ASC
                 LIMIT %d",
                 EmailQueue::STATUS_PENDING,
                 EmailQueue::STATUS_SCHEDULED,
+                EmailQueue::TYPE_REVIEW_REQUEST,
                 $now,
                 $limit
             )
@@ -97,10 +103,12 @@ class EmailQueueRepository {
             $wpdb->prepare(
                 "SELECT * FROM {$this->table}
                 WHERE status = %s
+                AND email_type = %s
                 AND attempts < %d
                 ORDER BY last_attempt_at ASC
                 LIMIT %d",
                 EmailQueue::STATUS_FAILED,
+                EmailQueue::TYPE_REVIEW_REQUEST,
                 $max_attempts,
                 $limit
             )

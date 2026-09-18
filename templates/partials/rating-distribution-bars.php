@@ -21,6 +21,7 @@
  * @var int    $current_filter       Levels mode: active level. Default 0.
  * @var int    $min_rating           Zero out bars below this level. Default 0.
  * @var string $aria_label_format    sprintf format (1: level, 2: count). Default "Filter by %d-star…".
+ * @var string $orientation          'horizontal' (default) or 'vertical' (columns; fill by height).
  */
 
 defined('ABSPATH') || exit;
@@ -37,8 +38,13 @@ $min_rating     = isset($min_rating) ? (int) $min_rating : 0;
 $container_aria = $container_aria ?? '';
 $distribution   = isset($distribution) && is_array($distribution) ? $distribution : [];
 $label_format   = $aria_label_format ?? __('Filter by %1$d-star reviews (%2$d reviews)', 'yay-customer-reviews-woocommerce');
+$vertical       = (($orientation ?? 'horizontal') === 'vertical');
+
+$container_classes = 'yayrev-rating-bars' . ($vertical ? ' yayrev-rating-bars--vertical' : '') . ' ' . $container_class;
+// Vertical mode lays the levels out as equal columns; the count feeds the CSS grid.
+$container_style   = $vertical ? ' style="--yayrev-levels: ' . (int) $levels . ';"' : '';
 ?>
-<div class="yayrev-rating-bars <?php echo esc_attr($container_class); ?>"<?php if ($container_aria !== '') : ?> role="group" aria-label="<?php echo esc_attr($container_aria); ?>"<?php endif; ?>>
+<div class="<?php echo esc_attr($container_classes); ?>"<?php echo $container_style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- int-only CSS var built above ?><?php if ($container_aria !== '') : ?> role="group" aria-label="<?php echo esc_attr($container_aria); ?>"<?php endif; ?>>
     <?php for ($level = $levels; $level >= 1; $level--) :
         $count = ($min_rating > 0 && $level < $min_rating) ? 0 : (int) ($distribution[$level] ?? 0);
 
@@ -77,6 +83,7 @@ $label_format   = $aria_label_format ?? __('Filter by %1$d-star reviews (%2$d re
             'rating_type' => $rating_type,
             'hook_class'  => $bar_hook_class,
             'is_empty'    => $count === 0,
+            'orientation' => $vertical ? 'vertical' : 'horizontal',
         ], $bar_args));
     endfor; ?>
 </div>

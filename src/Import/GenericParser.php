@@ -90,13 +90,15 @@ class GenericParser extends AbstractReviewParser {
             }
         }
 
-        // Must have product identifier mapped
-        $has_product = !empty($this->mapping['product_id'])
-            || !empty($this->mapping['product_sku'])
+        // Must have a product identifier mapped. Product ID is deliberately
+        // not accepted here — it's never used to match products (see
+        // ImportService::find_product()), so mapping a column to it
+        // wouldn't do anything.
+        $has_product = !empty($this->mapping['product_sku'])
             || !empty($this->mapping['product_handle']);
 
         if (!$has_product) {
-            return __('At least one product identifier (ID, SKU, or Slug) must be mapped.', 'yay-customer-reviews-woocommerce');
+            return __('At least one product identifier (SKU or Slug) must be mapped.', 'yay-customer-reviews-woocommerce');
         }
 
         // Must have rating mapped
@@ -150,11 +152,9 @@ class GenericParser extends AbstractReviewParser {
      */
     public function get_column_mapping(): array {
         return [
-            'product_id' => [
-                'label' => __('Product ID', 'yay-customer-reviews-woocommerce'),
-                'required' => false,
-                'description' => __('WooCommerce product ID', 'yay-customer-reviews-woocommerce'),
-            ],
+            // No 'product_id' entry: it's never used to match products (see
+            // ImportService::find_product()), so it isn't offered as a
+            // mappable field — mapping a column to it wouldn't do anything.
             'product_sku' => [
                 'label' => __('Product SKU', 'yay-customer-reviews-woocommerce'),
                 'required' => false,
@@ -219,6 +219,6 @@ class GenericParser extends AbstractReviewParser {
      * Get product identifier fields (at least one required)
      */
     public static function get_product_fields(): array {
-        return ['product_id', 'product_sku', 'product_handle'];
+        return ['product_sku', 'product_handle'];
     }
 }
