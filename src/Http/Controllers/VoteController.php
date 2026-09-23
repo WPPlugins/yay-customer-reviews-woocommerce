@@ -1,6 +1,9 @@
 <?php
 namespace YayRev\Http\Controllers;
 
+use YayRev\Contracts\SettingsInterface;
+use YayRev\Services\ReviewAccessService;
+use WP_Error;
 use WP_REST_Server;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -21,6 +24,34 @@ class VoteController {
     }
 
     /**
+     * Public unless the "require login to view reviews" setting is on.
+     *
+     * @return true|\WP_Error
+     */
+    public function view_permission() {
+        return yayrev_container()->get(ReviewAccessService::class)->rest_can_view_product_reviews();
+    }
+
+    /**
+     * Votes are accepted only while the feature is switched on; the buttons
+     * are hidden by the display hooks, this keeps the endpoint in step.
+     *
+     * @return true|\WP_Error
+     */
+    public function vote_permission() {
+        if (!(bool) yayrev_container()->get(SettingsInterface::class)->get('reviews.helpful_voting.enabled', true)) {
+            return new WP_Error('yayrev_voting_disabled', __('Voting is disabled.', 'yay-customer-reviews-woocommerce'), ['status' => 403]);
+        }
+        return $this->view_permission();
+    }
+
+    /** "no" is only a valid vote while the downvote button is shown. */
+    public function validate_vote_type($value): bool {
+        return $value === 'yes'
+            || ($value === 'no' && (bool) yayrev_container()->get(SettingsInterface::class)->get('reviews.helpful_voting.show_downvote', false));
+    }
+
+    /**
      * Register REST routes
      */
     public function register_routes(): void {
@@ -28,7 +59,7 @@ class VoteController {
         register_rest_route(self::NAMESPACE, '/reviews/(?P<id>\d+)/vote', [
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'cast_vote'],
-            'permission_callback' => '__return_true',
+            'permission_callback' => [$this, 'vote_permission'],
             'args'                => [
                 'id' => [
                     'type'              => 'integer',
@@ -40,9 +71,7 @@ class VoteController {
                     'required'          => true,
                     'enum'              => ['yes', 'no'],
                     'sanitize_callback' => 'sanitize_text_field',
-                    'validate_callback' => function ($value) {
-                        return in_array($value, ['yes', 'no'], true);
-                    },
+                    'validate_callback' => [$this, 'validate_vote_type'],
                 ],
             ],
         ]);
@@ -51,7 +80,7 @@ class VoteController {
         register_rest_route(self::NAMESPACE, '/reviews/(?P<id>\d+)/votes', [
             'methods'             => WP_REST_Server::READABLE,
             'callback'            => [$this, 'get_votes'],
-            'permission_callback' => '__return_true',
+            'permission_callback' => [$this, 'view_permission'],
             'args'                => [
                 'id' => [
                     'type'              => 'integer',
@@ -65,7 +94,7 @@ class VoteController {
         register_rest_route(self::NAMESPACE, '/reviews/(?P<id>\d+)/vote', [
             'methods'             => WP_REST_Server::DELETABLE,
             'callback'            => [$this, 'delete_vote'],
-            'permission_callback' => '__return_true',
+            'permission_callback' => [$this, 'vote_permission'],
             'args'                => [
                 'id' => [
                     'type'              => 'integer',

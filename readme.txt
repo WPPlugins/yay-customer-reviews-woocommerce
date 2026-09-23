@@ -4,7 +4,7 @@ Tags: review reminder, email automation, customer reviews, product reviews, rewa
 Requires at least: 4.7
 Tested up to: 7.1
 Requires PHP: 5.4  
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -112,6 +112,11 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 6. Improve WooCommerce SEO with rich snippet support
 
 == Changelog ==
+
+= Sep 22, 2026 - Version 1.4.1 =
+- Added: Google Product Review Feed for Merchant Center - stream approved product reviews as XML so star ratings show on Shopping listings
+- Fixed: Review filters returned an error on the free version when review topics were requested
+- Fixed: Provided guard to prevent stranger grab unnecessary reviews data
 
 = Sep 18, 2026 - Version 1.4.0 =
 - Added: Rating summary layouts - ring, hero and histogram looks for the product-page summary, plus a compact badge look for the Review Overall widget, with card, text and accent colour options (Pro)

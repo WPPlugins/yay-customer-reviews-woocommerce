@@ -4,6 +4,7 @@ namespace YayRev\Services;
 use YayRev\Contracts\SettingsInterface;
 use YayRev\Repositories\ReviewRepository;
 use YayRev\Models\Review;
+use YayRev\Support\ProductIdentifiers;
 
 defined('ABSPATH') || exit;
 
@@ -253,25 +254,7 @@ class SchemaService {
      * @return string Brand name or empty string
      */
     private function get_product_brand(\WC_Product $product): string {
-        // Check for brand attribute
-        $brand = $product->get_attribute('brand');
-        if (!empty($brand)) {
-            return $brand;
-        }
-
-        // Check for pa_brand taxonomy
-        $terms = get_the_terms($product->get_id(), 'pa_brand');
-        if ($terms && !is_wp_error($terms)) {
-            return $terms[0]->name;
-        }
-
-        // Check for product_brand taxonomy (some themes use this)
-        $terms = get_the_terms($product->get_id(), 'product_brand');
-        if ($terms && !is_wp_error($terms)) {
-            return $terms[0]->name;
-        }
-
-        return '';
+        return ProductIdentifiers::brand($product);
     }
 
     /**

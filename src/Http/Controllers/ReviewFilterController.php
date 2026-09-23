@@ -44,18 +44,7 @@ class ReviewFilterController {
      * @return bool|WP_Error
      */
     public function check_permission() {
-        /** @var ReviewAccessService $review_access */
-        $review_access = yayrev_container()->get(ReviewAccessService::class);
-
-        if (!$review_access->can_view_product_reviews()) {
-            return new WP_Error(
-                'yayrev_login_required',
-                __('Please log in to view reviews.', 'yay-customer-reviews-woocommerce'),
-                ['status' => 403]
-            );
-        }
-
-        return true;
+        return yayrev_container()->get(ReviewAccessService::class)->rest_can_view_product_reviews();
     }
 
     /**
@@ -169,10 +158,7 @@ class ReviewFilterController {
                 'pages' => $result['pages'],
                 'current_page' => $result['current_page'],
                 'filters_applied' => $dto->get_active_filters(),
-                // Per-topic counts respecting every OTHER active filter, for the
-                // "Customers say" chip badges (empty [] when Review Topics is off).
-                'topic_facets' => $this->filter_service->get_topic_facet_counts($dto),
-            ],
+                ],
         ], 200);
 
         // Prevent object cache plugins from caching filtered results

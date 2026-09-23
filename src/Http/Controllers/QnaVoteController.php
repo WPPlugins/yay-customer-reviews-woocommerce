@@ -1,6 +1,8 @@
 <?php
 namespace YayRev\Http\Controllers;
 
+use YayRev\Contracts\SettingsInterface;
+use WP_Error;
 use WP_REST_Server;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -21,6 +23,26 @@ class QnaVoteController {
     }
 
     /**
+     * Votes are accepted only while Q&A and Q&A voting are switched on; the
+     * buttons are hidden by the display hooks, this keeps the endpoint in step.
+     *
+     * @return true|\WP_Error
+     */
+    public function vote_permission() {
+        $settings = yayrev_container()->get(SettingsInterface::class);
+        if (!(bool) $settings->get('qna.enable_qna', true) || !(bool) $settings->get('qna.enable_qna_vote', false)) {
+            return new WP_Error('yayrev_voting_disabled', __('Voting is disabled.', 'yay-customer-reviews-woocommerce'), ['status' => 403]);
+        }
+        return true;
+    }
+
+    /** "no" is only a valid vote while the downvote button is shown. */
+    public function validate_vote_type($value): bool {
+        return $value === 'yes'
+            || ($value === 'no' && (bool) yayrev_container()->get(SettingsInterface::class)->get('qna.qna_vote_downvote', false));
+    }
+
+    /**
      * Register REST routes
      */
     public function register_routes(): void {
@@ -38,9 +60,7 @@ class QnaVoteController {
                 'required'          => true,
                 'enum'              => ['yes', 'no'],
                 'sanitize_callback' => 'sanitize_text_field',
-                'validate_callback' => function ($value) {
-                    return in_array($value, ['yes', 'no'], true);
-                },
+                'validate_callback' => [$this, 'validate_vote_type'],
             ],
         ];
 
@@ -48,14 +68,14 @@ class QnaVoteController {
             register_rest_route(self::NAMESPACE, "/qna/{$path}/(?P<id>\\d+)/vote", [
                 'methods'             => WP_REST_Server::CREATABLE,
                 'callback'            => fn (WP_REST_Request $request) => $this->handle_cast($request, $entity_type),
-                'permission_callback' => '__return_true',
+                'permission_callback' => [$this, 'vote_permission'],
                 'args'                => $vote_args,
             ]);
 
             register_rest_route(self::NAMESPACE, "/qna/{$path}/(?P<id>\\d+)/vote", [
                 'methods'             => WP_REST_Server::DELETABLE,
                 'callback'            => fn (WP_REST_Request $request) => $this->handle_remove($request, $entity_type),
-                'permission_callback' => '__return_true',
+                'permission_callback' => [$this, 'vote_permission'],
                 'args'                => $id_arg,
             ]);
         }

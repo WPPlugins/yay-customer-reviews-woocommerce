@@ -6,6 +6,7 @@ use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
 use YayRev\Services\ReviewReplyService;
+use YayRev\Services\ReviewAccessService;
 use YayRev\Services\RatingTypeService;
 use YayRev\Repositories\ReviewRepository;
 use YayRev\Support\Capabilities;
@@ -31,6 +32,15 @@ class ReviewController extends WP_REST_Controller {
         $this->reply_service = $reply_service;
         $this->review_repository = $review_repository;
         $this->rating_type_service = $rating_type_service;
+    }
+
+    /**
+     * Public unless the "require login to view reviews" setting is on.
+     *
+     * @return true|\WP_Error
+     */
+    public function view_permission() {
+        return yayrev_container()->get(ReviewAccessService::class)->rest_can_view_product_reviews();
     }
 
     /**
@@ -64,7 +74,7 @@ class ReviewController extends WP_REST_Controller {
             [
                 'methods' => 'GET',
                 'callback' => [$this, 'get_review'],
-                'permission_callback' => '__return_true',
+                'permission_callback' => [$this, 'view_permission'],
                 'args' => [
                     'id' => [
                         'required' => true,
@@ -101,7 +111,7 @@ class ReviewController extends WP_REST_Controller {
             [
                 'methods' => 'GET',
                 'callback' => [$this, 'get_actions'],
-                'permission_callback' => '__return_true',
+                'permission_callback' => [$this, 'view_permission'],
                 'args' => [
                     'id' => [
                         'required' => true,
@@ -117,7 +127,7 @@ class ReviewController extends WP_REST_Controller {
             [
                 'methods' => 'GET',
                 'callback' => [$this, 'check_can_edit'],
-                'permission_callback' => '__return_true',
+                'permission_callback' => 'is_user_logged_in',
                 'args' => [
                     'id' => [
                         'required' => true,
@@ -151,7 +161,8 @@ class ReviewController extends WP_REST_Controller {
         $review_id = $request->get_param('id');
         $review = $this->review_repository->find($review_id);
 
-        if (!$review) {
+        // Unapproved reviews exist only for moderators; everyone else gets the same 404 as a missing id.
+        if (!$review || ($review->get_status() !== '1' && !Capabilities::can(Capabilities::MANAGE_REVIEWS))) {
             return new WP_REST_Response([
                 'success' => false,
                 'message' => __('Review not found.', 'yay-customer-reviews-woocommerce'),
@@ -159,6 +170,7 @@ class ReviewController extends WP_REST_Controller {
         }
 
         $data = $review->to_array();
+        unset($data['author_email']); // public route: never expose the reviewer's email
         $data['actions'] = $this->reply_service->get_review_action_data($review_id);
         $data['replies'] = $this->get_replies_data($review_id);
 

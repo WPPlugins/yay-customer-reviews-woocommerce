@@ -20,5 +20,8 @@
       "vendor-prefixed/src",
       "YayrevPluginAdapter.php"
     ]
+  },
+  "scripts": {
+    "test": "phpunit --bootstrap tests/bootstrap.php tests"
   }
 }

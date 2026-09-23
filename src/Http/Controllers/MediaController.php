@@ -7,6 +7,7 @@ use WP_REST_Response;
 use WP_Error;
 use YayRev\Services\MediaService;
 use YayRev\Repositories\ReviewRepository;
+use YayRev\Services\ReviewAccessService;
 use YayRev\Support\Capabilities;
 
 defined('ABSPATH') || exit;
@@ -27,6 +28,15 @@ class MediaController extends WP_REST_Controller {
     }
 
     /**
+     * Public unless the "require login to view reviews" setting is on.
+     *
+     * @return true|\WP_Error
+     */
+    public function view_permission() {
+        return yayrev_container()->get(ReviewAccessService::class)->rest_can_view_product_reviews();
+    }
+
+    /**
      * Register routes
      */
     public function register_routes(): void {
@@ -35,7 +45,7 @@ class MediaController extends WP_REST_Controller {
             [
                 'methods' => 'GET',
                 'callback' => [$this, 'get_review_media'],
-                'permission_callback' => '__return_true',
+                'permission_callback' => [$this, 'view_permission'],
                 'args' => [
                     'id' => [
                         'required' => true,
@@ -51,7 +61,7 @@ class MediaController extends WP_REST_Controller {
             [
                 'methods' => 'GET',
                 'callback' => [$this, 'get_product_media'],
-                'permission_callback' => '__return_true',
+                'permission_callback' => [$this, 'view_permission'],
                 'args' => [
                     'id' => [
                         'required' => true,

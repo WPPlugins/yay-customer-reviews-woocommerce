@@ -1,6 +1,7 @@
 <?php
 namespace YayRev\Services;
 
+use WP_Error;
 use YayRev\Contracts\SettingsInterface;
 
 defined('ABSPATH') || exit;
@@ -36,6 +37,33 @@ class ReviewAccessService {
         }
 
         return is_user_logged_in();
+    }
+
+    /**
+     * REST permission_callback for routes that hand out product review data.
+     * Public unless the login-required setting is on.
+     *
+     * @return true|WP_Error
+     */
+    public function rest_can_view_product_reviews() {
+        return $this->can_view_product_reviews() ? true : $this->login_error();
+    }
+
+    /**
+     * REST permission_callback for routes that hand out store review data.
+     *
+     * @return true|WP_Error
+     */
+    public function rest_can_view_store_reviews() {
+        return $this->can_view_store_reviews() ? true : $this->login_error();
+    }
+
+    private function login_error(): WP_Error {
+        return new WP_Error(
+            'yayrev_login_required',
+            __('Please log in to view reviews.', 'yay-customer-reviews-woocommerce'),
+            ['status' => 403]
+        );
     }
 
     /**

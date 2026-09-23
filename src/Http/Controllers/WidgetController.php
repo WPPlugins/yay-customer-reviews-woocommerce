@@ -195,18 +195,7 @@ class WidgetController {
      * @return bool|WP_Error
      */
     public function check_permission() {
-        /** @var ReviewAccessService $review_access */
-        $review_access = yayrev_container()->get(ReviewAccessService::class);
-
-        if (!$review_access->can_view_product_reviews()) {
-            return new WP_Error(
-                'yayrev_login_required',
-                __('Please log in to view reviews.', 'yay-customer-reviews-woocommerce'),
-                ['status' => 403]
-            );
-        }
-
-        return true;
+        return yayrev_container()->get(ReviewAccessService::class)->rest_can_view_product_reviews();
     }
 
     /**
@@ -307,7 +296,8 @@ class WidgetController {
                 'include' => $valid_ids,
                 'orderby' => 'title',
                 'order'   => 'ASC',
-                'status'  => ['publish', 'private', 'draft'],
+                // Storefront filter needs published only; the admin widget builder also lists drafts/private.
+                'status'  => current_user_can('edit_products') ? ['publish', 'private', 'draft'] : ['publish'],
             ]);
 
             return new WP_REST_Response([
@@ -325,7 +315,7 @@ class WidgetController {
         // If specific product_id requested, return just that product
         if ($product_id) {
             $product = wc_get_product($product_id);
-            if ($product) {
+            if ($product && ($product->get_status() === 'publish' || current_user_can('edit_products'))) {
                 return new WP_REST_Response([
                     'success' => true,
                     'data'    => [[
