@@ -11,17 +11,13 @@
     }
   },
   "require-dev": {
-    "humbug/php-scoper": "^0.18.18",
-    "thecodingmachine/safe": "^3.4",
-    "phpunit/phpunit": "^9.5"
+    "humbug/php-scoper": "^0.18.20",
+    "thecodingmachine/safe": "^3.4"
   },
   "autoload": {
     "classmap": [
       "vendor-prefixed/src",
       "YayrevPluginAdapter.php"
     ]
-  },
-  "scripts": {
-    "test": "phpunit --bootstrap tests/bootstrap.php tests"
   }
 }

@@ -8,6 +8,7 @@
  * @var string $name         Input name (default: 'rating')
  * @var bool   $required     Is rating required
  * @var string $instance_id  Unique instance ID
+ * @var string $aria_label   Accessible name of the rating group (default: 'Rating')
  *
  * @package YayReviews
  */
@@ -23,6 +24,7 @@ $show_tooltip = !$show_label;
 $name = $name ?? 'rating';
 $required = $required ?? true;
 $instance_id = $instance_id ?? uniqid('rating-');
+$aria_label = $aria_label ?? __('Rating', 'yay-customer-reviews-woocommerce');
 
 /**
  * Render icon as emoji text or image markup.
@@ -55,7 +57,7 @@ $render_icon_markup = static function(string $icon): string {
      data-labels="<?php echo esc_attr(wp_json_encode($labels)); ?>"
      data-show-label="<?php echo $show_label ? 'true' : 'false'; ?>"
      <?php if ($display_mode !== 'dropdown') : ?>role="radiogroup"<?php endif; ?>
-     aria-label="<?php esc_attr_e('Rating', 'yay-customer-reviews-woocommerce'); ?>">
+     aria-label="<?php echo esc_attr($aria_label); ?>">
 
     <?php if ($display_mode === 'dropdown') : ?>
 

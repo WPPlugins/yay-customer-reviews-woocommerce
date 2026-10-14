@@ -7,8 +7,8 @@
  * template ever sees it (see TestimonialShortcode::normalize_product_review()
  * and normalize_store_review()).
  *
- * @var array $review Normalized testimonial data: id, rating, content, author,
- *                     is_verified, product (array|null), rating_type, review_url
+ * @var array $review Normalized testimonial data: id, source ('product'|'store'), rating,
+ *                     content, author, is_verified, product (array|null), rating_type, review_url
  * @var array $atts   Shortcode attributes
  * @var int   $index  Card index
  */
@@ -30,6 +30,9 @@ $truncated = $is_truncated
     ? mb_substr($content, 0, $excerpt_length) . "\xe2\x80\xa6"
     : $content;
 $product_url = $product ? ($product['url'] ?? '') : '';
+// Store reviews live in their own table: their IDs are not comment IDs, so no
+// review topics lookup and no related-reviews button for them.
+$is_product_review = ($review['source'] ?? 'product') === 'product';
 ?>
 <div class="yayrev-testimonial-card" role="group"
      aria-label="<?php printf(esc_attr__('Testimonial by %s', 'yay-customer-reviews-woocommerce'), esc_attr($author)); ?>">
@@ -51,7 +54,7 @@ $product_url = $product ? ($product['url'] ?? '') : '';
         <?php endif; ?>
     </blockquote>
 
-    <?php if (!empty($atts['show_topics'])) { do_action('yayrev_widget_review_after_content', (int) $review['id']); } ?>
+    <?php if (!empty($atts['show_topics']) && $is_product_review) { do_action('yayrev_widget_review_after_content', (int) $review['id']); } ?>
 
     <!-- Author -->
     <footer class="yayrev-testimonial-card__footer">
@@ -74,4 +77,6 @@ $product_url = $product ? ($product['url'] ?? '') : '';
             </a>
         <?php endif; ?>
     </footer>
+
+    <?php ?>
 </div>

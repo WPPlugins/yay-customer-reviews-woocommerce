@@ -11,6 +11,46 @@
  */
 
 defined('ABSPATH') || exit;
+
+// Guarded: this template can be included more than once per request
+// (e.g. another plugin also fires this My Account endpoint action).
+if (!function_exists('yayrev_render_my_account_reward')) {
+    /**
+     * Render a single reward list row
+     */
+    function yayrev_render_my_account_reward(array $reward_row): void {
+        ?>
+        <div class="yayrev-my-reward" data-reward-id="<?php echo esc_attr($reward_row['id']); ?>">
+            <div class="yayrev-my-reward__product">
+                <?php if (!empty($reward_row['product']['image'])) : ?>
+                    <span class="yayrev-my-reward__image">
+                        <img src="<?php echo esc_url($reward_row['product']['image']); ?>" alt="<?php echo esc_attr($reward_row['product']['name']); ?>">
+                    </span>
+                <?php endif; ?>
+
+                <div class="yayrev-my-reward__product-info">
+                    <span class="yayrev-my-reward__name"><?php echo esc_html($reward_row['reward_name']); ?></span>
+                    <span class="yayrev-my-reward__earned-for">
+                        <?php
+                        printf(
+                            /* translators: %s: product name */
+                            esc_html__('Earned for reviewing %s', 'yay-customer-reviews-woocommerce'),
+                            esc_html($reward_row['product']['name'])
+                        );
+                        ?>
+                    </span>
+                </div>
+            </div>
+
+            <?php yayrev_get_template('components/reward-badge.php', ['reward' => $reward_row['reward']]); ?>
+
+            <a href="<?php echo esc_url($reward_row['detail_url']); ?>" class="yayrev-my-reward__view">
+                <?php esc_html_e('View details', 'yay-customer-reviews-woocommerce'); ?>
+            </a>
+        </div>
+        <?php
+    }
+}
 ?>
 
 <div class="yayrev-my-rewards" data-page="<?php echo esc_attr($current_page); ?>">
@@ -48,40 +88,3 @@ defined('ABSPATH') || exit;
         <?php endif; ?>
     <?php endif; ?>
 </div>
-
-<?php
-/**
- * Render a single reward list row
- */
-function yayrev_render_my_account_reward(array $reward_row): void {
-    ?>
-    <div class="yayrev-my-reward" data-reward-id="<?php echo esc_attr($reward_row['id']); ?>">
-        <div class="yayrev-my-reward__product">
-            <?php if (!empty($reward_row['product']['image'])) : ?>
-                <span class="yayrev-my-reward__image">
-                    <img src="<?php echo esc_url($reward_row['product']['image']); ?>" alt="<?php echo esc_attr($reward_row['product']['name']); ?>">
-                </span>
-            <?php endif; ?>
-
-            <div class="yayrev-my-reward__product-info">
-                <span class="yayrev-my-reward__name"><?php echo esc_html($reward_row['reward_name']); ?></span>
-                <span class="yayrev-my-reward__earned-for">
-                    <?php
-                    printf(
-                        /* translators: %s: product name */
-                        esc_html__('Earned for reviewing %s', 'yay-customer-reviews-woocommerce'),
-                        esc_html($reward_row['product']['name'])
-                    );
-                    ?>
-                </span>
-            </div>
-        </div>
-
-        <?php yayrev_get_template('components/reward-badge.php', ['reward' => $reward_row['reward']]); ?>
-
-        <a href="<?php echo esc_url($reward_row['detail_url']); ?>" class="yayrev-my-reward__view">
-            <?php esc_html_e('View details', 'yay-customer-reviews-woocommerce'); ?>
-        </a>
-    </div>
-    <?php
-}

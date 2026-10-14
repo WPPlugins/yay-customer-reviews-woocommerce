@@ -34,5 +34,14 @@ yayrev_get_template('rating-summary/layouts/' . $layout . '.php', [
     'current_filter'      => $current_filter,
     'layout'              => $layout,
 ]);
+
+/**
+ * Fires inside the rating summary wrapper, after the layout body.
+ *
+ * @param array  $summary    Summary data from RatingSummaryService
+ * @param int    $product_id Product ID (0 for the aggregated Review Overall widget)
+ * @param string $layout     Normalized layout key
+ */
+do_action('yayrev_rating_summary_after', $summary, (int) $product_id, $layout);
 ?>
 </div>

@@ -161,7 +161,7 @@ if (!defined('YAYREV_TABLE_SUMMARIES')) {
 }
 
 if (!defined('YAYREV_PROXY_API_URL')) {
-    define('YAYREV_PROXY_API_URL', 'https://thien.ninjateam.org/wp-json/yayrev-proxy/v1');
+    define('YAYREV_PROXY_API_URL', 'https://ai-server.instawp.co/wp-json/yayrev-proxy/v1');
 }
 
 if (!defined('YAYREV_PROXY_TIMEOUT')) {

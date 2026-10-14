@@ -109,7 +109,7 @@ if ($media_count > 1) {
             <p class="yayrev-review-gallery__excerpt"><?php echo esc_html($truncated); ?></p>
         <?php endif; ?>
 
-        <?php if (!empty($atts['show_topics'])) { do_action('yayrev_widget_review_after_content', (int) $review_id); } ?>
+        <?php if (!empty($atts['show_topics'])) { do_action('yayrev_widget_review_after_content', (int) $review_id, false); /* card is a link - no nested topic links */ } ?>
 
         <span class="yayrev-review-gallery__author">&mdash; <?php echo esc_html($author); ?></span>
     </div>

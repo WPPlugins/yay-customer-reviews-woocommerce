@@ -7,6 +7,7 @@ use WP_REST_Response;
 use WP_Error;
 use YayRev\Services\RatingTypeService;
 use YayRev\Support\Capabilities;
+use YayRev\Support\RestGuards;
 
 defined('ABSPATH') || exit;
 
@@ -495,6 +496,9 @@ class RatingTypeController extends WP_REST_Controller {
             'base_preset' => $params['basePreset'] ?? $params['base_preset'] ?? '',
             'display_mode' => $params['displayMode'] ?? $params['display_mode'] ?? 'progressive',
             'icon_mode' => $params['iconMode'] ?? $params['icon_mode'] ?? 'emoji',
+            'mode' => ($params['mode'] ?? 'single') === 'multiple' ? 'multiple' : 'single',
+            // Rows are sanitized by RatingTypeService when the type is saved.
+            'criteria' => is_array($params['criteria'] ?? null) ? $params['criteria'] : [],
         ];
 
         // Handle icons
@@ -612,6 +616,37 @@ class RatingTypeController extends WP_REST_Controller {
             'basePreset' => [
                 'type' => 'string',
                 'sanitize_callback' => 'sanitize_key',
+            ],
+            'mode' => [
+                'type' => 'string',
+                'enum' => ['single', 'multiple'],
+                'default' => 'single',
+            ],
+            'criteria' => [
+                'type' => 'array',
+                'items' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'id' => ['type' => 'string'],
+                        'label' => ['type' => 'string'],
+                        // Mirrors the kinds RatingTypeService::sanitize_criteria accepts (no call parens: Free build validation reads them as a call).
+                        'kind' => [
+                            'type' => 'string',
+                            'enum' => ['rating', 'scale'],
+                        ],
+                        'levels' => ['type' => 'integer'],
+                        'options' => [
+                            'type' => 'array',
+                            'items' => [
+                                'type' => 'object',
+                                'properties' => [
+                                    'id' => ['type' => 'string'],
+                                    'label' => ['type' => 'string'],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
             ],
         ];
     }

@@ -43,3 +43,21 @@
 .yayrev-nuggets__item .yayrev-also-mentioned {
     color: var(--yayrev-nugget-accent, #64748b);
 }
+
+/* Clickable topics (Related Reviews) - link to the product's reviews filtered by topic */
+.yayrev-also-mentioned__topic {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: 2px;
+}
+
+.yayrev-also-mentioned__topic:hover,
+.yayrev-also-mentioned__topic:focus-visible {
+    color: #334155;
+}
+
+.yayrev-review-gallery__overlay .yayrev-also-mentioned__topic:hover,
+.yayrev-review-gallery__overlay .yayrev-also-mentioned__topic:focus-visible {
+    color: #fff;
+}

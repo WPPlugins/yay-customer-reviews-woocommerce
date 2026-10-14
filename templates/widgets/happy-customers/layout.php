@@ -74,6 +74,7 @@ $widget_id = 'yayrev-happy-customers-' . wp_unique_id();
                         'show_media'      => $atts['show_media'],
                         'show_votes'      => $atts['show_votes'],
                         'show_topics'     => $atts['show_topics'],
+                        'related'         => $atts['related'] ?? null,
                         'show_replies'    => $atts['show_replies'],
                     ]); ?>
                 <?php endforeach; ?>

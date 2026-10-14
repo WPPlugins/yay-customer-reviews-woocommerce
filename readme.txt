@@ -1,10 +1,10 @@
 === YayReviews - Advanced Customer Reviews for WooCommerce ===
 Contributors: YayCommerce
 Tags: review reminder, email automation, customer reviews, product reviews, rewards
-Requires at least: 4.7
+Requires at least: 5.9
 Tested up to: 7.1
-Requires PHP: 5.4  
-Stable tag: 1.4.1
+Requires PHP: 7.4
+Stable tag: 1.4.2
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -112,6 +112,13 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 6. Improve WooCommerce SEO with rich snippet support
 
 == Changelog ==
+
+= Oct 14, 2026 - Version 1.4.2 =
+- Added: Multiple-criteria rating type for product reviews (Pro)
+- Updated: Integration with WooCommerce 11.2
+- Updated: Prevented WooCommerce's native review request emails from being sent when YayReviews is active
+- Fixed: Minor issues with the reviews and rewards endpoints
+- Fixed: Issue when blocking FileBird styles
 
 = Sep 22, 2026 - Version 1.4.1 =
 - Added: Google Product Review Feed for Merchant Center - stream approved product reviews as XML so star ratings show on Shopping listings

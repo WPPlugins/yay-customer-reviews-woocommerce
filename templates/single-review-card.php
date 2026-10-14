@@ -121,19 +121,7 @@ if ( $is_pending ) {
 						<?php yayrev_verified_badge(); ?>
 					<?php endif; ?>
 					<?php if ( ! $is_pending ) : ?>
-						<button
-							class="yayrev-copy-link"
-							data-review-url="<?php echo esc_url( \YayRev\Hooks\SingleReviewHooks::get_review_url( $review_id ) ); ?>"
-							data-tooltip="<?php esc_attr_e( 'Copy link', 'yay-customer-reviews-woocommerce' ); ?>"
-							data-copied-label="<?php esc_attr_e( 'Copied!', 'yay-customer-reviews-woocommerce' ); ?>"
-							aria-label="<?php esc_attr_e( 'Copy review link', 'yay-customer-reviews-woocommerce' ); ?>"
-							type="button"
-						>
-							<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-								<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-								<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-							</svg>
-						</button>
+						<?php echo yayrev_copy_link_button(\YayRev\Hooks\SingleReviewHooks::get_review_url( $review_id )); // Escaped inside the helper ?>
 					<?php endif; ?>
 				</div>
 				<?php
@@ -154,9 +142,18 @@ if ( $is_pending ) {
 			<?php // Row 2: Stars + Edited badge + Date ?>
 			<div class="yayrev-review-card__row yayrev-review-card__row--between">
 				<div class="yayrev-review-card__row-group">
-					<?php if ( $rating && wc_review_ratings_enabled() ) : ?>
+					<?php
+					/**
+					 * Whether to show the review's overall rating, here and in the list layout.
+					 *
+					 * @param bool       $show    Default true.
+					 * @param WP_Comment $comment The review.
+					 */
+					if ( $rating && wc_review_ratings_enabled() && apply_filters( 'yayrev_show_review_overall_rating', true, $comment ) ) :
+						?>
 						<?php echo woocommerce_review_display_rating( $comment ); ?>
 					<?php endif; ?>
+					<?php do_action( 'yayrev_review_card_after_rating', $comment ); ?>
 					<?php
 					// Edited badge (base on render_edited_badge hook in ReviewActionHooks)
 						try {

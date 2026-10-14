@@ -95,7 +95,7 @@ $show_buy  = in_array($btn_display, ['both', 'buy_now'], true);
                 </p>
                 <?php endif; ?>
 
-                <?php if ($show_topics) { do_action('yayrev_widget_review_after_content', (int) $item['review_id']); } ?>
+                <?php if ($show_topics) { do_action('yayrev_widget_review_after_content', (int) $item['review_id'], false); /* aria-hidden hover overlay - no focusable topic links */ } ?>
 
                 <?php if ($has_product): ?>
                 <div class="yayrev-ugc-media__actions">

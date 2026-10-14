@@ -51,13 +51,13 @@ $criteria_options = yayrev_container()->get(StoreReviewCollectionService::class)
 $access_service = yayrev_container()->get(ReviewAccessService::class);
 $can_view = $access_service->can_view_store_reviews();
 
-get_header();
+yayrev_page_header();
 ?>
 
 <div class="yayrev-store-review-page">
     <div class="yayrev-store-review-page__container">
         <?php if (!$can_view) : ?>
-            <?php echo $access_service->render_login_gate(null, 'store-review-page'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped by render_login_gate() ?>
+            <?php echo $access_service->render_login_gate(null, 'store-review-page', \YayRev\Premium\StoreReviews\Hooks\StoreSingleReviewHooks::get_review_url($review_id)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped by render_login_gate() ?>
         <?php else : ?>
             <?php
             yayrev_get_template('store-reviews/single-review.php', [
@@ -71,4 +71,4 @@ get_header();
     </div>
 </div>
 
-<?php get_footer(); ?>
+<?php yayrev_page_footer(); ?>

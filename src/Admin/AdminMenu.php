@@ -18,17 +18,6 @@ class AdminMenu {
 
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts' ) );
 
-		// Remove Filebird UI style
-		add_action(
-			'admin_enqueue_scripts',
-			function () {
-				$screen = get_current_screen();
-				if ( $screen && 'yaycommerce_page_' . self::$menu_slug === $screen->id ) {
-					wp_dequeue_style( 'filebird-ui' );
-				}
-			},
-			PHP_INT_MAX
-		);
 		add_filter( 'admin_body_class', array( $this, 'admin_body_class' ) );
 	}
 

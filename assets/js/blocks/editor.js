@@ -151,6 +151,45 @@
     });
   }
 
+  // "View related reviews" button on each card (All Reviews, Testimonials).
+  // Mirrored in src/Premium/Blocks/BlockAttributes.php. Count/signals stay ""
+  // when empty so the block omits them and the global settings apply - count is
+  // a text field because the number control would turn "" into 0.
+  var RELATED_ATTRS = {
+    show_related: { type: "boolean", default: false },
+    related_count: { type: "string", default: "" },
+    related_signals: { type: "string", default: "" },
+  };
+  var RELATED_CONTROLS = [
+    {
+      type: "toggle",
+      key: "show_related",
+      label: __("Show \"View related reviews\" button", "yay-customer-reviews-woocommerce"),
+    },
+    {
+      type: "text",
+      key: "related_count",
+      label: __(
+        "Related reviews to show (1-12, empty = global setting)",
+        "yay-customer-reviews-woocommerce",
+      ),
+    },
+    {
+      type: "multi-select",
+      key: "related_signals",
+      label: __(
+        "Related reviews ranking (none = global setting)",
+        "yay-customer-reviews-woocommerce",
+      ),
+      options: [
+        { value: "product", label: __("Same product", "yay-customer-reviews-woocommerce") },
+        { value: "topics", label: __("Shared topics", "yay-customer-reviews-woocommerce") },
+        { value: "rating", label: __("Similar rating", "yay-customer-reviews-woocommerce") },
+        { value: "category", label: __("Related products", "yay-customer-reviews-woocommerce") },
+      ],
+    },
+  ];
+
   // ── Core blocks ────────────────────────────────────────────────────────────
 
   register(
@@ -161,7 +200,7 @@
       "Display all reviews from your products.",
       "yay-customer-reviews-woocommerce",
     ),
-    {
+    Object.assign({
       per_page: { type: "integer", default: 10 },
       min_rating: { type: "integer", default: 0 },
       layout: { type: "string", default: "list" },
@@ -180,7 +219,7 @@
       show_media: { type: "boolean", default: true },
       show_media_wall: { type: "boolean", default: false },
       show_topics: { type: "boolean", default: true },
-    },
+    }, RELATED_ATTRS),
     [
       {
         type: "number",
@@ -280,7 +319,7 @@
         key: "show_topics",
         label: __("Show review topics", "yay-customer-reviews-woocommerce"),
       },
-    ],
+    ].concat(RELATED_CONTROLS),
   );
 
   register(
@@ -423,7 +462,7 @@
     __("Testimonials", "yay-customer-reviews-woocommerce"),
     "format-quote",
     __("Display testimonials in a slider.", "yay-customer-reviews-woocommerce"),
-    {
+    Object.assign({
       source: { type: "string", default: "product" },
       min_rating: { type: "integer", default: 4 },
       count: { type: "integer", default: 8 },
@@ -438,7 +477,7 @@
       show_topics: { type: "boolean", default: true },
       excerpt_length: { type: "integer", default: 150 },
       slides_per_view: { type: "integer", default: 3 },
-    },
+    }, RELATED_ATTRS),
     [
       {
         type: "multi-select",
@@ -538,7 +577,7 @@
         key: "show_topics",
         label: __("Show review topics", "yay-customer-reviews-woocommerce"),
       },
-    ],
+    ].concat(RELATED_CONTROLS),
   );
 
   register(
@@ -1042,5 +1081,120 @@
         ),
       },
     ],
+  );
+  // QR widgets — attribute defaults mirror AbstractQrShortcode::COMMON_DEFAULTS
+  // (the source of truth) and Premium\Blocks\BlockAttributes::qr_common().
+  var QR_ATTRIBUTES = {
+    size: { type: "integer", default: 160 },
+    caption: { type: "string", default: "" },
+    show_link: { type: "boolean", default: true },
+    show_copy: { type: "boolean", default: false },
+    card_bg: { type: "string", default: "" },
+    text_color: { type: "string", default: "" },
+    accent_color: { type: "string", default: "" },
+  };
+  var QR_CONTROLS = [
+    {
+      type: "number",
+      key: "size",
+      label: __("Size (px, 80\u2013512)", "yay-customer-reviews-woocommerce"),
+      min: 80,
+      max: 512,
+    },
+    {
+      type: "text",
+      key: "caption",
+      label: __("Caption", "yay-customer-reviews-woocommerce"),
+    },
+    {
+      type: "toggle",
+      key: "show_link",
+      label: __("Show the link under the code", "yay-customer-reviews-woocommerce"),
+    },
+    {
+      type: "toggle",
+      key: "show_copy",
+      label: __("Show \"Copy link\" button", "yay-customer-reviews-woocommerce"),
+    },
+    {
+      type: "text",
+      key: "card_bg",
+      label: __("Card background color, hex (empty = transparent)", "yay-customer-reviews-woocommerce"),
+    },
+    {
+      type: "text",
+      key: "text_color",
+      label: __("Text color, hex (empty = inherit)", "yay-customer-reviews-woocommerce"),
+    },
+    {
+      type: "text",
+      key: "accent_color",
+      label: __("QR color, hex (keep it dark on a light background so cameras can read it)", "yay-customer-reviews-woocommerce"),
+    },
+  ];
+
+  register(
+    "yayreviews/review-qr",
+    __("Review QR Code", "yay-customer-reviews-woocommerce"),
+    "smartphone",
+    __(
+      "QR code that opens a single review's page (/reviews/{id}) — for print, signage or inserts.",
+      "yay-customer-reviews-woocommerce",
+    ),
+    Object.assign({ review_id: { type: "string", default: "" } }, QR_ATTRIBUTES),
+    [
+      {
+        type: "text",
+        key: "review_id",
+        label: __("Review ID (the comment ID of an approved review)", "yay-customer-reviews-woocommerce"),
+      },
+    ].concat(QR_CONTROLS),
+  );
+
+  register(
+    "yayreviews/new-review-qr",
+    __("Write a Review QR Code", "yay-customer-reviews-woocommerce"),
+    "smartphone",
+    __(
+      "QR code that opens the write-a-review page (/reviews/new) — for packaging, receipts or signage.",
+      "yay-customer-reviews-woocommerce",
+    ),
+    Object.assign({ product_id: { type: "string", default: "" } }, QR_ATTRIBUTES),
+    [
+      {
+        type: "text",
+        key: "product_id",
+        label: __("Product ID (empty = current product, or the storewide picker elsewhere)", "yay-customer-reviews-woocommerce"),
+      },
+    ].concat(QR_CONTROLS),
+  );
+
+  // [yayrev_related_reviews] - mirrored in BlockAttributes::related_reviews().
+  register(
+    "yayreviews/related-reviews",
+    __("Related Reviews", "yay-customer-reviews-woocommerce"),
+    "screenoptions",
+    __(
+      "Reviews related to a review: same product, shared topics, similar rating, related products.",
+      "yay-customer-reviews-woocommerce",
+    ),
+    {
+      review_id: { type: "string", default: "" },
+      product_id: { type: "string", default: "" },
+      related_count: { type: "string", default: "" },
+      related_signals: { type: "string", default: "" },
+    },
+    [
+      {
+        type: "text",
+        key: "review_id",
+        label: __("Review ID (empty = current review page or product)", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "text",
+        key: "product_id",
+        label: __("Product ID (uses its newest review; ignored when Review ID is set)", "yay-customer-reviews-woocommerce"),
+      },
+    ].concat(RELATED_CONTROLS.slice(1)),
   );
 })();

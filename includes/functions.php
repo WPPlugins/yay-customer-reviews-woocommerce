@@ -62,7 +62,15 @@ function yayrev_get_service(string $service) {
  * @return mixed
  */
 function yayrev_get_setting(string $key, $default = null) {
-    return yayrev_container()
+    $container = yayrev_container();
+
+    // The activation request includes the plugin after plugins_loaded, so the
+    // container is never booted there; read the saved settings directly.
+    if (!$container->has(YayRev\Contracts\SettingsInterface::class)) {
+        return (new YayRev\Repositories\SettingsRepository())->get($key, $default);
+    }
+
+    return $container
         ->get(YayRev\Contracts\SettingsInterface::class)
         ->get($key, $default);
 }
@@ -153,6 +161,51 @@ function yayrev_avatar_data(array $args): array {
  */
 function yayrev_verified_badge($comment = null): void {
     yayrev_get_template('review-display/verified-badge.php', ['comment' => $comment]);
+}
+
+/**
+ * Shared "Copy link" button handled by assets/js/frontend/copy-review-link.js
+ * (reads `data-review-url`, swaps `data-tooltip` for `data-copied-label`).
+ * One markup for product reviews, store reviews, Happy Customers and the QR
+ * widgets — pair with yayrev_enqueue_copy_link_assets().
+ *
+ * @param string $url   URL to copy.
+ * @param string $label Optional visible text after the icon ('' = icon only, tooltip on hover).
+ * @return string
+ */
+function yayrev_copy_link_button(string $url, string $label = ''): string {
+    return '<button class="yayrev-copy-link"'
+        . ' data-review-url="' . esc_url($url) . '"'
+        . ' data-tooltip="' . esc_attr__('Copy link', 'yay-customer-reviews-woocommerce') . '"'
+        . ' data-copied-label="' . esc_attr__('Copied!', 'yay-customer-reviews-woocommerce') . '"'
+        . ' aria-label="' . esc_attr__('Copy review link', 'yay-customer-reviews-woocommerce') . '"'
+        . ' type="button">'
+        . '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        . '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>'
+        . '<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
+        . '</svg>'
+        . ($label !== '' ? '<span class="yayrev-copy-link__label">' . esc_html($label) . '</span>' : '')
+        . '</button>';
+}
+
+/**
+ * Enqueue the copy-link button's stylesheet + script (explicit src so it works
+ * from shortcodes rendered outside `wp_enqueue_scripts`).
+ */
+function yayrev_enqueue_copy_link_assets(): void {
+    wp_enqueue_style(
+        'yayrev-copy-review-link',
+        YAYREV_PLUGIN_URL . 'assets/css/frontend/copy-review-link.css',
+        [],
+        YAYREV_VERSION
+    );
+    wp_enqueue_script(
+        'yayrev-copy-review-link',
+        YAYREV_PLUGIN_URL . 'assets/js/frontend/copy-review-link.js',
+        [],
+        YAYREV_VERSION,
+        true
+    );
 }
 
 /**
@@ -475,6 +528,29 @@ function yayrev_sanitize_rating($rating): int {
 }
 
 /**
+ * Request path relative to the site root, without leading/trailing slashes.
+ *
+ * Parsed from the raw REQUEST_URI (not WP's resolved query vars) so the
+ * pretty-URL routes (/reviews/{id}, /reviews/new, /store-reviews/{id}) keep
+ * matching even when a page slug, EP_ROOT endpoint or theme rewrite flush
+ * would otherwise claim the request. Subdirectory installs have home_url()'s
+ * path stripped first.
+ */
+function yayrev_request_path(): string {
+    $path = trim((string) parse_url(
+        isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '',
+        PHP_URL_PATH
+    ), '/');
+
+    $home_path = trim((string) parse_url(home_url(), PHP_URL_PATH), '/');
+    if ($home_path !== '' && substr($path, 0, strlen($home_path) + 1) === $home_path . '/') {
+        $path = trim(substr($path, strlen($home_path)), '/');
+    }
+
+    return $path;
+}
+
+/**
  * Check if current request is REST API
  *
  * @return bool
@@ -488,6 +564,110 @@ function yayrev_is_rest_request(): bool {
     $request_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '';
 
     return strpos($request_uri, $prefix) !== false;
+}
+
+if ( ! function_exists('yayrev_page_header') ) {
+    /**
+     * Open a plugin-rendered page (/reviews/new, /reviews/{id}, /store-reviews/{id})
+     * with the active theme's header. Block themes have no header.php, so
+     * get_header() would fall back to WP's bare theme-compat header - render the
+     * theme's header template part inside the same document skeleton core uses
+     * instead. Pair with yayrev_page_footer().
+     */
+    function yayrev_page_header(): void {
+        if ( ! wp_is_block_theme() ) {
+            get_header();
+            return;
+        }
+        ?>
+        <!DOCTYPE html>
+        <html <?php language_attributes(); ?>>
+        <head>
+            <meta charset="<?php bloginfo( 'charset' ); ?>">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <?php wp_head(); ?>
+        </head>
+        <body <?php body_class(); ?>>
+        <?php wp_body_open(); ?>
+        <div class="wp-site-blocks">
+        <?php block_template_part( 'header' ); ?>
+        <?php
+    }
+}
+
+if ( ! function_exists('yayrev_page_footer') ) {
+    /** Close a page opened with yayrev_page_header(). */
+    function yayrev_page_footer(): void {
+        if ( ! wp_is_block_theme() ) {
+            get_footer();
+            return;
+        }
+
+        block_template_part( 'footer' );
+        ?>
+        </div>
+        <?php wp_footer(); ?>
+        </body>
+        </html>
+        <?php
+    }
+}
+
+if ( ! function_exists('yayrev_review_ajax_submit_context') ) {
+    /**
+     * Signals that the current wp_new_comment() call comes from
+     * NewReviewPageHooks::submit_review(), so ReviewFormHooks::die_with_validation_errors()
+     * should throw instead of redirecting. Narrower than yayrev_is_rest_request()
+     * on purpose - that heuristic could go true for an unrelated REST request and
+     * make the classic product-page form throw uncaught (fatal).
+     *
+     * @param bool|null $set Internal: pass true/false to toggle. Leave null to read.
+     */
+    function yayrev_review_ajax_submit_context(?bool $set = null): bool {
+        global $yayrev_review_ajax_submit_context;
+
+        if ($set !== null) {
+            $yayrev_review_ajax_submit_context = $set;
+        }
+
+        return (bool) $yayrev_review_ajax_submit_context;
+    }
+}
+
+if ( ! function_exists('yayrev_run_review_submission') ) {
+    /**
+     * Run a review insertion (wp_new_comment() / wp_handle_comment_submission())
+     * with the AJAX-submit context set, so ReviewFormHooks validation throws
+     * ReviewValidationException instead of redirecting. The flag is always reset.
+     *
+     * @return mixed Whatever $submit returns.
+     * @throws \YayRev\Support\ReviewValidationException
+     */
+    function yayrev_run_review_submission(callable $submit) {
+        yayrev_review_ajax_submit_context(true);
+
+        // WooCommerce's own preprocess_comment checks (rating required, verified
+        // buyer) wp_die() with an HTML page, which the JSON client can't parse.
+        // Route any wp_die() during the submission into the same exception.
+        $die_handler = static function () {
+            return static function ($message) {
+                if (is_wp_error($message)) {
+                    $message = $message->get_error_message();
+                }
+                throw new \YayRev\Support\ReviewValidationException(
+                    new WP_Error('validation_error', wp_strip_all_tags((string) $message))
+                );
+            };
+        };
+        add_filter('wp_die_handler', $die_handler, PHP_INT_MAX);
+
+        try {
+            return $submit();
+        } finally {
+            remove_filter('wp_die_handler', $die_handler, PHP_INT_MAX);
+            yayrev_review_ajax_submit_context(false);
+        }
+    }
 }
 
 

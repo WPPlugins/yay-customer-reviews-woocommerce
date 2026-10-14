@@ -20,7 +20,6 @@ class SingleReviewHooks {
         add_action('init', [$this, 'add_rewrite_rule']);
         add_filter('query_vars', [$this, 'add_query_vars']);
         add_filter('request', [$this, 'handle_request']);
-        add_action('init', [$this, 'maybe_flush_rewrite_rules'], 20);
         // PHP_INT_MAX: run after FSE themes that unconditionally overwrite the template path.
         add_filter('template_include', [$this, 'load_template'], PHP_INT_MAX);
         add_action('wp_enqueue_scripts', [$this, 'enqueue_assets']);
@@ -37,28 +36,13 @@ class SingleReviewHooks {
         return $vars;
     }
 
-    /** Flush rewrite rules once per plugin version. */
-    public function maybe_flush_rewrite_rules(): void {
-        if (get_option('yayrev_single_review_rewrite_flushed') !== YAYREV_VERSION) {
-            flush_rewrite_rules();
-            update_option('yayrev_single_review_rewrite_flushed', YAYREV_VERSION);
-        }
-    }
 
     /**
      * Match the raw URI directly so competing rewrite rules (page slug,
      * EP_ROOT endpoint, theme flush) cannot intercept the route.
      */
     public function handle_request(array $query_vars): array {
-        $path = trim((string) parse_url(
-            isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '',
-            PHP_URL_PATH
-        ), '/');
-
-        $home_path = trim((string) parse_url(home_url(), PHP_URL_PATH), '/');
-        if ($home_path !== '' && substr($path, 0, strlen($home_path) + 1) === $home_path . '/') {
-            $path = trim(substr($path, strlen($home_path)), '/');
-        }
+        $path = yayrev_request_path();
 
         if (preg_match('#^reviews/(\d+)$#', $path, $m)) {
             return ['yayrev_review_id' => absint($m[1])];
@@ -100,26 +84,13 @@ class SingleReviewHooks {
             YAYREV_VERSION
         );
 
-        wp_enqueue_style(
-            'yayrev-copy-review-link',
-            YAYREV_PLUGIN_URL . 'assets/css/frontend/copy-review-link.css',
-            [],
-            YAYREV_VERSION
-        );
+        yayrev_enqueue_copy_link_assets();
 
         wp_enqueue_style(
             'yayrev-single-review-page',
             YAYREV_PLUGIN_URL . 'assets/css/frontend/single-review-page.css',
             ['yayrev-copy-review-link'],
             YAYREV_VERSION
-        );
-
-        wp_enqueue_script(
-            'yayrev-copy-review-link',
-            YAYREV_PLUGIN_URL . 'assets/js/frontend/copy-review-link.js',
-            [],
-            YAYREV_VERSION,
-            true
         );
 
         if ($this->media_service->is_enabled()) {

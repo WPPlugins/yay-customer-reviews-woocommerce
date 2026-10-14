@@ -10,6 +10,8 @@
  * @var bool $show_badges Whether to show review badges
  * @var bool $show_media Whether to show media attachments
  * @var bool $show_topics Whether to show the "Also mentioned" topics line
+ * @var bool $show_votes  Whether to show helpful-vote buttons (default true)
+ * @var array|null $related Related reviews button: ['show' => bool, 'count' => ?int, 'signals' => ?string] (Pro)
  *
  * @package YayReviews
  */
@@ -17,6 +19,7 @@
 defined('ABSPATH') || exit;
 
 $show_topics = isset($show_topics) ? (bool) $show_topics : true;
+$show_votes = isset($show_votes) ? (bool) $show_votes : true;
 
 $rating = $review->get_rating();
 $meta = $review->get_meta();
@@ -129,53 +132,19 @@ $show_review_date = $display_service->should_show_review_date();
     </div>
 
     <?php if ($show_media && $media_enabled) :
-    // Get media from meta keys
-    $images = yayrev_get_review_images($review_id, 'thumbnail');
-    $media_ids = $meta ? $meta->get_media_ids() : [];
+    // Thumb strip and lightbox payload must share one source array, or the
+    // strip's data-index no longer addresses the same item in the JSON.
+    $lightbox_media = $media_service->get_review_media($review_id, true);
 
-    // Merge media from both sources (avoid duplicates)
-    $all_media = [];
-    $seen_ids = [];
-
-    // Add images from old meta key
-    foreach ($images as $image) {
-        if (!in_array($image['id'], $seen_ids, true)) {
-            $all_media[] = $image;
-            $seen_ids[] = $image['id'];
-        }
-    }
-
-    // Add media from new meta key
-    foreach ($media_ids as $media_id) {
-        if (!in_array($media_id, $seen_ids, true)) {
-            $is_video = wp_attachment_is('video', $media_id);
-            $full = wp_get_attachment_url($media_id);
-            $url = $is_video ? $full : wp_get_attachment_image_url($media_id, 'thumbnail');
-            if ($url) {
-                $all_media[] = [
-                    'id'       => $media_id,
-                    'url'      => $url,
-                    'full'     => $full,
-                    'alt'      => get_post_meta($media_id, '_wp_attachment_image_alt', true),
-                    'is_video' => $is_video,
-                ];
-                $seen_ids[] = $media_id;
-            }
-        }
-    }
-
-    if (!empty($all_media)) :
-        // Use centralized MediaService for consistent lightbox data
-        $lightbox_media = $media_service->get_review_media($review_id, true);
+    if (!empty($lightbox_media)) :
         $items = array_map(function ($m) {
-            $is_video = !empty($m['is_video']);
             return [
-                'type'  => $is_video ? 'video' : 'image',
-                'thumb' => $is_video ? '' : $m['url'],
-                'full'  => $m['full'] ?? '',
+                'type'  => $m['type'],
+                'thumb' => $m['thumbnail'] ?? '',
+                'full'  => $m['url'],
                 'alt'   => $m['alt'] ?: __('Review image', 'yay-customer-reviews-woocommerce'),
             ];
-        }, $all_media);
+        }, $lightbox_media);
         yayrev_media_thumbnails([
             'items'       => $items,
             'lightbox'    => $lightbox_media,

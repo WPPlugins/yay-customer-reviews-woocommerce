@@ -63,7 +63,7 @@ class ReviewFilterHooks {
             return;
         }
 
-        // CSS (will be created in Phase 3)
+        // CSS
         if (file_exists(YAYREV_PLUGIN_DIR . 'assets/css/frontend/review-filters.css')) {
             wp_enqueue_style(
                 'yayrev-review-filters',

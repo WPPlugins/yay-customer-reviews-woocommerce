@@ -200,7 +200,7 @@ class WidgetReviewService {
      * @param array $product_ids Product IDs
      * @return array<int, array|null> Product data indexed by ID
      */
-    private function batch_get_products_data(array $product_ids): array {
+    public function batch_get_products_data(array $product_ids): array {
         if (empty($product_ids)) {
             return [];
         }

@@ -40,8 +40,6 @@ class MyAccountHooks {
         // Enqueue assets
         add_action('wp_enqueue_scripts', [$this, 'enqueue_assets']);
 
-        // Auto-flush rewrite rules once
-        add_action('init', [$this, 'maybe_flush_rewrite_rules'], 20);
 
         // review button for each purchased item
         add_action('woocommerce_order_item_meta_end', [$this, 'render_order_item_review_button'], 20, 4);
@@ -61,31 +59,21 @@ class MyAccountHooks {
         return $slugs;
     }
 
-    /**
-     * Flush rewrite rules once when endpoint is first added
-     */
-    public function maybe_flush_rewrite_rules(): void {
-        if (get_option('yayrev_my_account_endpoint_flushed') !== YAYREV_VERSION) {
-            flush_rewrite_rules();
-            update_option('yayrev_my_account_endpoint_flushed', YAYREV_VERSION);
-        }
-    }
 
     /**
      * Register the My Account endpoint
      */
     public function add_endpoint(): void {
-        add_rewrite_endpoint('reviews', EP_PAGES);
-
+        foreach ($this->get_endpoint_slugs() as $slug) {
+            add_rewrite_endpoint($slug, EP_PAGES);
         }
+    }
 
     /**
      * Add this plugin's endpoint slugs to query vars
      */
     public function add_query_vars(array $vars): array {
-        $vars[] = 'reviews';
-
-        return $vars;
+        return array_merge($vars, $this->get_endpoint_slugs());
     }
 
     /**
@@ -460,8 +448,9 @@ class MyAccountHooks {
             return;
         }
 
-        // Fallback
-        echo '<a class="yayrev-order-item-review" href="' . esc_url($review_url) . '">' .
+        // Free edition (no review-form widget shortcode): send the shopper to the
+        // standalone /reviews/new page with the product pre-selected.
+        echo '<a class="yayrev-order-item-review" href="' . esc_url(NewReviewPageHooks::get_new_review_url($product_id)) . '">' .
             esc_html__('Review', 'yay-customer-reviews-woocommerce') .
             '</a>';
     }

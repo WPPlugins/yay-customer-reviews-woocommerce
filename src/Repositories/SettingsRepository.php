@@ -715,7 +715,7 @@ class SettingsRepository implements SettingsInterface {
             $current_path = $path ? "{$path}.{$key}" : $key;
 
             // For these paths, saved value completely replaces default (no merge)
-            $replace_paths = ['automation.rules', 'email.templates', 'rating_types.custom', 'rewards.items', 'general.auto_approve.groups'];
+            $replace_paths = ['automation.rules', 'email.templates', 'rating_types.custom', 'rewards.items', 'general.auto_approve.groups', 'display.related_reviews_signals'];
             if (in_array($current_path, $replace_paths, true)) {
                 $merged[$key] = $value;
             } elseif (isset($merged[$key]) && is_array($merged[$key]) && is_array($value) && ! empty($value)) {

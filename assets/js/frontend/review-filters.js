@@ -82,7 +82,13 @@
      * Update URL with current filter state (history.pushState)
      */
     function updateUrl() {
-        var params = new URLSearchParams();
+        // Keep non-filter params: on plain-permalink sites the product itself is
+        // a query param (?product=slug), and pathname alone would lose it.
+        var params = new URLSearchParams(window.location.search);
+        ['ratings', 'rating_levels', 'content_length', 'time_period', 'verified_only', 'has_media',
+            'has_reply', 'same_country', 'topic_ids', 'sort_by', 'page', 'paged'].forEach(function (key) {
+            params.delete(key);
+        });
 
         if (state.ratings.length > 0) {
             params.set('ratings', state.ratings.join(','));

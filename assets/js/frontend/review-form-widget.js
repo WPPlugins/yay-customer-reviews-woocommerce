@@ -347,12 +347,45 @@
          * Initialize rating selector using shared YayRevRatingSelector component
          */
         initRatingSelector() {
-            const container = this.form?.closest('.yayrev-widget, .yayrev-popup, .yayrev-sidebar')?.querySelector('.yayrev-rating-input');
+            const root = this.form?.closest('.yayrev-widget, .yayrev-popup, .yayrev-sidebar');
+            const container = root?.querySelector('.yayrev-rating-input');
             if (!container) return;
 
             // Check if YayRevRatingSelector is available
             if (typeof YayRevRatingSelector === 'undefined') {
                 console.error('YayReviews: YayRevRatingSelector not loaded');
+                return;
+            }
+
+            // Multiple-criteria rating type: one entry per criterion row, in type order.
+            // Rating rows get a selector and post a level; scale rows are radios
+            // that post an option id. getValue() returns '' when unanswered.
+            const criteriaRows = root.querySelectorAll('.yayrev-criteria-input[data-criterion]');
+            if (criteriaRows.length) {
+                const clearError = () => {
+                    const field = root.querySelector('.yayrev-form-field--rating');
+                    if (field) {
+                        this.clearFieldError(field);
+                    }
+                };
+
+                this.criteriaRows = Array.from(criteriaRows).map((row) => {
+                    const entry = {
+                        id: row.dataset.criterion,
+                        label: row.querySelector('.yayrev-criteria-input__label')?.textContent.trim() || '',
+                    };
+
+                    if (row.dataset.kind === 'scale') {
+                        row.querySelectorAll('input[type="radio"]').forEach((radio) => radio.addEventListener('change', clearError));
+                        entry.getValue = () => row.querySelector('input[type="radio"]:checked')?.value || '';
+                        return entry;
+                    }
+
+                    const selector = new YayRevRatingSelector(row.querySelector('.yayrev-rating-input'));
+                    selector.on('change', clearError);
+                    entry.getValue = () => selector.getValue() || '';
+                    return entry;
+                });
                 return;
             }
 
@@ -538,9 +571,18 @@
                 product_id: this.config.productId,
             };
 
-            // Rating
-            const ratingInput = this.form.querySelector('input[name="rating"]');
-            if (ratingInput) data.rating = parseInt(ratingInput.value, 10) || 0;
+            // Rating, or per-criterion answers (levels and scale option ids);
+            // the server computes the overall from the rating criteria.
+            if (this.criteriaRows) {
+                data.criteria = {};
+                this.criteriaRows.forEach(({ id, getValue }) => {
+                    const value = getValue();
+                    if (value) data.criteria[id] = value;
+                });
+            } else {
+                const ratingInput = this.form.querySelector('input[name="rating"]');
+                if (ratingInput) data.rating = parseInt(ratingInput.value, 10) || 0;
+            }
 
             // Title
             const titleInput = this.form.querySelector('input[name="title"]');
@@ -604,6 +646,11 @@
                     return;
                 }
 
+                if (value && typeof value === 'object') {
+                    Object.entries(value).forEach(([subKey, item]) => body.append(`${key}[${subKey}]`, item));
+                    return;
+                }
+
                 if (typeof value === 'boolean') {
                     body.append(key, value ? '1' : '0');
                     return;
@@ -637,7 +684,16 @@
             this.clearAllErrors();
 
             // Rating validation
-            if (this.config.ratingRequired) {
+            if (this.config.ratingRequired && this.criteriaRows) {
+                const missing = this.criteriaRows.filter(({ getValue }) => !getValue()).map(({ label }) => label);
+                if (missing.length) {
+                    this.showFieldError(
+                        this.form.querySelector('.yayrev-form-field--rating'),
+                        (this.config.i18n?.criteriaRequired || 'Please rate %s.').replace('%s', missing.join(', '))
+                    );
+                    isValid = false;
+                }
+            } else if (this.config.ratingRequired) {
                 const ratingInput = this.form.querySelector('input[name="rating"]');
                 if (!ratingInput || !ratingInput.value || parseInt(ratingInput.value, 10) < 1) {
                     this.showFieldError(

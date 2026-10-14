@@ -174,6 +174,11 @@
         show_media: this.widgetConfig.show_media !== false,
         show_votes: this.widgetConfig.show_votes !== false,
         show_topics: this.widgetConfig.show_topics !== false,
+        // Related reviews button - re-sent so load more / filters keep it
+        // Resolved server-side (config.related) - never the raw attribute strings
+        show_related: this.widgetConfig.related?.show === true,
+        related_count: this.widgetConfig.related?.count ?? '',
+        related_signals: this.widgetConfig.related?.signals ?? '',
         show_replies: !!this.widgetConfig.show_replies,
       };
     }

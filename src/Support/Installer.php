@@ -602,7 +602,7 @@ class Installer {
             }
         }
 
-        // Keep old meta as backup (per validated decision)
+        // Keep old meta as backup
         // Don't delete: $wpdb->query("DELETE FROM {$wpdb->commentmeta} WHERE meta_key = '_yayrev_pinned'");
 
         // Migrate settings

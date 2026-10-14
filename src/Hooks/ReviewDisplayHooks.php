@@ -69,7 +69,7 @@ class ReviewDisplayHooks {
         add_filter('woocommerce_review_after_comment_text', [$this, 'render_review_media'], 10);
 
         // Review rating row
-        add_action('yayrev_review_rating_row', 'woocommerce_review_display_rating', 10);
+        add_action('yayrev_review_rating_row', [$this, 'render_overall_rating'], 10);
         add_action('yayrev_review_rating_row', [$this, 'render_verified_badge'], 11);
         // Review variation attributes
         add_action('yayrev_review_after_rating_row', [$this, 'render_variation_attributes'], 10);
@@ -400,6 +400,16 @@ class ReviewDisplayHooks {
         $args = apply_filters('yayrev_review_media_args', $args);
 
         yayrev_get_template('review-display/review-media.php', $args);
+    }
+
+    /**
+     * Render the review's overall rating (list layout)
+     */
+    public function render_overall_rating(\WP_Comment $comment): void {
+        /** This filter is documented in templates/single-review-card.php */
+        if (apply_filters('yayrev_show_review_overall_rating', true, $comment)) {
+            woocommerce_review_display_rating();
+        }
     }
 
     /**

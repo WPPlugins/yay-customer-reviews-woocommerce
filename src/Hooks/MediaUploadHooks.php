@@ -169,7 +169,9 @@ class MediaUploadHooks {
      * Enqueue media upload assets
      */
     public function enqueue_assets(): void {
-        if (!is_product()) {
+        // yayrev_is_product_page(), matching the rest of this class - also true on
+        // /reviews/new, which sets the impersonation flag on the `wp` action.
+        if (!yayrev_is_product_page()) {
             return;
         }
 
@@ -208,9 +210,9 @@ class MediaUploadHooks {
     }
 
     /**
-     * Check if current page is product review form
+     * Check if current page is product review form.
      */
     private function is_product_review_form(): bool {
-        return is_product() && comments_open();
+        return yayrev_is_product_page() && comments_open();
     }
 }

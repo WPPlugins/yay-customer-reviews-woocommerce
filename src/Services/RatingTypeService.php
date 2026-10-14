@@ -245,12 +245,20 @@ class RatingTypeService {
      * Get the globally configured rating type
      *
      * Used by surfaces that are not tied to a product (store reviews), so they
-     * follow the same custom rating type products fall back to.
+     * follow the same custom rating type products fall back to. A multiple-criteria
+     * global default resolves to "stars", because store reviews have no criteria
+     * under rating types yet (docs/backlog/2026-10-13-store-reviews-under-multiple-criteria-rating-types.md).
      *
      * @return array Rating type data (falls back to the "stars" preset)
      */
     public function get_global(): array {
-        return $this->get($this->get_global_default()) ?? $this->get('stars');
+        $type = $this->get($this->get_global_default());
+
+        if ($type === null || ($type['mode'] ?? 'single') === 'multiple') {
+            return $this->get('stars');
+        }
+
+        return $type;
     }
 
     /**
@@ -430,6 +438,15 @@ class RatingTypeService {
         wp_cache_delete("yayrev_rating_type_{$product_id}");
     }
 
+    /**
+     * Level to WooCommerce rating map for every supported number of levels
+     *
+     * @return array<int, array<int, int>> [levels => [level => wc_rating]]
+     */
+    public function get_level_to_wc_map(): array {
+        return self::LEVEL_TO_WC_MAP;
+    }
+
     public function correct_levels(int $levels): int {
         return in_array($levels, [2, 3, 4, 5], true) ? $levels : 5;
     }
@@ -447,6 +464,9 @@ class RatingTypeService {
         $display_mode = in_array($display_mode, ['progressive', 'single', 'dropdown'], true) ? $display_mode : 'progressive';
         $icon_mode = $type['icon_mode'] ?? 'emoji';
         $icon_mode = in_array($icon_mode, ['emoji', 'image'], true) ? $icon_mode : 'emoji';
+
+        $mode = $mode ?? 'single';
+        $criteria = $criteria ?? [];
 
         return [
             'id' => sanitize_key($type['id'] ?? ''),
@@ -479,6 +499,8 @@ class RatingTypeService {
             'show_label' => (bool) ($type['show_label'] ?? false),
             'is_preset' => (bool) ($type['is_preset'] ?? false),
             'base_preset' => sanitize_key($type['base_preset'] ?? ''),
+            'mode' => $mode,
+            'criteria' => $criteria,
         ];
     }
 

@@ -373,6 +373,11 @@
         show_badges: this.config.show_badges ?? true,
         show_media: this.config.show_media ?? true,
         show_topics: this.config.show_topics ?? true,
+        // Related reviews button (Pro) - re-sent so load more / filters keep it
+        // Resolved server-side (config.related) - never the raw attribute strings
+        show_related: this.config.related?.show === true,
+        related_count: this.config.related?.count ?? '',
+        related_signals: this.config.related?.signals ?? '',
       };
     }
 
@@ -546,7 +551,11 @@
      */
     updateURL() {
       const filters = this.getFilters();
-      const params = new URLSearchParams();
+      // Keep the page's own query params (plain permalinks: ?page_id=123) and
+      // replace only this widget's keys - pathname alone would drop them.
+      const params = new URLSearchParams(window.location.search);
+      ['yayrev_page', 'yayrev_rating', 'yayrev_product', 'yayrev_verified', 'yayrev_media', 'yayrev_search', 'yayrev_sort']
+        .forEach((key) => params.delete(key));
 
       if (filters.page > 1) params.set('yayrev_page', filters.page);
       if (filters.min_rating > 0)

@@ -48,6 +48,7 @@ use YayRev\Hooks\ReviewFormHooks;
 use YayRev\Hooks\MediaUploadHooks;
 use YayRev\Hooks\ReviewDisplayHooks;
 use YayRev\Hooks\EmailSchedulerHooks;
+use YayRev\Hooks\WooReviewRequestHooks;
 use YayRev\Hooks\ImportHooks;
 use YayRev\Hooks\ProductMetaHooks;
 use YayRev\Hooks\CategoryMetaHooks;
@@ -269,6 +270,11 @@ class Plugin {
             );
         });
 
+        // Turns off WooCommerce's own review-request email while YayReviews is active
+        $this->container->singleton(WooReviewRequestHooks::class, function () {
+            return new WooReviewRequestHooks();
+        });
+
         // Review Enhanced Admin Hooks (title & media columns)
         $this->container->singleton(ReviewEnhancedAdminHooks::class, function () {
             return new ReviewEnhancedAdminHooks();
@@ -423,7 +429,10 @@ class Plugin {
 
         // Widget Controller
         $this->container->singleton(WidgetController::class, function ($c) {
-            return new WidgetController($c->get(WidgetReviewService::class));
+            return new WidgetController(
+                $c->get(WidgetReviewService::class),
+                $c->get(Hooks\NewReviewPageHooks::class)
+            );
         });
 
         // Review Reply Service
@@ -465,6 +474,12 @@ class Plugin {
                 $c->get(MediaService::class),
                 $c->get(SettingsInterface::class)
             );
+        });
+
+        // New Review Page Hooks (/reviews/new route) - free + Pro, uses the native
+        // comment_form(), not the Pro widget.
+        $this->container->singleton(Hooks\NewReviewPageHooks::class, function () {
+            return new Hooks\NewReviewPageHooks();
         });
 
         // My Account Controller (REST API for reviews pagination)
@@ -583,6 +598,9 @@ class Plugin {
         // Load textdomain
         add_action('init', [$this, 'load_textdomain']);
 
+        // Flush rewrite rules once per version, after all routes/endpoints registered at init 10
+        add_action('init', [Support\RewriteRules::class, 'maybe_flush'], 20);
+
         // Register shortcodes
         add_action('init', function () {
             $this->container->get(ShortcodeRegistry::class)->register();
@@ -659,6 +677,9 @@ class Plugin {
         // Email scheduler hooks (email channel only)
         $this->container->get(EmailSchedulerHooks::class)->register();
 
+        // Stop WooCommerce's own review-request email so customers aren't asked twice
+        $this->container->get(WooReviewRequestHooks::class)->register();
+
         // Tracking controller hooks (for pixel/click tracking)
         $this->container->get(TrackingController::class)->register();
 
@@ -703,6 +724,9 @@ class Plugin {
 
         // Single review page (/reviews/{id})
         $this->container->get(Hooks\SingleReviewHooks::class)->register();
+
+        // New review page (/reviews/new)
+        $this->container->get(Hooks\NewReviewPageHooks::class)->register();
 
         // YayMail integration (conditional - loads only when YayMail is active)
         $this->container->get(YayMailBootstrap::class);

@@ -100,6 +100,16 @@
                     self.scrollToFirstError();
                     return false;
                 }
+
+                // yayrevNewReviewConfig is only localized by NewReviewPageHooks (the
+                // /reviews/new page); a real product page never has it, so that
+                // page's classic full-page POST behavior is completely unchanged.
+                if (window.yayrevNewReviewConfig) {
+                    e.preventDefault();
+                    self.submitAjax();
+                    return false;
+                }
+
                 self.showLoading();
             });
         },
@@ -469,6 +479,118 @@
         },
 
         /**
+         * Submit via AJAX instead of a full-page POST - only reachable on the
+         * /reviews/new page (see the yayrevNewReviewConfig check above). Posts to
+         * NewReviewPageHooks::submit_review(), same validation/moderation
+         * pipeline as a classic submission, just a JSON response instead of
+         * a redirect.
+         */
+        submitAjax: function() {
+            var self = this;
+            this.clearServerErrors();
+            this.showLoading();
+
+            var formData = new FormData(this.$form[0]);
+            var productIdInput = this.$form.find('input[name="comment_post_ID"]');
+            var productId = productIdInput.length ? parseInt(productIdInput.val(), 10) : 0;
+            var config = window.yayrevNewReviewConfig || {};
+            var i18n = config.i18n || {};
+
+            fetch(config.submitUrl, {
+                method: 'POST',
+                headers: { 'X-WP-Nonce': config.restNonce || '' },
+                credentials: 'same-origin',
+                body: formData,
+            })
+                .then(function(response) {
+                    return response.json().then(function(payload) {
+                        return { ok: response.ok, payload: payload };
+                    });
+                })
+                .then(function(result) {
+                    self.hideLoading();
+                    var payload = result.payload || {};
+
+                    if (result.ok && payload.success) {
+                        document.dispatchEvent(new CustomEvent('yayrev:review-submitted', {
+                            detail: {
+                                success: true,
+                                message: payload.message,
+                                status: payload.data && payload.data.status,
+                                productId: productId,
+                                form: self.$form[0],
+                            },
+                        }));
+                        return;
+                    }
+
+                    // The notice takes focus (new-review-page.js), so no
+                    // scrollToFirstError() here - its .focus() would steal it back.
+                    self.applyServerErrors(payload.errors);
+                    document.dispatchEvent(new CustomEvent('yayrev:review-submitted', {
+                        detail: {
+                            success: false,
+                            message: payload.message || i18n.genericError,
+                            productId: productId,
+                            form: self.$form[0],
+                        },
+                    }));
+                })
+                .catch(function() {
+                    self.hideLoading();
+                    document.dispatchEvent(new CustomEvent('yayrev:review-submitted', {
+                        detail: {
+                            success: false,
+                            message: i18n.genericError,
+                            productId: productId,
+                            form: self.$form[0],
+                        },
+                    }));
+                });
+        },
+
+        /**
+         * Map server-reported error codes (see ReviewFormHooks::die_with_validation_error()
+         * call sites) onto their form fields, reusing the same .yayrev-field-invalid /
+         * showFieldError() convention client-side validation already uses.
+         */
+        applyServerErrors: function(errorsByCode) {
+            if (!errorsByCode) return;
+
+            var fieldMap = {
+                title_required: { $input: this.$titleInput, wrapper: '.yayrev-review-title-field' },
+                title_too_long: { $input: this.$titleInput, wrapper: '.yayrev-review-title-field' },
+                content_required: { $input: this.$contentTextarea, wrapper: '.comment-form-comment' },
+                content_too_short: { $input: this.$contentTextarea, wrapper: '.comment-form-comment' },
+                content_too_long: { $input: this.$contentTextarea, wrapper: '.comment-form-comment' },
+                gdpr_required: { $input: this.$gdprCheckbox, wrapper: '.yayrev-gdpr-consent-field' },
+                // WP core's require_name_email/require_valid_email are deliberately
+                // NOT mapped: they come back as a flat WP_Error with no field-level
+                // detail, and never fire here anyway (that core option is neutralized
+                // for product reviews).
+                author_required: { $input: this.$form.find('#author'), wrapper: '.comment-form-author' },
+                email_required: { $input: this.$form.find('#email'), wrapper: '.comment-form-email' },
+                email_invalid: { $input: this.$form.find('#email'), wrapper: '.comment-form-email' },
+                purchase_variation_required: { $input: this.$purchaseSelect, wrapper: '.yayrev-purchase-variation-field' },
+            };
+
+            var self = this;
+            Object.keys(errorsByCode).forEach(function(code) {
+                var target = fieldMap[code];
+                if (!target || !target.$input || !target.$input.length) return;
+
+                target.$input.closest(target.wrapper).addClass('yayrev-field-invalid').removeClass('yayrev-field-valid');
+                self.showFieldError(target.$input, errorsByCode[code]);
+            });
+        },
+
+        /** Clear any server-reported field errors from a previous submit attempt. */
+        clearServerErrors: function() {
+            this.$form.find('.yayrev-field-invalid').removeClass('yayrev-field-invalid');
+            this.$form.find('.yayrev-error-message').hide();
+        },
+
+        /**
          * Scroll to first error
          */
         scrollToFirstError: function() {
@@ -495,5 +617,15 @@
             YayRevForm.hideLoading();
         }
     });
+
+    // Re-init hook: the /reviews/new page's product picker swaps a freshly
+    // server-rendered #commentform into the DOM after the initial document.ready
+    // has already fired - it needs a way to (re-)bind YayRevForm to the new
+    // element. Safe to call repeatedly: init() re-queries #commentform fresh each
+    // time, and the previous form node's listeners are discarded with it when
+    // removed from the DOM.
+    window.yayrevInitReviewForm = function() {
+        YayRevForm.init();
+    };
 
 })(jQuery);

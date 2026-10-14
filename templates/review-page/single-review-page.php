@@ -21,30 +21,41 @@ if (!$comment || $comment->comment_type !== 'review' || $comment->comment_approv
     exit;
 }
 
+// "Require login to view reviews": guests see the product context + the login
+// gate, never the review - so its data isn't even loaded for them.
+$review_access = yayrev_container()->get(\YayRev\Services\ReviewAccessService::class);
+$can_view      = $review_access->can_view_product_reviews();
+if (!$can_view) {
+    nocache_headers();
+}
+
 $product_id  = (int) $comment->comment_post_ID;
 $product     = wc_get_product($product_id);
-$rating      = intval(get_comment_meta($review_id, 'rating', true));
-$is_verified = (bool) get_comment_meta($review_id, 'verified', true);
-$review_title = yayrev_get_review_title($review_id);
 
 $product_url    = ($product && $product->is_visible()) ? get_permalink($product_id) : '';
 $product_name   = $product ? $product->get_name() : '';
 $product_image  = $product ? $product->get_image('woocommerce_thumbnail') : '';
 
-$media_service = yayrev_get_service('media');
-$media         = $media_service ? $media_service->get_review_media($review_id, true) : [];
+if ($can_view) {
+    $rating       = intval(get_comment_meta($review_id, 'rating', true));
+    $is_verified  = (bool) get_comment_meta($review_id, 'verified', true);
+    $review_title = yayrev_get_review_title($review_id);
 
-// This product's rating type (respects custom types).
-$rating_type = yayrev_rating_type($product_id);
+    $media_service = yayrev_get_service('media');
+    $media         = $media_service ? $media_service->get_review_media($review_id, true) : [];
 
-$store_replies = get_comments([
-    'parent'  => $review_id,
-    'status'  => 'approve',
-    'orderby' => 'comment_date_gmt',
-    'order'   => 'ASC',
-]);
+    // This product's rating type (respects custom types).
+    $rating_type = yayrev_rating_type($product_id);
 
-get_header();
+    $store_replies = get_comments([
+        'parent'  => $review_id,
+        'status'  => 'approve',
+        'orderby' => 'comment_date_gmt',
+        'order'   => 'ASC',
+    ]);
+}
+
+yayrev_page_header();
 ?>
 
 <div class="yayrev-single-review-page">
@@ -82,6 +93,10 @@ get_header();
             <?php endif; ?>
         </div>
         <?php endif; ?>
+
+        <?php if (!$can_view) : ?>
+            <?php echo $review_access->render_login_gate(null, 'review-page', \YayRev\Hooks\SingleReviewHooks::get_review_url($review_id)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped template. ?>
+        <?php else : ?>
 
         <div class="yayrev-single-review-page__card">
 
@@ -177,8 +192,18 @@ get_header();
 
         </div>
 
+        <?php
+        /**
+         * Fires after the review card on the standalone single review page
+         * (/reviews/{id}/) - Related Reviews renders its section here.
+         * Not fired for visitors behind the login gate.
+         */
+        do_action('yayrev_single_review_page_after_card', $comment);
+        ?>
+
+        <?php endif; // $can_view ?>
 
     </div>
 </div>
 
-<?php get_footer(); ?>
+<?php yayrev_page_footer(); ?>

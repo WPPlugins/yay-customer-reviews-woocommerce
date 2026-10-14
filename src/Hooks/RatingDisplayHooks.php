@@ -86,7 +86,7 @@ class RatingDisplayHooks {
      * Maybe replace the rating field in comment form
      */
     public function maybe_replace_rating_field(): void {
-        if (!is_product()) {
+        if (!yayrev_is_product_page()) {
             return;
         }
 
@@ -96,6 +96,13 @@ class RatingDisplayHooks {
         }
 
         $type = $this->rating_type_service->get_for_product($product->get_id());
+
+        // Normally loaded via wp_footer after the rating field is rendered.
+        // REST API requests don't trigger wp_footer, so load it inline instead.
+        if (yayrev_is_rest_request()) {
+            $this->render_rating_component($type, $product->get_id());
+            return;
+        }
 
         // Output shared rating component and init script in footer
         add_action('wp_footer', function() use ($type, $product) {
@@ -143,6 +150,9 @@ class RatingDisplayHooks {
                 margin-bottom: 0;
             }
         </style>
+        <?php
+
+        ?>
 
         <template id="yayrev-wc-rating-template-<?php echo esc_attr($product_id); ?>">
             <?php
@@ -224,8 +234,10 @@ class RatingDisplayHooks {
             wp_enqueue_style('woocommerce-general');
         }
 
-        // Enqueue shared rating input component assets (for comment form)
-        if (is_product()) {
+        // Enqueue shared rating input component assets (for comment form).
+        // yayrev_is_product_page(), matching the rest of this class - see the
+        // same note in MediaUploadHooks::enqueue_assets().
+        if (yayrev_is_product_page()) {
             wp_enqueue_style(
                 'yayrev-rating-input',
                 YAYREV_PLUGIN_URL . 'assets/css/components/rating-input.css',

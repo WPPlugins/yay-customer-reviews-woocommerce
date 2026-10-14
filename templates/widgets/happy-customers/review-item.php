@@ -14,6 +14,7 @@
  * @var bool $show_media
  * @var bool $show_votes
  * @var bool $show_topics Whether to show the "Also mentioned" topics line (product reviews only)
+ * @var array|null $related Related reviews button: ['show' => bool, 'count' => ?int, 'signals' => ?string] (product reviews only)
  * @var bool $show_replies Whether to show store/vendor replies beneath the review
  *
  * @package YayReviews
@@ -102,19 +103,7 @@ $show_verified_badge = (bool) $settings->get('display.show_verified_badge', true
                     <?php if ($show_author) : ?>
                         <span class="yayrev-hc__author-line">
                             <span class="yayrev-hc__author-name"><?php echo esc_html($author_name); ?></span>
-                            <button
-                                class="yayrev-copy-link"
-                                data-review-url="<?php echo esc_url($review_url); ?>"
-                                data-tooltip="<?php esc_attr_e('Copy link', 'yay-customer-reviews-woocommerce'); ?>"
-                                data-copied-label="<?php esc_attr_e('Copied!', 'yay-customer-reviews-woocommerce'); ?>"
-                                aria-label="<?php esc_attr_e('Copy review link', 'yay-customer-reviews-woocommerce'); ?>"
-                                type="button"
-                            >
-                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-                                </svg>
-                            </button>
+                            <?php echo yayrev_copy_link_button($review_url); // Escaped inside the helper ?>
                             <?php if ($show_verified && $show_verified_badge && $is_verified) : ?>
                                 <?php yayrev_verified_badge(); ?>
                             <?php endif; ?>
@@ -152,6 +141,8 @@ $show_verified_badge = (bool) $settings->get('display.show_verified_badge', true
         <?php if ($show_votes) : ?>
             <?php ?>
         <?php endif; ?>
+
+        <?php ?>
 
         <?php if (!empty($subject_name) && $type === 'product') : ?>
             <a href="<?php echo esc_url($subject_url); ?>" class="yayrev-hc__product-card">
@@ -195,34 +186,19 @@ $show_verified_badge = (bool) $settings->get('display.show_verified_badge', true
 
     if ($show_media && $media_enabled && $type === 'product') :
         $review_id_int = $review->get_id();
-        $meta          = $review->get_meta();
-        $images        = yayrev_get_review_images($review_id_int, 'thumbnail');
-        $media_ids     = $meta ? $meta->get_media_ids() : [];
-        $all_media     = [];
-        $seen_ids      = [];
-        foreach ($images as $img) {
-            if (!in_array($img['id'], $seen_ids, true)) { $all_media[] = $img; $seen_ids[] = $img['id']; }
-        }
-        foreach ($media_ids as $mid) {
-            if (!in_array($mid, $seen_ids, true)) {
-                $is_video = wp_attachment_is('video', $mid);
-                $full     = wp_get_attachment_url($mid);
-                $url      = $is_video ? $full : wp_get_attachment_image_url($mid, 'medium');
-                if ($url) { $all_media[] = ['id' => $mid, 'url' => $url, 'full' => $full, 'alt' => '', 'is_video' => $is_video]; $seen_ids[] = $mid; }
-            }
-        }
-        if (!empty($all_media)) :
+        // Thumb strip and lightbox payload must share one source array, or the
+        // strip's data-index no longer addresses the same item in the JSON.
+        $lightbox_media = $media_service->get_review_media($review_id_int, true);
+        if (!empty($lightbox_media)) :
             $has_media_column = true;
-            $lightbox_media   = $media_service->get_review_media($review_id_int, true);
             $items = array_map(function ($m) {
-                $is_vid = !empty($m['is_video']);
                 return [
-                    'type'  => $is_vid ? 'video' : 'image',
-                    'thumb' => $is_vid ? '' : $m['url'],
-                    'full'  => $m['full'] ?? '',
+                    'type'  => $m['type'],
+                    'thumb' => $m['thumbnail'] ?? '',
+                    'full'  => $m['url'],
                     'alt'   => $m['alt'] ?: __('Review image', 'yay-customer-reviews-woocommerce'),
                 ];
-            }, $all_media);
+            }, $lightbox_media);
     ?>
         <div class="yayrev-hc__review-media">
             <?php

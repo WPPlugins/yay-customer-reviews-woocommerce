@@ -123,50 +123,15 @@ class Assets {
      * Enqueue frontend assets
      */
     public function enqueue_frontend_assets(): void {
-        // Only on product pages
+        $this->enqueue_review_form_assets();
+
+        // Everything below is product-page only
         if (!is_product()) {
             return;
         }
 
-        // Review form CSS
-        wp_enqueue_style(
-            'yayrev-review-form',
-            YAYREV_PLUGIN_URL . 'assets/css/frontend/review-form.css',
-            [],
-            YAYREV_VERSION
-        );
-
-        // Review form JS
-        wp_enqueue_script(
-            'yayrev-review-form',
-            YAYREV_PLUGIN_URL . 'assets/js/frontend/review-form.js',
-            ['jquery'],
-            YAYREV_VERSION,
-            true
-        );
-
-        // Localize validation config
-        wp_localize_script('yayrev-review-form', 'yayrevConfig', [
-            'validation' => $this->review_service->get_validation_config(),
-            'ajaxUrl' => admin_url('admin-ajax.php'),
-            'nonce' => wp_create_nonce('yayrev_nonce'),
-        ]);
-
         // Copy review link button (used on product review sections)
-        wp_enqueue_style(
-            'yayrev-copy-review-link',
-            YAYREV_PLUGIN_URL . 'assets/css/frontend/copy-review-link.css',
-            [],
-            YAYREV_VERSION
-        );
-
-        wp_enqueue_script(
-            'yayrev-copy-review-link',
-            YAYREV_PLUGIN_URL . 'assets/js/frontend/copy-review-link.js',
-            [],
-            YAYREV_VERSION,
-            true
-        );
+        yayrev_enqueue_copy_link_assets();
 
         // Widget CSS (needed for popup/sidebar triggers placed on the product page)
         wp_enqueue_style(
@@ -250,6 +215,37 @@ class Assets {
                 true
             );
         }
+    }
+
+    /**
+     * Review form CSS/JS + validation config. Gated on yayrev_is_product_page()
+     * rather than is_product() so /reviews/new, which impersonates a product
+     * page for the whole request (NewReviewPageHooks), gets the same handles
+     * without re-declaring them.
+     */
+    public function enqueue_review_form_assets(): void {
+        if (!yayrev_is_product_page()) {
+            return;
+        }
+
+        wp_enqueue_style(
+            'yayrev-review-form',
+            YAYREV_PLUGIN_URL . 'assets/css/frontend/review-form.css',
+            [],
+            YAYREV_VERSION
+        );
+
+        wp_enqueue_script(
+            'yayrev-review-form',
+            YAYREV_PLUGIN_URL . 'assets/js/frontend/review-form.js',
+            ['jquery'],
+            YAYREV_VERSION,
+            true
+        );
+
+        wp_localize_script('yayrev-review-form', 'yayrevConfig', [
+            'validation' => $this->review_service->get_validation_config(),
+        ]);
     }
 
     /**

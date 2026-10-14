@@ -43,6 +43,8 @@ $icons = [
         <line x1="12" y1="16" x2="12.01" y2="16"></line>
     </svg>',
 ];
+// Product-level gate
+$icons['reviews_disabled'] = $icons['already_reviewed'];
 
 // Default messages for each type
 $default_messages = [
@@ -52,6 +54,7 @@ $default_messages = [
     'purchase_required'    => __('Only verified buyers can review this product.', 'yay-customer-reviews-woocommerce'),
     'already_reviewed'     => __('You have already reviewed this product.', 'yay-customer-reviews-woocommerce'),
     'already_reviewed_edit'=> __('You have already reviewed this product.', 'yay-customer-reviews-woocommerce'),
+    'reviews_disabled'     => __('Reviews are closed for this product.', 'yay-customer-reviews-woocommerce'),
     'error'                => __('Something went wrong. Please try again.', 'yay-customer-reviews-woocommerce'),
 ];
 

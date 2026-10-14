@@ -8,8 +8,7 @@
  *
  * IMPORTANT: if you change the markup here, keep it consistent with the PHP
  * renderer (RatingTypeService::render_rating_html) so server-rendered and
- * client-rendered stars stay identical. See the plan:
- * plans/260707-0912-star-render-consolidation/.
+ * client-rendered stars stay identical.
  *
  * @param {number} rating      WooCommerce rating (1-5).
  * @param {object|null} ratingType  Payload: {type, levels, displayMode, icons,

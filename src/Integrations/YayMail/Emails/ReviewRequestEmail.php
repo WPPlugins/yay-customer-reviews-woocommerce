@@ -160,8 +160,8 @@ class ReviewRequestEmail extends BaseEmail {
                     'rich_text' => $this->get_default_content($paragraph_style),
                 ],
             ],
-            // Product cards - custom element (Phase 4)
-            // Commented out until Phase 4 implementation
+            // Product cards stay out of the default layout; the element is still
+            // registered, so it can be added in the YayMail editor.
             // [
             //     'type'       => 'yayrev_product_cards',
             //     'attributes' => [],

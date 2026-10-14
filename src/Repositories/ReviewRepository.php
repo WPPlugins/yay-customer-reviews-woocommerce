@@ -188,7 +188,7 @@ class ReviewRepository implements RepositoryInterface {
     public function invalidate_rating_cache(int $product_id): void {
         Cache::delete('avg_rating_' . $product_id);
         Cache::delete('rating_dist_' . $product_id);
-    }
+        }
 
     /**
      * Save review meta

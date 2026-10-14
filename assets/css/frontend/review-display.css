@@ -370,7 +370,7 @@ body:not(.theme-brandy)
   }
 }
 
-/* Media Modal (basic - enhanced in Phase 4) */
+/* Media Modal */
 .yayrev-media-modal {
   position: fixed;
   top: 0;

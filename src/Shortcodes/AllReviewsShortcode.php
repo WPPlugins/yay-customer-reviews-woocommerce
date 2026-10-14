@@ -61,7 +61,7 @@ class AllReviewsShortcode {
         'show_media'      => 'true',
         'show_media_wall' => 'false',
         'show_topics'     => 'true',
-    ];
+        ];
 
     /**
      * Constructor
@@ -210,7 +210,6 @@ class AllReviewsShortcode {
             'show_media_wall',
             'show_topics',
         ];
-
         foreach ($bool_keys as $key) {
             $atts[$key] = filter_var($atts[$key], FILTER_VALIDATE_BOOLEAN);
         }

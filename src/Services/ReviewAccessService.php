@@ -68,8 +68,13 @@ class ReviewAccessService {
 
     /**
      * Render the "please log in to view reviews" gate markup
+     *
+     * @param string|null $redirect Where "Log In" returns to. Defaults to the
+     *                              current post's permalink - pass it on routes
+     *                              that are not a post (e.g. /reviews/{id}),
+     *                              where the global post is unrelated.
      */
-    public function render_login_gate(?string $message = null, string $context = 'reviews'): string {
+    public function render_login_gate(?string $message = null, string $context = 'reviews', ?string $redirect = null): string {
         if ($message === null) {
             $message = __('Please log in to view reviews.', 'yay-customer-reviews-woocommerce');
         }
@@ -84,7 +89,9 @@ class ReviewAccessService {
         wp_enqueue_style('yayrev-review-display', YAYREV_PLUGIN_URL . 'assets/css/frontend/review-display.css', [], YAYREV_VERSION);
         wp_enqueue_style('yayrev-review-actions', YAYREV_PLUGIN_URL . 'assets/css/frontend/review-actions.css', ['yayrev-review-display'], YAYREV_VERSION);
 
-        $redirect = get_permalink();
+        if (!$redirect) {
+            $redirect = get_permalink();
+        }
         if (!$redirect) {
             $redirect = home_url(add_query_arg([]));
         }

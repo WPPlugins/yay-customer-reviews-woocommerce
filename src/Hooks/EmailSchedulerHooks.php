@@ -59,7 +59,10 @@ class EmailSchedulerHooks {
         $this->email_service->handle_product_reviewed($product_id, $customer_email);
     }
 
-    public function on_follow_up_triggered(int $order_id, array $rule, mixed $_source): void {
+    /**
+     * @param mixed $_source The queued email or WhatsApp message that fired the rule; unused here.
+     */
+    public function on_follow_up_triggered(int $order_id, array $rule, $_source): void {
         if (($rule['channel'] ?? 'email') !== 'email') {
             return;
         }

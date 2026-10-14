@@ -84,19 +84,7 @@ if ($show_date && $display_service) {
                         <?php endif; ?>
                     </span>
                     <?php if ($show_copy_link) : ?>
-                        <button
-                            class="yayrev-copy-link"
-                            data-review-url="<?php echo esc_url(StoreSingleReviewHooks::get_review_url($review->get_id())); ?>"
-                            data-tooltip="<?php esc_attr_e('Copy link', 'yay-customer-reviews-woocommerce'); ?>"
-                            data-copied-label="<?php esc_attr_e('Copied!', 'yay-customer-reviews-woocommerce'); ?>"
-                            aria-label="<?php esc_attr_e('Copy review link', 'yay-customer-reviews-woocommerce'); ?>"
-                            type="button"
-                        >
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-                            </svg>
-                        </button>
+                        <?php echo yayrev_copy_link_button(StoreSingleReviewHooks::get_review_url($review->get_id())); // Escaped inside the helper ?>
                     <?php endif; ?>
                 </span>
                 <?php if ($show_verified && $review->is_verified_buyer()) : ?>

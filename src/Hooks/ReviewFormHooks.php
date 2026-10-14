@@ -7,6 +7,8 @@ use YayRev\Services\ReviewPurchaseService;
 use YayRev\Services\ReviewDisplayService;
 use YayRev\Support\AutoApproveEvaluator;
 use YayRev\Support\Cache;
+use YayRev\Support\ReviewValidationException;
+use WP_Error;
 
 defined('ABSPATH') || exit;
 
@@ -342,7 +344,8 @@ class ReviewFormHooks {
 
             if ($require_name && empty(trim($comment_data['comment_author'] ?? ''))) {
                 $this->die_with_validation_error(
-                    __('Please enter your name.', 'yay-customer-reviews-woocommerce')
+                    __('Please enter your name.', 'yay-customer-reviews-woocommerce'),
+                    'author_required'
                 );
             }
 
@@ -350,12 +353,14 @@ class ReviewFormHooks {
             $email = trim($comment_data['comment_author_email'] ?? '');
             if ($require_email && $email === '') {
                 $this->die_with_validation_error(
-                    __('Please enter a valid email address.', 'yay-customer-reviews-woocommerce')
+                    __('Please enter a valid email address.', 'yay-customer-reviews-woocommerce'),
+                    'email_required'
                 );
             }
             if ($email !== '' && !is_email($email)) {
                 $this->die_with_validation_error(
-                    __('Please enter a valid email address.', 'yay-customer-reviews-woocommerce')
+                    __('Please enter a valid email address.', 'yay-customer-reviews-woocommerce'),
+                    'email_invalid'
                 );
             }
         }
@@ -386,8 +391,19 @@ class ReviewFormHooks {
         // Validate
         $result = $this->review_service->validate($form_data);
 
+        /**
+         * Filters the validation result of a product review submission, after the
+         * title, content and consent checks. Fired from ReviewFormHooks::validate_review()
+         * on preprocess_comment, for the classic form and both REST submit routes.
+         *
+         * @param true|WP_Error $result       True when valid, or the errors so far.
+         * @param array         $form_data    Title, content and GDPR consent read from the submission.
+         * @param array         $comment_data Comment data passed to preprocess_comment.
+         */
+        $result = apply_filters('yayrev_review_validation_result', $result, $form_data, $comment_data);
+
         if (is_wp_error($result)) {
-            $this->die_with_validation_error($result->get_error_message());
+            $this->die_with_validation_errors($result);
         }
 
         $this->validate_purchase_selection($comment_data);
@@ -557,10 +573,11 @@ class ReviewFormHooks {
     }
 
     /**
-     * Check if current page is product review form
+     * Check if current page is product review form - true on a real product
+     * page, or when /reviews/new is impersonating one.
      */
     private function is_product_review_form(): bool {
-        return is_product() && comments_open();
+        return yayrev_is_product_page() && comments_open();
     }
 
     private function is_guest_review_enabled(): bool {
@@ -709,16 +726,15 @@ class ReviewFormHooks {
 
         if ($required && $order_item_id === 0) {
             $this->die_with_validation_error(
-                __('Please select the purchased variation for this review.', 'yay-customer-reviews-woocommerce')
+                __('Please select the purchased variation for this review.', 'yay-customer-reviews-woocommerce'),
+                'purchase_variation_required'
             );
         }
 
         if ($order_item_id > 0) {
             $result = $this->purchase_service->validate_purchase_selection($order_item_id, $product_id, $user_id);
             if (is_wp_error($result)) {
-                $error_code = $result->get_error_code();
-                $error_message = $result->get_error_message($error_code);
-                $this->die_with_validation_error($error_message);
+                $this->die_with_validation_errors($result);
             }
         }
     }
@@ -757,7 +773,8 @@ class ReviewFormHooks {
 
         if ($re_review_days <= 0) {
             $this->die_with_validation_error(
-                __('You have already submitted a review for this product.', 'yay-customer-reviews-woocommerce')
+                __('You have already submitted a review for this product.', 'yay-customer-reviews-woocommerce'),
+                'already_reviewed'
             );
         }
 
@@ -777,7 +794,8 @@ class ReviewFormHooks {
                         'yay-customer-reviews-woocommerce'
                     ),
                     $days_left
-                )
+                ),
+                'already_reviewed'
             );
         }
     }
@@ -849,31 +867,36 @@ class ReviewFormHooks {
         }
 
         $this->die_with_validation_error(
-            __('You have already submitted a review for this product.', 'yay-customer-reviews-woocommerce')
+            __('You have already submitted a review for this product.', 'yay-customer-reviews-woocommerce'),
+            'duplicate_comment'
         );
     }
 
     /**
-     * Stop submission with a validation message
+     * Stop submission with a single validation message/code.
      *
-     * Redirects back to the product page with a themed WooCommerce error notice
-     * instead of showing WordPress's raw wp_die() page, since this validation runs
-     * on preprocess_comment (before the theme is bootstrapped).
+     * @param string $code Machine-readable error code (e.g. 'author_required') so
+     *                      an AJAX caller can map it to a form field.
      */
-    private function die_with_validation_error(string $message): void {
-        // REST submissions (review form widget popup/slider) expect the JSON error
-        // shape the endpoint itself returns; a wp_die() page or a redirect makes the
-        // widget's response.json() throw and the shopper only sees a generic failure.
-        if (defined('REST_REQUEST') && REST_REQUEST) {
-            wp_send_json(
-                [
-                    'success' => false,
-                    'code'    => 'validation_failed',
-                    'message' => $message,
-                ],
-                400
-            );
+    private function die_with_validation_error(string $message, string $code = 'validation_error'): void {
+        $this->die_with_validation_errors(new WP_Error($code, $message));
+    }
+
+    /**
+     * Stop submission with one or more validation errors.
+     *
+     * Throws (instead of exiting) when yayrev_review_ajax_submit_context() is
+     * true - both REST submit routes (/reviews/new and the Pro widget) run the
+     * insertion through yayrev_run_review_submission() and turn the exception
+     * into RestGuards::validation_error_response(). Otherwise: wc_add_notice() +
+     * themed redirect + exit, using only the first error's message.
+     */
+    private function die_with_validation_errors(WP_Error $errors): void {
+        if (yayrev_review_ajax_submit_context()) {
+            throw new ReviewValidationException($errors);
         }
+
+        $message = $errors->get_error_message();
 
         if (!function_exists('wc_add_notice')) {
             wp_die(
@@ -1050,7 +1073,7 @@ class ReviewFormHooks {
      * Render GDPR checkbox before submit button
      */
     public function render_gdpr_before_submit(string $submit_button): string {
-        if (!is_product()) {
+        if (!yayrev_is_product_page()) {
             return $submit_button;
         }
 
@@ -1066,8 +1089,9 @@ class ReviewFormHooks {
      * Render anonymous checkbox on review form
      */
     public function render_anonymous_checkbox(string $submit_button): string {
-        // Only on product pages
-        if (!is_product()) {
+        // Product pages, or /reviews/new rendering for a resolved product (see
+        // yayrev_is_product_page()).
+        if (!yayrev_is_product_page()) {
             return $submit_button;
         }
 

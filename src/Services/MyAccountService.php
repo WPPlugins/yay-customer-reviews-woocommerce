@@ -117,6 +117,8 @@ class MyAccountService {
             'store_reply' => $store_reply,
             'reward' => null,
             'view_url' => wc_get_endpoint_url('reviews', (string) $comment->comment_ID, wc_get_page_permalink('myaccount')),
+            // True when the overall rating is computed from criteria, so the edit form keeps it read-only.
+            'criteria_locked' => false,
         ];
 
         return $review_data;

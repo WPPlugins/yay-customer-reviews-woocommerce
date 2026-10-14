@@ -11,6 +11,153 @@
  */
 
 defined('ABSPATH') || exit;
+
+// Guarded: this template can be included more than once per request
+// (e.g. another plugin also fires this My Account endpoint action).
+if (!function_exists('yayrev_render_my_account_review')) {
+    /**
+     * Render a single review item
+     */
+    function yayrev_render_my_account_review(array $review): void {
+        $status_classes = [
+            'approved' => 'yayrev-status--approved',
+            'pending' => 'yayrev-status--pending',
+            'spam' => 'yayrev-status--spam',
+        ];
+        $status_class = $status_classes[$review['status']] ?? '';
+        ?>
+        <div class="yayrev-my-review" data-review-id="<?php echo esc_attr($review['id']); ?>">
+            <div class="yayrev-my-review__product">
+                <?php if (!empty($review['product']['image'])) : ?>
+                    <a href="<?php echo esc_url($review['product']['permalink']); ?>" class="yayrev-my-review__image">
+                        <img src="<?php echo esc_url($review['product']['image']); ?>" alt="<?php echo esc_attr($review['product']['name']); ?>">
+                    </a>
+                <?php endif; ?>
+
+                <div class="yayrev-my-review__product-info">
+                    <a href="<?php echo esc_url($review['product']['permalink']); ?>" class="yayrev-my-review__product-name">
+                        <?php echo esc_html($review['product']['name']); ?>
+                    </a>
+
+                    <div class="yayrev-my-review__rating">
+                        <?php if (!empty($review['rating_html'])) : ?>
+                            <?php echo $review['rating_html']; ?>
+                        <?php else : ?>
+                            <?php
+                            // Fallback when the server omitted rating_html.
+                            echo yayrev_rating_html((float) $review['rating'], yayrev_rating_type((int) ($review['product']['id'] ?? 0)), 'yayrev-my-review__render'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                            ?>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Display Mode -->
+            <div class="yayrev-my-review__content yayrev-my-review__display">
+                <?php if (!empty($review['title'])) : ?>
+                    <h4 class="yayrev-my-review__title"><?php echo esc_html($review['title']); ?></h4>
+                <?php endif; ?>
+
+                <p class="yayrev-my-review__text"><?php echo wp_kses_post($review['content']); ?></p>
+            </div>
+
+            <!-- Edit Mode (hidden by default) -->
+            <?php if ($review['can_edit']) :
+                $rt = $review['rating_type'];
+                $current_level = $rt['current_level'] ?? $review['rating'];
+                $rating_type_config = [
+                    'levels'      => $rt['levels'] ?? 5,
+                    'displayMode' => $rt['display_mode'] ?? 'progressive',
+                    'icons'       => $rt['icons'] ?? [],
+                    'labels'      => $rt['labels'] ?? [],
+                    'showLabel'   => $rt['show_label'] ?? false,
+                ];
+            ?>
+                <div class="yayrev-my-review__edit-form" style="display: none;"
+                     data-rating-type="<?php echo esc_attr(wp_json_encode($rt)); ?>"
+                     data-current-level="<?php echo esc_attr($current_level); ?>"
+                     data-wc-rating="<?php echo esc_attr($review['rating']); ?>">
+                    <div class="yayrev-edit-rating">
+                        <label><?php esc_html_e('Rating', 'yay-customer-reviews-woocommerce'); ?></label>
+                        <?php if (!empty($review['criteria_locked'])) : ?>
+                            <?php // Computed from the review's criteria scores: shown, not editable. ?>
+                            <?php echo $review['rating_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by MyAccountService via RatingTypeService::render_rating_html(). ?>
+                        <?php else : ?>
+                            <?php
+                            yayrev_get_template('components/rating-input.php', [
+                                'rating_type' => $rating_type_config,
+                                'name'        => 'rating_level',
+                                'required'    => true,
+                                'instance_id' => 'edit-rating-' . $review['id'],
+                            ]);
+                            ?>
+                        <?php endif; ?>
+                        <input type="hidden" name="rating" value="<?php echo esc_attr($review['rating']); ?>">
+                    </div>
+                    <div class="yayrev-edit-content">
+                        <label for="yayrev-edit-content-<?php echo esc_attr($review['id']); ?>"><?php esc_html_e('Review', 'yay-customer-reviews-woocommerce'); ?></label>
+                        <textarea
+                            id="yayrev-edit-content-<?php echo esc_attr($review['id']); ?>"
+                            name="content"
+                            rows="4"
+                        ><?php echo esc_textarea($review['content']); ?></textarea>
+                    </div>
+                    <div class="yayrev-edit-actions">
+                        <button type="button" class="button yayrev-edit-cancel"><?php esc_html_e('Cancel', 'yay-customer-reviews-woocommerce'); ?></button>
+                        <button type="button" class="button button-primary yayrev-edit-save"><?php esc_html_e('Save Changes', 'yay-customer-reviews-woocommerce'); ?></button>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <div class="yayrev-my-review__meta">
+                <span class="yayrev-my-review__date">
+                    <?php echo yayrev_time_tag($review['date'], ['text' => $review['date_formatted']]); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup. ?>
+                </span>
+
+                <span class="yayrev-my-review__status <?php echo esc_attr($status_class); ?>">
+                    <?php
+                    $status_labels = [
+                        'approved' => __('Published', 'yay-customer-reviews-woocommerce'),
+                        'pending' => __('Pending Approval', 'yay-customer-reviews-woocommerce'),
+                        'spam' => __('Spam', 'yay-customer-reviews-woocommerce'),
+                    ];
+                    echo esc_html($status_labels[$review['status']] ?? $review['status']);
+                    ?>
+                </span>
+
+                <?php if (!empty($review['reward'])) : ?>
+                    <a href="<?php echo esc_url($review['reward']['detail_url']); ?>" class="yayrev-my-review__reward-badge">
+                        <span class="yayrev-my-review__reward-badge-icon">🎁</span>
+                        <span class="yayrev-my-review__reward-badge-text">
+                            <?php esc_html_e('Rewarded', 'yay-customer-reviews-woocommerce'); ?>
+                        </span>
+                    </a>
+                <?php endif; ?>
+
+                <?php if ($review['can_edit']) : ?>
+                    <button type="button" class="yayrev-my-review__edit-btn">
+                        <?php esc_html_e('Edit', 'yay-customer-reviews-woocommerce'); ?>
+                    </button>
+                <?php endif; ?>
+            </div>
+
+            <?php if (!empty($review['store_reply'])) : ?>
+                <div class="yayrev-my-review__reply">
+                    <strong><?php echo esc_html($review['store_reply']['author']); ?>:</strong>
+                    <p><?php echo wp_kses_post($review['store_reply']['content']); ?></p>
+                    <span class="yayrev-my-review__reply-date"><?php echo yayrev_time_tag($review['store_reply']['date'], ['text' => $review['store_reply']['date_formatted']]); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup. ?></span>
+                </div>
+            <?php endif; ?>
+
+            <?php if (!empty($review['view_url'])) : ?>
+                <a href="<?php echo esc_url($review['view_url']); ?>" class="yayrev-my-review__view">
+                    <?php esc_html_e('View details', 'yay-customer-reviews-woocommerce'); ?>
+                </a>
+            <?php endif; ?>
+        </div>
+        <?php
+    }
+}
 ?>
 
 <div class="yayrev-my-reviews" data-page="<?php echo esc_attr($current_page); ?>">
@@ -48,142 +195,3 @@ defined('ABSPATH') || exit;
         <?php endif; ?>
     <?php endif; ?>
 </div>
-
-<?php
-/**
- * Render a single review item
- */
-function yayrev_render_my_account_review(array $review): void {
-    $status_classes = [
-        'approved' => 'yayrev-status--approved',
-        'pending' => 'yayrev-status--pending',
-        'spam' => 'yayrev-status--spam',
-    ];
-    $status_class = $status_classes[$review['status']] ?? '';
-    ?>
-    <div class="yayrev-my-review" data-review-id="<?php echo esc_attr($review['id']); ?>">
-        <div class="yayrev-my-review__product">
-            <?php if (!empty($review['product']['image'])) : ?>
-                <a href="<?php echo esc_url($review['product']['permalink']); ?>" class="yayrev-my-review__image">
-                    <img src="<?php echo esc_url($review['product']['image']); ?>" alt="<?php echo esc_attr($review['product']['name']); ?>">
-                </a>
-            <?php endif; ?>
-
-            <div class="yayrev-my-review__product-info">
-                <a href="<?php echo esc_url($review['product']['permalink']); ?>" class="yayrev-my-review__product-name">
-                    <?php echo esc_html($review['product']['name']); ?>
-                </a>
-
-                <div class="yayrev-my-review__rating">
-                    <?php if (!empty($review['rating_html'])) : ?>
-                        <?php echo $review['rating_html']; ?>
-                    <?php else : ?>
-                        <?php
-                        // Fallback when the server omitted rating_html.
-                        echo yayrev_rating_html((float) $review['rating'], yayrev_rating_type((int) ($review['product']['id'] ?? 0)), 'yayrev-my-review__render'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-                        ?>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
-
-        <!-- Display Mode -->
-        <div class="yayrev-my-review__content yayrev-my-review__display">
-            <?php if (!empty($review['title'])) : ?>
-                <h4 class="yayrev-my-review__title"><?php echo esc_html($review['title']); ?></h4>
-            <?php endif; ?>
-
-            <p class="yayrev-my-review__text"><?php echo wp_kses_post($review['content']); ?></p>
-        </div>
-
-        <!-- Edit Mode (hidden by default) -->
-        <?php if ($review['can_edit']) :
-            $rt = $review['rating_type'];
-            $current_level = $rt['current_level'] ?? $review['rating'];
-            $rating_type_config = [
-                'levels'      => $rt['levels'] ?? 5,
-                'displayMode' => $rt['display_mode'] ?? 'progressive',
-                'icons'       => $rt['icons'] ?? [],
-                'labels'      => $rt['labels'] ?? [],
-                'showLabel'   => $rt['show_label'] ?? false,
-            ];
-        ?>
-            <div class="yayrev-my-review__edit-form" style="display: none;"
-                 data-rating-type="<?php echo esc_attr(wp_json_encode($rt)); ?>"
-                 data-current-level="<?php echo esc_attr($current_level); ?>"
-                 data-wc-rating="<?php echo esc_attr($review['rating']); ?>">
-                <div class="yayrev-edit-rating">
-                    <label><?php esc_html_e('Rating', 'yay-customer-reviews-woocommerce'); ?></label>
-                    <?php
-                    yayrev_get_template('components/rating-input.php', [
-                        'rating_type' => $rating_type_config,
-                        'name'        => 'rating_level',
-                        'required'    => true,
-                        'instance_id' => 'edit-rating-' . $review['id'],
-                    ]);
-                    ?>
-                    <input type="hidden" name="rating" value="<?php echo esc_attr($review['rating']); ?>">
-                </div>
-                <div class="yayrev-edit-content">
-                    <label for="yayrev-edit-content-<?php echo esc_attr($review['id']); ?>"><?php esc_html_e('Review', 'yay-customer-reviews-woocommerce'); ?></label>
-                    <textarea
-                        id="yayrev-edit-content-<?php echo esc_attr($review['id']); ?>"
-                        name="content"
-                        rows="4"
-                    ><?php echo esc_textarea($review['content']); ?></textarea>
-                </div>
-                <div class="yayrev-edit-actions">
-                    <button type="button" class="button yayrev-edit-cancel"><?php esc_html_e('Cancel', 'yay-customer-reviews-woocommerce'); ?></button>
-                    <button type="button" class="button button-primary yayrev-edit-save"><?php esc_html_e('Save Changes', 'yay-customer-reviews-woocommerce'); ?></button>
-                </div>
-            </div>
-        <?php endif; ?>
-
-        <div class="yayrev-my-review__meta">
-            <span class="yayrev-my-review__date">
-                <?php echo yayrev_time_tag($review['date'], ['text' => $review['date_formatted']]); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup. ?>
-            </span>
-
-            <span class="yayrev-my-review__status <?php echo esc_attr($status_class); ?>">
-                <?php
-                $status_labels = [
-                    'approved' => __('Published', 'yay-customer-reviews-woocommerce'),
-                    'pending' => __('Pending Approval', 'yay-customer-reviews-woocommerce'),
-                    'spam' => __('Spam', 'yay-customer-reviews-woocommerce'),
-                ];
-                echo esc_html($status_labels[$review['status']] ?? $review['status']);
-                ?>
-            </span>
-
-            <?php if (!empty($review['reward'])) : ?>
-                <a href="<?php echo esc_url($review['reward']['detail_url']); ?>" class="yayrev-my-review__reward-badge">
-                    <span class="yayrev-my-review__reward-badge-icon">🎁</span>
-                    <span class="yayrev-my-review__reward-badge-text">
-                        <?php esc_html_e('Rewarded', 'yay-customer-reviews-woocommerce'); ?>
-                    </span>
-                </a>
-            <?php endif; ?>
-
-            <?php if ($review['can_edit']) : ?>
-                <button type="button" class="yayrev-my-review__edit-btn">
-                    <?php esc_html_e('Edit', 'yay-customer-reviews-woocommerce'); ?>
-                </button>
-            <?php endif; ?>
-        </div>
-
-        <?php if (!empty($review['store_reply'])) : ?>
-            <div class="yayrev-my-review__reply">
-                <strong><?php echo esc_html($review['store_reply']['author']); ?>:</strong>
-                <p><?php echo wp_kses_post($review['store_reply']['content']); ?></p>
-                <span class="yayrev-my-review__reply-date"><?php echo yayrev_time_tag($review['store_reply']['date'], ['text' => $review['store_reply']['date_formatted']]); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup. ?></span>
-            </div>
-        <?php endif; ?>
-
-        <?php if (!empty($review['view_url'])) : ?>
-            <a href="<?php echo esc_url($review['view_url']); ?>" class="yayrev-my-review__view">
-                <?php esc_html_e('View details', 'yay-customer-reviews-woocommerce'); ?>
-            </a>
-        <?php endif; ?>
-    </div>
-    <?php
-}

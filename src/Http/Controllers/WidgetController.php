@@ -11,9 +11,11 @@ use WP_Error;
 use WP_REST_Server;
 use WP_REST_Request;
 use WP_REST_Response;
+use YayRev\Hooks\NewReviewPageHooks;
 use YayRev\Services\ReviewAccessService;
 use YayRev\Services\WidgetReviewService;
 use YayRev\Support\RateLimiter;
+use YayRev\Support\RestGuards;
 
 defined('ABSPATH') || exit;
 
@@ -28,18 +30,28 @@ class WidgetController {
      */
     private WidgetReviewService $review_service;
 
+    private NewReviewPageHooks $new_review_page_hooks;
+
     /**
      * REST API namespace
      */
     private const NAMESPACE = 'yayrev/v1';
 
+    // Render endpoint is a read-only UI convenience (no comment is inserted), so it
+    // can afford a looser limit than a submit endpoint while still being tighter
+    // than unlimited.
+    private const RATE_LIMIT_RENDER_MAX = 30;
+    private const RATE_LIMIT_RENDER_WINDOW = 60; // 1 minute
+
     /**
      * Constructor
      *
-     * @param WidgetReviewService $review_service Widget review service
+     * @param WidgetReviewService $review_service         Widget review service
+     * @param NewReviewPageHooks  $new_review_page_hooks   Renders the review form for /reviews/new
      */
-    public function __construct(WidgetReviewService $review_service) {
+    public function __construct(WidgetReviewService $review_service, NewReviewPageHooks $new_review_page_hooks) {
         $this->review_service = $review_service;
+        $this->new_review_page_hooks = $new_review_page_hooks;
     }
 
     /**
@@ -86,6 +98,82 @@ class WidgetController {
                 ],
             ],
         ]);
+
+        // Server-rendered review-form HTML for a product - the same
+        // comment_form() + ReviewFormHooks/MediaUploadHooks/RatingDisplayHooks
+        // decorations used on the product page. Used by the /reviews/new product
+        // picker to swap in a fully configured form after a product is selected.
+        register_rest_route(self::NAMESPACE, '/widgets/review-form/render', [
+            'methods'             => WP_REST_Server::READABLE,
+            'callback'            => [$this, 'render_review_form'],
+            'permission_callback' => [RestGuards::class, 'verify_nonce'],
+            'args'                => [
+                'product_id' => [
+                    'required'          => true,
+                    'type'              => 'integer',
+                    'sanitize_callback' => 'absint',
+                ],
+            ],
+        ]);
+
+        // AJAX submission for /reviews/new's classic comment_form() - see
+        // NewReviewPageHooks::submit_review(). No 'args' schema: it reads $_POST
+        // directly (mirrors wp-comments-post.php exactly, since the form's field
+        // set already varies by settings - title/media/gdpr/purchase-variation
+        // may or may not be present).
+        register_rest_route(self::NAMESPACE, '/widgets/review-form/submit-new-review', [
+            'methods'             => WP_REST_Server::CREATABLE,
+            'callback'            => [$this->new_review_page_hooks, 'submit_review'],
+            'permission_callback' => [RestGuards::class, 'verify_nonce'],
+        ]);
+    }
+
+
+    /**
+     * Return server-rendered review-form HTML for a product. GET, idempotent, no
+     * side effects - eligibility (verified-buyer, guest rules, already-reviewed,
+     * reviews-disabled) is enforced the same way it is for every other embed of
+     * this form (comments_open() + our Hooks classes' own filters), and again at
+     * submit time via the classic WP comment pipeline - this endpoint is a UI
+     * convenience, not a security boundary.
+     *
+     * @param WP_REST_Request $request Request object
+     * @return WP_REST_Response
+     */
+    public function render_review_form(WP_REST_Request $request): WP_REST_Response {
+        $identifier = RateLimiter::get_identifier();
+        if (RateLimiter::check('review_form_render', $identifier, self::RATE_LIMIT_RENDER_MAX, self::RATE_LIMIT_RENDER_WINDOW)) {
+            return new WP_REST_Response([
+                'success' => false,
+                'code'    => 'rate_limited',
+                'message' => __('Too many requests. Please try again later.', 'yay-customer-reviews-woocommerce'),
+            ], 429);
+        }
+
+        $product_id = $request->get_param('product_id');
+        $html = $this->new_review_page_hooks->render_review_form_html($product_id);
+
+        if ($html === '') {
+            return new WP_REST_Response([
+                'success' => false,
+                'code'    => 'invalid_product',
+                'message' => __('Product not found.', 'yay-customer-reviews-woocommerce'),
+            ], 404);
+        }
+
+        $response = new WP_REST_Response([
+            'success' => true,
+            'data'    => [
+                'html'       => $html,
+                'product_id' => $product_id,
+            ],
+        ], 200);
+
+        $response->header('Cache-Control', 'no-cache, no-store, must-revalidate');
+        $response->header('Pragma', 'no-cache');
+        $response->header('Expires', '0');
+
+        return $response;
     }
 
     /**
@@ -186,7 +274,7 @@ class WidgetController {
                 'default'           => true,
                 'sanitize_callback' => 'rest_sanitize_boolean',
             ],
-        ];
+            ];
     }
 
     /**
@@ -273,10 +361,28 @@ class WidgetController {
      * @return WP_REST_Response
      */
     public function search_products(WP_REST_Request $request): WP_REST_Response {
+        // Rate limiting - this endpoint is public/unauthenticated and, since the
+        // /reviews/new product picker calls it on (debounced) keystrokes, is now
+        // more exposed than the admin-only combobox it originally served. Mirrors
+        // the sibling filter route's limit above.
+        $identifier = RateLimiter::get_identifier();
+        if (RateLimiter::check('widget_product_search', $identifier, 60, 60)) {
+            return new WP_REST_Response([
+                'success' => false,
+                'message' => __('Too many requests. Please try again later.', 'yay-customer-reviews-woocommerce'),
+            ], 429);
+        }
+
         $term = $request->get_param('term');
         $limit = $request->get_param('limit');
         $product_id = $request->get_param('product_id');
         $ids_param = $request->get_param('ids');
+
+        // ids=/product_id= need draft/private products for the admin-settings app's
+        // config chips, but permission_callback is __return_true (term= must stay
+        // public) - so gate the broader status list by capability instead.
+        $can_view_all_statuses = current_user_can('edit_products');
+        $allowed_statuses = $can_view_all_statuses ? ['publish', 'private', 'draft'] : ['publish'];
 
         // Precedence when multiple params are sent: ids -> product_id -> term
         // If a batch of ids is requested, resolve them all in one round trip
@@ -296,8 +402,7 @@ class WidgetController {
                 'include' => $valid_ids,
                 'orderby' => 'title',
                 'order'   => 'ASC',
-                // Storefront filter needs published only; the admin widget builder also lists drafts/private.
-                'status'  => current_user_can('edit_products') ? ['publish', 'private', 'draft'] : ['publish'],
+                'status'  => $allowed_statuses,
             ]);
 
             return new WP_REST_Response([
@@ -315,7 +420,7 @@ class WidgetController {
         // If specific product_id requested, return just that product
         if ($product_id) {
             $product = wc_get_product($product_id);
-            if ($product && ($product->get_status() === 'publish' || current_user_can('edit_products'))) {
+            if ($product && in_array($product->get_status(), $allowed_statuses, true)) {
                 return new WP_REST_Response([
                     'success' => true,
                     'data'    => [[
@@ -351,6 +456,7 @@ class WidgetController {
             return yayrev_get_template_html('widgets/all-reviews/empty.php');
         }
 
+        $related = null;
         $html = '';
         foreach ($reviews as $review) {
             $html .= yayrev_get_template_html('widgets/all-reviews/review-item.php', [
@@ -362,6 +468,7 @@ class WidgetController {
                 'show_badges'   => $request->get_param('show_badges') ?? true,
                 'show_media'    => $request->get_param('show_media') ?? true,
                 'show_topics'   => $request->get_param('show_topics') ?? true,
+                'related'       => $related,
             ]);
         }
 

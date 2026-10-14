@@ -8,8 +8,7 @@
  *
  * IMPORTANT: if you change the markup here, keep it consistent with the PHP
  * renderer (AvatarService::render_html) so server-rendered and client-rendered
- * avatars stay identical. See the plan:
- * plans/260709-1053-reviewer-avatar-shared-render/.
+ * avatars stay identical.
  *
  * @param {object|null} data  Payload from AvatarService::build_data():
  *                            {type:'gravatar', url} | {type:'initials', initial}

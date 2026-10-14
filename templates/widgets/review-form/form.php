@@ -117,14 +117,25 @@ $rating_type = $config['ratingType'];
                 <span class="required" aria-hidden="true">*</span>
             <?php endif; ?>
         </label>
-        <?php
-        yayrev_get_template('components/rating-input.php', [
-            'rating_type' => $rating_type,
-            'name'        => 'rating',
-            'required'    => $config['ratingRequired'],
-            'instance_id' => 'rating-' . $product->get_id(),
-        ]);
-        ?>
+        <?php if (!empty($config['criteria'])) : ?>
+            <?php wp_enqueue_style('yayrev-rating-criteria'); ?>
+            <?php
+            yayrev_get_template('rating-criteria/criteria-inputs.php', [
+                'criteria'        => $config['criteria'],
+                'required'        => $config['ratingRequired'],
+                'instance_prefix' => 'rating-' . $product->get_id() . '-',
+            ]);
+            ?>
+        <?php else : ?>
+            <?php
+            yayrev_get_template('components/rating-input.php', [
+                'rating_type' => $rating_type,
+                'name'        => 'rating',
+                'required'    => $config['ratingRequired'],
+                'instance_id' => 'rating-' . $product->get_id(),
+            ]);
+            ?>
+        <?php endif; ?>
         <span class="yayrev-error-message" role="alert" aria-live="polite" style="display: none;"></span>
     </div>
 
