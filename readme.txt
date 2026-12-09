@@ -2,9 +2,9 @@
 Contributors: YayCommerce
 Tags: review reminder, email automation, customer reviews, product reviews, rewards
 Requires at least: 5.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 Donate link: https://yaycommerce.com/
 License: GPL v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -112,6 +112,20 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 6. Improve WooCommerce SEO with rich snippet support
 
 == Changelog ==
+
+= Oct 22, 2026 - Version 1.4.3 =
+- Added: Write a Review page (/reviews/new) - a standalone page where customers pick a product and leave a review
+- Added: Admins can add a store review manually from the admin (Pro)
+- Added: Related Reviews setting - show similar approved reviews inline on /reviews/{id} (same product, shared topics, rating proximity, WooCommerce related products) (Pro)
+- Added: Review QR Code and Write a Review QR Code widgets - a review's page or the write-a-review page, as shortcodes,blocks and Widgets-builder cards for packaging inserts, receipts and signage (Pro)
+- Added: product_ids="all" in the Review Overall shortcode for a store-wide rating summary
+- Added: Topic tags can now link to product reviews and automatically activate the topic filter (Pro)
+- Improved: Refreshed storefront Q&A design
+- Improved: Refreshed review topics design
+- Improved: My Account → Reviews tells your reviews apart froreply counts and the latest store reply
+- Fixed: Public review REST routes now honour "Require login le-review endpoint no longer exposes reviewer emails orunapproved reviews, and product search no longer returns draft or private products to guests
+- Fixed: The single review page (/reviews/{id}) and store revire login to view reviews" - guests see the login prompt, and"Log In" returns them to the review
+- Fixed: Minor issues
 
 = Oct 14, 2026 - Version 1.4.2 =
 - Added: Multiple-criteria rating type for product reviews (Pro)

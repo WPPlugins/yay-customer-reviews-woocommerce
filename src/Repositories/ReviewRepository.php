@@ -171,8 +171,9 @@ class ReviewRepository implements RepositoryInterface {
 
                 foreach ($results as $row) {
                     $rating = (int) $row['rating'];
+                    // Accumulate: one level can arrive as several raw values ("5", "5.0", "4.5" → 4)
                     if (isset($distribution[$rating])) {
-                        $distribution[$rating] = (int) $row['count'];
+                        $distribution[$rating] += (int) $row['count'];
                     }
                 }
 

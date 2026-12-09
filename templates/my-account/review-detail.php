@@ -160,6 +160,12 @@ $store_replies = get_comments([
             <?php endif; ?>
 
             <?php if (!empty($store_replies)) : ?>
+                <h3 class="yayrev-review-detail__replies-title">
+                    <?php
+                    /* translators: %d: number of store replies */
+                    echo esc_html(sprintf(_n('Store reply (%d)', 'Store replies (%d)', count($store_replies), 'yay-customer-reviews-woocommerce'), count($store_replies)));
+                    ?>
+                </h3>
                 <div class="yayrev-store-replies">
                     <?php foreach ($store_replies as $reply) : ?>
                         <?php yayrev_get_template('review-display/store-reply.php', ['reply' => $reply, 'reply_id' => $reply->comment_ID]); ?>

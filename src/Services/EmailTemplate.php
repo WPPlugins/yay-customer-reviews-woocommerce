@@ -3,6 +3,7 @@ namespace YayRev\Services;
 
 use YayRev\Contracts\SettingsInterface;
 use YayRev\Models\EmailQueue;
+use YayRev\Support\EmailText;
 
 defined('ABSPATH') || exit;
 
@@ -74,7 +75,7 @@ class EmailTemplate {
             __('How was your recent purchase, {customer_name}?', 'yay-customer-reviews-woocommerce')
         );
 
-        $subject = $this->replace_placeholders($subject, $placeholders);
+        $subject = EmailText::plain($this->replace_placeholders($subject, $placeholders));
 
         /**
          * Filter the email subject

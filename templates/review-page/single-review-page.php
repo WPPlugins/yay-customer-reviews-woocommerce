@@ -175,7 +175,7 @@ yayrev_page_header();
             /**
              * Fires after the review content/media on the standalone single
              * review page (/reviews/{id}/). Same extension point Review Topics'
-             * "Also mentioned: ..." line uses on the product page's review list
+             * "Topics in this review" line uses on the product page's review list
              * (woocommerce_review_after_comment_text) - this template doesn't go
              * through that hook, so it needs its own.
              */

@@ -135,7 +135,7 @@
             }
 
             let html = `
-                <div class="yayrev-my-review" data-review-id="${this.escapeHtml(review.id)}">
+                <div class="yayrev-my-review${review.is_reply ? ' yayrev-my-review--reply' : ''}" data-review-id="${this.escapeHtml(review.id)}">
                     <div class="yayrev-my-review__product">
                         ${review.product.image ? `
                             <a href="${this.escapeHtml(review.product.permalink)}" class="yayrev-my-review__image">
@@ -146,11 +146,14 @@
                             <a href="${this.escapeHtml(review.product.permalink)}" class="yayrev-my-review__product-name">
                                 ${this.escapeHtml(review.product.name)}
                             </a>
+                            ${review.is_reply ? '' : `
                             <div class="yayrev-my-review__rating">
                                 ${review.rating_html || this.renderStars(review.rating)}
                             </div>
+                            `}
                         </div>
                     </div>
+                    ${this.renderType(review)}
                     <div class="yayrev-my-review__content yayrev-my-review__display">
                         ${review.title ? `<h4 class="yayrev-my-review__title">${this.escapeHtml(review.title)}</h4>` : ''}
                         <p class="yayrev-my-review__text">${review.content}</p>
@@ -161,10 +164,11 @@
                         <span class="yayrev-my-review__status ${statusClasses[review.status] || ''}">
                             ${statusLabels[review.status] || review.status}
                         </span>
+                        ${review.reply_count ? this.renderReplyCount(review) : ''}
                         ${review.reward ? this.renderReward(review.reward) : ''}
                         ${editButton}
                     </div>
-                    ${review.store_reply ? this.renderStoreReply(review.store_reply) : ''}
+                    ${review.store_reply ? this.renderStoreReply(review.store_reply, review) : ''}
                     ${review.view_url ? this.renderViewLink(review.view_url) : ''}
                 </div>
             `;
@@ -243,12 +247,64 @@
             return `<a href="${this.escapeHtml(url)}" class="yayrev-my-review__view">${this.config.i18n?.viewDetails || 'View details'}</a>`;
         },
 
-        renderStoreReply: function(reply) {
+        // Mirrors the review/reply type row (and the replied-to review excerpt)
+        // in templates/my-account/reviews.php.
+        renderType: function(review) {
+            const i18n = this.config.i18n || {};
+            if (!review.is_reply || !review.parent) {
+                return `
+                    <div class="yayrev-my-review__type">
+                        <span class="yayrev-my-review__type-badge">${this.escapeHtml(i18n.yourReview || 'Your review')}</span>
+                    </div>
+                `;
+            }
+            const target = review.parent.is_own
+                ? (i18n.replyTargetOwn || 'to your review')
+                : (i18n.replyTarget || 'to %s\'s review').replace('%s', review.parent.author);
             return `
-                <div class="yayrev-my-review__reply">
-                    <strong>${this.escapeHtml(reply.author)}:</strong>
-                    <p>${reply.content}</p>
-                    <span class="yayrev-my-review__reply-date">${this.escapeHtml(reply.date_formatted)}</span>
+                <div class="yayrev-my-review__type">
+                    <span class="yayrev-my-review__type-badge yayrev-my-review__type-badge--reply">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17 4 12l5-5"></path><path d="M20 18v-2a4 4 0 0 0-4-4H4"></path></svg>
+                        ${this.escapeHtml(i18n.yourReply || 'Your reply')}
+                    </span>
+                    <span class="yayrev-my-review__type-target">${this.escapeHtml(target)}</span>
+                </div>
+                <a href="${this.escapeHtml(review.parent.url)}" class="yayrev-my-review__parent">
+                    <span class="yayrev-my-review__parent-excerpt">${this.escapeHtml(review.parent.excerpt)}</span>
+                </a>
+            `;
+        },
+
+        // Mirrors the reply count pill in templates/my-account/reviews.php.
+        renderReplyCount: function(review) {
+            return `
+                <span class="yayrev-my-review__reply-count">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    ${this.escapeHtml(review.reply_count_label)}
+                </span>
+            `;
+        },
+
+        // Mirrors the reply block in templates/my-account/reviews.php.
+        renderStoreReply: function(reply, review) {
+            const i18n = this.config.i18n || {};
+            const count = parseInt(review.reply_count, 10) || 1;
+            const badge = count > 1 ? (i18n.latestStoreReply || 'Latest store reply') : (i18n.storeReply || 'Store reply');
+            const more = count > 1 && review.view_url
+                ? `<a href="${this.escapeHtml(review.view_url)}" class="yayrev-my-review__reply-more">${this.escapeHtml((i18n.viewAllReplies || 'View all %d replies').replace('%d', count))}</a>`
+                : '';
+            return `
+                <div class="yayrev-my-review__reply" role="group" aria-label="${this.escapeHtml(i18n.replyFromStore || 'Reply from the store')}">
+                    <div class="yayrev-my-review__reply-header">
+                        <span class="yayrev-my-review__reply-badge">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9"></path><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"></path><path d="M5 11.5V20h14v-8.5"></path><path d="M10 20v-5h4v5"></path></svg>
+                            ${this.escapeHtml(badge)}
+                        </span>
+                        <span class="yayrev-my-review__reply-author">${this.escapeHtml(reply.author)}</span>
+                        <span class="yayrev-my-review__reply-date">${this.escapeHtml(reply.date_formatted)}</span>
+                    </div>
+                    <div class="yayrev-my-review__reply-text">${reply.content}</div>
+                    ${more}
                 </div>
             `;
         },

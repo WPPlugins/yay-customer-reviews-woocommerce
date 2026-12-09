@@ -7,6 +7,9 @@
 (function($) {
     'use strict';
 
+    // Store mark on reply cards (same icon as review-display/store-reply.php)
+    const STORE_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 4.5 4h15L21 9"></path><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"></path><path d="M5 11.5V20h14v-8.5"></path><path d="M10 20v-5h4v5"></path></svg>';
+
     const YayRevGallery = {
         $modal: null,
         $gridModal: null,
@@ -106,16 +109,7 @@
                                 <h4 class="yayrev-gallery-review-title"></h4>
                                 <div class="yayrev-gallery-review-text"></div>
 
-                                <div class="yayrev-gallery-review-reply" style="display: none;">
-                                    <div class="yayrev-gallery-review-reply-header">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
-                                        </svg>
-                                        <span class="yayrev-gallery-review-reply-author"></span>
-                                        <span class="yayrev-gallery-review-reply-date"></span>
-                                    </div>
-                                    <blockquote class="yayrev-gallery-review-reply-content"></blockquote>
-                                </div>
+                                <div class="yayrev-gallery-review-replies" style="display: none;"></div>
                             </div>
 
                             <div class="yayrev-gallery-review-product" style="display: none;">
@@ -674,20 +668,27 @@
             // Review text
             this.$reviewPanel.find('.yayrev-gallery-review-text').html(review.content);
 
-            // Store reply (quote style at the end)
-            const $reply = this.$reviewPanel.find('.yayrev-gallery-review-reply');
-            if (review.reply) {
-                $reply.find('.yayrev-gallery-review-reply-author').text(review.reply.author);
-                if (review.reply.dateHtml) {
-                    $reply.find('.yayrev-gallery-review-reply-date').html(review.reply.dateHtml);
-                } else {
-                    $reply.find('.yayrev-gallery-review-reply-date').text(review.reply.date);
-                }
-                $reply.find('.yayrev-gallery-review-reply-content').html(review.reply.content);
-                $reply.show();
-            } else {
-                $reply.hide();
-            }
+            // Store replies: cards on a thread line, like review-display/store-reply.php.
+            // Store-review payloads still send a single `reply` (or null).
+            const replies = Array.isArray(review.replies) ? review.replies : (review.reply ? [review.reply] : []);
+            const $replies = this.$reviewPanel.find('.yayrev-gallery-review-replies').empty();
+            replies.forEach((reply) => {
+                const $date = $('<span class="yayrev-gallery-review-reply-date"></span>');
+                reply.dateHtml ? $date.html(reply.dateHtml) : $date.text(reply.date || '');
+                $('<div class="yayrev-gallery-review-reply"></div>')
+                    .append(
+                        $('<div class="yayrev-gallery-review-reply-person"></div>').append(
+                            $('<span class="yayrev-gallery-review-reply-mark" aria-hidden="true"></span>').html(STORE_ICON),
+                            $('<div class="yayrev-gallery-review-reply-meta"></div>').append(
+                                $('<span class="yayrev-gallery-review-reply-author"></span>').text(reply.author || ''),
+                                $date
+                            )
+                        ),
+                        $('<div class="yayrev-gallery-review-reply-content"></div>').html(reply.content || '')
+                    )
+                    .appendTo($replies);
+            });
+            $replies.toggle(replies.length > 0);
 
             // Product footer
             const $product = this.$reviewPanel.closest('.yayrev-gallery-review-panel').find('.yayrev-gallery-review-product');

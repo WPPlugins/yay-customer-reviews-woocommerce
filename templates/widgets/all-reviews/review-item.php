@@ -9,7 +9,7 @@
  * @var bool $show_verified Whether to show verified badge
  * @var bool $show_badges Whether to show review badges
  * @var bool $show_media Whether to show media attachments
- * @var bool $show_topics Whether to show the "Also mentioned" topics line
+ * @var bool $show_topics Whether to show the "Topics in this review" topics line
  * @var bool $show_votes  Whether to show helpful-vote buttons (default true)
  * @var array|null $related Related reviews button: ['show' => bool, 'count' => ?int, 'signals' => ?string] (Pro)
  *

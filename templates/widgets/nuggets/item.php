@@ -8,7 +8,7 @@
  * @var string $avatar_html  Pre-rendered avatar markup, '' when hidden
  * @var bool   $show_reviewer
  * @var bool   $show_product Product/store line (showcase.php forces it on for spotlight)
- * @var bool   $show_topics  Whether to fire the "Also mentioned" topics hook
+ * @var bool   $show_topics  Whether to fire the "Topics in this review" topics hook
  */
 
 defined('ABSPATH') || exit;

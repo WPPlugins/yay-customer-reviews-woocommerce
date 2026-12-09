@@ -2,6 +2,7 @@
 namespace YayRev\Hooks;
 
 use YayRev\Contracts\SettingsInterface;
+use YayRev\Support\EmailText;
 
 defined('ABSPATH') || exit;
 
@@ -44,7 +45,7 @@ class AdminReviewNotificationHooks {
         $product      = get_post((int) $comment->comment_post_ID);
         $to           = (string) $this->settings->get('admin_notifications.email', '');
         $to           = $to !== '' ? $to : (string) get_option('admin_email');
-        $site_name    = wp_specialchars_decode((string) get_option('blogname'), ENT_QUOTES);
+        $site_name    = EmailText::site_name();
         $rating       = (int) get_comment_meta($comment_id, 'rating', true);
         $product_name = $product ? $product->post_title : __('Unknown product', 'yay-customer-reviews-woocommerce');
         $review_text  = trim($comment->comment_content) ?: __('(no text)', 'yay-customer-reviews-woocommerce');
@@ -68,7 +69,7 @@ class AdminReviewNotificationHooks {
         $subject_tpl = (string) $this->settings->get('admin_notifications.subject', $default_subject);
         $body_tpl    = (string) $this->settings->get('admin_notifications.body', $default_body);
 
-        $subject = str_replace(array_keys($placeholders), array_values($placeholders), $subject_tpl);
+        $subject = EmailText::plain(str_replace(array_keys($placeholders), array_values($placeholders), $subject_tpl));
         $body_text = str_replace(array_keys($placeholders), array_values($placeholders), $body_tpl);
 
         $body    = $this->render_html_email($site_name, $rating, $body_text, $manage_url);

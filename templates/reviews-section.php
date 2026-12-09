@@ -18,6 +18,7 @@
 use YayRev\Http\Requests\ReviewFilterRequest;
 use YayRev\Contracts\SettingsInterface;
 use YayRev\Services\ReviewAccessService;
+use YayRev\Services\ReviewFilterService;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -31,16 +32,16 @@ $wrapper_class = apply_filters('yayrev_reviews_wrapper_class', 'woocommerce-Revi
 ?>
 <div id="reviews" class="<?php echo esc_attr($wrapper_class); ?>">
 	<div id="comments">
-		<h3 class="woocommerce-Reviews-title">
-			<?php
-			$count = $product->get_review_count() ?? 0;
-			if ( wc_review_ratings_enabled() ) {
-				/* translators: 1: reviews count 2: product name */
-				$reviews_title = sprintf( esc_html( _n( '%1$s review for %2$s', '%1$s reviews for %2$s', $count, 'woocommerce' ) ), esc_html( $count ), '<span>' . get_the_title() . '</span>' );
-				echo apply_filters( 'woocommerce_reviews_title', $reviews_title, $count, $product ); // WPCS: XSS ok.
-			}
-			?>
-		</h3>
+		<?php $count = $product->get_review_count() ?? 0; ?>
+		<?php if ( wc_review_ratings_enabled() ) : ?>
+			<p class="yayrev-reviews-eyebrow"><?php echo esc_html( get_the_title() ); ?></p>
+			<h3 class="woocommerce-Reviews-title">
+				<?php
+				// Still passed through WooCommerce's filter so themes and plugins can reword it.
+				echo apply_filters( 'woocommerce_reviews_title', esc_html__( 'Ratings & reviews', 'yay-customer-reviews-woocommerce' ), $count, $product ); // WPCS: XSS ok.
+				?>
+			</h3>
+		<?php endif; ?>
 
 		<?php
 		/** @var ReviewAccessService $review_access */
@@ -50,8 +51,15 @@ $wrapper_class = apply_filters('yayrev_reviews_wrapper_class', 'woocommerce-Revi
 		else :
 		?>
 		<?php do_action('yayrev_before_reviews_list'); ?>
+		<?php
+		// Filters in the URL are applied on first paint, so the heading counts what they leave.
+		$list_count = yayrev_container()->get( ReviewFilterService::class )->get_url_filtered_total( $product->get_id() ) ?? $count;
+		?>
 		<h3 class="yayrev-reviews-list-title">
 			<?php esc_html_e( 'Customer reviews', 'yay-customer-reviews-woocommerce' ); ?>
+			<?php if ( $count > 0 ) : ?>
+				<span class="yayrev-reviews-list-count"><?php echo esc_html( number_format_i18n( $list_count ) ); ?></span>
+			<?php endif; ?>
 		</h3>
 		<?php if ( have_comments() ) : ?>
 			<ol class="commentlist">

@@ -55,9 +55,9 @@
 
 /* Voted state - Yes */
 .yayrev-store-vote__btn--yes.yayrev-store-vote__btn--voted {
-    background: var(--yayrev-vote-yes-bg, #f0fbf7);
-    color: var(--yayrev-vote-yes-color, #377e62);
-    border: 1.5px solid var(--yayrev-vote-yes-color, #377e62);
+    background: var(--yayrev-vote-yes-bg, color-mix(in srgb, var(--yayrev-primary, var(--wp--preset--color--brandy-primary, #111111)) 8%, #fff));
+    color: var(--yayrev-vote-yes-color, var(--yayrev-primary, var(--wp--preset--color--brandy-primary, #111111)));
+    border: 1.5px solid var(--yayrev-vote-yes-color, var(--yayrev-primary, var(--wp--preset--color--brandy-primary, #111111)));
     padding: 6.5px 9.5px;
 }
 

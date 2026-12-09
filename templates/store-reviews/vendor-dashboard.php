@@ -239,7 +239,7 @@ use YayRev\Premium\StoreReviews\Services\StoreReviewDisplayService;
 }
 
 .yayrev-vendor-dashboard__tab--active {
-    background: #0073aa;
+    background: #3858e9;
     color: #fff;
 }
 
@@ -336,7 +336,7 @@ use YayRev\Premium\StoreReviews\Services\StoreReviewDisplayService;
 }
 
 .yayrev-vendor-dashboard__review-order {
-    color: #0073aa;
+    color: #3858e9;
     text-decoration: none;
 }
 

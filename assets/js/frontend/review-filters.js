@@ -244,6 +244,7 @@
 
         // Store filtered total for UI updates
         state.filteredTotal = response.data.total;
+        $container.find('.yayrev-reviews-list-count').text(Number(response.data.total).toLocaleString());
 
         // Refresh topic chip counts to reflect the filters that were just applied
         topicFacets = response.data.topic_facets || {};
@@ -379,7 +380,7 @@
                 state.topicIds.length > 0 ||
                 state.sortBy !== 'recent';
 
-            $filterBar.find('.yayrev-clear-all').toggle(hasActiveFilters);
+            $filterBar.find('.yayrev-filter-actions').toggle(hasActiveFilters);
         }
 
         // Update rating bar active states and filter indicator
@@ -670,16 +671,6 @@
             fetchReviews();
             updateUrl();
             updateTopicChipUI();
-        });
-
-        // Mobile filter toggle
-        $(document).on('click', '.yayrev-filter-toggle', function() {
-            var $toggle = $(this);
-            var $panel = $('#yayrev-filter-panel');
-            var isOpen = $toggle.attr('aria-expanded') === 'true';
-
-            $toggle.attr('aria-expanded', !isOpen);
-            $panel.toggleClass('is-open', !isOpen);
         });
     }
 

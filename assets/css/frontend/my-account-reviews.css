@@ -81,7 +81,7 @@
 }
 
 .yayrev-my-review__product-name:hover {
-    color: #0073aa;
+    color: #3858e9;
 }
 
 /* Rating */
@@ -195,7 +195,7 @@
 .yayrev-my-review__edit-btn {
     background: none;
     border: none;
-    color: #0073aa;
+    color: #3858e9;
     cursor: pointer;
     padding: 0;
     font-size: inherit;
@@ -282,8 +282,8 @@
 
 .yayrev-edit-content textarea:focus {
     outline: none;
-    border-color: #0073aa;
-    box-shadow: 0 0 0 1px #0073aa;
+    border-color: #3858e9;
+    box-shadow: 0 0 0 1px #3858e9;
 }
 
 .yayrev-edit-actions {
@@ -296,27 +296,151 @@
     padding: 0.5rem 1rem;
 }
 
-/* Store Reply */
+/* Item type: "Your review" vs "Your reply to X's review" */
+.yayrev-my-review__type {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    color: #666;
+}
+
+.yayrev-my-review__type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background: #f0f0f1;
+    color: #50575e;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.yayrev-my-review__type-badge--reply {
+    background: rgba(0, 115, 170, 0.1);
+    color: #3858e9;
+}
+
+/* The review a reply answers, quoted above the reply */
+.yayrev-my-review__parent {
+    display: block;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-left: 3px solid #dcdcde;
+    background: #f8f9fa;
+    border-radius: 0 6px 6px 0;
+    color: #666;
+    font-size: 0.875rem;
+    font-style: italic;
+}
+
+/* Theme link styles (e.g. Storefront's underline) would restyle the quote. */
+.yayrev-my-reviews .yayrev-my-review a.yayrev-my-review__parent,
+.yayrev-my-reviews .yayrev-my-review a.yayrev-my-review__parent:hover {
+    color: #666;
+    text-decoration: none;
+}
+
+.yayrev-my-review__parent + .yayrev-my-review__content {
+    margin-top: 0.75rem;
+}
+
+.yayrev-my-review__parent:hover {
+    border-left-color: #3858e9;
+}
+
+.yayrev-my-review__parent-excerpt::before {
+    content: "\201C";
+}
+
+.yayrev-my-review__parent-excerpt::after {
+    content: "\201D";
+}
+
+/* Reply count pill (meta row) */
+.yayrev-my-review__reply-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background: #f0f0f1;
+    color: #50575e;
+}
+
+/* Store Reply: nested under the review, labelled as the store's reply */
 .yayrev-my-review__reply {
     background: #f8f9fa;
-    border-left: 3px solid #0073aa;
+    border-left: 3px solid #3858e9;
     padding: 0.75rem 1rem;
-    margin-top: 1rem;
+    margin: 1rem 0 0 1rem;
     border-radius: 0 6px 6px 0;
 }
 
-.yayrev-my-review__reply strong {
-    color: #333;
+.yayrev-my-review__reply-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
 }
 
-.yayrev-my-review__reply p {
-    margin: 0.5rem 0;
-    color: #555;
+.yayrev-my-review__reply-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(0, 115, 170, 0.1);
+    color: #3858e9;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.yayrev-my-review__reply-author {
+    font-weight: 600;
+    color: #333;
 }
 
 .yayrev-my-review__reply-date {
     font-size: 0.75rem;
     color: #888;
+}
+
+.yayrev-my-review__reply-text {
+    margin-top: 0.5rem;
+    color: #555;
+}
+
+.yayrev-my-review__reply-text > :last-child {
+    margin-bottom: 0;
+}
+
+.yayrev-my-review__reply-more {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: #3858e9;
+    text-decoration: none;
+}
+
+.yayrev-my-review__reply-more:hover {
+    text-decoration: underline;
+}
+
+/* Detail View - replies heading */
+.yayrev-review-detail__replies-title {
+    margin: 1.5rem 0 0;
+    font-size: 1rem;
+    font-weight: 600;
 }
 
 
@@ -325,7 +449,7 @@
     display: inline-block;
     margin-top: 1rem;
     font-size: 0.875rem;
-    color: #0073aa;
+    color: #3858e9;
     text-decoration: none;
 }
 
@@ -386,6 +510,10 @@
     }
 
     .yayrev-my-review__edit {
+        margin-left: 0;
+    }
+
+    .yayrev-my-review__reply {
         margin-left: 0;
     }
 }

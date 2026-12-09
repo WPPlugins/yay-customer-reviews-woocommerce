@@ -71,7 +71,7 @@ $class_modifier = esc_attr(str_replace('_', '-', $type));
         <p class="yayrev-message__text"><?php echo esc_html($display_message); ?></p>
 
         <?php if ($type === 'login_required') : ?>
-            <a href="<?php echo esc_url(wc_get_page_permalink('myaccount')); ?>" class="button yayrev-message__action">
+            <a href="<?php echo esc_url(yayrev_container()->get(\YayRev\Services\ReviewAccessService::class)->get_login_url()); ?>" class="button yayrev-message__action">
                 <?php esc_html_e('Log In', 'yay-customer-reviews-woocommerce'); ?>
             </a>
 

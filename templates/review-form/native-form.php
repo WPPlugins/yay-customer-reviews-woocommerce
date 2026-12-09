@@ -23,6 +23,7 @@
  */
 
 use YayRev\Contracts\SettingsInterface;
+use YayRev\Services\ReviewAccessService;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -42,8 +43,9 @@ $title_tag = isset( $title_tag ) ? $title_tag : 'h3';
 			'title_reply_to'      => esc_html__( 'Leave a Reply to %s', 'woocommerce' ),
 			'title_reply_before'  => '<' . $title_tag . ' id="reply-title" class="comment-reply-title" role="heading" aria-level="3" style="margin-bottom: 1rem;">',
 			'title_reply_after'   => '</' . $title_tag . '>',
-			'comment_notes_after' => '',
-			'label_submit'        => esc_html__( 'Submit', 'woocommerce' ),
+			'comment_notes_before' => '<p class="comment-notes yayrev-form-subtitle">' . esc_html__( 'Share your experience with this product.', 'yay-customer-reviews-woocommerce' ) . '</p>',
+			'comment_notes_after'  => '<p class="yayrev-form-footnote">' . esc_html__( 'Your email address will not be published.', 'yay-customer-reviews-woocommerce' ) . '</p>',
+			'label_submit'        => esc_html__( 'Submit review', 'yay-customer-reviews-woocommerce' ),
 			'logged_in_as'        => '',
 			'comment_field'       => '',
 		);
@@ -81,11 +83,10 @@ $title_tag = isset( $title_tag ) ? $title_tag : 'h3';
 			$comment_form['fields'][ $key ] = $field_html;
 		}
 
-		$account_page_url = wc_get_page_permalink( 'myaccount' );
-		if ( $account_page_url ) {
-			/* translators: %s opening and closing link tags respectively */
-			$comment_form['must_log_in'] = '<p class="must-log-in">' . sprintf( esc_html__( 'You must be %1$slogged in%2$s to post a review.', 'woocommerce' ), '<a href="' . esc_url( $account_page_url ) . '">', '</a>' ) . '</p>';
-		}
+		// #reviews reopens the product's reviews tab after login; /reviews/new has no tab
+		$login_url = yayrev_container()->get( ReviewAccessService::class )->get_login_url( is_product() ? '#reviews' : '' );
+		/* translators: %s opening and closing link tags respectively */
+		$comment_form['must_log_in'] = '<p class="must-log-in">' . sprintf( esc_html__( 'You must be %1$slogged in%2$s to post a review.', 'woocommerce' ), '<a href="' . esc_url( $login_url ) . '">', '</a>' ) . '</p>';
 
 		if ( wc_review_ratings_enabled() ) {
 			$comment_form['comment_field'] = '<div class="comment-form-rating"><label for="rating" id="comment-form-rating-label">' . esc_html__( 'Your rating', 'woocommerce' ) . ( wc_review_ratings_required() ? '&nbsp;<span class="required">*</span>' : '' ) . '</label><select name="rating" id="rating" required>

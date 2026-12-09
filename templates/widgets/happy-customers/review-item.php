@@ -13,7 +13,7 @@
  * @var bool $show_badges
  * @var bool $show_media
  * @var bool $show_votes
- * @var bool $show_topics Whether to show the "Also mentioned" topics line (product reviews only)
+ * @var bool $show_topics Whether to show the "Topics in this review" topics line (product reviews only)
  * @var array|null $related Related reviews button: ['show' => bool, 'count' => ?int, 'signals' => ?string] (product reviews only)
  * @var bool $show_replies Whether to show store/vendor replies beneath the review
  *

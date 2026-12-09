@@ -2,83 +2,74 @@
     'use strict';
 
     var config = window.yayrevQnaConfig || {};
-    var formRendered = false;
+    var i18n   = config.i18n || {};
 
-    // -------------------------------------------------------------------------
-    // Modal
-    // -------------------------------------------------------------------------
+    var SUCCESS_ICON =
+        '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">' +
+            '<path d="M6 16 20 6l14 10v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V16Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>' +
+            '<path d="M11 19V10h18v9" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>' +
+            '<path d="M15 14h10M15 17h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>' +
+            '<path d="m6 16 14 10 14-10" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>' +
+            '<circle cx="31" cy="30" r="6" fill="#fff" stroke="currentColor" stroke-width="1.5"/>' +
+            '<path d="m28.5 30 1.8 1.8 3.4-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg>';
 
-    function openModal() {
-        var modal = document.getElementById('yayrev-qna-modal');
-        if (!modal) return;
-        modal.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-        trapFocus(modal);
+    function wrapper() {
+        return document.getElementById('yayrev-qna-form-wrapper');
     }
 
-    function closeModal() {
-        var modal = document.getElementById('yayrev-qna-modal');
-        if (!modal) return;
-        modal.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-        formRendered = false;
-    }
-
-    function trapFocus(modal) {
-        var focusable = modal.querySelectorAll(
-            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        if (!focusable.length) return;
-        var first = focusable[0];
-        var last  = focusable[focusable.length - 1];
-        first.focus();
-        modal.addEventListener('keydown', function handler(e) {
-            if (e.key !== 'Tab') return;
-            if (e.shiftKey) {
-                if (document.activeElement === first) { e.preventDefault(); last.focus(); }
-            } else {
-                if (document.activeElement === last)  { e.preventDefault(); first.focus(); }
-            }
-            if (modal.getAttribute('aria-hidden') === 'true') {
-                modal.removeEventListener('keydown', handler);
-            }
-        });
+    // Hides the card's title while the thank-you state shows.
+    function setDone(done) {
+        var card = document.getElementById('yayrev-qna-ask');
+        if (card) card.classList.toggle('is-done', done);
     }
 
     // -------------------------------------------------------------------------
-    // Form rendering
+    // Rendering
     // -------------------------------------------------------------------------
+
+    function field(id, label, control, errorKey) {
+        return '<div class="yayrev-qna-field">' +
+            '<label class="yayrev-qna-label" for="' + id + '">' + esc(label) + ' <span class="required" aria-hidden="true">*</span></label>' +
+            control +
+            '<span class="yayrev-qna-error" id="yayrev-qna-error-' + errorKey + '"></span>' +
+        '</div>';
+    }
 
     function renderForm() {
-        if (formRendered) return;
-        formRendered = true;
+        var el = wrapper();
+        if (!el) return;
+        setDone(false);
+
+        // Guests may not ask: point them to the login page instead of a form.
+        if (config.isGuest && !config.isGuestAllowed) {
+            el.innerHTML =
+                '<p class="yayrev-qna-hint">' + esc(i18n.login_required || 'Log in to ask a question.') + '</p>' +
+                '<a class="yayrev-qna-submit" href="' + esc(config.loginUrl) + '">' + esc(i18n.btn_login || 'Log in') + '</a>';
+            return;
+        }
 
         var guestFields = config.isGuest
-            ? '<div class="yayrev-qna-field">' +
-                  '<label class="yayrev-qna-label" for="yayrev-qna-author-name">' + esc(config.i18n.label_name || 'Your name') + ' <span class="required" aria-hidden="true">*</span></label>' +
-                  '<input class="yayrev-qna-input" type="text" id="yayrev-qna-author-name" name="author_name" autocomplete="name" required>' +
-                  '<span class="yayrev-qna-error" id="yayrev-qna-error-name"></span>' +
-              '</div>' +
-              '<div class="yayrev-qna-field">' +
-                  '<label class="yayrev-qna-label" for="yayrev-qna-author-email">' + esc(config.i18n.label_email || 'Your email') + ' <span class="required" aria-hidden="true">*</span></label>' +
-                  '<input class="yayrev-qna-input" type="email" id="yayrev-qna-author-email" name="author_email" autocomplete="email" required>' +
-                  '<span class="yayrev-qna-error" id="yayrev-qna-error-email"></span>' +
-              '</div>'
+            ? field('yayrev-qna-author-name', i18n.label_name || 'Name',
+                  '<input class="yayrev-qna-input" type="text" id="yayrev-qna-author-name" name="author_name" autocomplete="name" placeholder="' + esc(i18n.placeholder_name || 'Your name') + '" required>',
+                  'name') +
+              field('yayrev-qna-author-email', i18n.label_email || 'Email',
+                  '<input class="yayrev-qna-input" type="email" id="yayrev-qna-author-email" name="author_email" autocomplete="email" placeholder="' + esc(i18n.placeholder_email || 'you@example.com') + '" required>',
+                  'email') +
+              '<p class="yayrev-qna-hint">' + esc(i18n.email_hint || 'Reply by email. Your email stays private.') + '</p>'
             : '';
 
-        var html =
+        el.innerHTML =
             '<form id="yayrev-qna-form" novalidate>' +
-                '<div class="yayrev-qna-field">' +
-                    '<label class="yayrev-qna-label" for="yayrev-qna-question-text">' + esc(config.i18n.label_question || 'Your question') + ' <span class="required" aria-hidden="true">*</span></label>' +
-                    '<textarea class="yayrev-qna-textarea" id="yayrev-qna-question-text" name="question_text" rows="4" maxlength="1000" required></textarea>' +
-                    '<span class="yayrev-qna-error" id="yayrev-qna-error-question"></span>' +
-                '</div>' +
+                field('yayrev-qna-question-text', i18n.label_question || 'Your question',
+                    '<textarea class="yayrev-qna-textarea" id="yayrev-qna-question-text" name="question_text" rows="4" maxlength="1000" placeholder="' + esc(i18n.placeholder_question || 'Type your question') + '" required></textarea>',
+                    'question') +
                 guestFields +
                 (config.emailCustomerWhenAnswered
                     ? '<div class="yayrev-qna-field yayrev-qna-field--checkbox">' +
                           '<label class="yayrev-qna-checkbox-label">' +
                               '<input type="checkbox" id="yayrev-qna-notify-me" name="notify_me" checked>' +
-                              esc(config.i18n.label_notify || 'Notify me by email when my question is answered') +
+                              esc(i18n.label_notify || 'Notify me by email when my question is answered') +
                           '</label>' +
                       '</div>'
                     : '') +
@@ -86,21 +77,33 @@
                 '<div class="yayrev-qna-hp-field" aria-hidden="true">' +
                     '<input type="text" name="' + esc(config.hpFieldName || 'yayrev_hp') + '" tabindex="-1" autocomplete="off">' +
                 '</div>' +
-                '<div class="yayrev-qna-field">' +
-                    '<span class="yayrev-qna-error" id="yayrev-qna-error-general"></span>' +
-                '</div>' +
-                '<div class="yayrev-qna-actions">' +
-                    '<button type="submit" class="yayrev-btn yayrev-btn-primary" id="yayrev-qna-submit">' +
-                        esc(config.i18n.btn_submit || 'Submit Question') +
-                    '</button>' +
-                '</div>' +
+                '<span class="yayrev-qna-error" id="yayrev-qna-error-general"></span>' +
+                '<button type="submit" class="yayrev-qna-submit" id="yayrev-qna-submit">' +
+                    esc(i18n.btn_submit || 'Submit question') +
+                '</button>' +
             '</form>';
 
-        var wrapper = document.getElementById('yayrev-qna-form-wrapper');
-        if (wrapper) {
-            wrapper.innerHTML = html;
-            document.getElementById('yayrev-qna-form').addEventListener('submit', handleSubmit);
-        }
+        document.getElementById('yayrev-qna-form').addEventListener('submit', handleSubmit);
+    }
+
+    function showSuccessState() {
+        var el = wrapper();
+        if (!el) return;
+        setDone(true);
+        el.innerHTML =
+            '<div class="yayrev-qna-success">' +
+                '<span class="yayrev-qna-success__icon">' + SUCCESS_ICON + '</span>' +
+                '<h4 class="yayrev-qna-success__title">' + esc(i18n.success_title) + '</h4>' +
+                '<p class="yayrev-qna-success__text">' + esc(i18n.success_message) + '</p>' +
+                '<button type="button" class="yayrev-qna-again" id="yayrev-qna-again-btn">' +
+                    esc(i18n.btn_ask_again || 'Submit another question') +
+                '</button>' +
+            '</div>';
+        document.getElementById('yayrev-qna-again-btn').addEventListener('click', function () {
+            renderForm();
+            var textarea = document.getElementById('yayrev-qna-question-text');
+            if (textarea) textarea.focus();
+        });
     }
 
     // -------------------------------------------------------------------------
@@ -120,23 +123,19 @@
     function validateForm(formData) {
         var errors = {};
         if (!formData.question_text.trim()) {
-            errors.question_text = config.i18n.question_required;
+            errors.question_text = i18n.question_required;
         } else if (formData.question_text.length > 1000) {
-            errors.question_text = config.i18n.question_too_long;
+            errors.question_text = i18n.question_too_long;
         }
         if (config.isGuest) {
             if (!formData.author_name.trim()) {
-                errors.author_name = config.i18n.name_required;
+                errors.author_name = i18n.name_required;
             }
-            if (!isValidEmail(formData.author_email)) {
-                errors.author_email = config.i18n.email_invalid;
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.author_email)) {
+                errors.author_email = i18n.email_invalid;
             }
         }
         return errors;
-    }
-
-    function isValidEmail(email) {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     }
 
     // -------------------------------------------------------------------------
@@ -154,8 +153,7 @@
         clearErrors();
         var map = { question_text: 'question', author_name: 'name', author_email: 'email', general: 'general' };
         Object.keys(errors).forEach(function (key) {
-            var elId = 'yayrev-qna-error-' + (map[key] || key);
-            var el = document.getElementById(elId);
+            var el = document.getElementById('yayrev-qna-error-' + (map[key] || key));
             if (el) { el.textContent = errors[key]; el.style.display = 'block'; }
         });
     }
@@ -181,8 +179,8 @@
         if (!btn) return;
         btn.disabled = state;
         btn.textContent = state
-            ? (config.i18n.btn_submitting || 'Submitting…')
-            : (config.i18n.btn_submit     || 'Submit Question');
+            ? (i18n.btn_submitting || 'Submitting…')
+            : (i18n.btn_submit     || 'Submit question');
     }
 
     function submitQuestion(formData) {
@@ -212,35 +210,15 @@
                 if (data.success) {
                     showSuccessState();
                 } else {
-                    showErrors({ general: data.message || config.i18n.generic_error });
+                    showErrors({ general: data.message || i18n.generic_error });
                 }
             })
             .catch(function () {
-                showErrors({ general: config.i18n.generic_error });
+                showErrors({ general: i18n.generic_error });
             })
             .finally(function () {
                 setSubmitting(false);
             });
-    }
-
-    // -------------------------------------------------------------------------
-    // Success state
-    // -------------------------------------------------------------------------
-
-    function showSuccessState() {
-        var wrapper = document.getElementById('yayrev-qna-form-wrapper');
-        if (!wrapper) return;
-        wrapper.innerHTML =
-            '<div class="yayrev-qna-success">' +
-                '<span class="yayrev-qna-success__icon" aria-hidden="true">&#10003;</span>' +
-                '<h4>' + esc(config.i18n.success_title) + '</h4>' +
-                '<p>' + esc(config.i18n.success_message) + '</p>' +
-                '<button type="button" class="yayrev-btn" id="yayrev-qna-back-btn">' +
-                    esc(config.i18n.back_to_product) +
-                '</button>' +
-            '</div>';
-        var backBtn = document.getElementById('yayrev-qna-back-btn');
-        if (backBtn) backBtn.addEventListener('click', closeModal);
     }
 
     // -------------------------------------------------------------------------
@@ -255,37 +233,9 @@
             .replace(/"/g, '&quot;');
     }
 
-    // -------------------------------------------------------------------------
-    // Init
-    // -------------------------------------------------------------------------
-
-    function init() {
-        var askBtn = document.getElementById('yayrev-ask-question-btn');
-        if (askBtn) {
-            askBtn.addEventListener('click', function () {
-                if (!config.isGuestAllowed && config.isGuest) {
-                    window.location.href = config.loginUrl;
-                    return;
-                }
-                renderForm();
-                openModal();
-            });
-        }
-
-        var closeBtn = document.getElementById('yayrev-qna-modal-close');
-        if (closeBtn) closeBtn.addEventListener('click', closeModal);
-
-        var overlay = document.getElementById('yayrev-qna-modal-overlay');
-        if (overlay) overlay.addEventListener('click', closeModal);
-
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') closeModal();
-        });
-    }
-
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
+        document.addEventListener('DOMContentLoaded', renderForm);
     } else {
-        init();
+        renderForm();
     }
 })();

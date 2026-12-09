@@ -64,6 +64,18 @@
     background: #f1f5f9;
 }
 
+/* Own focus style, so theme/filter-bar outlines don't sit on the border and
+   read as a bold one: none after a click, a ring 2px off the chip for keyboard. */
+.yayrev-customers-say .yayrev-customers-say__chip:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.yayrev-customers-say .yayrev-customers-say__chip:focus-visible {
+    outline: 2px solid #3f7b5e;
+    outline-offset: 2px;
+}
+
 .yayrev-customers-say__chip.is-active {
     background: #4338ca;
     border-color: #4338ca;
@@ -84,6 +96,53 @@
 
 .yayrev-customers-say__chip.is-active .yayrev-customers-say__chip-count {
     background: rgba(255, 255, 255, 0.2);
+}
+
+/* Inside the review filter bar: no box of its own, a divider above, and
+   pill chips that turn green when active (the filter bar's own look). */
+.yayrev-customers-say__label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.yayrev-customers-say--in-filter-bar {
+    width: 100%;
+    margin: 0;
+    padding: 14px 0 0;
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--yayrev-filter-border, #e5e7eb);
+    border-radius: 0;
+}
+
+.yayrev-customers-say--in-filter-bar .yayrev-customers-say__chips {
+    gap: 6px;
+}
+
+.yayrev-customers-say--in-filter-bar .yayrev-customers-say__chip {
+    gap: 2px;
+    padding: 3px 10px;
+    border-color: var(--yayrev-filter-border, #e5e7eb);
+    font-size: 12px;
+    color: #111827;
+}
+
+.yayrev-customers-say--in-filter-bar .yayrev-customers-say__chip.is-active {
+    background: #eef6f1;
+    border-color: #3f7b5e;
+    color: #3f7b5e;
+}
+
+/* Inside the filter bar the count is plain text in parentheses (the template adds them). */
+.yayrev-customers-say--in-filter-bar .yayrev-customers-say__chip-count,
+.yayrev-customers-say--in-filter-bar .yayrev-customers-say__chip.is-active .yayrev-customers-say__chip-count {
+    min-width: 0;
+    padding: 0;
+    background: none;
+    font-size: inherit;
+    font-weight: 400;
 }
 
 /* Responsive */

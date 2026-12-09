@@ -7,6 +7,7 @@ use WP_REST_Response;
 use WP_Error;
 use YayRev\Contracts\SettingsInterface;
 use YayRev\Support\Capabilities;
+use YayRev\Support\EmailText;
 use YayRev\Support\ReviewLinkBuilder;
 
 defined('ABSPATH') || exit;
@@ -459,7 +460,7 @@ class AutomationController extends WP_REST_Controller {
         $heading      = sanitize_text_field($params['heading'] ?? '');
         $body         = wp_kses_post($params['body'] ?? '');
         $placeholders = $this->get_preview_placeholders($type, $reward_type);
-        $subject      = '[TEST] ' . $this->replace_preview_placeholders($subject, $placeholders);
+        $subject      = EmailText::plain('[TEST] ' . $this->replace_preview_placeholders($subject, $placeholders));
         $review_link  = $this->sanitize_review_link($params['review_link'] ?? '');
 
         if ($type === 'automation') {

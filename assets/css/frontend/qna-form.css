@@ -1,86 +1,84 @@
 /* ==========================================================================
-   YayReviews Q&A — Frontend styles
+   YayReviews Q&A — tab layout and the "Ask a question" card
    ========================================================================== */
 
-/* Tab container */
 .yayrev-qna-tab {
+    --yayrev-qna-text: #111827;
+    --yayrev-qna-muted: #6b7280;
+    --yayrev-qna-border: #e5e7eb;
+    --yayrev-qna-accent: var(--yayrev-primary, var(--wp--preset--color--brandy-primary, #111111));
+    --yayrev-qna-accent-soft: color-mix(in srgb, var(--yayrev-qna-accent) 8%, #fff);
     padding: 16px 0;
+    color: var(--yayrev-qna-text);
+    /* The layout follows the tab's width, not the window's (themes with sidebars) */
+    container: yayrev-qna / inline-size;
 }
 
 .yayrev-qna-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
+    margin-bottom: 20px;
 }
 
-.yayrev-qna-title {
+.yayrev-qna-tab .yayrev-qna-title {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.yayrev-qna-subtitle {
     margin: 0;
-    font-size: 1.25em;
+    font-size: 13px;
+    color: var(--yayrev-qna-muted);
+}
+
+/* Stacked (list, then form card) in a narrow tab; side by side once the tab fits both. */
+.yayrev-qna-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+@container yayrev-qna (min-width: 700px) {
+    .yayrev-qna-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(240px, 36%);
+    }
+
+    .yayrev-qna-aside {
+        position: sticky;
+        top: 32px;
+    }
 }
 
 /* ==========================================================================
-   Modal
+   Ask card
    ========================================================================== */
 
-.yayrev-qna-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: none;
-    align-items: center;
-    justify-content: center;
-}
-
-.yayrev-qna-modal[aria-hidden="false"] {
-    display: flex;
-}
-
-.yayrev-qna-modal__overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.5);
-}
-
-.yayrev-qna-modal__content {
-    position: relative;
-    background: #fff;
+.yayrev-qna-ask {
+    border: 1px solid var(--yayrev-qna-border);
     border-radius: 8px;
-    padding: 28px 24px;
-    max-width: 520px;
-    width: calc(100% - 32px);
-    max-height: 90vh;
-    overflow-y: auto;
-    z-index: 1;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+    padding: 16px;
+    background: #fff;
 }
 
-.yayrev-qna-modal__content h3 {
-    margin: 0 0 20px;
-    font-size: 1.15em;
-    padding-right: 28px;
+.yayrev-qna-ask__head {
+    margin-bottom: 16px;
 }
 
-.yayrev-qna-modal__close {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    background: none;
-    border: none;
-    font-size: 1.5em;
-    line-height: 1;
-    cursor: pointer;
-    color: #888;
-    padding: 4px 6px;
-    border-radius: 4px;
-    transition: color 0.15s, background 0.15s;
+.yayrev-qna-ask.is-done .yayrev-qna-ask__head {
+    display: none;
 }
 
-.yayrev-qna-modal__close:hover {
-    color: #333;
-    background: #f0f0f0;
+.yayrev-qna-tab .yayrev-qna-ask__title {
+    margin: 0 0 2px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.yayrev-qna-ask__subtitle {
+    margin: 0;
+    font-size: 12px;
+    color: var(--yayrev-qna-muted);
 }
 
 /* ==========================================================================
@@ -88,44 +86,60 @@
    ========================================================================== */
 
 .yayrev-qna-field {
-    margin-bottom: 16px;
+    margin-bottom: 14px;
 }
 
-.yayrev-qna-label {
+.yayrev-qna-tab .yayrev-qna-label {
     display: block;
-    font-size: 0.88em;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 500;
     margin-bottom: 6px;
-    color: #333;
 }
 
-.yayrev-qna-input,
-.yayrev-qna-textarea {
+.yayrev-qna-tab .yayrev-qna-input,
+.yayrev-qna-tab .yayrev-qna-textarea {
     width: 100%;
     box-sizing: border-box;
-    padding: 9px 12px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-size: 0.95em;
-    line-height: 1.5;
-    color: #333;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--yayrev-qna-border);
+    border-radius: 6px;
     background: #fff;
+    box-shadow: none;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--yayrev-qna-text);
+    transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.yayrev-qna-input:focus,
-.yayrev-qna-textarea:focus {
+.yayrev-qna-tab .yayrev-qna-input {
+    height: 36px;
+}
+
+.yayrev-qna-tab .yayrev-qna-input::placeholder,
+.yayrev-qna-tab .yayrev-qna-textarea::placeholder {
+    color: #9ca3af;
+}
+
+.yayrev-qna-tab .yayrev-qna-input:focus,
+.yayrev-qna-tab .yayrev-qna-textarea:focus {
     outline: none;
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    border-color: var(--yayrev-qna-text);
+    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
 }
 
-.yayrev-qna-textarea {
+.yayrev-qna-tab .yayrev-qna-textarea {
     resize: vertical;
-    min-height: 100px;
+    min-height: 88px;
 }
 
-/* Checkbox row */
+.yayrev-qna-hint {
+    margin: -6px 0 14px;
+    font-size: 11px;
+    color: var(--yayrev-qna-muted);
+}
+
 .yayrev-qna-field--checkbox {
     margin-bottom: 12px;
 }
@@ -134,8 +148,8 @@
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    font-size: 0.88em;
-    color: #555;
+    font-size: 12px;
+    color: var(--yayrev-qna-muted);
     cursor: pointer;
     line-height: 1.4;
 }
@@ -154,76 +168,90 @@
     pointer-events: none;
 }
 
-/* Errors */
+/* Field errors */
 .yayrev-qna-error {
     display: none;
     color: #dc2626;
-    font-size: 0.82em;
+    font-size: 12px;
     margin-top: 4px;
 }
 
-/* Actions */
-.yayrev-qna-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 8px;
+#yayrev-qna-error-general {
+    margin: 0 0 10px;
+}
+
+/* Full-width black submit (also the login link) */
+.yayrev-qna-tab .yayrev-qna-submit {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--yayrev-qna-accent, #111111);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.yayrev-qna-tab .yayrev-qna-submit:hover {
+    background: color-mix(in srgb, var(--yayrev-qna-accent, #111111) 85%, #fff);
+    color: #fff;
+}
+
+.yayrev-qna-tab .yayrev-qna-submit:disabled {
+    opacity: 0.6;
+    cursor: default;
 }
 
 /* ==========================================================================
-   Success state
+   Thank-you state
    ========================================================================== */
 
 .yayrev-qna-success {
     text-align: center;
-    padding: 32px 16px;
+    padding: 8px 0 0;
 }
 
 .yayrev-qna-success__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    background: #dcfce7;
-    color: #16a34a;
-    font-size: 1.6em;
-    margin: 0 auto 16px;
+    display: inline-flex;
+    color: var(--yayrev-qna-accent);
+    margin-bottom: 10px;
 }
 
-.yayrev-qna-success h4 {
-    margin: 0 0 8px;
-    font-size: 1.1em;
-    color: #111;
+.yayrev-qna-tab .yayrev-qna-success__title {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 600;
 }
 
-.yayrev-qna-success p {
-    color: #555;
-    font-size: 0.92em;
-    margin: 0 0 20px;
+.yayrev-qna-success__text {
+    margin: 0 0 16px;
+    font-size: 12px;
+    color: var(--yayrev-qna-muted);
 }
 
-/* ==========================================================================
-   Responsive
-   ========================================================================== */
+.yayrev-qna-tab .yayrev-qna-again {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 8px 16px;
+    border: 1px solid var(--yayrev-qna-border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--yayrev-qna-text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+}
 
-@media (max-width: 480px) {
-    .yayrev-qna-modal__content {
-        padding: 20px 16px;
-        border-radius: 8px 8px 0 0;
-        max-height: 85vh;
-    }
-
-    .yayrev-qna-modal {
-        align-items: flex-end;
-    }
-
-    .yayrev-qna-modal[aria-hidden="false"] {
-        display: flex;
-    }
-
-    .yayrev-qna-header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
+.yayrev-qna-tab .yayrev-qna-again:hover {
+    background: #f9fafb;
 }

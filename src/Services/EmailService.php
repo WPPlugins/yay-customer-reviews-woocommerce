@@ -4,6 +4,7 @@ namespace YayRev\Services;
 use YayRev\Contracts\SettingsInterface;
 use YayRev\Models\EmailQueue;
 use YayRev\Repositories\EmailQueueRepository;
+use YayRev\Support\EmailText;
 use YayRev\Support\ProductExclusionFilter;
 use YayRev\Support\ReviewLinkBuilder;
 use WP_Error;
@@ -360,7 +361,7 @@ class EmailService {
         $mailer = WC()->mailer();
         $headers = [
             'Content-Type: text/html; charset=UTF-8',
-            'From: ' . get_bloginfo('name') . ' <' . get_option('woocommerce_email_from_address') . '>',
+            'From: ' . EmailText::site_name() . ' <' . get_option('woocommerce_email_from_address') . '>',
         ];
 
         return $mailer->send(

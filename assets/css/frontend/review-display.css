@@ -4,10 +4,42 @@
 
 /* Section */
 .yayrev-reviews {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 5rem;
+  /* List a little wider than the form. They wrap to one column once the
+     section (not the window) is under ~780px, e.g. in themes with a sidebar. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2.5rem;
   font-size: 14px;
+}
+
+.yayrev-reviews > * {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.yayrev-reviews > #comments {
+  flex: 1.25 1 400px;
+}
+
+.yayrev-reviews > #review_form_wrapper {
+  flex: 1 1 340px;
+}
+
+/* "Beanie" over "Ratings & reviews" */
+.yayrev-reviews .yayrev-reviews-eyebrow {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.yayrev-reviews .woocommerce-Reviews-title {
+  font-size: 20px;
+}
+
+.yayrev-reviews .yayrev-reviews-list-count {
+  margin-left: 4px;
+  font-weight: 600;
 }
 
 .yayrev-reviews:not(:has(.commentlist, .yayrev-filter-bar, .yayrev-reviews-login-required)) #comments{
@@ -135,10 +167,35 @@ body:not(.theme-brandy)
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background-color: #6366f1;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
+  background-color: #f3f4f6;
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Review body in design order: title, text, topics, media, reply, then the helpful row */
+.yayrev-reviews .commentlist .comment-body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Catch-all first: same specificity, so the named rows below win */
+.yayrev-reviews .commentlist .comment-body > *                    { order: 5; }
+.yayrev-reviews .commentlist .comment-body > .yayrev-review-title { order: 1; }
+.yayrev-reviews .commentlist .comment-body > .description        { order: 2; }
+.yayrev-reviews .commentlist .comment-body > .yayrev-also-mentioned { order: 3; }
+.yayrev-reviews .commentlist .comment-body > .yayrev-review-media { order: 4; }
+.yayrev-reviews .commentlist .comment-body > .yayrev-vote         { order: 6; }
+
+/* Initials avatars read grey in the list (the design), not the brand colour */
+.yayrev-reviews .commentlist .yayrev-avatar--initials {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.yayrev-reviews .commentlist .description {
+  color: #374151;
+  line-height: 1.6;
 }
 
 .yayrev-reviews .commentlist .children {

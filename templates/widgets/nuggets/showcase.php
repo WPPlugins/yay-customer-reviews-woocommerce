@@ -18,7 +18,7 @@
  * @var string $accent_color
  * @var bool   $show_reviewer
  * @var bool   $show_product Product/store line; the spotlight layout always shows it (its image panel needs a name)
- * @var bool   $show_topics Whether to show the "Also mentioned" topics line
+ * @var bool   $show_topics Whether to show the "Topics in this review" topics line
  */
 
 defined('ABSPATH') || exit;

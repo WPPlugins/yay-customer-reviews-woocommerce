@@ -437,8 +437,8 @@ class MediaService {
         $rating_type = $this->rating_type_service->get_for_product($product_id);
         $rating_type_data = $this->rating_type_service->get_lightbox_payload($rating_type, (int) $rating);
 
-        // Get store reply if exists
-        $reply_data = $this->get_store_reply_data($review_id);
+        // Store replies, oldest first
+        $replies_data = $this->get_store_replies_data($review_id);
 
         return [
             'id' => $review_id,
@@ -455,36 +455,34 @@ class MediaService {
             'content' => $comment->comment_content,
             'verified' => (bool) $is_verified,
             'badges' => $badges,
-            'reply' => $reply_data,
+            'replies' => $replies_data,
             'variationAttributes' => (string) $variation_attributes,
         ];
     }
 
     /**
-     * Get store reply data for a review
+     * Store replies for the lightbox, oldest first: the same data the product
+     * page's reply cards show (review-display/store-reply.php).
+     *
+     * @return array<int, array{id: int, author: string, content: string, date: string, dateHtml: string}>
      */
-    private function get_store_reply_data(int $review_id): ?array {
+    private function get_store_replies_data(int $review_id): array {
         $replies = get_comments([
             'parent' => $review_id,
             'status' => 'approve',
             'orderby' => 'comment_date_gmt',
             'order' => 'ASC',
-            'number' => 1,
         ]);
 
-        if (empty($replies)) {
-            return null;
-        }
-
-        $reply = $replies[0];
-        return [
-            'id' => $reply->comment_ID,
-            // 'author' => $reply->comment_author,
-            'author' => __('Store Response', 'yay-customer-reviews-woocommerce'),
-            'content' => $reply->comment_content,
-            'date' => $this->format_review_date($reply->comment_date_gmt),
-            'dateHtml' => yayrev_time_tag($reply->comment_date_gmt),
-        ];
+        return array_map(function ($reply) {
+            return [
+                'id' => (int) $reply->comment_ID,
+                'author' => $reply->comment_author,
+                'content' => wp_kses_post($reply->comment_content),
+                'date' => $this->format_review_date($reply->comment_date_gmt),
+                'dateHtml' => yayrev_time_tag($reply->comment_date_gmt),
+            ];
+        }, $replies);
     }
 
     /**

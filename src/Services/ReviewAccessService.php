@@ -67,12 +67,44 @@ class ReviewAccessService {
     }
 
     /**
+     * wp-login.php URL that returns to the current request after login
+     *
+     * Keeps the query string, so a review-request email's yayrev_order /
+     * yayrev_token survive the login. The browser never sends the #anchor to
+     * the server, so a caller that needs one passes it in.
+     *
+     * @param string $anchor Appended to the return URL, e.g. '#reviews'.
+     */
+    public function get_login_url(string $anchor = ''): string {
+        return wp_login_url($this->get_current_url() . $anchor);
+    }
+
+    /**
+     * The current front-end URL. A REST render (the block editor preview) has
+     * no front-end URL, so it falls back to the current post's permalink.
+     */
+    private function get_current_url(): string {
+        if (yayrev_is_rest_request() || wp_doing_ajax()) {
+            return get_permalink() ?: home_url('/');
+        }
+
+        // yayrev_request_path() strips the home path, so subdirectory installs aren't doubled
+        $url   = home_url(user_trailingslashit(yayrev_request_path()));
+        $query = isset($_SERVER['REQUEST_URI']) ? wp_parse_url(wp_unslash($_SERVER['REQUEST_URI']), PHP_URL_QUERY) : '';
+        if ($query) {
+            $url .= '?' . $query;
+        }
+
+        return $url;
+    }
+
+    /**
      * Render the "please log in to view reviews" gate markup
      *
      * @param string|null $redirect Where "Log In" returns to. Defaults to the
-     *                              current post's permalink - pass it on routes
-     *                              that are not a post (e.g. /reviews/{id}),
-     *                              where the global post is unrelated.
+     *                              current URL, plus #reviews on a product page.
+     *                              Pass it on routes whose canonical URL differs
+     *                              from the request (e.g. /reviews/{id}).
      */
     public function render_login_gate(?string $message = null, string $context = 'reviews', ?string $redirect = null): string {
         if ($message === null) {
@@ -89,18 +121,15 @@ class ReviewAccessService {
         wp_enqueue_style('yayrev-review-display', YAYREV_PLUGIN_URL . 'assets/css/frontend/review-display.css', [], YAYREV_VERSION);
         wp_enqueue_style('yayrev-review-actions', YAYREV_PLUGIN_URL . 'assets/css/frontend/review-actions.css', ['yayrev-review-display'], YAYREV_VERSION);
 
-        if (!$redirect) {
-            $redirect = get_permalink();
-        }
-        if (!$redirect) {
-            $redirect = home_url(add_query_arg([]));
-        }
+        $login_url = $redirect
+            ? wp_login_url($redirect)
+            : $this->get_login_url(is_product() ? '#reviews' : '');
 
         ob_start();
         ?>
         <div class="yayrev-reviews-login-required">
             <p><?php echo esc_html($message); ?></p>
-            <a href="<?php echo esc_url(wp_login_url($redirect)); ?>" class="yayrev-btn">
+            <a href="<?php echo esc_url($login_url); ?>" class="yayrev-btn">
                 <?php esc_html_e('Log In', 'yay-customer-reviews-woocommerce'); ?>
             </a>
         </div>

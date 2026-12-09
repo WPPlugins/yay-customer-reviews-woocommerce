@@ -3,7 +3,7 @@
  * Plugin Name: YayReviews - Advanced Customer Reviews for WooCommerce
  * Plugin URI: https://wordpress.org/plugins/yay-customer-reviews-woocommerce/
  * Description: Collect more customer reviews with automated reminder emails and reward incentives. It also enhances the way reviews are displayed using modern layouts, filters, and interactive features.
- * Version: 1.4.2
+ * Version: 1.4.3
  * Author: YayCommerce
  * Author URI: https://yaycommerce.com
  * License:     GPLv2 or later
@@ -19,7 +19,7 @@
 defined('ABSPATH') || exit;
 
 // Core constants
-define('YAYREV_VERSION', '1.4.2');
+define('YAYREV_VERSION', '1.4.3');
 define('YAYREV_EDITION', 'free');
 define('YAYREV_PLUGIN_FILE', __FILE__);
 define('YAYREV_PLUGIN_DIR', plugin_dir_path(__FILE__));

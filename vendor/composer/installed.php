@@ -3,7 +3,7 @@
         'name' => 'yaycommerce/yay-reviews',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => '70206b2a3be707c570fa6d4d88631a6c0d3e3a93',
+        'reference' => '2dd036b219f80a88392ddc4555edf8c09cf30dca',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -22,7 +22,7 @@
         'yaycommerce/yay-reviews' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '70206b2a3be707c570fa6d4d88631a6c0d3e3a93',
+            'reference' => '2dd036b219f80a88392ddc4555edf8c09cf30dca',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

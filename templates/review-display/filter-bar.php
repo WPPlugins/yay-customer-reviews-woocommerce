@@ -2,7 +2,7 @@
 /**
  * Review Filter Bar Template
  *
- * Amazon-style filter bar with dropdowns, checkboxes, mobile collapsible panel.
+ * Amazon-style filter bar with dropdowns and checkboxes; the panel is open at every width.
  * Renders filter groups conditionally based on admin settings.
  *
  * @var int   $product_id       Product ID
@@ -40,28 +40,28 @@ $has_boolean_filters = $filter_settings['verified_only'] || $filter_settings['ha
     ;
 
 $sort_options = [
-    'recent' => __('Most Recent', 'yay-customer-reviews-woocommerce'),
-    'highest' => __('Highest Rated', 'yay-customer-reviews-woocommerce'),
-    'lowest' => __('Lowest Rated', 'yay-customer-reviews-woocommerce'),
+    'recent' => __('Most recent', 'yay-customer-reviews-woocommerce'),
+    'highest' => __('Highest rated', 'yay-customer-reviews-woocommerce'),
+    'lowest' => __('Lowest rated', 'yay-customer-reviews-woocommerce'),
 ];
 
 // Show "Most Helpful" only when helpful voting is enabled
 if (yayrev_get_setting('reviews.helpful_voting.enabled', true)) {
     // Insert after 'recent' to keep logical ordering
     $sort_options = array_slice($sort_options, 0, 1, true)
-        + ['helpful' => __('Most Helpful', 'yay-customer-reviews-woocommerce')]
+        + ['helpful' => __('Most helpful', 'yay-customer-reviews-woocommerce')]
         + array_slice($sort_options, 1, null, true);
 }
 
 $time_options = [
-    '' => __('All Time', 'yay-customer-reviews-woocommerce'),
-    'month' => __('Past Month', 'yay-customer-reviews-woocommerce'),
-    '6months' => __('Past 6 Months', 'yay-customer-reviews-woocommerce'),
-    'year' => __('Past Year', 'yay-customer-reviews-woocommerce'),
+    '' => __('All time', 'yay-customer-reviews-woocommerce'),
+    'month' => __('Past month', 'yay-customer-reviews-woocommerce'),
+    '6months' => __('Past 6 months', 'yay-customer-reviews-woocommerce'),
+    'year' => __('Past year', 'yay-customer-reviews-woocommerce'),
 ];
 
 $length_options = [
-    '' => __('Any Length', 'yay-customer-reviews-woocommerce'),
+    '' => __('Any length', 'yay-customer-reviews-woocommerce'),
     'brief' => __('Brief (<25 words)', 'yay-customer-reviews-woocommerce'),
     'detailed' => __('Detailed (>75 words)', 'yay-customer-reviews-woocommerce'),
 ];
@@ -76,21 +76,6 @@ $has_active = !empty($current['ratings']) ||
 ?>
 
 <div class="yayrev-filter-bar" role="search" aria-label="<?php esc_attr_e('Filter reviews', 'yay-customer-reviews-woocommerce'); ?>">
-    <!-- Mobile Toggle -->
-    <button type="button" class="yayrev-filter-toggle" aria-expanded="false" aria-controls="yayrev-filter-panel">
-        <span class="yayrev-filter-toggle-text">
-            <?php esc_html_e('Filter & Sort', 'yay-customer-reviews-woocommerce'); ?>
-        </span>
-        <span class="yayrev-filter-toggle-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                <path d="M1 3h14v1.5H1V3zm2 4h10v1.5H3V7zm2 4h6v1.5H5V11z"/>
-            </svg>
-        </span>
-        <?php if ($has_active): ?>
-            <span class="yayrev-filter-badge" aria-label="<?php esc_attr_e('Filters active', 'yay-customer-reviews-woocommerce'); ?>"></span>
-        <?php endif; ?>
-    </button>
-
     <!-- Filter Panel -->
     <div id="yayrev-filter-panel" class="yayrev-filter-panel">
         <div class="yayrev-filter-selects">
@@ -155,7 +140,7 @@ $has_active = !empty($current['ratings']) ||
                     <input type="checkbox"
                            data-filter="verified_only"
                            <?php checked($current['verified_only']); ?>>
-                    <span><?php esc_html_e('Verified Purchase', 'yay-customer-reviews-woocommerce'); ?></span>
+                    <span><?php esc_html_e('Verified purchase', 'yay-customer-reviews-woocommerce'); ?></span>
                 </label>
                 <?php endif; ?>
                 <?php if ($filter_settings['has_media']): ?>
@@ -163,7 +148,7 @@ $has_active = !empty($current['ratings']) ||
                     <input type="checkbox"
                            data-filter="has_media"
                            <?php checked($current['has_media']); ?>>
-                    <span><?php esc_html_e('With Photos/Videos', 'yay-customer-reviews-woocommerce'); ?></span>
+                    <span><?php esc_html_e('With photos/videos', 'yay-customer-reviews-woocommerce'); ?></span>
                 </label>
                 <?php endif; ?>
                 <?php if ($filter_settings['has_reply']): ?>
@@ -171,7 +156,7 @@ $has_active = !empty($current['ratings']) ||
                     <input type="checkbox"
                            data-filter="has_reply"
                            <?php checked($current['has_reply']); ?>>
-                    <span><?php esc_html_e('With Store Reply', 'yay-customer-reviews-woocommerce'); ?></span>
+                    <span><?php esc_html_e('With store reply', 'yay-customer-reviews-woocommerce'); ?></span>
                 </label>
                 <?php endif; ?>
                 <?php ?>
@@ -179,9 +164,19 @@ $has_active = !empty($current['ratings']) ||
         </div>
         <?php endif; ?>
 
-        <!-- Clear All -->
-        <div class="yayrev-filter-group yayrev-filter-actions">
-            <button type="button" class="yayrev-clear-all" <?php echo $has_active ? '' : 'style="display:none"'; ?>>
+        <?php
+        /**
+         * Fires inside the filter panel, after the "Show only" checkboxes.
+         * Review Topics puts its "What customers mention" chips here.
+         *
+         * @param int $product_id The product whose reviews are filtered.
+         */
+        do_action('yayrev_filter_bar_after_toggles', $product_id ?? 0);
+        ?>
+
+        <!-- Clear All: review-filters.js shows the whole row only while a filter is active -->
+        <div class="yayrev-filter-group yayrev-filter-actions" <?php echo $has_active ? '' : 'style="display:none"'; ?>>
+            <button type="button" class="yayrev-clear-all">
                 <?php esc_html_e('Clear all filters', 'yay-customer-reviews-woocommerce'); ?>
             </button>
         </div>

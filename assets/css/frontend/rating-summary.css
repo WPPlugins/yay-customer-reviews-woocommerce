@@ -134,6 +134,30 @@
     color: #6b7280;
 }
 
+/* Product page, classic layout: a short green line under the summary, left-aligned,
+   and slimmer bars without the star icon (the design). */
+.yayrev-reviews .yayrev-rating-summary--classic .yayrev-rating-summary__recommend {
+    justify-content: flex-start;
+    gap: 0.25rem;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.yayrev-reviews .yayrev-rating-summary--classic .yayrev-rating-summary__recommend-pct,
+.yayrev-reviews .yayrev-rating-summary--classic .yayrev-rating-summary__recommend-text {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--yayrev-review-accent, #3f7b5e);
+}
+
+.yayrev-reviews .yayrev-rating-summary--classic .yayrev-rating-bar__icon {
+    display: none;
+}
+
+.yayrev-reviews .yayrev-rating-summary--classic .yayrev-rating-bar__track {
+    height: 4px;
+}
+
 .yayrev-rating-summary__filter-text {
     color: #1e40af;
     font-weight: 500;
@@ -179,4 +203,22 @@
         font-size: 1rem;
     }
 
+    /* Product page, classic: score box and bars stay side by side (the design) */
+    .yayrev-reviews .yayrev-rating-summary--classic {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        padding: 0;
+    }
+
+    .yayrev-reviews .yayrev-rating-summary--classic .yayrev-rating-summary__average {
+        flex: 0 0 auto;
+        max-width: none;
+    }
+
+    .yayrev-reviews .yayrev-rating-summary--classic .yayrev-rating-summary__bars {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+    }
 }

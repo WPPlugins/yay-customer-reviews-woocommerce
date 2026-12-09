@@ -85,6 +85,67 @@
         }),
       );
     }
+    if (cfg.type === "related-signals") {
+      // related_signals CSV as "find from" sources plus a "similar ratings" filter,
+      // in RelatedReviewsService::SIGNALS order. No source = "" (global setting):
+      // rating alone would find nothing, so its toggle waits for a source.
+      var picked = (attributes[cfg.key] || "").split(",").filter(Boolean);
+      var sources = RELATED_SOURCES.filter(function (s) {
+        return picked.indexOf(s.value) !== -1;
+      }).map(function (s) {
+        return s.value;
+      });
+      var rating = picked.indexOf("rating") !== -1;
+      var emit = function (nextSources, nextRating) {
+        var patch = {};
+        patch[cfg.key] = nextSources.length
+          ? ["product", "topics", "rating", "category"]
+              .filter(function (v) {
+                return v === "rating" ? nextRating : nextSources.indexOf(v) !== -1;
+              })
+              .join(",")
+          : "";
+        setAttributes(patch);
+      };
+      return el(
+        BaseControl,
+        { key: cfg.key, label: cfg.label },
+        RELATED_SOURCES.map(function (s) {
+          return el(CheckboxControl, {
+            key: s.value,
+            label: s.label,
+            checked: sources.indexOf(s.value) !== -1,
+            onChange: function (checked) {
+              emit(
+                checked
+                  ? sources.concat([s.value])
+                  : sources.filter(function (v) {
+                      return v !== s.value;
+                    }),
+                rating,
+              );
+            },
+          });
+        }),
+        el(ToggleControl, {
+          label: __("Only similar ratings", "yay-customer-reviews-woocommerce"),
+          help: sources.length
+            ? __(
+                "Keeps only reviews within one star of this one; can leave none.",
+                "yay-customer-reviews-woocommerce",
+              )
+            : __(
+                "Pick a source first; otherwise the global setting applies.",
+                "yay-customer-reviews-woocommerce",
+              ),
+          checked: rating,
+          disabled: !sources.length,
+          onChange: function (val) {
+            emit(sources, val);
+          },
+        }),
+      );
+    }
     if (cfg.type === "number") {
       // Fall back to TextControl when NumberControl is unavailable
       var NumEl = NumberControl || TextControl;
@@ -160,6 +221,12 @@
     related_count: { type: "string", default: "" },
     related_signals: { type: "string", default: "" },
   };
+  // Signals that find candidates; "rating" only filters what these find.
+  var RELATED_SOURCES = [
+    { value: "product", label: __("Same product", "yay-customer-reviews-woocommerce") },
+    { value: "topics", label: __("Shared topics", "yay-customer-reviews-woocommerce") },
+    { value: "category", label: __("Related products", "yay-customer-reviews-woocommerce") },
+  ];
   var RELATED_CONTROLS = [
     {
       type: "toggle",
@@ -175,18 +242,12 @@
       ),
     },
     {
-      type: "multi-select",
+      type: "related-signals",
       key: "related_signals",
       label: __(
-        "Related reviews ranking (none = global setting)",
+        "Find related reviews from (none = global setting)",
         "yay-customer-reviews-woocommerce",
       ),
-      options: [
-        { value: "product", label: __("Same product", "yay-customer-reviews-woocommerce") },
-        { value: "topics", label: __("Shared topics", "yay-customer-reviews-woocommerce") },
-        { value: "rating", label: __("Similar rating", "yay-customer-reviews-woocommerce") },
-        { value: "category", label: __("Related products", "yay-customer-reviews-woocommerce") },
-      ],
     },
   ];
 
@@ -1167,34 +1228,5 @@
         label: __("Product ID (empty = current product, or the storewide picker elsewhere)", "yay-customer-reviews-woocommerce"),
       },
     ].concat(QR_CONTROLS),
-  );
-
-  // [yayrev_related_reviews] - mirrored in BlockAttributes::related_reviews().
-  register(
-    "yayreviews/related-reviews",
-    __("Related Reviews", "yay-customer-reviews-woocommerce"),
-    "screenoptions",
-    __(
-      "Reviews related to a review: same product, shared topics, similar rating, related products.",
-      "yay-customer-reviews-woocommerce",
-    ),
-    {
-      review_id: { type: "string", default: "" },
-      product_id: { type: "string", default: "" },
-      related_count: { type: "string", default: "" },
-      related_signals: { type: "string", default: "" },
-    },
-    [
-      {
-        type: "text",
-        key: "review_id",
-        label: __("Review ID (empty = current review page or product)", "yay-customer-reviews-woocommerce"),
-      },
-      {
-        type: "text",
-        key: "product_id",
-        label: __("Product ID (uses its newest review; ignored when Review ID is set)", "yay-customer-reviews-woocommerce"),
-      },
-    ].concat(RELATED_CONTROLS.slice(1)),
   );
 })();

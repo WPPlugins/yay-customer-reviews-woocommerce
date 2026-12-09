@@ -5,6 +5,7 @@ use YayRev\Contracts\SettingsInterface;
 use YayRev\Repositories\ReviewRepository;
 use WP_Error;
 use YayRev\Support\Capabilities;
+use YayRev\Support\EmailText;
 
 defined('ABSPATH') || exit;
 
@@ -274,23 +275,23 @@ class ReviewReplyService {
         $subject = sprintf(
             /* translators: %s: Store name */
             __('%s responded to your review', 'yay-customer-reviews-woocommerce'),
-            wp_specialchars_decode($store_name, ENT_QUOTES)
+            EmailText::plain($store_name)
         );
 
         $message = sprintf(
             /* translators: 1: Customer name, 2: Store name, 3: Product name, 4: Review content, 5: Reply content, 6: Product URL */
             __("Hi %1\$s,\n\n%2\$s has responded to your review on %3\$s.\n\nYour review:\n\"%4\$s\"\n\nStore response:\n\"%5\$s\"\n\nView the conversation: %6\$s\n\nThank you for your feedback!\n\n%2\$s", 'yay-customer-reviews-woocommerce'),
-            wp_specialchars_decode($customer_name, ENT_QUOTES),
-            wp_specialchars_decode($store_name, ENT_QUOTES),
-            wp_specialchars_decode($product_name, ENT_QUOTES),
-            wp_strip_all_tags($review->comment_content),
-            wp_strip_all_tags($reply_content),
+            EmailText::plain($customer_name),
+            EmailText::plain($store_name),
+            EmailText::plain($product_name),
+            EmailText::plain($review->comment_content),
+            EmailText::plain($reply_content),
             $product_url
         );
  
         $headers = [
             'Content-Type: text/plain; charset=UTF-8',
-            'From: ' . wp_specialchars_decode($store_name, ENT_QUOTES) . ' <' . get_option('woocommerce_email_from_address', get_option('admin_email')) . '>',
+            'From: ' . EmailText::plain($store_name) . ' <' . get_option('woocommerce_email_from_address', get_option('admin_email')) . '>',
         ];
 
         wp_mail($customer_email, $subject, $message, $headers);

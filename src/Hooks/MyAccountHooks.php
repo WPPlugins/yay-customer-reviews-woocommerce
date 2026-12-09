@@ -325,6 +325,16 @@ class MyAccountHooks {
                 'spam' => __('Spam', 'yay-customer-reviews-woocommerce'),
                 'rewarded' => __('Rewarded', 'yay-customer-reviews-woocommerce'),
                 'viewDetails' => __('View details', 'yay-customer-reviews-woocommerce'),
+                'storeReply' => __('Store reply', 'yay-customer-reviews-woocommerce'),
+                'latestStoreReply' => __('Latest store reply', 'yay-customer-reviews-woocommerce'),
+                /* translators: %d: number of store replies */
+                'viewAllReplies' => __('View all %d replies', 'yay-customer-reviews-woocommerce'),
+                'replyFromStore' => __('Reply from the store', 'yay-customer-reviews-woocommerce'),
+                'yourReview' => __('Your review', 'yay-customer-reviews-woocommerce'),
+                'yourReply' => __('Your reply', 'yay-customer-reviews-woocommerce'),
+                /* translators: %s: name of the reviewer being replied to */
+                'replyTarget' => __('to %s\'s review', 'yay-customer-reviews-woocommerce'),
+                'replyTargetOwn' => __('to your review', 'yay-customer-reviews-woocommerce'),
             ],
         ]);
     }
@@ -339,6 +349,14 @@ class MyAccountHooks {
             'yayrev-single-review-page',
             YAYREV_PLUGIN_URL . 'assets/css/frontend/single-review-page.css',
             [],
+            YAYREV_VERSION
+        );
+
+        // Styles the shared store-reply cards (review-display/store-reply.php).
+        wp_enqueue_style(
+            'yayrev-review-actions',
+            YAYREV_PLUGIN_URL . 'assets/css/frontend/review-actions.css',
+            ['yayrev-single-review-page'],
             YAYREV_VERSION
         );
 

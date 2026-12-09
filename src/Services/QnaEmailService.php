@@ -7,6 +7,7 @@ use YayRev\Models\QnaQuestion;
 use YayRev\Repositories\EmailQueueRepository;
 use YayRev\Repositories\QnaAnswerRepository;
 use YayRev\Repositories\QnaQuestionRepository;
+use YayRev\Support\EmailText;
 
 defined('ABSPATH') || exit;
 
@@ -132,7 +133,7 @@ class QnaEmailService {
     private function build_admin_notification(QnaQuestion $question): array {
         $subject = sprintf(
             __('[%s] New product question submitted', 'yay-customer-reviews-woocommerce'),
-            $this->site_name()
+            EmailText::site_name()
         );
         $heading = sprintf(
             __('New question from %s', 'yay-customer-reviews-woocommerce'),
@@ -154,7 +155,7 @@ class QnaEmailService {
         $tpl     = $this->settings->get('qna.email_templates.answer_published', []);
         $subject = $this->apply_template(
             $tpl['subject'] ?? '',
-            sprintf('[%s] Your question has been answered', $this->site_name())
+            sprintf('[%s] Your question has been answered', EmailText::site_name())
         );
         $heading = $this->apply_template(
             $tpl['heading'] ?? '',
@@ -181,7 +182,7 @@ class QnaEmailService {
         $tpl     = $this->settings->get('qna.email_templates.answer_private', []);
         $subject = $this->apply_template(
             $tpl['subject'] ?? '',
-            sprintf('[%s] A reply to your question', $this->site_name())
+            sprintf('[%s] A reply to your question', EmailText::site_name())
         );
         $heading = $this->apply_template(
             $tpl['heading'] ?? '',
@@ -213,13 +214,6 @@ class QnaEmailService {
      */
     private function apply_template(string $value, string $default): string {
         $text = $value !== '' ? $value : $default;
-        return str_replace('{site_name}', $this->site_name(), $text);
-    }
-
-    /**
-     * Site name decoded to plain text — get_bloginfo('name') returns HTML entities
-     */
-    private function site_name(): string {
-        return wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
+        return str_replace('{site_name}', EmailText::site_name(), $text);
     }
 }

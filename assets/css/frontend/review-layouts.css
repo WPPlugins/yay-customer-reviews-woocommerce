@@ -550,18 +550,12 @@
 /* Store replies in card */
 .yayrev-review-card .yayrev-store-replies {
   margin-top: 0.75rem;
-  padding-left: 0.75rem;
-  border-left-width: 2px;
+  margin-left: 0;
 }
 
 .yayrev-review-card .yayrev-store-reply {
   padding: 0.625rem;
   font-size: 0.8125rem;
-}
-
-.yayrev-review-card .yayrev-reply-badge {
-  font-size: 0.625rem;
-  padding: 0.1875rem 0.5rem;
 }
 
 /* Forms in card */

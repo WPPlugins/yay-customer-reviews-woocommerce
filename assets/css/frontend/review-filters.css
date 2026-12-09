@@ -1,20 +1,20 @@
 /**
  * Review Filters Styles
- * Amazon-style filter bar with mobile collapsible panel
+ * Amazon-style filter bar; the panel is open at every width
  *
  * @package YayReviews
  */
 
 /* CSS Variables */
 :root {
-    --yayrev-filter-bg: #f7f7f7;
-    --yayrev-filter-border: #e0e0e0;
-    --yayrev-filter-text: #333;
-    --yayrev-filter-text-muted: #666;
+    --yayrev-filter-bg: #fafafa;
+    --yayrev-filter-border: #e5e7eb;
+    --yayrev-filter-text: #111827;
+    --yayrev-filter-text-muted: #6b7280;
     --yayrev-filter-accent: #3858e9;
     --yayrev-filter-accent-hover: #2145E6;
-    --yayrev-filter-radius: 4px;
-    --yayrev-filter-gap: 16px;
+    --yayrev-filter-radius: 6px;
+    --yayrev-filter-gap: 14px;
     --yayrev-filter-transition: 0.2s ease;
 }
 
@@ -24,46 +24,7 @@
     padding: 16px;
     background: var(--yayrev-filter-bg);
     border: 1px solid var(--yayrev-filter-border);
-    border-radius: var(--yayrev-filter-radius);
-}
-
-/* Mobile Toggle */
-.yayrev-filter-toggle {
-    display: none;
-    width: 100%;
-    padding: 12px 16px;
-    background: white;
-    border: 1px solid var(--yayrev-filter-border);
-    border-radius: var(--yayrev-filter-radius);
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--yayrev-filter-text);
-    cursor: pointer;
-    position: relative;
-    text-align: left;
-}
-
-.yayrev-filter-toggle:hover,
-.yayrev-filter-toggle:focus {
-    border-color: var(--yayrev-filter-accent);
-    outline: none;
-}
-
-.yayrev-filter-toggle-icon {
-    position: absolute;
-    right: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-}
-
-.yayrev-filter-badge {
-    position: absolute;
-    top: 8px;
-    right: 40px;
-    width: 8px;
-    height: 8px;
-    background: var(--yayrev-filter-accent);
-    border-radius: 50%;
+    border-radius: 8px;
 }
 
 /* Filter Panel - Desktop */
@@ -76,7 +37,7 @@
 
 .yayrev-filter-selects {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
     gap: var(--yayrev-filter-gap);
     width: 100%;
 }
@@ -90,29 +51,29 @@
 
 .yayrev-filter-label {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 400;
     color: var(--yayrev-filter-text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     margin: 0;
     padding: 0;
     border: 0;
 }
 
 /* Dropdowns */
-.yayrev-filter-select {
-    padding: 8px 32px 8px 12px;
-    font-size: 14px;
+.yayrev-filter-bar .yayrev-filter-select {
+    height: 34px;
+    padding: 0 32px 0 10px;
+    font-size: 13px;
     color: var(--yayrev-filter-text);
-    background: white url('data:image/svg+xml;charset=utf-8,%3Csvg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"%3E%3Cpath fill="%23333" d="M6 8L1 3h10z"/%3E%3C/svg%3E') no-repeat right 12px center;
-    background-size: 10px;
+    background: white url('data:image/svg+xml;charset=utf-8,%3Csvg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="%236b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="m6 9 6 6 6-6"/%3E%3C/svg%3E') no-repeat right 10px center;
+    background-size: 12px;
     border: 1px solid var(--yayrev-filter-border);
     border-radius: var(--yayrev-filter-radius);
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;
     cursor: pointer;
-    min-width: 140px;
+    min-width: 0;
+    width: 100%;
 }
 
 
@@ -155,16 +116,17 @@
     color: var(--yayrev-filter-accent);
 }
 
-/* Boolean Toggles */
+/* Boolean Toggles: one wrapping row of plain checkboxes */
 .yayrev-filter-toggles .yayrev-filter-checkboxes {
-    flex-direction: column;
-    gap: 4px;
+    gap: 6px 18px;
 }
 
 .yayrev-filter-toggles .yayrev-filter-checkbox {
-    padding: 4px 8px;
+    padding: 0;
     background: transparent;
     border: none;
+    font-size: 12px;
+    color: var(--yayrev-filter-text);
 }
 
 /* Clear All Button */
@@ -193,6 +155,7 @@
     margin-left: auto;
     align-self: flex-end;
 }
+
 
 /* Reviews Container */
 #reviews {
@@ -361,26 +324,14 @@
 
 /* Mobile Styles */
 @media (max-width: 768px) {
-    .yayrev-filter-toggle {
-        display: flex;
-        align-items: center;
-        gap: 8px;
+    /* The panel stays open on phones too (the design); sort takes a full row,
+       time and length share the next. */
+    .yayrev-filter-selects {
+        grid-template-columns: 1fr 1fr;
     }
 
-    .yayrev-filter-panel {
-        display: none;
-        flex-direction: column;
-        margin-top: 12px;
-        padding-top: 12px;
-        border-top: 1px solid var(--yayrev-filter-border);
-    }
-
-    .yayrev-filter-panel.is-open {
-        display: flex;
-    }
-
-    .yayrev-filter-toggle[aria-expanded="true"] + .yayrev-filter-panel {
-        display: flex;
+    .yayrev-filter-sort {
+        grid-column: 1 / -1;
     }
 
     .yayrev-filter-group {

@@ -498,60 +498,102 @@ body.yayrev-gallery-open {
     margin-bottom: 0;
 }
 
-/* Store Reply - Quote Style */
-.yayrev-gallery-review-reply {
-    margin-top: 20px;
-    padding: 16px;
-    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-    border-left: 3px solid #6366f1;
-    border-radius: 0 8px 8px 0;
+/* Store replies: cards on a thread line, like the product page's reply cards
+   (review-actions.css). Own classes so the lightbox works on pages without that file. */
+.yayrev-gallery-review-replies {
+    --yayrev-reply-primary: #6366f1;
+    --yayrev-reply-bg: #f0f0ff;
+    --yayrev-reply-border: #e0e0ff;
+    margin-top: 16px;
+    margin-left: 14px;
+    padding: 12px 0 0 24px;
 }
 
-.yayrev-gallery-review-reply-header {
+.yayrev-gallery-review-reply {
+    position: relative;
+    padding: 14px;
+    border: 1px solid var(--yayrev-reply-border);
+    border-radius: 8px;
+    background: var(--yayrev-reply-bg);
+}
+
+.yayrev-gallery-review-reply + .yayrev-gallery-review-reply {
+    margin-top: 12px;
+}
+
+/* Curved branch from the line into the card, level with its store mark */
+.yayrev-gallery-review-reply::before {
+    content: '';
+    position: absolute;
+    left: -25px;
+    top: -13px;
+    width: 24px;
+    height: 41px;
+    border-left: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+    border-bottom-left-radius: 12px;
+}
+
+/* The line runs on past this card to the next one */
+.yayrev-gallery-review-reply:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: -25px;
+    top: 0;
+    bottom: -13px;
+    border-left: 1px solid #e5e7eb;
+}
+
+.yayrev-gallery-review-reply-person {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-    color: #64748b;
-    font-size: 12px;
+    gap: 10px;
 }
 
-.yayrev-gallery-review-reply-header svg {
+.yayrev-gallery-review-reply-mark {
+    display: inline-flex;
     flex-shrink: 0;
-    color: #6366f1;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--yayrev-reply-primary);
+    color: #fff;
+}
+
+.yayrev-gallery-review-reply-meta {
+    min-width: 0;
 }
 
 .yayrev-gallery-review-reply-author {
+    display: block;
+    font-size: 12px;
     font-weight: 600;
-    color: #334155;
+    color: #111827;
 }
 
 .yayrev-gallery-review-reply-date {
-    color: #94a3b8;
+    display: block;
+    font-size: 11px;
+    color: #6b7280;
 }
 
-.yayrev-gallery-review-reply-date::before {
-    content: "·";
-    margin-right: 8px;
-}
-
+/* Text lines up with the name, past the 28px mark + 10px gap */
 .yayrev-gallery-review-reply-content {
-    margin: 0;
-    padding: 0;
-    font-size: 14px;
+    margin-top: 10px;
+    padding-left: 38px;
+    font-size: 13px;
     line-height: 1.6;
-    color: #475569;
-    font-style: italic;
-    border: none;
-    background: none;
+    color: #374151;
 }
 
 .yayrev-gallery-review-reply-content p {
-    margin: 0 0 0.75em;
+    margin: 0;
 }
 
-.yayrev-gallery-review-reply-content p:last-child {
-    margin-bottom: 0;
+.yayrev-gallery-review-reply-content p + p {
+    margin-top: 8px;
 }
 
 /* Product footer */

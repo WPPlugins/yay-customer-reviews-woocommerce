@@ -1,137 +1,257 @@
-/* Q&A Display Tab */
+/* ==========================================================================
+   YayReviews Q&A — question list
+   Colour tokens (--yayrev-qna-*) are set on .yayrev-qna-tab in qna-form.css.
+   ========================================================================== */
+
+/* Search + sort */
 
 .yayrev-qna-controls {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
     align-items: center;
-    margin-bottom: 20px;
+    justify-content: space-between;
+    margin-bottom: 12px;
 }
+
+.yayrev-qna-search-field {
+    position: relative;
+    flex: 0 1 55%;
+    min-width: 180px;
+}
+
+/* Phones: the search shrinks to an icon button and opens to full width
+   while focused or holding a query (sort then wraps below it). */
+@media (max-width: 480px) {
+    .yayrev-qna-search-field {
+        flex: 0 0 32px;
+        min-width: 0;
+    }
+
+    .yayrev-qna-search-field:focus-within,
+    .yayrev-qna-search-field:has(.yayrev-qna-search:not(:placeholder-shown)) {
+        flex-basis: 100%;
+    }
+
+    .yayrev-qna-tab .yayrev-qna-search {
+        padding-right: 0;
+        cursor: pointer;
+    }
+
+    .yayrev-qna-tab .yayrev-qna-search:placeholder-shown:not(:focus)::placeholder {
+        color: transparent;
+    }
+
+    .yayrev-qna-search-icon {
+        left: 9px;
+    }
+}
+
+.yayrev-qna-search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--yayrev-qna-muted, #6b7280);
+    pointer-events: none;
+}
+
+/* Block, so the wrapper is exactly the input's height and the icon centres on it. */
+.yayrev-qna-tab .yayrev-qna-search {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    height: 32px;
+    margin: 0;
+    padding: 4px 10px 4px 30px;
+    border: 1px solid var(--yayrev-qna-border, #e5e7eb);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: none;
+    font-size: 12px;
+}
+
+.yayrev-qna-tab .yayrev-qna-search:focus {
+    outline: none;
+    border-color: var(--yayrev-qna-text, #111827);
+}
+
+.yayrev-qna-tab .yayrev-qna-sort-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.yayrev-qna-sort-label {
+    font-size: 12px;
+    color: var(--yayrev-qna-muted, #6b7280);
+}
+
+.yayrev-qna-tab .yayrev-qna-sort {
+    height: 32px;
+    min-width: 88px;
+    margin: 0;
+    padding: 4px 28px 4px 10px;
+    border: 1px solid var(--yayrev-qna-border, #e5e7eb);
+    border-radius: 6px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+    -webkit-appearance: none;
+    appearance: none;
+    font-size: 12px;
+    color: var(--yayrev-qna-text, #111827);
+    cursor: pointer;
+}
+
+/* Filter tabs (underline style) */
 
 .yayrev-qna-filters {
     display: flex;
-    gap: 4px;
+    gap: 16px;
+    border-bottom: 1px solid var(--yayrev-qna-border, #e5e7eb);
 }
 
-.yayrev-qna-filter-btn {
-    padding: 6px 12px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    background: #fff;
-    color: #000;
+.yayrev-qna-tab .yayrev-qna-filter-btn {
+    margin: 0 0 -1px;
+    padding: 6px 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--yayrev-qna-muted, #6b7280);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
     cursor: pointer;
-    font-size: 13px;
-    transition: background 0.15s, border-color 0.15s;
-    height: 40px;
+    transition: color 0.15s, border-color 0.15s;
 }
 
-.yayrev-qna-filter-btn.is-active {
-    background: #000;
-    border-color: #000;
-    color: #fff;
+.yayrev-qna-tab .yayrev-qna-filter-btn:hover {
+    background: none;
+    color: var(--yayrev-qna-text, #111827);
 }
 
-.yayrev-qna-filter-count {
-    font-weight: 600;
-    margin-left: 4px;
+.yayrev-qna-tab .yayrev-qna-filter-btn.is-active {
+    color: var(--yayrev-qna-accent, #111111);
+    border-bottom-color: var(--yayrev-qna-accent, #111111);
 }
 
-.yayrev-qna-search {
-    flex: 1;
-    min-width: 200px;
-    padding: 6px 12px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    font-size: 14px;
-    height: 40px;
-}
-
-.yayrev-qna-sort {
-    padding: 6px 8px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    font-size: 13px;
-    min-width: 90px;
-    height: 40px;
-}
-
-/* Cards */
+/* Question items */
 
 .yayrev-qna-card {
-    border: 1px solid #e5e7eb;
-    border-radius: 6px;
-    padding: 16px;
-    margin-bottom: 12px;
-    background: #fff;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--yayrev-qna-border, #e5e7eb);
 }
 
 .yayrev-qna-question {
-    margin-bottom: 12px;
+    position: relative;
 }
 
-.yayrev-qna-author-row {
+/* Thread line: from under the question avatar down to the answers. */
+.yayrev-qna-card.has-answers .yayrev-qna-question::before {
+    content: '';
+    position: absolute;
+    left: 14px;
+    top: 34px;
+    bottom: 0;
+    border-left: 1px solid var(--yayrev-qna-border, #e5e7eb);
+}
+
+/* Avatar, then name + badges over the date */
+.yayrev-qna-person {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.yayrev-qna-person__avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+}
+
+.yayrev-qna-person__avatar .yayrev-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+}
+
+.yayrev-qna-avatar.yayrev-avatar--initials {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--yayrev-qna-accent-soft, #f3f4f6);
+    color: var(--yayrev-qna-accent, #111111);
+    font-weight: 600;
+}
+
+.yayrev-qna-store-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--yayrev-reply-primary, #6366f1);
+    color: #fff;
+}
+
+.yayrev-qna-person__meta {
+    min-width: 0;
+}
+
+.yayrev-qna-person__name-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 4px;
+    gap: 6px;
 }
 
 .yayrev-qna-author {
+    font-size: 12px;
     font-weight: 600;
-    font-size: 13px;
-}
-
-.yayrev-qna-answer-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
-}
-
-.yayrev-qna-text {
-    margin: 6px 0 4px;
-    font-size: 15px;
 }
 
 .yayrev-qna-date {
-    color: #6b7280;
+    display: block;
+    font-size: 11px;
+    color: var(--yayrev-qna-muted, #6b7280);
+}
+
+/* Text lines up with the name, past the 28px avatar + 10px gap. */
+.yayrev-qna-body {
+    padding-left: 38px;
+}
+
+.yayrev-qna-text {
+    margin: 10px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.yayrev-qna-note {
+    margin: 8px 0 0 38px;
     font-size: 12px;
+    color: var(--yayrev-qna-muted, #6b7280);
 }
 
 /* Badges */
 
-.yayrev-qna-answer-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-}
-
 .yayrev-qna-badge {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 12px;
-    vertical-align: middle;
-}
-
-.yayrev-qna-badge--official {
-    background: #e0e0ff;
-    color: #6366f1;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-left: 0;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
+    font-size: 11px;
+    line-height: 1.4;
 }
 
-.yayrev-qna-badge--verified {
-    background: #dcfce7;
-    color: #166534;
+.yayrev-qna-badge--rejected,
+.yayrev-qna-badge--private {
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-weight: 500;
 }
 
 .yayrev-qna-badge--rejected {
@@ -140,40 +260,64 @@
 }
 
 .yayrev-qna-badge--private {
-    background: #ddd6fe;
+    background: #ede9fe;
     color: #5b21b6;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    display: inline-flex;
-    align-items: center;
 }
 
-.yayrev-qna-answered-privately {
-    color: #6b7280;
-    font-style: italic;
-    font-size: 13px;
-    margin: 4px 0 0;
-}
+/* Answers: cards hanging off the thread line */
 
-/* Answer — mirrors .yayrev-store-replies / .yayrev-store-reply */
+.yayrev-qna-answers {
+    margin-left: 14px;
+    padding: 12px 0 0 24px;
+}
 
 .yayrev-qna-answer {
-    margin-top: 16px;
-    padding-left: 20px;
-    border-left: 3px solid #6366f1;
+    position: relative;
+    padding: 14px;
+    border: 1px solid var(--yayrev-reply-border, #e0e0ff);
+    border-radius: 8px;
+    background: var(--yayrev-reply-bg, #f0f0ff);
 }
 
-.yayrev-qna-answer-inner {
-    background: #f0f0ff;
-    border-radius: 8px;
-    padding: 14px;
+.yayrev-qna-answer + .yayrev-qna-answer {
+    margin-top: 12px;
+}
+
+/* Curved branch from the line into the card, level with its avatar. */
+.yayrev-qna-answer::before {
+    content: '';
+    position: absolute;
+    left: -25px;
+    top: -13px;
+    width: 24px;
+    height: 41px;
+    border-left: 1px solid var(--yayrev-qna-border, #e5e7eb);
+    border-bottom: 1px solid var(--yayrev-qna-border, #e5e7eb);
+    border-bottom-left-radius: 12px;
+}
+
+/* The line runs on past this card to the next one. */
+.yayrev-qna-answer:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: -25px;
+    top: 0;
+    bottom: -13px;
+    border-left: 1px solid var(--yayrev-qna-border, #e5e7eb);
+}
+
+.yayrev-qna-card.is-collapsed .yayrev-qna-answer:nth-child(n + 2) {
+    display: none;
+}
+
+.yayrev-qna-card.is-collapsed .yayrev-qna-answer:first-child::after {
+    display: none;
 }
 
 .yayrev-qna-answer-text {
-    font-size: 14px;
+    margin-top: 10px;
+    font-size: 13px;
     line-height: 1.6;
-    color: #444;
-    margin: 0;
 }
 
 .yayrev-qna-answer-text p { margin: 0; }
@@ -187,39 +331,153 @@
 .yayrev-qna-answer-text ol { list-style: decimal; padding-left: 1.5em; margin: 0.5em 0; }
 .yayrev-qna-answer-text li { margin-bottom: 0.25em; }
 
-.yayrev-qna-unanswered {
-    color: #6b7280;
-    font-style: italic;
-    font-size: 13px;
-    margin: 4px 0 0;
+/* Show more / fewer answers */
+
+.yayrev-qna-tab .yayrev-qna-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 0 38px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--yayrev-qna-accent, #111111);
+    font-size: 12px;
+    cursor: pointer;
 }
 
-/* Load more, empty, loading */
+.yayrev-qna-more__stack {
+    display: inline-flex;
+}
 
-.yayrev-qna-load-more {
-    display: block;
-    width: 100%;
-    padding: 10px;
-    margin-top: 8px;
-    border: 1px dashed #d1d5db;
-    border-radius: 4px;
+.yayrev-qna-more__avatar {
+    display: inline-flex;
+    border: 2px solid #fff;
+    border-radius: 50%;
+}
+
+.yayrev-qna-more__avatar + .yayrev-qna-more__avatar {
+    margin-left: -8px;
+}
+
+.yayrev-qna-card:not(.is-collapsed) .yayrev-qna-more__stack {
+    display: none;
+}
+
+.yayrev-qna-more__chevron {
+    transition: transform 0.15s;
+}
+
+.yayrev-qna-card:not(.is-collapsed) .yayrev-qna-more__chevron {
+    transform: rotate(180deg);
+}
+
+/* Footer: count + load more */
+
+.yayrev-qna-footer {
+    padding-top: 16px;
+    text-align: center;
+}
+
+.yayrev-qna-showing {
+    margin: 0;
+    font-size: 11px;
+    color: var(--yayrev-qna-muted, #6b7280);
+}
+
+.yayrev-qna-tab .yayrev-qna-load-more {
+    margin: 12px auto 0;
+    padding: 7px 16px;
+    border: 1px solid var(--yayrev-qna-border, #e5e7eb);
+    border-radius: 6px;
     background: #fff;
+    color: var(--yayrev-qna-text, #111827);
+    font-size: 12px;
     cursor: pointer;
-    font-size: 14px;
     transition: background 0.15s;
 }
 
-.yayrev-qna-load-more:hover {
-    background: #f3f4f6;
+.yayrev-qna-tab .yayrev-qna-load-more:hover {
+    background: #f9fafb;
 }
 
-.yayrev-qna-empty,
+/* "Ask a question" jump link: only when the form sits below the list. */
+.yayrev-qna-tab .yayrev-qna-jump {
+    display: block;
+    margin: 12px auto 0;
+    padding: 7px 24px;
+    border: 1px solid var(--yayrev-qna-border, #e5e7eb);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--yayrev-qna-text, #111827);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.yayrev-qna-tab .yayrev-qna-load-more + .yayrev-qna-jump {
+    margin-top: 8px;
+}
+
+/* Matches the two-column breakpoint in qna-form.css */
+@container yayrev-qna (min-width: 700px) {
+    .yayrev-qna-tab .yayrev-qna-jump {
+        display: none;
+    }
+}
+
+/* Phones: answer text uses the card's full width under its header, and the
+   question text reads a little larger. */
+@media (max-width: 480px) {
+    .yayrev-qna-text {
+        font-size: 15px;
+    }
+
+    .yayrev-qna-answer {
+        padding: 12px;
+    }
+
+    .yayrev-qna-answer .yayrev-qna-body {
+        padding-left: 0;
+    }
+
+    .yayrev-qna-answer::before {
+        height: 39px;
+    }
+}
+
+/* Empty, loading, error */
+
+.yayrev-qna-empty {
+    padding: 32px 16px;
+    text-align: center;
+}
+
+.yayrev-qna-empty__art {
+    display: block;
+    margin: 0 auto 12px;
+    color: var(--yayrev-qna-accent, #111111);
+}
+
+.yayrev-qna-empty__title {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.yayrev-qna-empty__text {
+    margin: 0;
+    font-size: 12px;
+    color: var(--yayrev-qna-muted, #6b7280);
+}
+
 .yayrev-qna-loading,
-.yayrev-qna-error {
+.yayrev-qna-load-error {
     text-align: center;
     padding: 32px 16px;
-    color: #6b7280;
-    font-size: 14px;
+    color: var(--yayrev-qna-muted, #6b7280);
+    font-size: 13px;
 }
 
-.yayrev-qna-error { color: #ef4444; }
+.yayrev-qna-load-error { color: #ef4444; }

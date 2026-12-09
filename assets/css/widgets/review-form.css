@@ -351,10 +351,11 @@ body.yayrev-popup-open {
    Form Fields
    ========================================================================== */
 
+/* Field sizes, spacing and order match the inline product-page form (review-form.css) */
 .yayrev-review-form__form {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 14px;
     position: relative;
 }
 
@@ -364,7 +365,7 @@ body.yayrev-popup-open {
 
 .yayrev-review-form__form .yayrev-form-field label {
     font-size: 0.875rem;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--yayrev-text);
 }
 
@@ -382,7 +383,11 @@ body.yayrev-popup-open {
 .yayrev-review-form__guest-fields {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1rem;
+    gap: 14px 12px;
+}
+
+.yayrev-review-form__guest-fields .yayrev-form-field--cookies {
+    grid-column: 1 / -1;
 }
 
 /* Input Fields */
@@ -391,12 +396,12 @@ body.yayrev-popup-open {
 }
 
 body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-input {
-    padding: 0.75rem 1rem;
+    padding: 8px 12px;
     font-size: 0.9375rem;
     color: var(--yayrev-text);
     background: var(--yayrev-bg);
-    border: 1px solid var(--yayrev-border);
-    border-radius: var(--yayrev-radius);
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
     transition: border-color var(--yayrev-transition), box-shadow var(--yayrev-transition);
 }
 
@@ -430,7 +435,7 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-input {
    ========================================================================== */
 
 .yayrev-review-form__form .yayrev-form-field--rating {
-    margin-bottom: 0.5rem;
+    margin-bottom: 0;
 }
 
 .yayrev-review-form__form .yayrev-form-field--rating .yayrev-rating-input--dropdown {
@@ -439,12 +444,12 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-input {
 }
 
 body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-form-field--rating .yayrev-rating-input__trigger {
-    padding: 0.75rem 1rem;
+    padding: 8px 12px;
     font-size: 0.9375rem;
     color: var(--yayrev-text);
     background: var(--yayrev-bg);
-    border: 1px solid var(--yayrev-border);
-    border-radius: var(--yayrev-radius);
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
     transition: border-color var(--yayrev-transition), box-shadow var(--yayrev-transition);
 }
 
@@ -452,12 +457,13 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-form-field--rating 
    Checkbox Fields
    ========================================================================== */
 
-.yayrev-review-form__form .yayrev-checkbox-label {
+.yayrev-review-form__form .yayrev-form-field .yayrev-checkbox-label {
     display: flex;
     align-items: flex-start;
     gap: 0.5rem;
     cursor: pointer;
-    font-size: 0.875rem;
+    font-size: 12px;
+    font-weight: 400;
     line-height: 1.5;
 }
 
@@ -481,6 +487,51 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-form-field--rating 
 
 .yayrev-review-form__form .yayrev-checkbox-text a:hover {
     text-decoration: underline;
+}
+
+/* Topics (Pro): pill toggles under the review text; the checkbox is visually hidden */
+.yayrev-review-form__form .yayrev-form-field--topics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.yayrev-review-form__form .yayrev-form-field--topics__legend {
+    flex-basis: 100%;
+    margin-bottom: 2px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.yayrev-review-form__form .yayrev-form-field--topics .yayrev-checkbox-label {
+    position: relative;
+    align-items: center;
+    padding: 3px 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    background: #fff;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.yayrev-review-form__form .yayrev-form-field--topics .yayrev-checkbox {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.yayrev-review-form__form .yayrev-form-field--topics .yayrev-checkbox-label:has(.yayrev-checkbox:checked) {
+    border-color: var(--yayrev-primary);
+    background: color-mix(in srgb, var(--yayrev-primary) 8%, #fff);
+    color: var(--yayrev-primary);
+}
+
+.yayrev-review-form__form .yayrev-form-field--topics .yayrev-checkbox-label:has(.yayrev-checkbox:checked) .yayrev-checkbox-text {
+    color: inherit;
+}
+
+.yayrev-review-form__form .yayrev-form-field--topics .yayrev-checkbox-label:has(.yayrev-checkbox:focus-visible) {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--yayrev-primary) 30%, transparent);
 }
 
 /* ==========================================================================
@@ -575,18 +626,18 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-
    ========================================================================== */
 
 .yayrev-review-form__form .yayrev-form-field--submit {
-    margin-top: 0.5rem;
+    margin-top: 0;
 }
 
 .yayrev-review-form__form .yayrev-submit-button {
     width: 100%;
-    padding: 0.875rem 1.5rem;
-    font-size: 1rem;
-    font-weight: 600;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 500;
     color: var(--yayrev-bg);
     background: var(--yayrev-primary);
     border: none;
-    border-radius: var(--yayrev-radius);
+    border-radius: 6px;
     cursor: pointer;
     transition: background-color var(--yayrev-transition), transform 0.1s ease;
 }
@@ -598,6 +649,12 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-
 
 .yayrev-review-form__form .yayrev-submit-button:active:not(:disabled) {
     transform: scale(0.98);
+}
+
+.yayrev-review-form__form .yayrev-form-footnote {
+    margin: -6px 0 0;
+    font-size: 11px;
+    color: var(--yayrev-text-muted);
 }
 
 .yayrev-review-form__form .yayrev-submit-button:disabled {
@@ -765,7 +822,7 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-
    ========================================================================== */
 
 .yayrev-review-form__form .yayrev-form-field--media {
-    margin-top: 0.5rem;
+    margin-top: 0;
 }
 
 .yayrev-review-form__form .yayrev-media-upload-wrapper {

@@ -218,71 +218,94 @@
   border-radius: 6px;
 }
 
-/* Store Replies Container */
+/* Store replies: cards hanging off a thread line, laid out like Q&A answers (qna-display.css) */
 .yayrev-store-replies {
-  margin-top: 16px;
-  padding-left: 20px;
-  border-left: 3px solid #6366f1;
+  --yayrev-reply-primary: #6366f1;
+  --yayrev-reply-bg: #f0f0ff;
+  --yayrev-reply-border: #e0e0ff;
+  margin-top: 12px;
+  margin-left: 14px;
+  padding: 12px 0 0 24px;
 }
 
-/* Individual Store Reply */
 .yayrev-store-reply {
-  background: #f0f0ff;
-  border-radius: 8px;
+  position: relative;
   padding: 14px;
-  margin-bottom: 12px;
+  border: 1px solid var(--yayrev-reply-border);
+  border-radius: 8px;
+  background: var(--yayrev-reply-bg);
 }
 
-.yayrev-store-reply:last-child {
-  margin-bottom: 0;
+.yayrev-store-reply + .yayrev-store-reply {
+  margin-top: 12px;
 }
 
-/* Reply Badge */
-.yayrev-reply-badge {
-  display: inline-flex;
+/* Curved branch from the line into the card, level with its store mark. */
+.yayrev-store-reply::before {
+  content: '';
+  position: absolute;
+  left: -25px;
+  top: -13px;
+  width: 24px;
+  height: 41px;
+  border-left: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+  border-bottom-left-radius: 12px;
+}
+
+/* The line runs on past this card to the next one. */
+.yayrev-store-reply:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: -25px;
+  top: 0;
+  bottom: -13px;
+  border-left: 1px solid #e5e7eb;
+}
+
+/* Store mark, then name over date */
+.yayrev-reply-person {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: #6366f1;
-  background: #e0e0ff;
-  border-radius: 12px;
-  margin-bottom: 10px;
+  gap: 10px;
 }
 
-.yayrev-reply-badge svg {
+.yayrev-reply-mark {
+  display: inline-flex;
   flex-shrink: 0;
-}
-
-/* Reply Content */
-.yayrev-reply-content {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #333;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--yayrev-reply-primary);
+  color: #fff;
 }
 
 .yayrev-reply-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  font-size: 13px;
+  min-width: 0;
 }
 
 .yayrev-reply-author {
+  display: block;
+  font-size: 12px;
   font-weight: 600;
-  color: #333;
+  color: #111827;
 }
 
 .yayrev-reply-date {
-  color: #777;
+  display: block;
+  font-size: 11px;
+  color: #6b7280;
 }
 
+/* Text lines up with the name, past the 28px mark + 10px gap. */
 .yayrev-reply-text {
-  color: #444;
+  margin-top: 10px;
+  padding-left: 38px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #374151;
 }
 
 .yayrev-reply-text p {
@@ -291,6 +314,20 @@
 
 .yayrev-reply-text p + p {
   margin-top: 8px;
+}
+
+@media (max-width: 480px) {
+  .yayrev-store-reply {
+    padding: 12px;
+  }
+
+  .yayrev-store-reply::before {
+    height: 39px;
+  }
+
+  .yayrev-reply-text {
+    padding-left: 0;
+  }
 }
 
 /* Edited Badge */

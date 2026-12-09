@@ -12,12 +12,16 @@
   },
   "require-dev": {
     "humbug/php-scoper": "^0.18.20",
-    "thecodingmachine/safe": "^3.4"
+    "thecodingmachine/safe": "^3.4",
+    "phpunit/phpunit": "^9.6"
   },
   "autoload": {
     "classmap": [
       "vendor-prefixed/src",
       "YayrevPluginAdapter.php"
     ]
+  },
+  "scripts": {
+    "test": "phpunit --bootstrap tests/bootstrap.php tests"
   }
 }

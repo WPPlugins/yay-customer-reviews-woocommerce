@@ -97,6 +97,46 @@ class ReviewFilterService {
     }
 
     /**
+     * How many reviews the URL filters leave, for the "Customer reviews N" heading
+     * on first paint. Null when no URL filters apply to this product.
+     */
+    public function get_url_filtered_total(int $product_id): ?int {
+        if (!$this->current_request || $this->current_request->product_id !== $product_id) {
+            return null;
+        }
+
+        $args = [
+            'post_id' => $product_id,
+            'type' => 'review',
+            'status' => 'approve',
+            'parent' => 0,
+            'fields' => 'ids',
+            'number' => 0,
+            'cache_domain' => $this->sql_filters_cache_domain($this->current_request),
+        ];
+
+        $meta_query = $this->build_meta_query($this->current_request);
+        if (!empty($meta_query)) {
+            $args['meta_query'] = $meta_query;
+        }
+        if ($this->current_request->time_period) {
+            $args['date_query'] = $this->get_date_query($this->current_request->time_period);
+        }
+
+        // apply_url_filters() attached apply_sql_filters, which adds the SQL-level filters.
+        return count(get_comments($args));
+    }
+
+    /**
+     * WP_Comment_Query caches results by its query vars alone, so SQL that
+     * apply_sql_filters() adds (topics, has_reply, content_length) would otherwise
+     * share a cache entry with the same query run unfiltered.
+     */
+    private function sql_filters_cache_domain(ReviewFilterRequest $request): string {
+        return 'yayrev_filters_' . md5((string) wp_json_encode(get_object_vars($request)));
+    }
+
+    /**
      * Get filtered reviews with pagination info
      * Uses "rewind" pagination: oldest reviews on page 1, newest on last page
      * Within each page, reviews are still ordered newest first

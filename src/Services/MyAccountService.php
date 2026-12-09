@@ -77,11 +77,22 @@ class MyAccountService {
         $product = wc_get_product($comment->comment_post_ID);
         $rating = (int) get_comment_meta($comment->comment_ID, 'rating', true);
 
-        // Check edit permission
-        $can_edit = $this->reply_service->can_edit_review($comment->comment_ID);
+        // Store replies are 'review' comments with a parent, so the list holds
+        // the customer's replies too. Mark them so the card says what it is.
+        $parent = (int) $comment->comment_parent > 0 ? get_comment($comment->comment_parent) : null;
+        $is_reply = $parent instanceof \WP_Comment;
 
-        // Get store reply
+        // Check edit permission. The edit form edits a review (rating included),
+        // so it is not offered for replies.
+        $can_edit = $is_reply ? false : $this->reply_service->can_edit_review($comment->comment_ID);
+
+        // Get store reply (latest) and how many approved replies there are
         $store_reply = $this->get_store_reply($comment->comment_ID);
+        $reply_count = (int) get_comments([
+            'parent' => $comment->comment_ID,
+            'status' => 'approve',
+            'count' => true,
+        ]);
 
         // Map status
         $status = 'pending';
@@ -115,8 +126,19 @@ class MyAccountService {
             'can_edit' => $can_edit === true,
             'edit_error' => is_wp_error($can_edit) ? $can_edit->get_error_message() : null,
             'store_reply' => $store_reply,
+            'reply_count' => $reply_count,
+            /* translators: %d: number of store replies */
+            'reply_count_label' => sprintf(_n('%d reply', '%d replies', $reply_count, 'yay-customer-reviews-woocommerce'), $reply_count),
+            'is_reply' => $is_reply,
+            // The review this reply answers; null for a review.
+            'parent' => $is_reply ? [
+                'author' => $parent->comment_author,
+                'is_own' => (int) $parent->user_id === (int) $comment->user_id,
+                'excerpt' => wp_trim_words(wp_strip_all_tags($parent->comment_content), 20),
+                'url' => get_comment_link($parent),
+            ] : null,
             'reward' => null,
-            'view_url' => wc_get_endpoint_url('reviews', (string) $comment->comment_ID, wc_get_page_permalink('myaccount')),
+            'view_url' => $is_reply ? null : wc_get_endpoint_url('reviews', (string) $comment->comment_ID, wc_get_page_permalink('myaccount')),
             // True when the overall rating is computed from criteria, so the edit form keeps it read-only.
             'criteria_locked' => false,
         ];
@@ -125,13 +147,15 @@ class MyAccountService {
     }
 
     /**
-     * Get store reply for a review
+     * Get the latest store reply for a review
      */
     private function get_store_reply(int $review_id): ?array {
         $replies = get_comments([
             'parent' => $review_id,
             'number' => 1,
             'status' => 'approve',
+            'orderby' => 'comment_date_gmt',
+            'order' => 'DESC',
         ]);
 
         if (empty($replies)) {

@@ -265,7 +265,7 @@ class AllReviewsShortcode {
         // Trigger RatingDisplayHooks to add inline rating styles
         do_action('yayrev_enqueue_rating_styles');
 
-        // Trigger ReviewItemTopicsHooks (premium) to enqueue "Also mentioned" styles
+        // Trigger ReviewItemTopicsHooks (premium) to enqueue "Topics in this review" styles
         if ($atts['show_topics']) {
             do_action('yayrev_enqueue_review_topics_styles');
         }

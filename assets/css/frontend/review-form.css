@@ -7,6 +7,20 @@
     top: 40px;
 }
 
+/* Product page form: a bordered card */
+.yayrev-reviews #respond {
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.yayrev-reviews #review_form #reply-title {
+    margin: 0 0 4px !important;
+    font-size: 18px;
+    font-weight: 600;
+}
+
 #review_form .optional {
     color: #666;
 }
@@ -48,9 +62,103 @@ body.theme-brandy .woocommerce p.stars.selected a.active::before {
     box-sizing: border-box;
 }
 
+/* Fields in design order. Every field is a direct child of the form (the
+   submit <p> is split by the browser around the topic and anonymous rows),
+   so `order` places them without touching the markup other hooks write. */
 .yayrev-reviews #review_form_wrapper #commentform {
-gap: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 12px;
 }
+
+/* Kept at the same specificity as the per-field rules below, so their order and widths win */
+.yayrev-reviews #commentform > * {
+    flex: 1 1 100%;
+    min-width: 0;
+}
+
+/* The form's gap is the only spacing: clear WooCommerce's `#reviews #review_form #respond p`
+   bottom margin, which needs this many IDs to outrank */
+#reviews.yayrev-reviews #review_form #respond #commentform > * {
+    margin: 0;
+}
+
+/* The browser empties the submit <p> (its contents become siblings), so drop it from the layout */
+.yayrev-reviews #review_form_wrapper #commentform > .form-submit:not(:has(*)) {
+    display: none;
+}
+
+/* The two checkbox rows sit closer to each other than to the fields above */
+#reviews.yayrev-reviews #review_form #respond #commentform > .comment-form-cookies-consent {
+    margin-top: -6px;
+}
+
+.yayrev-reviews #commentform > .comment-notes                  { order: 0; margin-top: -10px; color: #6b7280; font-size: 12px; }
+.yayrev-reviews #commentform > .comment-form-rating            { order: 1; }
+.yayrev-reviews #commentform > .comment-form-title             { order: 2; }
+.yayrev-reviews #commentform > .comment-form-comment           { order: 3; }
+.yayrev-reviews #commentform > .yayrev-form-field--topics      { order: 4; }
+.yayrev-reviews #commentform > .yayrev-purchase-variation-field { order: 5; }
+.yayrev-reviews #commentform > .yayrev-media-upload-field      { order: 6; }
+.yayrev-reviews #commentform > .comment-form-author            { order: 7; flex-basis: calc(50% - 6px); }
+.yayrev-reviews #commentform > .comment-form-email             { order: 8; flex-basis: calc(50% - 6px); }
+.yayrev-reviews #commentform > .comment-form-anonymous         { order: 9; }
+.yayrev-reviews #commentform > .comment-form-cookies-consent   { order: 10; }
+.yayrev-reviews #commentform > .yayrev-gdpr-consent-field      { order: 11; }
+.yayrev-reviews #commentform > .form-submit                    { order: 12; }
+.yayrev-reviews #commentform > #submit                         { order: 13; }
+.yayrev-reviews #commentform > .yayrev-form-footnote           { order: 14; color: #6b7280; font-size: 11px; }
+.yayrev-reviews #commentform > p:empty                         { display: none; }
+
+.yayrev-reviews #commentform label {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.yayrev-reviews #commentform input[type="text"],
+.yayrev-reviews #commentform input[type="email"],
+.yayrev-reviews #commentform textarea {
+    width: 100%;
+    font-size: 13px;
+}
+
+.yayrev-reviews #commentform .comment-form-author input,
+.yayrev-reviews #commentform .comment-form-email input {
+    display: block;
+    margin-top: 6px;
+}
+
+.yayrev-reviews #commentform .comment-form-cookies-consent,
+.yayrev-reviews #commentform .comment-form-anonymous {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.yayrev-reviews #commentform .comment-form-cookies-consent label,
+.yayrev-reviews #commentform .comment-form-anonymous label {
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* Full-width green submit */
+.yayrev-reviews #commentform #submit {
+    width: 100%;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--yayrev-review-accent, #3f7b5e);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.yayrev-reviews #commentform #submit:hover {
+    background: var(--yayrev-review-accent-hover, #346851);
+}
+
 
 #review_form_wrapper #commentform .yayrev-anonymous-field > label,
 #review_form_wrapper #commentform .yayrev-gdpr-consent-field > label {
@@ -69,23 +177,48 @@ gap: 0.5em;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    row-gap: 0.5em;
-    margin: 0 0 1rem;
+    gap: 6px;
+    margin: 0;
     padding: 0;
 }
 
 #review_form_wrapper #commentform .yayrev-form-field--topics__legend {
     flex-basis: 100%;
-    font-weight: 600;
-    margin-bottom: 0.5em;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 2px;
 }
 
+/* Topics are pill toggles: the checkbox is visually hidden, the pill turns green when picked. */
 #review_form_wrapper #commentform .yayrev-form-field--topics .yayrev-checkbox-label {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.4em;
-    margin: 0 1.25em 0 0;
+    margin: 0;
+    padding: 3px 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 12px;
     font-weight: 400;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+#review_form_wrapper #commentform .yayrev-form-field--topics .yayrev-checkbox {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#review_form_wrapper #commentform .yayrev-form-field--topics .yayrev-checkbox-label:has(.yayrev-checkbox:checked) {
+    border-color: var(--yayrev-review-accent, #3f7b5e);
+    background: #eef6f1;
+    color: var(--yayrev-review-accent, #3f7b5e);
+}
+
+#review_form_wrapper #commentform .yayrev-form-field--topics .yayrev-checkbox-label:has(.yayrev-checkbox:focus-visible) {
+    box-shadow: 0 0 0 2px rgba(63, 123, 94, 0.3);
 }
 
 #review_form_wrapper #commentform .comment-form-cookies-consent {

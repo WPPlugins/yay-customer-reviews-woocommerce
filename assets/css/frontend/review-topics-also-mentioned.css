@@ -1,63 +1,75 @@
 /**
- * "Also Mentioned" (Review Topics) Styles
+ * "Topics in this review" (Review Topics) Styles
  *
- * Small muted line under a single review's content, listing the topics
- * assigned to that specific review.
+ * A muted label followed by grey chips under a single review's content,
+ * listing the topics assigned to that specific review. Colours come from
+ * --yayrev-topic-* custom properties (grey fallbacks below); a surface sets
+ * those on its own container instead of repeating the chip selectors.
  */
 
-.yayrev-also-mentioned {
-    margin: 0.5rem 0 0;
-    font-size: 0.8125rem;
-    color: #64748b;
+p.yayrev-also-mentioned {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    font-size: 12px;
 }
 
-.yayrev-also-mentioned__label {
-    font-weight: 600;
-    color: #334155;
+.yayrev-also-mentioned .yayrev-also-mentioned__label {
+    margin-right: 2px;
+    font-weight: 400;
+    color: var(--yayrev-topic-label, #6b7280);
 }
 
-/* Review Gallery card overlay sits on a dark gradient - lighten for contrast. */
-.yayrev-review-gallery__overlay .yayrev-also-mentioned {
-    color: rgba(255, 255, 255, 0.85);
+/* :is(span, a) lifts the rule above theme link rules such as `.entry-content a`. */
+p.yayrev-also-mentioned :is(span, a).yayrev-also-mentioned__topic {
+    padding: var(--yayrev-topic-chip-padding, 2px 10px);
+    border-radius: 999px;
+    background: var(--yayrev-topic-chip-bg, #f3f4f6);
+    color: var(--yayrev-topic-chip-fg, #111827);
+    text-decoration: none;
 }
 
-.yayrev-review-gallery__overlay .yayrev-also-mentioned__label {
-    color: #fff;
+/* Clickable topics - link to the product's reviews filtered by topic */
+p.yayrev-also-mentioned a.yayrev-also-mentioned__topic:hover,
+p.yayrev-also-mentioned a.yayrev-also-mentioned__topic:focus-visible {
+    background: var(--yayrev-topic-chip-hover-bg, #e5e7eb);
 }
 
-/* UGC Media hover overlay is cramped - smaller text, clamp to 2 lines. */
-.yayrev-ugc-media__hover .yayrev-also-mentioned {
-    font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.85);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+/* Review Gallery card overlay and UGC Media hover sit on a dark image - light chips. */
+.yayrev-review-gallery__overlay,
+.yayrev-ugc-media__hover {
+    --yayrev-topic-label: rgba(255, 255, 255, 0.85);
+    --yayrev-topic-chip-bg: rgba(255, 255, 255, 0.18);
+    --yayrev-topic-chip-fg: #fff;
+    --yayrev-topic-chip-hover-bg: rgba(255, 255, 255, 0.28);
+}
+
+/* UGC Media hover overlay is a cramped flex column - one row of small chips,
+   kept whole (no shrink) so the review text gives way instead of a chip half. */
+.yayrev-ugc-media__hover {
+    --yayrev-topic-chip-padding: 1px 6px;
+}
+
+.yayrev-ugc-media__hover p.yayrev-also-mentioned {
+    flex-shrink: 0;
+    gap: 4px;
+    max-height: 18px;
     overflow: hidden;
+    font-size: 10px;
 }
 
-.yayrev-ugc-media__hover .yayrev-also-mentioned__label {
-    color: #fff;
+/* Nuggets tint their chips with their own configurable accent colour; browsers
+   without color-mix() keep the grey chip background. */
+.yayrev-nuggets__item {
+    --yayrev-topic-chip-fg: var(--yayrev-nugget-accent);
 }
 
-/* Nuggets respect their own configurable accent color. */
-.yayrev-nuggets__item .yayrev-also-mentioned {
-    color: var(--yayrev-nugget-accent, #64748b);
-}
-
-/* Clickable topics (Related Reviews) - link to the product's reviews filtered by topic */
-.yayrev-also-mentioned__topic {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-color: currentColor;
-    text-underline-offset: 2px;
-}
-
-.yayrev-also-mentioned__topic:hover,
-.yayrev-also-mentioned__topic:focus-visible {
-    color: #334155;
-}
-
-.yayrev-review-gallery__overlay .yayrev-also-mentioned__topic:hover,
-.yayrev-review-gallery__overlay .yayrev-also-mentioned__topic:focus-visible {
-    color: #fff;
+@supports (background: color-mix(in srgb, red 12%, transparent)) {
+    .yayrev-nuggets__item {
+        --yayrev-topic-chip-bg: color-mix(in srgb, var(--yayrev-nugget-accent, #6b7280) 12%, transparent);
+        --yayrev-topic-chip-hover-bg: color-mix(in srgb, var(--yayrev-nugget-accent, #6b7280) 22%, transparent);
+    }
 }

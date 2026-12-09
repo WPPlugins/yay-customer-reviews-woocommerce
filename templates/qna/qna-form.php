@@ -1,21 +1,13 @@
-<?php defined('ABSPATH') || exit; ?>
-<div
-    id="yayrev-qna-modal"
-    class="yayrev-qna-modal"
-    aria-hidden="true"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="yayrev-qna-modal-title"
->
-    <div class="yayrev-qna-modal__overlay" id="yayrev-qna-modal-overlay"></div>
-    <div class="yayrev-qna-modal__content">
-        <button
-            type="button"
-            class="yayrev-qna-modal__close"
-            id="yayrev-qna-modal-close"
-            aria-label="<?php esc_attr_e('Close', 'yay-customer-reviews-woocommerce'); ?>"
-        >&times;</button>
-        <h3 id="yayrev-qna-modal-title"><?php esc_html_e('Ask a Question', 'yay-customer-reviews-woocommerce'); ?></h3>
-        <div id="yayrev-qna-form-wrapper"></div>
+<?php
+/**
+ * "Ask a question" card. qna-form.js renders the form, the login prompt or
+ * the thank-you state into #yayrev-qna-form-wrapper.
+ */
+defined('ABSPATH') || exit; ?>
+<div class="yayrev-qna-ask" id="yayrev-qna-ask">
+    <div class="yayrev-qna-ask__head">
+        <h3 class="yayrev-qna-ask__title"><?php esc_html_e('Ask a question', 'yay-customer-reviews-woocommerce'); ?></h3>
+        <p class="yayrev-qna-ask__subtitle"><?php esc_html_e('Need more details? Ask us.', 'yay-customer-reviews-woocommerce'); ?></p>
     </div>
+    <div id="yayrev-qna-form-wrapper"></div>
 </div>

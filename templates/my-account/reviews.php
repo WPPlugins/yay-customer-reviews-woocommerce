@@ -25,8 +25,9 @@ if (!function_exists('yayrev_render_my_account_review')) {
             'spam' => 'yayrev-status--spam',
         ];
         $status_class = $status_classes[$review['status']] ?? '';
+        $is_reply = !empty($review['is_reply']);
         ?>
-        <div class="yayrev-my-review" data-review-id="<?php echo esc_attr($review['id']); ?>">
+        <div class="yayrev-my-review<?php echo $is_reply ? ' yayrev-my-review--reply' : ''; ?>" data-review-id="<?php echo esc_attr($review['id']); ?>">
             <div class="yayrev-my-review__product">
                 <?php if (!empty($review['product']['image'])) : ?>
                     <a href="<?php echo esc_url($review['product']['permalink']); ?>" class="yayrev-my-review__image">
@@ -39,6 +40,7 @@ if (!function_exists('yayrev_render_my_account_review')) {
                         <?php echo esc_html($review['product']['name']); ?>
                     </a>
 
+                    <?php if (!$is_reply) : ?>
                     <div class="yayrev-my-review__rating">
                         <?php if (!empty($review['rating_html'])) : ?>
                             <?php echo $review['rating_html']; ?>
@@ -49,8 +51,38 @@ if (!function_exists('yayrev_render_my_account_review')) {
                             ?>
                         <?php endif; ?>
                     </div>
+                    <?php endif; ?>
                 </div>
             </div>
+
+            <div class="yayrev-my-review__type">
+                <?php if ($is_reply) : ?>
+                    <span class="yayrev-my-review__type-badge yayrev-my-review__type-badge--reply">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17 4 12l5-5"></path><path d="M20 18v-2a4 4 0 0 0-4-4H4"></path></svg>
+                        <?php esc_html_e('Your reply', 'yay-customer-reviews-woocommerce'); ?>
+                    </span>
+                    <span class="yayrev-my-review__type-target">
+                        <?php
+                        if (!empty($review['parent']['is_own'])) {
+                            esc_html_e('to your review', 'yay-customer-reviews-woocommerce');
+                        } else {
+                            /* translators: %s: name of the reviewer being replied to */
+                            echo esc_html(sprintf(__('to %s\'s review', 'yay-customer-reviews-woocommerce'), $review['parent']['author']));
+                        }
+                        ?>
+                    </span>
+                <?php else : ?>
+                    <span class="yayrev-my-review__type-badge">
+                        <?php esc_html_e('Your review', 'yay-customer-reviews-woocommerce'); ?>
+                    </span>
+                <?php endif; ?>
+            </div>
+
+            <?php if ($is_reply) : ?>
+                <a href="<?php echo esc_url($review['parent']['url']); ?>" class="yayrev-my-review__parent">
+                    <span class="yayrev-my-review__parent-excerpt"><?php echo esc_html($review['parent']['excerpt']); ?></span>
+                </a>
+            <?php endif; ?>
 
             <!-- Display Mode -->
             <div class="yayrev-my-review__content yayrev-my-review__display">
@@ -125,6 +157,13 @@ if (!function_exists('yayrev_render_my_account_review')) {
                     ?>
                 </span>
 
+                <?php if (!empty($review['reply_count'])) : ?>
+                    <span class="yayrev-my-review__reply-count">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        <?php echo esc_html($review['reply_count_label']); ?>
+                    </span>
+                <?php endif; ?>
+
                 <?php if (!empty($review['reward'])) : ?>
                     <a href="<?php echo esc_url($review['reward']['detail_url']); ?>" class="yayrev-my-review__reward-badge">
                         <span class="yayrev-my-review__reward-badge-icon">🎁</span>
@@ -141,11 +180,27 @@ if (!function_exists('yayrev_render_my_account_review')) {
                 <?php endif; ?>
             </div>
 
-            <?php if (!empty($review['store_reply'])) : ?>
-                <div class="yayrev-my-review__reply">
-                    <strong><?php echo esc_html($review['store_reply']['author']); ?>:</strong>
-                    <p><?php echo wp_kses_post($review['store_reply']['content']); ?></p>
-                    <span class="yayrev-my-review__reply-date"><?php echo yayrev_time_tag($review['store_reply']['date'], ['text' => $review['store_reply']['date_formatted']]); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup. ?></span>
+            <?php if (!empty($review['store_reply'])) :
+                $reply_count = (int) ($review['reply_count'] ?? 1);
+            ?>
+                <div class="yayrev-my-review__reply" role="group" aria-label="<?php esc_attr_e('Reply from the store', 'yay-customer-reviews-woocommerce'); ?>">
+                    <div class="yayrev-my-review__reply-header">
+                        <span class="yayrev-my-review__reply-badge">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9"></path><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"></path><path d="M5 11.5V20h14v-8.5"></path><path d="M10 20v-5h4v5"></path></svg>
+                            <?php echo $reply_count > 1 ? esc_html__('Latest store reply', 'yay-customer-reviews-woocommerce') : esc_html__('Store reply', 'yay-customer-reviews-woocommerce'); ?>
+                        </span>
+                        <span class="yayrev-my-review__reply-author"><?php echo esc_html($review['store_reply']['author']); ?></span>
+                        <span class="yayrev-my-review__reply-date"><?php echo yayrev_time_tag($review['store_reply']['date'], ['text' => $review['store_reply']['date_formatted']]); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- builds escaped markup. ?></span>
+                    </div>
+                    <div class="yayrev-my-review__reply-text"><?php echo wp_kses_post($review['store_reply']['content']); ?></div>
+                    <?php if ($reply_count > 1 && !empty($review['view_url'])) : ?>
+                        <a href="<?php echo esc_url($review['view_url']); ?>" class="yayrev-my-review__reply-more">
+                            <?php
+                            /* translators: %d: number of store replies */
+                            echo esc_html(sprintf(__('View all %d replies', 'yay-customer-reviews-woocommerce'), $reply_count));
+                            ?>
+                        </a>
+                    <?php endif; ?>
                 </div>
             <?php endif; ?>
 
