@@ -6,7 +6,10 @@ use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
 use YayRev\Contracts\SettingsInterface;
+use YayRev\Services\AppearanceService;
 use YayRev\Support\Capabilities;
+use YayRev\Support\RatingFilter;
+use YayRev\Support\UploadFolder;
 
 defined('ABSPATH') || exit;
 
@@ -262,11 +265,62 @@ class SettingsController extends WP_REST_Controller {
                 continue;
             }
 
+            // Saved only through /ai-summary/settings, which checks each value and the own-key setup.
+            if ($group === 'ai_summary') {
+                continue;
+            }
+
+            // Colours land in a <style> block: hex only, never free text.
+            if ($group === 'appearance') {
+                $sanitized[$group] = AppearanceService::sanitize($values);
+                continue;
+            }
+
+            // Email templates and sender settings have their own routes; this one saves only the review-request keys.
+            if ($group === 'email') {
+                $values = array_intersect_key($values, array_flip(['repeat_purchase', 'repeat_purchase_months', 'variation_lines']));
+            }
+
             $sanitized[$group] = [];
+
+            // A folder name, never a path (Support\UploadFolder).
+            if ($group === 'media' && array_key_exists('upload_folder', $values)) {
+                $values['upload_folder'] = UploadFolder::sanitize($values['upload_folder']);
+            }
 
             foreach ($values as $key => $value) {
                 $sanitized[$group][$key] = $this->sanitize_value($value);
             }
+
+            if ($group === 'social_proof' && array_key_exists('popup_rating_mode', $sanitized[$group])) {
+                $sanitized[$group]['popup_rating_mode'] = RatingFilter::normalize_mode($sanitized[$group]['popup_rating_mode']);
+            }
+
+            if ($group === 'general' && array_key_exists('review_limit_by', $sanitized[$group])) {
+                $sanitized[$group]['review_limit_by'] = $sanitized[$group]['review_limit_by'] === 'purchase' ? 'purchase' : 'customer';
+            }
+
+            if ($group === 'general' && array_key_exists('purchase_unit', $sanitized[$group])) {
+                $sanitized[$group]['purchase_unit'] = $sanitized[$group]['purchase_unit'] === 'item' ? 'item' : 'order';
+            }
+
+            if ($group === 'email') {
+                if (array_key_exists('repeat_purchase', $sanitized[$group])) {
+                    $sanitized[$group]['repeat_purchase'] = in_array($sanitized[$group]['repeat_purchase'], ['never', 'after', 'every'], true) ? $sanitized[$group]['repeat_purchase'] : '';
+                }
+                if (array_key_exists('repeat_purchase_months', $sanitized[$group])) {
+                    $sanitized[$group]['repeat_purchase_months'] = max(1, min(120, (int) $sanitized[$group]['repeat_purchase_months']));
+                }
+                if (array_key_exists('variation_lines', $sanitized[$group])) {
+                    $sanitized[$group]['variation_lines'] = $sanitized[$group]['variation_lines'] === 'item' ? 'item' : 'product';
+                }
+            }
+
+            if ($group === 'review_form') {
+                if (array_key_exists('form_style', $sanitized[$group])) {
+                    $sanitized[$group]['form_style'] = $sanitized[$group]['form_style'] === 'steps' ? 'steps' : 'classic';
+                }
+                }
         }
 
         return $sanitized;

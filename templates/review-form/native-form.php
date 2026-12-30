@@ -23,6 +23,7 @@
  */
 
 use YayRev\Contracts\SettingsInterface;
+use YayRev\Hooks\NewReviewPageHooks;
 use YayRev\Services\ReviewAccessService;
 
 defined( 'ABSPATH' ) || exit;
@@ -31,9 +32,17 @@ if ( empty( $product ) || ! $product instanceof WC_Product ) {
 	return;
 }
 
+$already_reviewed = yayrev_container()->get( \YayRev\Hooks\ReviewFormHooks::class )->get_already_reviewed_panel( $product );
+if ( $already_reviewed !== '' ) {
+	echo $already_reviewed; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
+	return;
+}
+
 $title_tag = isset( $title_tag ) ? $title_tag : 'h3';
+// A signed email rating link already proves the purchase and carries the customer's name and email.
+$has_rating_link = yayrev_container()->get( NewReviewPageHooks::class )->get_rating_link_context( $product->get_id() ) !== null;
 ?>
-	<?php if ( get_option( 'woocommerce_review_rating_verification_required' ) === 'no' || wc_customer_bought_product( '', get_current_user_id(), $product->get_id() ) ) : ?>
+	<?php if ( $has_rating_link || get_option( 'woocommerce_review_rating_verification_required' ) === 'no' || wc_customer_bought_product( '', get_current_user_id(), $product->get_id() ) ) : ?>
 		<?php
 		$commenter    = wp_get_current_commenter();
 		$comment_form = array(
@@ -71,7 +80,7 @@ $title_tag = isset( $title_tag ) ? $title_tag : 'h3';
 		$comment_form['fields'] = array();
 
 		foreach ( $fields as $key => $field ) {
-			$field_html  = '<p class="comment-form-' . esc_attr( $key ) . '">';
+			$field_html  = '<p class="comment-form-' . esc_attr( $key ) . '" data-yayrev-step="about">';
 			$field_html .= '<label for="' . esc_attr( $key ) . '">' . esc_html( $field['label'] );
 
 			if ( $field['required'] ) {
@@ -83,13 +92,17 @@ $title_tag = isset( $title_tag ) ? $title_tag : 'h3';
 			$comment_form['fields'][ $key ] = $field_html;
 		}
 
+		if ( $has_rating_link ) {
+			$comment_form['fields'] = array();
+		}
+
 		// #reviews reopens the product's reviews tab after login; /reviews/new has no tab
 		$login_url = yayrev_container()->get( ReviewAccessService::class )->get_login_url( is_product() ? '#reviews' : '' );
 		/* translators: %s opening and closing link tags respectively */
 		$comment_form['must_log_in'] = '<p class="must-log-in">' . sprintf( esc_html__( 'You must be %1$slogged in%2$s to post a review.', 'woocommerce' ), '<a href="' . esc_url( $login_url ) . '">', '</a>' ) . '</p>';
 
 		if ( wc_review_ratings_enabled() ) {
-			$comment_form['comment_field'] = '<div class="comment-form-rating"><label for="rating" id="comment-form-rating-label">' . esc_html__( 'Your rating', 'woocommerce' ) . ( wc_review_ratings_required() ? '&nbsp;<span class="required">*</span>' : '' ) . '</label><select name="rating" id="rating" required>
+			$comment_form['comment_field'] = '<div class="comment-form-rating" data-yayrev-step="rating"><label for="rating" id="comment-form-rating-label">' . esc_html__( 'Your rating', 'woocommerce' ) . ( wc_review_ratings_required() ? '&nbsp;<span class="required">*</span>' : '' ) . '</label><select name="rating" id="rating" required>
 				<option value="">' . esc_html__( 'Rate&hellip;', 'woocommerce' ) . '</option>
 				<option value="5">' . esc_html__( 'Perfect', 'woocommerce' ) . '</option>
 				<option value="4">' . esc_html__( 'Good', 'woocommerce' ) . '</option>
@@ -99,7 +112,7 @@ $title_tag = isset( $title_tag ) ? $title_tag : 'h3';
 			</select></div>';
 		}
 
-		$comment_form['comment_field'] .= '<p class="comment-form-comment"><label for="comment">' . esc_html__( 'Your review', 'woocommerce' ) . '&nbsp;<span class="required">*</span></label><textarea id="comment" name="comment" cols="45" rows="8" required></textarea></p>';
+		$comment_form['comment_field'] .= '<p class="comment-form-comment" data-yayrev-step="write"><label for="comment">' . esc_html__( 'Your review', 'woocommerce' ) . '&nbsp;<span class="required">*</span></label><textarea id="comment" name="comment" cols="45" rows="8" required></textarea></p>';
 
 		$form_args   = apply_filters( 'woocommerce_product_review_comment_form_args', $comment_form );
 		$form_layout = ! empty( $force_inline ) ? 'inline' : yayrev_container()->get( SettingsInterface::class )->get( 'review_form.form_layout', 'inline' );

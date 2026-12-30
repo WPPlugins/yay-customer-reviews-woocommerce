@@ -149,9 +149,10 @@
             var $item = $('<div class="yayrev-preview-item" data-index="' + index + '"></div>');
 
             if (isVideo) {
-                var $video = $('<video></video>');
-                $video.attr('src', URL.createObjectURL(file));
-                $item.append($video);
+                var $video = $('<video class="yayrev-preview-video" muted playsinline preload="metadata"></video>');
+                // #t=0.1 makes browsers (notably Safari) paint a frame instead of a blank tile.
+                $video.attr('src', URL.createObjectURL(file) + '#t=0.1');
+                $item.append($video, '<span class="yayrev-preview-video-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>');
             } else {
                 var $img = $('<img>');
                 $img.attr('src', URL.createObjectURL(file));
@@ -169,6 +170,10 @@
 
         removeFile: function(index) {
             this.files.splice(index, 1);
+            // Previews are rebuilt below; release the old blob URLs first.
+            this.preview.find('img, video').each(function() {
+                URL.revokeObjectURL(this.src.split('#')[0]);
+            });
             this.preview.empty();
 
             var self = this;
@@ -200,19 +205,33 @@
 
             // Prepare form data
             var formData = new FormData(this.form[0]);
-
-            // Submit via AJAX
-            $.ajax({
+            var progress = window.YayRevUploadProgress;
+            var mediaField = this.form.find('.yayrev-media-upload')[0];
+            var request = {
                 url: this.settings.ajaxUrl || '/wp-admin/admin-ajax.php',
                 type: 'POST',
                 data: formData,
                 processData: false,
-                contentType: false,
+                contentType: false
+            };
+
+            // Show upload progress when photos/videos are attached
+            if (progress && mediaField && progress.hasFiles(formData)) {
+                request.xhr = progress.xhr(mediaField);
+            }
+
+            // Submit via AJAX
+            $.ajax($.extend(request, {
                 success: function(response) {
                     self.setLoading(false);
 
+                    if (!response.success && progress) {
+                        // admin-ajax reports a rejected review as HTTP 200
+                        progress.reset(mediaField);
+                    }
+
                     if (response.success) {
-                        self.showSuccess(response.data?.message);
+                        self.showSuccess(response.data?.message, response.data?.description);
                     } else {
                         self.showToast(response.data?.message || 'Error', 'error');
                     }
@@ -226,7 +245,7 @@
                     } catch(e) {}
                     self.showToast(message, 'error');
                 }
-            });
+            }));
         },
 
         validate: function() {
@@ -270,9 +289,14 @@
             }
         },
 
-        showSuccess: function(message) {
+        showSuccess: function(message, description) {
             this.form.find('.yayrev-field, .yayrev-criteria-section, .yayrev-order-info, .yayrev-submit').hide();
-            $('#yayrev-success-message').show();
+            var $success = $('#yayrev-success-message');
+            // Approved vs pending description, decided by StoreReviewService::submit()
+            if (description) {
+                $success.find('.yayrev-success-state__text').text(description);
+            }
+            $success.show().find('.yayrev-success-state__title').trigger('focus');
 
             // Scroll to top of form
             $('html, body').animate({

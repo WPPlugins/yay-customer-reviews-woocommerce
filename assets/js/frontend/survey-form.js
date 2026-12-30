@@ -79,14 +79,23 @@
                 .catch(function () { renderState('error', i18n.loadError); });
         }
 
-        function stateIconHtml(kind) {
-            return '<div class="yayrev-survey-state__icon">' + (kind === 'error' ? CROSS_SVG : CHECK_SVG) + '</div>';
+        function stateIconHtml() {
+            return '<div class="yayrev-survey-state__icon">' + CROSS_SVG + '</div>';
         }
 
+        // Success uses the shared success card (success-state.js); the message
+        // may be the admin-authored HTML success message.
         function renderState(kind, message) {
+            if (kind === 'success') {
+                content.innerHTML =
+                    '<div class="yayrev-survey-state">' +
+                        window.YayRevSuccessState.render({ textHtml: message }) +
+                    '</div>';
+                return;
+            }
             content.innerHTML =
                 '<div class="yayrev-survey-state' + (kind === 'error' ? ' yayrev-survey-state--error' : '') + '">' +
-                    stateIconHtml(kind) +
+                    stateIconHtml() +
                     '<div class="yayrev-survey-state__content">' + message + '</div>' +
                 '</div>';
         }
@@ -392,11 +401,16 @@
                     '<div class="yayrev-survey-state__content">' + esc(i18n.submitting) + '</div>' +
                 '</div>';
 
-            fetch(config.restUrl + '/responses', {
+            var request = {
                 method: 'POST',
                 headers: { 'X-WP-Nonce': config.nonce },
                 body: buildFormData(),
-            })
+            };
+
+            // Screenshots attached: show upload progress under "Submitting…"
+            (window.YayRevUploadProgress
+                ? window.YayRevUploadProgress.post(config.restUrl + '/responses', request, content.querySelector('.yayrev-survey-state'))
+                : fetch(config.restUrl + '/responses', request))
                 .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
                 .then(function (result) {
                     state.submitting = false;
@@ -420,7 +434,7 @@
         function showSubmitError(message) {
             content.innerHTML =
                 '<div class="yayrev-survey-state yayrev-survey-state--error">' +
-                    stateIconHtml('error') +
+                    stateIconHtml() +
                     '<div class="yayrev-survey-state__content">' + esc(message) + '</div>' +
                     '<div class="yayrev-survey-actions">' +
                         '<button type="button" class="yayrev-survey-btn yayrev-survey-btn--secondary" id="yayrev-survey-back-review">' + esc(i18n.back) + '</button>' +
@@ -443,7 +457,6 @@
         init();
     }
 
-    var CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
     var CROSS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
 
     // -------------------------------------------------------------------------

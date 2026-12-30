@@ -247,7 +247,7 @@ class RatingTypeService {
      * Used by surfaces that are not tied to a product (store reviews), so they
      * follow the same custom rating type products fall back to. A multiple-criteria
      * global default resolves to "stars", because store reviews have no criteria
-     * under rating types yet (docs/backlog/2026-10-13-store-reviews-under-multiple-criteria-rating-types.md).
+     * under rating types yet (docs/knowledge/known-issues.md#storefront).
      *
      * @return array Rating type data (falls back to the "stars" preset)
      */
@@ -425,7 +425,9 @@ class RatingTypeService {
     public function flush_all_product_caches(): void {
         // In a real implementation, you might use a cache group
         // For now, we rely on WordPress object cache TTL
-        wp_cache_flush_group('yayrev_rating_types');
+        if (function_exists('wp_cache_flush_group')) {
+            wp_cache_flush_group('yayrev_rating_types');
+        }
     }
 
     /**

@@ -260,6 +260,34 @@ function yayrev_media_thumbnails(array $args): void {
 }
 
 /**
+ * Echo the shared success ("thank you") card.
+ *
+ * Single source for the `.yayrev-success-state` block on server-rendered
+ * surfaces; client-rendered surfaces use assets/js/frontend/success-state.js.
+ * Callers list the `yayrev-success-state` style as a dependency.
+ *
+ * @param array $args Args for partials/success-state.php (see that file's docblock).
+ * @return void
+ */
+function yayrev_success_state(array $args): void {
+    yayrev_get_template('partials/success-state.php', $args);
+}
+
+/**
+ * Echo the shared empty state ("nothing here yet" / "nothing matches").
+ *
+ * Single source for the `.yayrev-empty-state` block on server-rendered
+ * surfaces; client-rendered surfaces use assets/js/frontend/empty-state.js.
+ * Callers list the `yayrev-empty-state` style as a dependency.
+ *
+ * @param array $args Args for partials/empty-state.php (see that file's docblock).
+ * @return void
+ */
+function yayrev_empty_state(array $args): void {
+    yayrev_get_template('partials/empty-state.php', $args);
+}
+
+/**
  * Echo the shared media-grid block (product / store / wall aggregate galleries).
  *
  * Callers pass the FULL media pool plus counts; the partial slices preview tiles

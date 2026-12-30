@@ -60,8 +60,24 @@ class ProductIdentifiers {
 
     /** True when Google can match the product: a GTIN, a SKU, or an MPN paired with a brand. */
     public static function has_any(\WC_Product $product): bool {
-        return self::gtin($product) !== ''
-            || self::sku($product) !== ''
-            || (self::mpn($product) !== '' && self::brand($product) !== '');
+        return self::bucket($product) !== 'none';
+    }
+
+    /**
+     * The first identifier Google can match the product by: gtin, sku, mpn_brand, or none.
+     *
+     * @since 1.5.0
+     */
+    public static function bucket(\WC_Product $product): string {
+        if (self::gtin($product) !== '') {
+            return 'gtin';
+        }
+        if (self::sku($product) !== '') {
+            return 'sku';
+        }
+        if (self::mpn($product) !== '' && self::brand($product) !== '') {
+            return 'mpn_brand';
+        }
+        return 'none';
     }
 }

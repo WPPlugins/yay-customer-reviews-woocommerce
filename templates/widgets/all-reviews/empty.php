@@ -2,23 +2,25 @@
 /**
  * All Reviews Widget - Empty State
  *
+ * Also used by the Happy Customers widget.
+ *
+ * @var bool $filtered True when a shopper's filter or search emptied the list (optional, default false).
+ *
  * @package YayReviews
  */
 
 defined('ABSPATH') || exit;
-?>
 
-<div class="yayrev-widget__empty">
-    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-    </svg>
-    <h3 class="yayrev-widget__empty-title">
-        <?php esc_html_e('No reviews found', 'yay-customer-reviews-woocommerce'); ?>
-    </h3>
-    <p class="yayrev-widget__empty-message">
-        <?php esc_html_e('Try adjusting your filters or search term.', 'yay-customer-reviews-woocommerce'); ?>
-    </p>
-    <button type="button" class="yayrev-widget__clear-filters">
-        <?php esc_html_e('Clear all filters', 'yay-customer-reviews-woocommerce'); ?>
-    </button>
-</div>
+if (!empty($filtered)) {
+    yayrev_empty_state([
+        'title'        => __('No matching reviews', 'yay-customer-reviews-woocommerce'),
+        'text'         => __('Try another filter or search term, or clear them to see every review.', 'yay-customer-reviews-woocommerce'),
+        'action_label' => __('Clear all filters', 'yay-customer-reviews-woocommerce'),
+        'action_class' => 'yayrev-widget__clear-filters',
+    ]);
+} else {
+    yayrev_empty_state([
+        'title' => __('No reviews yet', 'yay-customer-reviews-woocommerce'),
+        'text'  => __('Reviews will show up here once customers start sharing them.', 'yay-customer-reviews-woocommerce'),
+    ]);
+}

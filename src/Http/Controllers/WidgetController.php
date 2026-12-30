@@ -15,6 +15,7 @@ use YayRev\Hooks\NewReviewPageHooks;
 use YayRev\Services\ReviewAccessService;
 use YayRev\Services\WidgetReviewService;
 use YayRev\Support\RateLimiter;
+use YayRev\Support\RatingFilter;
 use YayRev\Support\RestGuards;
 
 defined('ABSPATH') || exit;
@@ -203,6 +204,14 @@ class WidgetController {
                 'maximum'           => 5,
                 'sanitize_callback' => 'absint',
             ],
+            // The shopper's exact rating choice (filter_rating_mode="exact"); 0 = none.
+            'rating' => [
+                'type'              => 'integer',
+                'default'           => 0,
+                'minimum'           => 0,
+                'maximum'           => 5,
+                'sanitize_callback' => 'absint',
+            ],
             'product_id' => [
                 'type'              => 'integer',
                 'default'           => null,
@@ -274,6 +283,11 @@ class WidgetController {
                 'default'           => true,
                 'sanitize_callback' => 'rest_sanitize_boolean',
             ],
+            'show_replies' => [
+                'type'              => 'boolean',
+                'default'           => true,
+                'sanitize_callback' => 'rest_sanitize_boolean',
+            ],
             ];
     }
 
@@ -314,8 +328,14 @@ class WidgetController {
         }
 
         // Get filtered reviews
+        $rating_args = RatingFilter::to_query_args(
+            (int) $request->get_param('min_rating'),
+            RatingFilter::MODE_MIN,
+            (int) $request->get_param('rating')
+        );
         $result = $this->review_service->get_all_reviews([
-            'min_rating'  => $request->get_param('min_rating'),
+            'min_rating'  => $rating_args['min_rating'],
+            'rating'      => $rating_args['rating'],
             'product_id'  => $request->get_param('product_id'),
             'verified'    => $request->get_param('verified'),
             'has_media'   => $request->get_param('has_media'),
@@ -325,6 +345,7 @@ class WidgetController {
             'per_page'    => $request->get_param('per_page'),
             'page'        => $request->get_param('page'),
             'sort'        => $sort,
+            'with_replies' => (bool) $request->get_param('show_replies'),
         ]);
 
         // Render HTML
@@ -340,6 +361,12 @@ class WidgetController {
             'data'    => [
                 'html'            => $reviews_html,
                 'pagination_html' => $pagination_html,
+                'count_html'      => yayrev_get_template_html('widgets/all-reviews/count.php', [
+                    'total'    => $result['total'],
+                    'current'  => $result['current_page'],
+                    'per_page' => $request->get_param('per_page'),
+                    'shown'    => count($result['reviews']),
+                ]),
                 'total'           => $result['total'],
                 'pages'           => $result['pages'],
                 'current_page'    => $result['current_page'],
@@ -453,7 +480,7 @@ class WidgetController {
      */
     private function render_reviews_html(array $reviews, $request): string {
         if (empty($reviews)) {
-            return yayrev_get_template_html('widgets/all-reviews/empty.php');
+            return yayrev_get_template_html('widgets/all-reviews/empty.php', ['filtered' => true]);
         }
 
         $related = null;
@@ -468,6 +495,7 @@ class WidgetController {
                 'show_badges'   => $request->get_param('show_badges') ?? true,
                 'show_media'    => $request->get_param('show_media') ?? true,
                 'show_topics'   => $request->get_param('show_topics') ?? true,
+                'show_replies'  => $request->get_param('show_replies') ?? true,
                 'related'       => $related,
             ]);
         }

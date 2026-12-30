@@ -4,52 +4,10 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit6b6f5776a9ab1104b7429b3102a5a0e0
+class ComposerStaticInit752e2278818eb46642d8980d70305b52
 {
-    public static $prefixLengthsPsr4 = array (
-        'Y' => 
-        array (
-            'YayCommerce\\AdminShell\\' => 23,
-        ),
-    );
-
-    public static $prefixDirsPsr4 = array (
-        'YayCommerce\\AdminShell\\' => 
-        array (
-            0 => __DIR__ . '/..' . '/yaycommerce/admin-shell/src',
-        ),
-    );
-
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
-        'YayCommerce\\AdminShell\\AdminShell' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/AdminShell.php',
-        'YayCommerce\\AdminShell\\Contracts\\AddonHostAdapter' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Contracts/AddonHostAdapter.php',
-        'YayCommerce\\AdminShell\\Contracts\\PluginMenuAdapter' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Contracts/PluginMenuAdapter.php',
-        'YayCommerce\\AdminShell\\License\\Contracts\\LicenseConfigAdapter' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/License/Contracts/LicenseConfigAdapter.php',
-        'YayCommerce\\AdminShell\\License\\EDD_SL_Plugin_Updater' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/License/EDD_SL_Plugin_Updater.php',
-        'YayCommerce\\AdminShell\\License\\License' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/License/License.php',
-        'YayCommerce\\AdminShell\\License\\LicenseAPI' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/License/LicenseAPI.php',
-        'YayCommerce\\AdminShell\\License\\LicenseHandler' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/License/LicenseHandler.php',
-        'YayCommerce\\AdminShell\\License\\PluginInfoFactory' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/License/PluginInfoFactory.php',
-        'YayCommerce\\AdminShell\\License\\RestAPI' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/License/RestAPI.php',
-        'YayCommerce\\AdminShell\\Menu\\ExternalPluginMenuAdapter' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Menu/ExternalPluginMenuAdapter.php',
-        'YayCommerce\\AdminShell\\Menu\\MenuSuppressor' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Menu/MenuSuppressor.php',
-        'YayCommerce\\AdminShell\\Menu\\PagesRouter' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Menu/PagesRouter.php',
-        'YayCommerce\\AdminShell\\Menu\\PluginSubmenu' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Menu/PluginSubmenu.php',
-        'YayCommerce\\AdminShell\\Menu\\SubmenuPositioner' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Menu/SubmenuPositioner.php',
-        'YayCommerce\\AdminShell\\Menu\\TopLevelMenu' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Menu/TopLevelMenu.php',
-        'YayCommerce\\AdminShell\\Pages\\HelpPage' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Pages/HelpPage.php',
-        'YayCommerce\\AdminShell\\Pages\\LicensesPage' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Pages/LicensesPage.php',
-        'YayCommerce\\AdminShell\\Pages\\RecommendedPluginsPage' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Pages/RecommendedPluginsPage.php',
-        'YayCommerce\\AdminShell\\Pages\\WooCommerceRequiredPage' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Pages/WooCommerceRequiredPage.php',
-        'YayCommerce\\AdminShell\\Registry\\AddonBridge' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Registry/AddonBridge.php',
-        'YayCommerce\\AdminShell\\Registry\\AddonLicenseAdapter' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Registry/AddonLicenseAdapter.php',
-        'YayCommerce\\AdminShell\\Registry\\LegacyBridge' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Registry/LegacyBridge.php',
-        'YayCommerce\\AdminShell\\Registry\\LicenseRegistry' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Registry/LicenseRegistry.php',
-        'YayCommerce\\AdminShell\\Registry\\PluginLicenseInfo' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Registry/PluginLicenseInfo.php',
-        'YayCommerce\\AdminShell\\Support\\AdminContext' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Support/AdminContext.php',
-        'YayCommerce\\AdminShell\\Support\\Slug' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Support/Slug.php',
-        'YayCommerce\\AdminShell\\VersionedLoader' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/VersionedLoader.php',
         'YayReviewsScoped\\YayCommerce\\AdminShell\\AdminShell' => __DIR__ . '/../..' . '/vendor-prefixed/src/AdminShell.php',
         'YayReviewsScoped\\YayCommerce\\AdminShell\\Contracts\\AddonHostAdapter' => __DIR__ . '/../..' . '/vendor-prefixed/src/Contracts/AddonHostAdapter.php',
         'YayReviewsScoped\\YayCommerce\\AdminShell\\Contracts\\PluginMenuAdapter' => __DIR__ . '/../..' . '/vendor-prefixed/src/Contracts/PluginMenuAdapter.php',
@@ -58,6 +16,7 @@ class ComposerStaticInit6b6f5776a9ab1104b7429b3102a5a0e0
         'YayReviewsScoped\\YayCommerce\\AdminShell\\License\\License' => __DIR__ . '/../..' . '/vendor-prefixed/src/License/License.php',
         'YayReviewsScoped\\YayCommerce\\AdminShell\\License\\LicenseAPI' => __DIR__ . '/../..' . '/vendor-prefixed/src/License/LicenseAPI.php',
         'YayReviewsScoped\\YayCommerce\\AdminShell\\License\\LicenseHandler' => __DIR__ . '/../..' . '/vendor-prefixed/src/License/LicenseHandler.php',
+        'YayReviewsScoped\\YayCommerce\\AdminShell\\License\\LicenseState' => __DIR__ . '/../..' . '/vendor-prefixed/src/License/LicenseState.php',
         'YayReviewsScoped\\YayCommerce\\AdminShell\\License\\PluginInfoFactory' => __DIR__ . '/../..' . '/vendor-prefixed/src/License/PluginInfoFactory.php',
         'YayReviewsScoped\\YayCommerce\\AdminShell\\License\\RestAPI' => __DIR__ . '/../..' . '/vendor-prefixed/src/License/RestAPI.php',
         'YayReviewsScoped\\YayCommerce\\AdminShell\\Menu\\ExternalPluginMenuAdapter' => __DIR__ . '/../..' . '/vendor-prefixed/src/Menu/ExternalPluginMenuAdapter.php',
@@ -84,9 +43,7 @@ class ComposerStaticInit6b6f5776a9ab1104b7429b3102a5a0e0
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit6b6f5776a9ab1104b7429b3102a5a0e0::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit6b6f5776a9ab1104b7429b3102a5a0e0::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit6b6f5776a9ab1104b7429b3102a5a0e0::$classMap;
+            $loader->classMap = ComposerStaticInit752e2278818eb46642d8980d70305b52::$classMap;
 
         }, null, ClassLoader::class);
     }

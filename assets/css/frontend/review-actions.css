@@ -29,6 +29,13 @@
   transition: all 0.2s ease;
 }
 
+/* Some themes (Hello Elementor) fill a focused button. :where() leaves the
+   specificity of the rules it must lose to alone, and skips the link variant. */
+.yayrev-btn:where(button):focus {
+  color: #555;
+  background: white;
+}
+
 .yayrev-btn:hover {
   color: #333;
   border-color: #bbb;
@@ -51,7 +58,8 @@
 }
 
 /* Primary Button */
-.yayrev-btn-primary {
+.yayrev-btn-primary,
+.yayrev-btn-primary:focus {
   color: #fff;
   background: #000;
   border-color: #000;

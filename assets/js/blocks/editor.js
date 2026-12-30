@@ -17,6 +17,111 @@
   var NumberControl =
     wp.components.NumberControl || wp.components.__experimentalNumberControl;
 
+  /**
+   * Inserter and placeholder icons, in YayCheckout's rounded-outline family: 1.5 stroke, round caps and joins.
+   * The inline fill beats the editor's `.block-editor-block-icon svg { fill: currentColor }`, which would fill every shape.
+   */
+  function icon() {
+    var props = {
+      xmlns: "http://www.w3.org/2000/svg",
+      viewBox: "0 0 24 24",
+      width: 24,
+      height: 24,
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: 1.5,
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      "aria-hidden": true,
+      focusable: false,
+      style: { fill: "none" },
+    };
+    return el.apply(
+      null,
+      ["svg", props].concat(Array.prototype.slice.call(arguments)),
+    );
+  }
+  function path(d) {
+    return el("path", { d: d });
+  }
+  function rect(x, y, width, height, rx) {
+    return el("rect", { x: x, y: y, width: width, height: height, rx: rx });
+  }
+
+  var QR_FINDERS = [
+    rect(3.5, 3.5, 6.5, 6.5, 1.5),
+    rect(14, 3.5, 6.5, 6.5, 1.5),
+    rect(3.5, 14, 6.5, 6.5, 1.5),
+  ];
+  var STORE_AWNING =
+    "M3.5 7.5 5 4h14l1.5 3.5a2.5 2.5 0 0 1-4.25 2.5 2.5 2.5 0 0 1-4.25 0 2.5 2.5 0 0 1-4.25 0A2.5 2.5 0 0 1 3.5 7.5Z";
+  var ICONS = {
+    allReviews: icon(
+      path(
+        "M6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V17h-.5A2.5 2.5 0 0 1 4 14.5v-8A2.5 2.5 0 0 1 6.5 4Z",
+      ),
+      path("M8 8.5h8M8 12.5h5"),
+    ),
+    productRating: icon(
+      path(
+        "M12 3.5 14.47 8.6 20.08 9.37 16 13.27 16.99 18.85 12 16.17 7.01 18.85 8 13.27 3.92 9.37 9.53 8.6Z",
+      ),
+    ),
+    reviewForm: icon(
+      path(
+        "M11 4.5H7A2.5 2.5 0 0 0 4.5 7v10A2.5 2.5 0 0 0 7 19.5h10a2.5 2.5 0 0 0 2.5-2.5v-4",
+      ),
+      path("M17.5 4.5a2.12 2.12 0 0 1 3 3L13 15l-3.5 1 1-3.5 7-8Z"),
+    ),
+    testimonials: icon(
+      rect(3, 4, 18, 12, 3),
+      path(
+        "M8.5 12.5c1.25-.5 2-1.5 2-3V7.5H8v2.25h2.5M14 12.5c1.25-.5 2-1.5 2-3V7.5h-2.5v2.25H16M9.5 20h.01M12 20h.01M14.5 20h.01",
+      ),
+    ),
+    reviewGallery: icon(
+      rect(3, 7, 14, 13, 2.5),
+      path("M7 4h11.5A2.5 2.5 0 0 1 21 6.5V16"),
+      el("circle", { cx: 7.5, cy: 11.5, r: 1.5 }),
+      path("m17 16.5-3.5-3.5L6 20"),
+    ),
+    reviewOverall: icon(
+      path(
+        "M7 3.5 8.06 5.67 10.43 6 8.71 7.67 9.12 10.05 7 8.93 4.88 10.05 5.29 7.67 3.57 6 5.94 5.67Z",
+      ),
+      path("M14 7h6M4 14h16M4 18.5h11"),
+    ),
+    reviewSummary: icon(
+      path("M10 4 11.6 8.4 16 10l-4.4 1.6L10 16l-1.6-4.4L4 10l4.4-1.6L10 4Z"),
+      path("M18 13.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"),
+    ),
+    ugcMedia: icon(rect(3, 5, 18, 14, 3), path("M10 9.25v5.5L14.5 12 10 9.25Z")),
+    storeReviews: icon(
+      path("M4.5 10.5V18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7.5"),
+      path(STORE_AWNING),
+      path("M10 20v-4.5h4V20"),
+    ),
+    storeReviewForm: icon(
+      path("M4.5 10.5V18a2 2 0 0 0 2 2H11"),
+      path(STORE_AWNING),
+      path("M18.5 12.5a1.77 1.77 0 0 1 2.5 2.5L15.5 20.5l-3 .75.75-3 5.25-5.75Z"),
+    ),
+    nuggets: icon(
+      path("M7 4h10l4 5-9 11L3 9l4-5Z"),
+      path("M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5"),
+    ),
+    reviewQr: icon.apply(
+      null,
+      QR_FINDERS.concat(
+        path("M14 14h3v3h-3zM20.5 14v.01M14 20.5h.01M17 20.5h3.5V17"),
+      ),
+    ),
+    newReviewQr: icon.apply(
+      null,
+      QR_FINDERS.concat(path("M17.25 14v6.5M14 17.25h6.5")),
+    ),
+  };
+
   /** Convert a flat value list to SelectControl options, capitalizing plain-string labels */
   function opts(values) {
     return values.map(function (v) {
@@ -24,6 +129,12 @@
       return { label: v.charAt(0).toUpperCase() + v.slice(1), value: v };
     });
   }
+
+  /** "At least / Exactly" choices for a block's rating_mode (mirrors YayRev\Support\RatingFilter) */
+  var RATING_MODE_OPTIONS = [
+    { label: __("At least", "yay-customer-reviews-woocommerce"), value: "min" },
+    { label: __("Exactly", "yay-customer-reviews-woocommerce"), value: "exact" },
+  ];
 
   /** Render a single control field from a config descriptor */
   function renderCtrl(cfg, attributes, setAttributes) {
@@ -256,7 +367,7 @@
   register(
     "yayreviews/all-reviews",
     __("All Reviews", "yay-customer-reviews-woocommerce"),
-    "list-view",
+    ICONS.allReviews,
     __(
       "Display all reviews from your products.",
       "yay-customer-reviews-woocommerce",
@@ -269,6 +380,7 @@
       show_filters: { type: "boolean", default: true },
       show_search: { type: "boolean", default: true },
       filter_rating: { type: "boolean", default: true },
+      filter_rating_mode: { type: "string", default: "min" },
       filter_verified: { type: "boolean", default: true },
       filter_media: { type: "boolean", default: true },
       filter_product: { type: "boolean", default: true },
@@ -280,6 +392,7 @@
       show_media: { type: "boolean", default: true },
       show_media_wall: { type: "boolean", default: false },
       show_topics: { type: "boolean", default: true },
+      show_replies: { type: "boolean", default: true },
     }, RELATED_ATTRS),
     [
       {
@@ -321,6 +434,12 @@
         type: "toggle",
         key: "filter_rating",
         label: __("Filter: rating", "yay-customer-reviews-woocommerce"),
+      },
+      {
+        type: "select",
+        key: "filter_rating_mode",
+        label: __("Rating filter match", "yay-customer-reviews-woocommerce"),
+        options: RATING_MODE_OPTIONS,
       },
       {
         type: "toggle",
@@ -380,13 +499,18 @@
         key: "show_topics",
         label: __("Show review topics", "yay-customer-reviews-woocommerce"),
       },
+      {
+        type: "toggle",
+        key: "show_replies",
+        label: __("Show store replies", "yay-customer-reviews-woocommerce"),
+      },
     ].concat(RELATED_CONTROLS),
   );
 
   register(
     "yayreviews/product-rating",
     __("Product Rating", "yay-customer-reviews-woocommerce"),
-    "star-filled",
+    ICONS.productRating,
     __(
       "Display the star rating for a product.",
       "yay-customer-reviews-woocommerce",
@@ -418,7 +542,7 @@
   register(
     "yayreviews/review-form",
     __("Review Form", "yay-customer-reviews-woocommerce"),
-    "edit-page",
+    ICONS.reviewForm,
     __(
       "Display the review submission form.",
       "yay-customer-reviews-woocommerce",
@@ -427,6 +551,7 @@
       product_id: { type: "string", default: "auto" },
       order_item_id: { type: "integer", default: 0 },
       mode: { type: "string", default: "inline" },
+      form_style: { type: "string", default: "global" },
       button_text: { type: "string", default: "" },
       button_class: { type: "string", default: "" },
       already_reviewed: { type: "string", default: "message" },
@@ -450,6 +575,25 @@
         key: "mode",
         label: __("Display mode", "yay-customer-reviews-woocommerce"),
         options: opts(["inline", "popup", "sidebar"]),
+      },
+      {
+        type: "select",
+        key: "form_style",
+        label: __("Form style", "yay-customer-reviews-woocommerce"),
+        options: opts([
+          {
+            label: __("Use global setting", "yay-customer-reviews-woocommerce"),
+            value: "global",
+          },
+          {
+            label: __("Classic", "yay-customer-reviews-woocommerce"),
+            value: "classic",
+          },
+          {
+            label: __("Step-by-step", "yay-customer-reviews-woocommerce"),
+            value: "steps",
+          },
+        ]),
       },
       {
         type: "text",
@@ -521,11 +665,12 @@
   register(
     "yayreviews/testimonials",
     __("Testimonials", "yay-customer-reviews-woocommerce"),
-    "format-quote",
+    ICONS.testimonials,
     __("Display testimonials in a slider.", "yay-customer-reviews-woocommerce"),
     Object.assign({
       source: { type: "string", default: "product" },
       min_rating: { type: "integer", default: 4 },
+      rating_mode: { type: "string", default: "min" },
       count: { type: "integer", default: 8 },
       product_id: { type: "string", default: "" },
       product_ids: { type: "string", default: "" },
@@ -545,20 +690,20 @@
         key: "source",
         label: __("Review source", "yay-customer-reviews-woocommerce"),
         options: opts([
-          {
-            label: __("Product reviews", "yay-customer-reviews-woocommerce"),
-            value: "product",
-          },
-          {
-            label: __("Store reviews", "yay-customer-reviews-woocommerce"),
-            value: "store",
-          },
+          { label: __("Product reviews", "yay-customer-reviews-woocommerce"), value: "product" },
+          { label: __("Store reviews", "yay-customer-reviews-woocommerce"), value: "store" },
         ]),
+      },
+      {
+        type: "select",
+        key: "rating_mode",
+        label: __("Rating match", "yay-customer-reviews-woocommerce"),
+        options: RATING_MODE_OPTIONS,
       },
       {
         type: "number",
         key: "min_rating",
-        label: __("Minimum rating", "yay-customer-reviews-woocommerce"),
+        label: __("Rating", "yay-customer-reviews-woocommerce"),
         min: 1,
         max: 5,
       },
@@ -644,13 +789,14 @@
   register(
     "yayreviews/review-gallery",
     __("Review Gallery", "yay-customer-reviews-woocommerce"),
-    "images-alt2",
+    ICONS.reviewGallery,
     __(
       "Display a gallery of review photos and videos.",
       "yay-customer-reviews-woocommerce",
     ),
     {
       min_rating: { type: "integer", default: 4 },
+      rating_mode: { type: "string", default: "min" },
       count: { type: "integer", default: 12 },
       product_id: { type: "string", default: "" },
       product_ids: { type: "string", default: "" },
@@ -664,9 +810,15 @@
     },
     [
       {
+        type: "select",
+        key: "rating_mode",
+        label: __("Rating match", "yay-customer-reviews-woocommerce"),
+        options: RATING_MODE_OPTIONS,
+      },
+      {
         type: "number",
         key: "min_rating",
-        label: __("Minimum rating", "yay-customer-reviews-woocommerce"),
+        label: __("Rating", "yay-customer-reviews-woocommerce"),
         min: 1,
         max: 5,
       },
@@ -742,7 +894,7 @@
   register(
     "yayreviews/review-overall",
     __("Review Overall", "yay-customer-reviews-woocommerce"),
-    "chart-bar",
+    ICONS.reviewOverall,
     __(
       "Display an overall rating across multiple products.",
       "yay-customer-reviews-woocommerce",
@@ -797,7 +949,7 @@
   register(
     "yayreviews/review-summary",
     __("Review Summary", "yay-customer-reviews-woocommerce"),
-    "chart-pie",
+    ICONS.reviewSummary,
     __(
       "Display an AI-powered review summary.",
       "yay-customer-reviews-woocommerce",
@@ -820,7 +972,7 @@
   register(
     "yayreviews/ugc-media",
     __("UGC Media", "yay-customer-reviews-woocommerce"),
-    "format-video",
+    ICONS.ugcMedia,
     __(
       "Display a user-generated content media gallery.",
       "yay-customer-reviews-woocommerce",
@@ -828,6 +980,7 @@
     {
       media_type: { type: "string", default: "both" },
       min_rating: { type: "integer", default: 1 },
+      rating_mode: { type: "string", default: "min" },
       count: { type: "integer", default: 20 },
       product_ids: { type: "string", default: "" },
       current_product: { type: "boolean", default: false },
@@ -882,9 +1035,15 @@
         min: 1,
       },
       {
+        type: "select",
+        key: "rating_mode",
+        label: __("Rating match", "yay-customer-reviews-woocommerce"),
+        options: RATING_MODE_OPTIONS,
+      },
+      {
         type: "number",
         key: "min_rating",
-        label: __("Minimum rating", "yay-customer-reviews-woocommerce"),
+        label: __("Rating", "yay-customer-reviews-woocommerce"),
         min: 1,
         max: 5,
       },
@@ -916,7 +1075,7 @@
   register(
     "yayreviews/store-reviews",
     __("Store Reviews", "yay-customer-reviews-woocommerce"),
-    "store",
+    ICONS.storeReviews,
     __("Display store reviews.", "yay-customer-reviews-woocommerce"),
     {
       vendor_id: { type: "integer", default: 0 },
@@ -983,7 +1142,7 @@
   register(
     "yayreviews/nuggets",
     __("Nuggets Showcase", "yay-customer-reviews-woocommerce"),
-    "format-quote",
+    ICONS.nuggets,
     __(
       "Display highlighted review excerpts as social proof.",
       "yay-customer-reviews-woocommerce",
@@ -1102,7 +1261,7 @@
   register(
     "yayreviews/store-review-form",
     __("Store Review Form", "yay-customer-reviews-woocommerce"),
-    "edit",
+    ICONS.storeReviewForm,
     __(
       "Display the store review submission form.",
       "yay-customer-reviews-woocommerce",
@@ -1197,7 +1356,7 @@
   register(
     "yayreviews/review-qr",
     __("Review QR Code", "yay-customer-reviews-woocommerce"),
-    "smartphone",
+    ICONS.reviewQr,
     __(
       "QR code that opens a single review's page (/reviews/{id}) — for print, signage or inserts.",
       "yay-customer-reviews-woocommerce",
@@ -1215,7 +1374,7 @@
   register(
     "yayreviews/new-review-qr",
     __("Write a Review QR Code", "yay-customer-reviews-woocommerce"),
-    "smartphone",
+    ICONS.newReviewQr,
     __(
       "QR code that opens the write-a-review page (/reviews/new) — for packaging, receipts or signage.",
       "yay-customer-reviews-woocommerce",

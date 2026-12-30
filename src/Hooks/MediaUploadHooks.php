@@ -31,6 +31,10 @@ class MediaUploadHooks {
         // Handle upload after comment is posted
         add_action('comment_post', [$this, 'handle_upload'], 20, 3);
 
+        // Answer the progress uploader with the redirect target instead of a 302.
+        // Late, so other plugins' redirect filters still apply.
+        add_filter('comment_post_redirect', [$this, 'respond_to_progress_upload'], 9999, 2);
+
         // Add enctype to form
         add_filter('comment_form_defaults', [$this, 'add_form_enctype']);
 
@@ -70,7 +74,7 @@ class MediaUploadHooks {
     /**
      * Handle file upload after comment is posted
      */
-    public function handle_upload(int $comment_id, int $comment_approved, array $comment_data): void {
+    public function handle_upload(int $comment_id, $comment_approved, array $comment_data): void {
         // Only for product reviews
         $comment = get_comment($comment_id);
         if (!$comment || $comment->comment_type !== 'review') {
@@ -90,7 +94,7 @@ class MediaUploadHooks {
         }
 
         // Reorganize $_FILES array
-        $files = $this->reorganize_files($_FILES['yayrev_media']);
+        $files = self::reorganize_files($_FILES['yayrev_media']);
 
         if (empty($files)) {
             return;
@@ -109,9 +113,32 @@ class MediaUploadHooks {
     }
 
     /**
+     * Send the redirect target as JSON when review-form.js posted the review with
+     * an upload progress bar (X-YayRev-Upload header).
+     *
+     * XMLHttpRequest follows a 302 on its own, so the product page would be built
+     * once for the hidden request and again when the script navigates. The script
+     * navigates to this URL instead, landing exactly where the native POST would.
+     * Comment cookies are already set when this filter runs.
+     *
+     * @param string      $location Redirect target after the comment is saved
+     * @param \WP_Comment $comment  The saved comment
+     */
+    public function respond_to_progress_upload(string $location, $comment): string {
+        if (empty($_SERVER['HTTP_X_YAYREV_UPLOAD']) || !$comment instanceof \WP_Comment || $comment->comment_type !== 'review') {
+            return $location;
+        }
+
+        // Same checks wp_safe_redirect() applies to the native redirect
+        $location = wp_validate_redirect(wp_sanitize_redirect($location), admin_url());
+
+        wp_send_json(['redirect' => $location]);
+    }
+
+    /**
      * Reorganize $_FILES array from multiple upload format
      */
-    private function reorganize_files(array $files_array): array {
+    public static function reorganize_files(array $files_array): array {
         $files = [];
 
         if (!is_array($files_array['name'])) {
@@ -178,14 +205,14 @@ class MediaUploadHooks {
         wp_enqueue_style(
             'yayrev-media-upload',
             YAYREV_PLUGIN_URL . 'assets/css/frontend/media-upload.css',
-            ['yayrev-review-form'],
+            ['yayrev-review-form', 'yayrev-upload-progress'],
             YAYREV_VERSION
         );
 
         wp_enqueue_script(
             'yayrev-media-upload',
             YAYREV_PLUGIN_URL . 'assets/js/frontend/media-upload.js',
-            ['jquery', 'yayrev-review-form'],
+            ['jquery', 'yayrev-review-form', 'yayrev-upload-progress'],
             YAYREV_VERSION,
             true
         );

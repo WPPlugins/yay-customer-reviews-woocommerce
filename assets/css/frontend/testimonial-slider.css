@@ -191,6 +191,12 @@
     padding: 0;
 }
 
+/* Some themes (Hello Elementor) fill a focused button. */
+.yayrev-testimonials__nav:focus {
+    background: #fff;
+    color: #374151;
+}
+
 .yayrev-testimonials__nav:hover {
     background: #f9fafb;
     border-color: var(--wp--preset--color--brandy-primary,#111111);
@@ -256,7 +262,8 @@
         right: 4px;
     }
 
-    .yayrev-testimonials__nav {
+    .yayrev-testimonials__nav,
+    .yayrev-testimonials__nav:focus {
         width: 32px;
         height: 32px;
         background: rgba(255, 255, 255, 0.9);

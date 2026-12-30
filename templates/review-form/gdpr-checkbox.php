@@ -17,7 +17,7 @@ $required_class = $required ? 'required' : '';
 $checked_attr = $checked ? 'checked="checked"' : '';
 ?>
 
-<p class="yayrev-gdpr-consent-field comment-form-gdpr <?php echo esc_attr($required_class); ?>">
+<p class="yayrev-gdpr-consent-field comment-form-gdpr <?php echo esc_attr($required_class); ?>" data-yayrev-step="confirm">
     <label for="yayrev_gdpr_consent" class="yayrev-gdpr-label">
         <input
             type="checkbox"

@@ -38,9 +38,11 @@
         search: container.querySelector('#yayrev-search'),
         product: container.querySelector('#yayrev-product'),
         rating: container.querySelector('#yayrev-rating'),
+        ratingButtons: container.querySelector('.yayrev-widget__rating-buttons'),
         verified: container.querySelector('#yayrev-verified'),
         media: container.querySelector('#yayrev-media'),
         sort: container.querySelector('#yayrev-sort'),
+        filters: container.querySelector('.yayrev-widget__filters'),
       };
 
       this.init();
@@ -50,6 +52,39 @@
       this.bindEvents();
       this.initProductSearch();
       this.restoreFromURL();
+      this.initControlHeight();
+    }
+
+    /**
+     * Give the filter buttons the height the theme gives its own fields.
+     * Themes size inputs and selects differently, so the height is measured
+     * from the visible search box and selects instead of being fixed in CSS.
+     */
+    initControlHeight() {
+      if (!this.elements.filters) return;
+
+      const sync = () => this.syncControlHeight();
+      sync();
+      window.addEventListener('load', sync);
+      window.addEventListener('resize', this.debounce(sync, 150));
+    }
+
+    syncControlHeight() {
+      const filters = this.elements.filters;
+      const sizedClass = 'yayrev-widget__filters--sized';
+
+      // Measure the theme's natural heights, not the last value applied.
+      filters.classList.remove(sizedClass);
+      filters.style.removeProperty('--yayrev-filter-control-height');
+
+      const fields = filters.querySelectorAll(
+        '.yayrev-widget__search-input, select.yayrev-widget__select'
+      );
+      const height = Math.max(0, ...Array.from(fields, (field) => field.getBoundingClientRect().height));
+      if (!height) return;
+
+      filters.style.setProperty('--yayrev-filter-control-height', `${height}px`);
+      filters.classList.add(sizedClass);
     }
 
     bindEvents() {
@@ -70,12 +105,34 @@
         }
       });
 
-      // Checkbox filters
+      // Rating buttons (desktop) write to the rating select, which stays the
+      // one value getFilters() reads. Pressing the active button again goes
+      // back to "All ratings" when the widget offers it.
+      if (this.elements.ratingButtons && this.elements.rating) {
+        this.elements.ratingButtons.addEventListener('click', (e) => {
+          const button = e.target.closest('.yayrev-widget__rating-btn');
+          if (!button) return;
+          const allValue = this.elements.ratingButtons.dataset.allValue;
+          if (this.isPressed(button)) {
+            if (allValue === undefined || allValue === '') return;
+            this.elements.rating.value = allValue;
+          } else {
+            this.elements.rating.value = button.dataset.value;
+          }
+          this.syncRatingButtons();
+          this.onFilterChange();
+        });
+        this.elements.rating.addEventListener('change', () => this.syncRatingButtons());
+      }
+
+      // Toggle-button filters: each click flips aria-pressed
       ['verified', 'media'].forEach((key) => {
-        if (this.elements[key]) {
-          this.elements[key].addEventListener('change', () =>
-            this.onFilterChange()
-          );
+        const button = this.elements[key];
+        if (button) {
+          button.addEventListener('click', () => {
+            this.setPressed(button, !this.isPressed(button));
+            this.onFilterChange();
+          });
         }
       });
 
@@ -107,31 +164,49 @@
       const wrapper = document.createElement('div');
       wrapper.className = 'yayrev-product-search';
 
-      // Create search input
+      // Closed state: a select-like trigger ("All products" + arrow).
+      const placeholder = select.dataset.placeholder || i18n.searchProducts || 'Search products...';
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'yayrev-product-search__trigger';
+      trigger.setAttribute('aria-haspopup', 'listbox');
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.textContent = placeholder;
+
+      // Open state: a panel under the trigger with the search field on top
+      // and the product list below it.
+      const panel = document.createElement('div');
+      panel.className = 'yayrev-product-search__panel';
+
       const input = document.createElement('input');
       input.type = 'text';
       input.className = 'yayrev-product-search__input';
-      input.placeholder = select.dataset.placeholder || i18n.searchProducts || 'Search products...';
+      input.autocomplete = 'off';
+      input.placeholder = i18n.typeToSearch || 'Type at least 2 characters...';
+      input.setAttribute('aria-label', input.placeholder);
 
-      // Create dropdown list
+      // Product list (results are rendered here)
       const dropdown = document.createElement('div');
       dropdown.className = 'yayrev-product-search__dropdown';
+
+      panel.appendChild(input);
+      panel.appendChild(dropdown);
 
       // Create selected display
       const selected = document.createElement('div');
       selected.className = 'yayrev-product-search__selected';
       selected.style.display = 'none';
 
-      wrapper.appendChild(input);
+      wrapper.appendChild(trigger);
       wrapper.appendChild(selected);
-      wrapper.appendChild(dropdown);
+      wrapper.appendChild(panel);
 
       // Replace select with search wrapper
       select.style.display = 'none';
       select.parentNode.insertBefore(wrapper, select.nextSibling);
 
       // Store references
-      this.productSearch = { input, dropdown, selected, wrapper };
+      this.productSearch = { trigger, panel, input, dropdown, selected, wrapper };
 
       // Track if initial products loaded
       this.initialProductsLoaded = false;
@@ -142,19 +217,21 @@
         this.debounce(() => this.searchProducts(input.value), 300)
       );
 
-      input.addEventListener('focus', () => {
-        // Load initial products on first focus
-        if (!this.initialProductsLoaded && input.value.length === 0) {
-          this.loadInitialProducts();
-        } else if (input.value.length >= 2 || dropdown.children.length > 0) {
-          dropdown.classList.add('yayrev-product-search__dropdown--open');
+      trigger.addEventListener('click', () => {
+        this.toggleProductPanel(!wrapper.classList.contains('yayrev-product-search--open'));
+      });
+
+      wrapper.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && wrapper.classList.contains('yayrev-product-search--open')) {
+          this.toggleProductPanel(false);
+          trigger.focus();
         }
       });
 
       // Close dropdown on outside click
       document.addEventListener('click', (e) => {
         if (!wrapper.contains(e.target)) {
-          dropdown.classList.remove('yayrev-product-search__dropdown--open');
+          this.toggleProductPanel(false);
         }
       });
 
@@ -165,13 +242,29 @@
     }
 
     /**
+     * Open or close the product search panel. Opening focuses the search
+     * field and loads the first products when the list is empty.
+     */
+    toggleProductPanel(open) {
+      const { trigger, input, dropdown, wrapper } = this.productSearch;
+
+      wrapper.classList.toggle('yayrev-product-search--open', open);
+      trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (!open) return;
+
+      input.focus();
+      if (input.value.length === 0 && dropdown.children.length === 0) {
+        this.loadInitialProducts();
+      }
+    }
+
+    /**
      * Load initial products on first focus
      */
     async loadInitialProducts() {
       const { dropdown } = this.productSearch;
 
       dropdown.innerHTML = `<div class="yayrev-product-search__loading">${i18n.loading || 'Loading...'}</div>`;
-      dropdown.classList.add('yayrev-product-search__dropdown--open');
 
       try {
         const productsUrl = API_URL.replace('/all-reviews/filter', '/products/search');
@@ -226,12 +319,10 @@
 
       if (term.length < 2) {
         dropdown.innerHTML = `<div class="yayrev-product-search__hint">${i18n.typeToSearch || 'Type at least 2 characters...'}</div>`;
-        dropdown.classList.add('yayrev-product-search__dropdown--open');
         return;
       }
 
       dropdown.innerHTML = `<div class="yayrev-product-search__loading">${i18n.searching || 'Searching...'}</div>`;
-      dropdown.classList.add('yayrev-product-search__dropdown--open');
 
       try {
         const productsUrl = API_URL.replace('/all-reviews/filter', '/products/search');
@@ -270,7 +361,7 @@
      * Select a product from search results
      */
     selectProduct(product) {
-      const { input, dropdown, selected } = this.productSearch;
+      const { trigger, selected } = this.productSearch;
       const select = this.elements.product;
 
       // Update hidden select
@@ -282,13 +373,13 @@
       select.appendChild(option);
 
       // Update UI
-      input.style.display = 'none';
+      trigger.style.display = 'none';
       selected.innerHTML = `
         <span class="yayrev-product-search__selected-name">${this.escapeHtml(product.name)}</span>
         <span class="yayrev-product-search__selected-clear">&times;</span>
       `;
       selected.style.display = 'flex';
-      dropdown.classList.remove('yayrev-product-search__dropdown--open');
+      this.toggleProductPanel(false);
 
       // Trigger filter
       this.onFilterChange();
@@ -298,7 +389,7 @@
      * Clear product selection
      */
     clearProductSelection() {
-      const { input, dropdown, selected } = this.productSearch;
+      const { trigger, input, dropdown, selected } = this.productSearch;
       const select = this.elements.product;
 
       // Reset select
@@ -307,7 +398,7 @@
 
       // Reset UI
       input.value = '';
-      input.style.display = 'block';
+      trigger.style.display = '';
       selected.style.display = 'none';
       dropdown.innerHTML = '';
 
@@ -348,21 +439,32 @@
     }
 
     /**
+     * Whether the shopper's rating select matches one exact rating
+     */
+    isExactRatingFilter() {
+      return this.config.filter_rating_mode === 'exact';
+    }
+
+    /**
      * Get current filter values
      */
     getFilters() {
       return {
         page: this.currentPage,
         per_page: this.config.per_page || 10,
-        min_rating: parseInt(
-          this.elements.rating?.value || this.config.min_rating || 0,
-          10
-        ),
+        // filter_rating_mode="exact": the select picks one exact rating (rating) and the
+        // widget's own minimum stays as min_rating; otherwise the select is the minimum.
+        min_rating: this.isExactRatingFilter()
+          ? parseInt(this.config.min_rating || 0, 10)
+          : parseInt(this.elements.rating?.value || this.config.min_rating || 0, 10),
+        rating: this.isExactRatingFilter()
+          ? parseInt(this.elements.rating?.value || 0, 10)
+          : 0,
         product_id: this.elements.product?.value
           ? parseInt(this.elements.product.value, 10)
           : null,
-        verified: this.elements.verified?.checked || null,
-        has_media: this.elements.media?.checked || null,
+        verified: this.isPressed(this.elements.verified) || null,
+        has_media: this.isPressed(this.elements.media) || null,
         search: this.elements.search?.value?.trim() || '',
         sort: this.elements.sort?.value || this.config.sort_default || 'date',
         // Display control attributes from shortcode config
@@ -373,6 +475,7 @@
         show_badges: this.config.show_badges ?? true,
         show_media: this.config.show_media ?? true,
         show_topics: this.config.show_topics ?? true,
+        show_replies: this.config.show_replies ?? true,
         // Related reviews button (Pro) - re-sent so load more / filters keep it
         // Resolved server-side (config.related) - never the raw attribute strings
         show_related: this.config.related?.show === true,
@@ -460,9 +563,9 @@
       }
 
       // Update count
-      if (this.elements.count) {
-        const reviewWord = data.total === 1 ? 'review' : 'reviews';
-        this.elements.count.innerHTML = `<strong>${data.total}</strong> ${reviewWord}`;
+      // Server-rendered ("1–10 of 100 reviews") so plurals stay translatable
+      if (this.elements.count && typeof data.count_html === 'string') {
+        this.elements.count.innerHTML = data.count_html;
       }
 
       this.currentPage = data.current_page;
@@ -521,22 +624,41 @@
       }
     }
 
+    syncRatingButtons() {
+      if (!this.elements.ratingButtons || !this.elements.rating) return;
+      const value = this.elements.rating.value;
+      this.elements.ratingButtons
+        .querySelectorAll('.yayrev-widget__rating-btn')
+        .forEach((button) => this.setPressed(button, button.dataset.value === value));
+    }
+
+    isPressed(button) {
+      return button?.getAttribute('aria-pressed') === 'true';
+    }
+
+    setPressed(button, pressed) {
+      button?.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+    }
+
     /**
      * Clear all filters
      */
     clearFilters() {
       if (this.elements.search) this.elements.search.value = '';
       if (this.elements.product) this.elements.product.value = '';
-      if (this.elements.rating) this.elements.rating.value = this.config.min_rating || '0';
-      if (this.elements.verified) this.elements.verified.checked = false;
-      if (this.elements.media) this.elements.media.checked = false;
+      if (this.elements.rating) {
+        this.elements.rating.value = this.isExactRatingFilter() ? '0' : this.config.min_rating || '0';
+      }
+      this.syncRatingButtons();
+      this.setPressed(this.elements.verified, false);
+      this.setPressed(this.elements.media, false);
       if (this.elements.sort)
         this.elements.sort.value = this.config.sort_default || 'date';
 
       // Clear product search UI
       if (this.productSearch) {
         this.productSearch.input.value = '';
-        this.productSearch.input.style.display = 'block';
+        this.productSearch.trigger.style.display = '';
         this.productSearch.selected.style.display = 'none';
         this.productSearch.dropdown.innerHTML = '';
       }
@@ -554,12 +676,15 @@
       // Keep the page's own query params (plain permalinks: ?page_id=123) and
       // replace only this widget's keys - pathname alone would drop them.
       const params = new URLSearchParams(window.location.search);
-      ['yayrev_page', 'yayrev_rating', 'yayrev_product', 'yayrev_verified', 'yayrev_media', 'yayrev_search', 'yayrev_sort']
+      ['yayrev_page', 'yayrev_rating', 'yayrev_stars', 'yayrev_product', 'yayrev_verified', 'yayrev_media', 'yayrev_search', 'yayrev_sort']
         .forEach((key) => params.delete(key));
 
       if (filters.page > 1) params.set('yayrev_page', filters.page);
-      if (filters.min_rating > 0)
+      if (this.isExactRatingFilter()) {
+        if (filters.rating > 0) params.set('yayrev_stars', filters.rating);
+      } else if (filters.min_rating > 0) {
         params.set('yayrev_rating', filters.min_rating);
+      }
       if (filters.product_id) params.set('yayrev_product', filters.product_id);
       if (filters.verified) params.set('yayrev_verified', '1');
       if (filters.has_media) params.set('yayrev_media', '1');
@@ -615,8 +740,8 @@
             this.elements.product.value = product.id;
 
             // Update custom search UI
-            const { input, selected } = this.productSearch;
-            input.style.display = 'none';
+            const { trigger, selected } = this.productSearch;
+            trigger.style.display = 'none';
             selected.innerHTML = `
               <span class="yayrev-product-search__selected-name">${this.escapeHtml(product.name)}</span>
               <span class="yayrev-product-search__selected-clear">&times;</span>

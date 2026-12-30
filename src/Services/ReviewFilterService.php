@@ -21,6 +21,14 @@ class ReviewFilterService {
      */
     private ?ReviewFilterRequest $current_request = null;
 
+    /**
+     * First-paint page and the cpage query var it replaces while the list renders
+     */
+    private int $list_page = 1;
+
+    /** @var mixed */
+    private $original_cpage = '';
+
     public function __construct(SettingsInterface $settings) {
         $this->settings = $settings;
     }
@@ -34,7 +42,7 @@ class ReviewFilterService {
      * @return bool True if filters were applied
      */
     public function apply_url_filters(int $product_id, int $per_page = 10): bool {
-        $request = ReviewFilterRequest::from_url($product_id, $per_page);
+        $request = ReviewFilterRequest::from_url($product_id, $per_page, $this->get_default_sort());
         if (!$request) {
             return false;
         }
@@ -65,9 +73,6 @@ class ReviewFilterService {
             return $args;
         }
 
-        // Apply sorting
-        $args = $this->apply_sort($args, $this->current_request->sort_by);
-
         // Build and apply meta_query
         $meta_query = $this->build_meta_query($this->current_request);
         if (!empty($meta_query)) {
@@ -84,9 +89,48 @@ class ReviewFilterService {
             $args['date_query'] = $this->get_date_query($this->current_request->time_period);
         }
 
-        $args['offset'] = 0;
+        $args = $this->apply_sort($args, $this->current_request->sort_by);
+
+        $this->original_cpage = get_query_var('cpage');
+        $per_page = max(1, (int) ($args['number'] ?? 0) ?: $this->current_request->per_page);
+        $page = max(1, (int) $this->original_cpage ?: $this->current_request->page);
+        if ($page > 1) {
+            $count_args = array_merge($args, [
+                'count' => true,
+                'number' => 0,
+                'offset' => 0,
+                'cache_domain' => $this->sql_filters_cache_domain($this->current_request),
+            ]);
+            $page = min($page, max(1, (int) ceil((int) get_comments($count_args) / $per_page)));
+
+            // The helpful sort removed itself after the count query
+            if ($this->current_request->sort_by === 'helpful') {
+                add_filter('comments_clauses', [$this, 'helpful_sort_clauses'], 11, 2);
+            }
+        }
+        $args['offset'] = ($page - 1) * $per_page;
+        $this->list_page = $page;
 
         return $args;
+    }
+
+    /**
+     * Point core's comment pagination at the rendered page
+     */
+    public function begin_list_page(): void {
+        if ($this->current_request) {
+            set_query_var('cpage', get_comment_pages_count() > 1 ? $this->list_page : $this->original_cpage);
+        }
+    }
+
+    /**
+     * Put the cpage query var back once the list is rendered
+     */
+    public function end_list_page(): void {
+        if ($this->current_request) {
+            // Block themes print rel=canonical after the list, and core builds it from cpage
+            set_query_var('cpage', $this->original_cpage);
+        }
     }
 
     /**
@@ -138,8 +182,6 @@ class ReviewFilterService {
 
     /**
      * Get filtered reviews with pagination info
-     * Uses "rewind" pagination: oldest reviews on page 1, newest on last page
-     * Within each page, reviews are still ordered newest first
      *
      * @param ReviewFilterRequest $request Filter parameters
      * @return array{comments: array, total: int, pages: int, current_page: int}
@@ -175,7 +217,7 @@ class ReviewFilterService {
         $this->flush_comment_cache_for_product($request->product_id);
 
         try {
-            // First, get total count for rewind offset calculation
+            // First, get total count to clamp the page
             $count_args = $base_args;
             $count_args['count'] = true;
             $count_args['update_comment_meta_cache'] = false;
@@ -191,19 +233,11 @@ class ReviewFilterService {
             // Calculate total pages
             $total_pages = max(1, (int) ceil($total / $request->per_page));
 
-            // Handle go_to_last: when filter changes, show last page (newest reviews)
-            $current_page = $request->go_to_last ? $total_pages : $request->page;
-            $current_page = min($current_page, $total_pages); // Clamp to valid range
+            $current_page = min($request->page, $total_pages); // Clamp to valid range
 
-            // Calculate rewind pagination: page 1 shows oldest, last page shows newest
-            // Rewind page N maps to normal page (total_pages - N + 1)
-            $actual_page = $total_pages - $current_page + 1;
-            $rewind_offset = max(0, ($actual_page - 1) * $request->per_page);
-
-            // Get comments with rewind offset
             $args = $base_args;
             $args['number'] = $request->per_page;
-            $args['offset'] = $rewind_offset;
+            $args['offset'] = ($current_page - 1) * $request->per_page;
             $args['update_comment_meta_cache'] = false;
             $args['update_comment_post_cache'] = false;
             $comments = get_comments($args);
@@ -268,6 +302,60 @@ class ReviewFilterService {
         }
 
         return $clauses;
+    }
+
+    /**
+     * Get the sort product-page reviews load in when the URL names none
+     *
+     * @return string recent, helpful, highest or lowest
+     */
+    public function get_default_sort(): string {
+        $sort = (string) $this->settings->get('display.default_review_sort', 'recent');
+        $sorts = ['recent', 'highest', 'lowest'];
+        return in_array($sort, $sorts, true) ? $sort : 'recent';
+    }
+
+    /**
+     * Page a review lands on when the list runs in a default sort other than most recent
+     *
+     * @param \WP_Comment $review   Top-level review
+     * @param int         $per_page Reviews per page
+     * @return int|null Null when the default sort is most recent
+     */
+    public function get_page_of_review_in_default_sort(\WP_Comment $review, int $per_page): ?int {
+        $sort = $this->get_default_sort();
+        if ($sort === 'recent' || $per_page < 1) {
+            return null;
+        }
+
+        global $wpdb;
+
+        // Each condition matches reviews listed ahead of this one, with WP_Comment_Query's tiebreaks
+        if ($sort === 'helpful') {
+            $meta_key = '_yayrev_helpful_score';
+            $value = (float) get_comment_meta($review->comment_ID, $meta_key, true);
+            $ahead = "(COALESCE(m.meta_value+0, 0) > %f OR (COALESCE(m.meta_value+0, 0) = %f AND c.comment_date_gmt > %s))";
+            $join = 'LEFT JOIN';
+            $params = [$value, $value, $review->comment_date_gmt];
+        } else {
+            $meta_key = 'rating';
+            $value = (int) get_comment_meta($review->comment_ID, $meta_key, true);
+            $compare = $sort === 'highest' ? '>' : '<';
+            $ahead = "(m.meta_value+0 {$compare} %d OR (m.meta_value+0 = %d AND c.comment_ID > %d))";
+            $join = 'INNER JOIN';
+            $params = [$value, $value, (int) $review->comment_ID];
+        }
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $join and $ahead are fixed strings above
+        $count = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM {$wpdb->comments} c
+             {$join} {$wpdb->commentmeta} m ON (m.comment_id = c.comment_ID AND m.meta_key = %s)
+             WHERE c.comment_post_ID = %d AND c.comment_parent = 0 AND c.comment_approved = '1'
+             AND c.comment_type = 'review' AND {$ahead}",
+            array_merge([$meta_key, (int) $review->comment_post_ID], $params)
+        ));
+
+        return (int) floor($count / $per_page) + 1;
     }
 
     /**
@@ -405,26 +493,12 @@ class ReviewFilterService {
      * @return string Empty state HTML
      */
     private function render_empty_state(): string {
-        $title = esc_html__('No reviews found', 'yay-customer-reviews-woocommerce');
-        $message = esc_html__('No reviews match your current filters. Try adjusting or clearing your filters to see more reviews.', 'yay-customer-reviews-woocommerce');
-        $clear_text = esc_html__('Clear all filters', 'yay-customer-reviews-woocommerce');
-
-        return sprintf(
-            '<div class="yayrev-empty-state">
-                <div class="yayrev-empty-state__icon">
-                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        <path d="M10 7v6m-3-3h6"/>
-                    </svg>
-                </div>
-                <h3 class="yayrev-empty-state__title">%s</h3>
-                <p class="yayrev-empty-state__message">%s</p>
-                <button type="button" class="yayrev-empty-state__action yayrev-clear-all">%s</button>
-            </div>',
-            $title,
-            $message,
-            $clear_text
-        );
+        return yayrev_get_template_html('partials/empty-state.php', [
+            'title'        => __('No matching reviews', 'yay-customer-reviews-woocommerce'),
+            'text'         => __('Try other filters, or clear them to see every review.', 'yay-customer-reviews-woocommerce'),
+            'action_label' => __('Clear all filters', 'yay-customer-reviews-woocommerce'),
+            'action_class' => 'yayrev-clear-all',
+        ]);
     }
 
     /**
@@ -569,7 +643,7 @@ class ReviewFilterService {
         global $wp_object_cache;
 
         // Method 1: Flush comment-queries cache group if supported (WP 6.1+)
-        if (function_exists('wp_cache_supports') && wp_cache_supports('flush_group')) {
+        if (function_exists('wp_cache_flush_group') && function_exists('wp_cache_supports') && wp_cache_supports('flush_group')) {
             wp_cache_flush_group('comment-queries');
             return;
         }

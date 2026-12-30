@@ -89,6 +89,17 @@ class SchemaService {
         $reviews = $this->review_repository->get_for_product($product_id, [
             'number' => $limit,
             'status' => 'approve',
+            // Store replies are saved as comment_type 'review' under their review.
+            'parent' => 0,
+            // Unrated reviews would otherwise take up the limit.
+            'meta_query' => [
+                [
+                    'key' => 'rating',
+                    'value' => [1, 5],
+                    'compare' => 'BETWEEN',
+                    'type' => 'NUMERIC',
+                ],
+            ],
         ]);
 
         if (empty($reviews)) {
@@ -97,6 +108,10 @@ class SchemaService {
 
         $schema_reviews = [];
         foreach ($reviews as $review) {
+            // Google rejects a ratingValue outside worstRating-bestRating.
+            if ($review->get_rating() < 1 || $review->get_rating() > 5) {
+                continue;
+            }
             $schema_reviews[] = $this->build_single_review($review);
         }
 

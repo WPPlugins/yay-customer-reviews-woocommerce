@@ -15,6 +15,7 @@
  * @var int $max_image_size Maximum image size in MB
  * @var int $max_video_size Maximum video size in MB
  * @var bool $allow_video Whether video uploads are allowed
+ * @var bool $media_enabled Whether media uploads are enabled (Store Reviews settings)
  * @var array $rating_type Rating input config (levels, displayMode, icons, labels, showLabel)
  */
 
@@ -107,8 +108,9 @@ $rating_type = $rating_type ?? [];
         </div>
 
         <!-- Media Upload -->
+        <?php if ($media_enabled ?? true) : ?>
         <div class="yayrev-field yayrev-media-upload">
-            <label class="yayrev-field-label"><?php esc_html_e('Add Photos/Videos (optional)', 'yay-customer-reviews-woocommerce'); ?></label>
+            <label class="yayrev-field-label"><?php echo $allow_video ? esc_html__('Add Photos/Videos (optional)', 'yay-customer-reviews-woocommerce') : esc_html__('Add Photos (optional)', 'yay-customer-reviews-woocommerce'); ?></label>
             <div class="yayrev-dropzone" id="yayrev-store-review-dropzone">
                 <input type="file" name="media[]" multiple
                     accept="image/jpeg,image/png,image/gif,image/webp<?php echo $allow_video ? ',video/mp4,video/webm,video/quicktime' : ''; ?>"
@@ -144,6 +146,7 @@ $rating_type = $rating_type ?? [];
             </div>
             <div class="yayrev-preview" id="yayrev-media-preview"></div>
         </div>
+        <?php endif; ?>
 
         <!-- Order Info -->
         <div class="yayrev-order-info">
@@ -168,15 +171,16 @@ $rating_type = $rating_type ?? [];
 
         <!-- Success Message (hidden by default) -->
         <div class="yayrev-success-message" id="yayrev-success-message" style="display:none;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                <polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-            <h2><?php esc_html_e('Thank You!', 'yay-customer-reviews-woocommerce'); ?></h2>
-            <p><?php esc_html_e('Your review has been submitted successfully.', 'yay-customer-reviews-woocommerce'); ?></p>
-            <a href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>" class="yayrev-continue-btn">
-                <?php esc_html_e('Continue Shopping', 'yay-customer-reviews-woocommerce'); ?>
-            </a>
+            <?php
+            yayrev_success_state([
+                'title'        => __('Thank You!', 'yay-customer-reviews-woocommerce'),
+                'title_tag'    => 'h2',
+                'text'         => __('Your feedback helps other shoppers and helps us serve you better.', 'yay-customer-reviews-woocommerce'),
+                'action_url'   => wc_get_page_permalink('shop'),
+                'action_label' => __('Continue Shopping', 'yay-customer-reviews-woocommerce'),
+                'action_class' => 'yayrev-continue-btn',
+            ]);
+            ?>
         </div>
     </form>
 </div>

@@ -60,8 +60,15 @@
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
+/* Some themes (Hello Elementor) fill a hovered or focused button. */
+.yayrev-customers-say__chip:focus {
+    background: #fff;
+    color: #334155;
+}
+
 .yayrev-customers-say__chip:hover {
     background: #f1f5f9;
+    color: #334155;
 }
 
 /* Own focus style, so theme/filter-bar outlines don't sit on the border and

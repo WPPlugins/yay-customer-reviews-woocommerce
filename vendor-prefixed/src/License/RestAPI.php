@@ -54,9 +54,16 @@ class RestAPI
         }
         $license = new License($this->adapter);
         $update_response = $license->update();
-        $return = ['success' => $update_response['success'], 'name' => $this->adapter->get_plugin_name(), 'slug' => $this->adapter->get_plugin_slug()];
+        // The key survives a successful check, an 'expired' answer and a server error.
+        $key_kept = $license->is_active();
+        $return = [
+            // An 'expired' answer is a completed check: the card shows the expired state.
+            'success' => $update_response['success'] || $key_kept && empty($update_response['is_server_error']),
+            'name' => $this->adapter->get_plugin_name(),
+            'slug' => $this->adapter->get_plugin_slug(),
+        ];
         $_plugin = ['slug' => $this->adapter->get_plugin_slug(), 'name' => $this->adapter->get_plugin_name()];
-        if ($update_response['success'] || !empty($update_response['is_server_error'])) {
+        if ($key_kept) {
             ob_start();
             include __DIR__ . '/../../views/license-card.php';
             $return['html'] = ob_get_clean();

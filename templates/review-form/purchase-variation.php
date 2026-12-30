@@ -5,7 +5,7 @@
  * This template can be overridden by copying it to:
  * yourtheme/yay-customer-reviews-woocommerce/review-form/purchase-variation.php
  *
- * @var array  $options          Dropdown options
+ * @var array  $options          Dropdown options (reviewed and review_id mark an option the customer already reviewed)
  * @var int    $selected         Selected order item ID
  * @var bool   $required         Whether the field is required
  * @var string $label            Field label
@@ -25,7 +25,7 @@ $required_label = $required ? '' : sprintf(
 );
 ?>
 
-<div class="yayrev-purchase-variation">
+<div class="yayrev-purchase-variation" data-yayrev-step="about">
     <p class="yayrev-purchase-variation-field">
         <label for="yayrev_purchase_order_item_id">
             <?php echo esc_html($label); ?>
@@ -49,9 +49,12 @@ $required_label = $required ? '' : sprintf(
             <?php foreach ($options as $option) : ?>
                 <option
                     value="<?php echo esc_attr($option['order_item_id']); ?>"
+                    data-item-ids="<?php echo esc_attr(implode(',', array_map('absint', $option['item_ids'] ?? []))); ?>"
                     data-product-name="<?php echo esc_attr($option['product_name'] ?? ''); ?>"
                     data-attributes-label="<?php echo esc_attr($option['attributes_label'] ?? ''); ?>"
                     data-image-url="<?php echo esc_attr($option['image_url'] ?? ''); ?>"
+                    data-reviewed="<?php echo !empty($option['reviewed']) ? '1' : '0'; ?>"
+                    data-review-id="<?php echo esc_attr((int) ($option['review_id'] ?? 0)); ?>"
                     <?php selected($selected, (int) $option['order_item_id']); ?>
                 >
                     <?php echo esc_html($option['label']); ?>

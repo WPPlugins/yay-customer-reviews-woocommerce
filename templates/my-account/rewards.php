@@ -54,15 +54,19 @@ if (!function_exists('yayrev_render_my_account_reward')) {
 ?>
 
 <div class="yayrev-my-rewards" data-page="<?php echo esc_attr($current_page); ?>">
-    <h2><?php esc_html_e('My Rewards', 'yay-customer-reviews-woocommerce'); ?></h2>
+    <h2><?php echo esc_html(\YayRev\Support\MyAccountEndpoints::label(\YayRev\Support\MyAccountEndpoints::REWARDS)); ?></h2>
 
     <?php if (empty($rewards)) : ?>
-        <div class="yayrev-my-rewards__empty">
-            <p><?php esc_html_e("You haven't earned any rewards yet.", 'yay-customer-reviews-woocommerce'); ?></p>
-            <a href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>" class="button">
-                <?php esc_html_e('Start Shopping', 'yay-customer-reviews-woocommerce'); ?>
-            </a>
-        </div>
+        <?php
+        yayrev_empty_state([
+            'icon'         => 'gift',
+            'title'        => __('No rewards yet', 'yay-customer-reviews-woocommerce'),
+            'text'         => __('Rewards you earn for reviewing your purchases will show up here.', 'yay-customer-reviews-woocommerce'),
+            'action_label' => __('Start Shopping', 'yay-customer-reviews-woocommerce'),
+            'action_url'   => wc_get_page_permalink('shop'),
+            'extra_class'  => 'yayrev-my-rewards__empty',
+        ]);
+        ?>
     <?php else : ?>
         <p class="yayrev-my-rewards__count">
             <?php

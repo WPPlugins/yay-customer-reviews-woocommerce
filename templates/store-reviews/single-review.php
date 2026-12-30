@@ -37,7 +37,7 @@ if ($display_service) {
 // Get avatar based on settings
 $avatar_html = '';
 if ($display_service) {
-    $avatar_html = $display_service->get_avatar_html($review->get_author_email(), $author_name, 48);
+    $avatar_html = $display_service->get_avatar_html($review->get_author_email(), $author_name, 48, $review->get_author_name());
 } else {
     $avatar_html = yayrev_avatar_html([
         'email' => $review->get_author_email(),
@@ -45,6 +45,7 @@ if ($display_service) {
         'size'  => 48,
         'style' => yayrev_get_setting('store_reviews.display_avatar_style', 'gravatar'),
         'class' => 'yayrev-store-review__avatar',
+        'color_key' => $review->get_author_name(),
     ]);
 }
 
@@ -150,6 +151,7 @@ if ($show_date && $display_service) {
                 'name'  => $author_name,
                 'size'  => 48,
                 'style' => yayrev_get_setting('store_reviews.display_avatar_style', 'gravatar'),
+                'color_key' => $review->get_author_name(),
             ]),
             'date'       => $date_html ?: date_i18n(get_option('date_format'), strtotime($review->get_created_at())),
             // Localizable markup for the lightbox panel (media-gallery.js

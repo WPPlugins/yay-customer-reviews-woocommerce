@@ -86,6 +86,12 @@ body.yayrev-gallery-open {
     padding: 0;
 }
 
+/* Some themes (Hello Elementor) fill a focused button. */
+.yayrev-gallery-close:focus {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
 .yayrev-gallery-close:hover {
     background: rgba(255, 255, 255, 0.2);
     transform: scale(1.1);
@@ -144,6 +150,7 @@ body.yayrev-gallery-open {
 
 /* Media Content Area */
 .yayrev-gallery-media-content {
+    position: relative;
     flex: 1;
     display: flex;
     align-items: center;
@@ -153,15 +160,25 @@ body.yayrev-gallery-open {
     height: 100%;
 }
 
-/* Image Wrapper */
-.yayrev-gallery-image-wrapper {
-    position: relative;
+/*
+ * Media wrappers are pinned to the content box instead of sized with a
+ * percentage-height chain: iOS WebKit keeps a percentage-sized <img> at 0px
+ * after its flex parent shrinks to nothing (mobile panel collapsed to 10%)
+ * and grows back, so the image vanished. padding: inherit keeps each
+ * breakpoint's spacing from .yayrev-gallery-media-content.
+ */
+.yayrev-gallery-image-wrapper,
+.yayrev-gallery-video-wrapper {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    box-sizing: border-box;
+    padding: inherit;
     display: flex;
     align-items: center;
     justify-content: center;
-    max-width: 100%;
-    max-height: 100%;
-    height: 100%;
 }
 
 .yayrev-gallery-image-wrapper.is-loading::after {
@@ -183,8 +200,9 @@ body.yayrev-gallery-open {
 
 /* Gallery Image */
 .yayrev-gallery-image {
-    max-width: 100%;
-    max-height: 100%;
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
     border-radius: 4px;
     opacity: 0;
@@ -195,20 +213,12 @@ body.yayrev-gallery-open {
     opacity: 1;
 }
 
-/* Video Wrapper */
-.yayrev-gallery-video-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    max-width: 100%;
-    max-height: 100%;
-    height: 100%;
-}
-
 /* Gallery Video */
 .yayrev-gallery-video {
-    max-width: 100%;
-    max-height: 100%;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
     border-radius: 4px;
     background: #000;
 }
@@ -829,7 +839,8 @@ body.yayrev-gallery-open {
         display: none;
     }
 
-    .yayrev-gallery-close-mobile {
+    .yayrev-gallery-close-mobile,
+    .yayrev-gallery-close-mobile:focus {
         display: flex;
         position: absolute;
         top: 12px;
@@ -912,6 +923,11 @@ body.yayrev-gallery-open {
         flex: 0 0 90%;
         overflow-y: auto;
         cursor: default;
+    }
+
+    /* The collapsed peek is a swipe/tap target, not a scroller: no scrollbar until expanded. */
+    .yayrev-gallery-container:not(.is-content-expanded) .yayrev-gallery-review-content {
+        overflow: hidden;
     }
 
     /* Drag handle */
@@ -1105,8 +1121,19 @@ body.yayrev-grid-open {
     padding: 0;
 }
 
+/* Some themes (Hello Elementor) fill a focused button. */
+.yayrev-grid-modal-close:focus {
+    background: #f3f4f6;
+    color: #374151;
+}
+
 .yayrev-grid-modal-close:hover {
     background: #e5e7eb;
+}
+
+/* Hello Elementor also colours a hovered button's text. */
+.wp-theme-hello-elementor .yayrev-grid-modal-close:hover {
+    color: #374151;
 }
 
 .yayrev-grid-modal-body {

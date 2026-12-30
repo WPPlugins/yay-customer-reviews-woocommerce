@@ -7,6 +7,8 @@
 
   const DEFAULT_SCROLL_AMOUNT = 336; // Fallback: card width (320px) + gap (16px)
   const GAP = 16;
+  // #reviews only: the All Reviews widget also uses .yayrev-layout-slider.
+  const CONTAINER = '.yayrev-reviews.yayrev-layout-slider';
 
   /**
    * Calculate scroll amount based on actual card width
@@ -19,14 +21,27 @@
   }
 
   /**
-   * Initialize slider navigation
+   * Initialize slider navigation.
+   *
+   * The arrows float over the two ends of the list, so the list is wrapped
+   * once in .yayrev-slider-wrap (position: relative). The wrap survives AJAX
+   * refreshes because only the list inside it is replaced.
+   *
    * @param {HTMLElement} slider The slider container
    */
   function initSliderNav(slider) {
     if (!slider || slider.dataset.sliderInit) return;
     slider.dataset.sliderInit = 'true';
 
-    // Create navigation container
+    let wrap = slider.parentNode;
+    if (!wrap.classList.contains('yayrev-slider-wrap')) {
+      wrap = document.createElement('div');
+      wrap.className = 'yayrev-slider-wrap';
+      slider.parentNode.insertBefore(wrap, slider);
+      wrap.appendChild(slider);
+    }
+
+    // Create navigation
     const nav = document.createElement('div');
     nav.className = 'yayrev-slider-nav';
     nav.innerHTML = `
@@ -42,17 +57,17 @@
       </button>
     `;
 
-    // Insert before slider
-    slider.parentNode.insertBefore(nav, slider);
+    wrap.insertBefore(nav, slider);
 
     const prevBtn = nav.querySelector('.yayrev-slider-prev');
     const nextBtn = nav.querySelector('.yayrev-slider-next');
 
-    // Update button states
+    // Hide an arrow at its end, as the All Reviews widget does.
     function updateButtons() {
-      const maxScroll = slider.scrollWidth - slider.clientWidth;
-      prevBtn.disabled = Math.round(slider.scrollLeft) <= 0;
-      nextBtn.disabled = Math.round(slider.scrollLeft) >= Math.round(maxScroll);
+      const maxScroll = Math.round(slider.scrollWidth - slider.clientWidth);
+      const left = Math.round(slider.scrollLeft);
+      prevBtn.classList.toggle('is-hidden', left <= 0);
+      nextBtn.classList.toggle('is-hidden', left >= maxScroll - 1);
     }
 
     // Navigation handlers
@@ -64,22 +79,31 @@
       slider.scrollBy({ left: getScrollAmount(slider), behavior: 'smooth' });
     });
 
-    // Update buttons on scroll
-    slider.addEventListener('scroll', updateButtons);
+    // Mouse drag on desktop (touch already swipes natively)
+    if (window.YayRevSliderDrag) {
+      window.YayRevSliderDrag.attach(slider);
+    }
 
     // Initial state
     updateButtons();
 
-    // Store resize handler for cleanup
-    slider._resizeHandler = updateButtons;
-    window.addEventListener('resize', slider._resizeHandler);
+    // On the wrap, which outlives the list, so reinit can detach it
+    wrap._resizeHandler = updateButtons;
+    slider.addEventListener('scroll', updateButtons, { passive: true });
+    window.addEventListener('resize', updateButtons);
+
+    // The list is 0px wide inside a closed Reviews tab, so recheck once it gets a size.
+    if (window.ResizeObserver) {
+      wrap._resizeObserver = new ResizeObserver(updateButtons);
+      wrap._resizeObserver.observe(slider);
+    }
   }
 
   /**
    * Initialize all sliders on page
    */
   function initAllSliders() {
-    const sliders = document.querySelectorAll('.yayrev-layout-slider .commentlist');
+    const sliders = document.querySelectorAll(CONTAINER + ' .commentlist');
     sliders.forEach(initSliderNav);
   }
 
@@ -88,26 +112,31 @@
    * Called when reviews content is replaced
    */
   function reinitSlider() {
-    const container = document.querySelector('.yayrev-layout-slider');
+    const container = document.querySelector(CONTAINER);
     if (!container) return;
 
+    const existingNav = container.querySelector('.yayrev-slider-nav');
+    if (existingNav) existingNav.remove();
+
+    // The replaced list took its scroll listener with it, but not the window one.
+    const wrap = container.querySelector('.yayrev-slider-wrap');
+    if (wrap && wrap._resizeHandler) {
+      window.removeEventListener('resize', wrap._resizeHandler);
+      delete wrap._resizeHandler;
+    }
+    if (wrap && wrap._resizeObserver) {
+      wrap._resizeObserver.disconnect();
+      delete wrap._resizeObserver;
+    }
+
     const slider = container.querySelector('.commentlist');
+    if (!slider) return;
 
-    // Clean up old slider if exists
-    const oldSlider = container.querySelector('[data-slider-init="true"]');
-    if (oldSlider && oldSlider._resizeHandler) {
-      window.removeEventListener('resize', oldSlider._resizeHandler);
-    }
+    // A new page starts from its first review, not where the last one was left.
+    slider.scrollLeft = 0;
 
-    if (slider) {
-      // Remove existing nav if present
-      const existingNav = container.querySelector('.yayrev-slider-nav');
-      if (existingNav) existingNav.remove();
-
-      // Reset init flag and reinitialize
-      delete slider.dataset.sliderInit;
-      initSliderNav(slider);
-    }
+    delete slider.dataset.sliderInit;
+    initSliderNav(slider);
   }
 
   // Initialize when DOM is ready

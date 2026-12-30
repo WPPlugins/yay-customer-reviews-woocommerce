@@ -4,16 +4,6 @@
     var config = window.yayrevQnaConfig || {};
     var i18n   = config.i18n || {};
 
-    var SUCCESS_ICON =
-        '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">' +
-            '<path d="M6 16 20 6l14 10v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V16Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>' +
-            '<path d="M11 19V10h18v9" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>' +
-            '<path d="M15 14h10M15 17h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>' +
-            '<path d="m6 16 14 10 14-10" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>' +
-            '<circle cx="31" cy="30" r="6" fill="#fff" stroke="currentColor" stroke-width="1.5"/>' +
-            '<path d="m28.5 30 1.8 1.8 3.4-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '</svg>';
-
     function wrapper() {
         return document.getElementById('yayrev-qna-form-wrapper');
     }
@@ -86,24 +76,21 @@
         document.getElementById('yayrev-qna-form').addEventListener('submit', handleSubmit);
     }
 
-    function showSuccessState() {
+    function showSuccessState(notified) {
         var el = wrapper();
         if (!el) return;
         setDone(true);
-        el.innerHTML =
-            '<div class="yayrev-qna-success">' +
-                '<span class="yayrev-qna-success__icon">' + SUCCESS_ICON + '</span>' +
-                '<h4 class="yayrev-qna-success__title">' + esc(i18n.success_title) + '</h4>' +
-                '<p class="yayrev-qna-success__text">' + esc(i18n.success_message) + '</p>' +
-                '<button type="button" class="yayrev-qna-again" id="yayrev-qna-again-btn">' +
-                    esc(i18n.btn_ask_again || 'Submit another question') +
-                '</button>' +
-            '</div>';
+        el.innerHTML = window.YayRevSuccessState.render({
+            title: i18n.success_title,
+            text: notified && i18n.success_message_notify ? i18n.success_message_notify : i18n.success_message,
+            action: { id: 'yayrev-qna-again-btn', label: i18n.btn_ask_again || 'Submit another question' },
+        });
         document.getElementById('yayrev-qna-again-btn').addEventListener('click', function () {
             renderForm();
             var textarea = document.getElementById('yayrev-qna-question-text');
             if (textarea) textarea.focus();
         });
+        el.querySelector('.yayrev-success-state__title').focus();
     }
 
     // -------------------------------------------------------------------------
@@ -208,7 +195,7 @@
             .then(function (r) { return r.json(); })
             .then(function (data) {
                 if (data.success) {
-                    showSuccessState();
+                    showSuccessState(formData.notify_me);
                 } else {
                     showErrors({ general: data.message || i18n.generic_error });
                 }

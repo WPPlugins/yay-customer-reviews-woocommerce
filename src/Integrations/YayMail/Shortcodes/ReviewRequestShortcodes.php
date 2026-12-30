@@ -186,6 +186,7 @@ class ReviewRequestShortcodes extends BaseShortcode {
         $products    = $render_data['products'] ?? [];
         $review_url  = $render_data['review_url'] ?? '#';
         $template    = $args['template'] ?? null;
+        $order       = !empty($render_data['rating_links']) ? $render_data['order'] : null;
 
         if (empty($products)) {
             return '';
@@ -194,7 +195,8 @@ class ReviewRequestShortcodes extends BaseShortcode {
         $html = '';
         foreach ($products as $product) {
             $view = $this->product_view($product);
-            $html .= $this->render_product_card($view['name'], $view['image'], $review_url, $template);
+            $url  = ($order && $product instanceof \WC_Product) ? yayrev_container()->get(\YayRev\Services\RatingLinkService::class)->write_url($product, $order) : $review_url;
+            $html .= $this->render_product_card($view['name'], $view['image'], $url, $template);
         }
 
         return $html;

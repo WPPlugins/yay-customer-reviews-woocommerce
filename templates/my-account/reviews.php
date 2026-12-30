@@ -216,15 +216,18 @@ if (!function_exists('yayrev_render_my_account_review')) {
 ?>
 
 <div class="yayrev-my-reviews" data-page="<?php echo esc_attr($current_page); ?>">
-    <h2><?php esc_html_e('My Reviews', 'yay-customer-reviews-woocommerce'); ?></h2>
+    <h2><?php echo esc_html(\YayRev\Support\MyAccountEndpoints::label(\YayRev\Support\MyAccountEndpoints::REVIEWS)); ?></h2>
 
     <?php if (empty($reviews)) : ?>
-        <div class="yayrev-my-reviews__empty">
-            <p><?php esc_html_e("You haven't written any reviews yet.", 'yay-customer-reviews-woocommerce'); ?></p>
-            <a href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>" class="button">
-                <?php esc_html_e('Start Shopping', 'yay-customer-reviews-woocommerce'); ?>
-            </a>
-        </div>
+        <?php
+        yayrev_empty_state([
+            'title'        => __('No reviews yet', 'yay-customer-reviews-woocommerce'),
+            'text'         => __('Reviews you write for products you buy will show up here.', 'yay-customer-reviews-woocommerce'),
+            'action_label' => __('Start Shopping', 'yay-customer-reviews-woocommerce'),
+            'action_url'   => wc_get_page_permalink('shop'),
+            'extra_class'  => 'yayrev-my-reviews__empty',
+        ]);
+        ?>
     <?php else : ?>
         <p class="yayrev-my-reviews__count">
             <?php

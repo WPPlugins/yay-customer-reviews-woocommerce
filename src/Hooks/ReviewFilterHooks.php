@@ -30,6 +30,43 @@ class ReviewFilterHooks {
         // Apply URL filters early, before reviews are rendered
         add_action('template_redirect', [$this, 'apply_url_filters_on_product_page']);
         add_action('wp_enqueue_scripts', [$this, 'enqueue_assets']);
+        add_filter('get_page_of_comment_query_args', [$this, 'count_newer_reviews']);
+        add_filter('get_page_of_comment', [$this, 'page_of_review_in_default_sort'], 11, 4);
+    }
+
+    /**
+     * Number review permalinks' pages from the newest review, as the list does
+     *
+     * @param array $args Comment query args
+     * @return array Modified args
+     */
+    public function count_newer_reviews(array $args): array {
+        if (get_post_type($args['post_id'] ?? 0) !== 'product' || !isset($args['date_query'][0]['before'])) {
+            return $args;
+        }
+
+        $args['date_query'][0]['after'] = $args['date_query'][0]['before'];
+        unset($args['date_query'][0]['before']);
+
+        return $args;
+    }
+
+    /**
+     * Page of a review when the list's default sort isn't most recent
+     *
+     * @param int   $page          Page calculated so far
+     * @param array $args          Pagination args
+     * @param array $original_args Args as passed in
+     * @param int   $comment_id    Review ID
+     * @return int
+     */
+    public function page_of_review_in_default_sort($page, $args, $original_args, $comment_id) {
+        $comment = get_comment($comment_id);
+        if (!$comment || $comment->comment_type !== 'review' || (int) $comment->comment_parent !== 0) {
+            return $page;
+        }
+
+        return $this->filter_service->get_page_of_review_in_default_sort($comment, (int) ($args['per_page'] ?? 0)) ?? $page;
     }
 
     /**
@@ -68,7 +105,7 @@ class ReviewFilterHooks {
             wp_enqueue_style(
                 'yayrev-review-filters',
                 YAYREV_PLUGIN_URL . 'assets/css/frontend/review-filters.css',
-                [],
+                ['yayrev-empty-state'],
                 YAYREV_VERSION
             );
         }
@@ -88,6 +125,7 @@ class ReviewFilterHooks {
             'nonce' => wp_create_nonce('wp_rest'),
             'productId' => $product->get_id(),
             'perPage' => (int) $this->settings->get('general.reviews_per_page', 10),
+            'defaultSort' => $this->filter_service->get_default_sort(),
             'debounceMs' => 300,
             // Skip initial AJAX if server already rendered filtered reviews
             'initialFiltersApplied' => $this->filter_service->has_active_url_filters(),

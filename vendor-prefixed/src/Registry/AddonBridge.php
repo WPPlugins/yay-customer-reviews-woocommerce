@@ -3,6 +3,7 @@
 namespace YayReviewsScoped\YayCommerce\AdminShell\Registry;
 
 use YayReviewsScoped\YayCommerce\AdminShell\License\License;
+use YayReviewsScoped\YayCommerce\AdminShell\License\LicenseState;
 use YayReviewsScoped\YayCommerce\AdminShell\License\RestAPI;
 use YayReviewsScoped\YayCommerce\AdminShell\Support\Slug;
 /**
@@ -102,13 +103,7 @@ class AddonBridge
         if (empty($license_key)) {
             return 'inactive';
         }
-        $expires = $raw_info['expires'] ?? null;
-        if ($expires && 'lifetime' !== $expires && 'Not updated' !== $expires) {
-            if (strtotime($expires) < time()) {
-                return 'expired';
-            }
-        }
-        return 'valid';
+        return LicenseState::is_past_expiry($raw_info['expires'] ?? null) ? 'expired' : 'valid';
     }
     /**
      * Render license cards for addon entries this bridge registered.

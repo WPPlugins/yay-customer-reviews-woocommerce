@@ -9,11 +9,14 @@
  * @var array $summary          Rating summary data
  * @var array $current          Current filter state
  * @var array $filter_settings  Enabled filter criteria from settings
+ * @var string $default_sort    Sort the list loads in when the URL names none
  *
  * @package YayReviews
  */
 
 defined('ABSPATH') || exit;
+
+$default_sort = $default_sort ?? 'recent';
 
 $current = $current ?? [
     'ratings' => [],
@@ -72,7 +75,7 @@ $has_active = !empty($current['ratings']) ||
               $current['verified_only'] ||
               $current['has_media'] ||
               $current['has_reply'] ||
-              $current['sort_by'] !== 'recent';
+              $current['sort_by'] !== $default_sort;
 ?>
 
 <div class="yayrev-filter-bar" role="search" aria-label="<?php esc_attr_e('Filter reviews', 'yay-customer-reviews-woocommerce'); ?>">

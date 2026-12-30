@@ -21,7 +21,7 @@ $is_video  = $media_items[0]['is_video'];
 $review_id      = $review->get_id();
 $rating         = $review->get_rating();
 $content        = $review->get_content();
-$author         = $review->get_author();
+$author         = yayrev_container()->get(\YayRev\Services\ReviewDisplayService::class)->get_review_display_name($review_id);
 $excerpt_length = (int) $atts['excerpt_length'];
 
 // Rating type for custom rating display

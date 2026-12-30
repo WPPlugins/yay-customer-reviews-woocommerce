@@ -189,100 +189,6 @@ a.yayrev-store-aggregate:hover {
     color: var(--yayrev-text);
 }
 
-/* Trust Badge */
-.yayrev-store-badge {
-    display: inline-block;
-    text-decoration: none;
-    color: inherit;
-}
-
-a.yayrev-store-badge:hover {
-    text-decoration: none;
-}
-
-/* Default Badge */
-.yayrev-store-badge__default {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-    background: #fff;
-    border: 1px solid var(--yayrev-border);
-    border-radius: 8px;
-}
-
-.yayrev-store-badge__text {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-}
-
-.yayrev-store-badge__rating {
-    font-weight: 600;
-    color: var(--yayrev-text);
-}
-
-.yayrev-store-badge__separator {
-    color: var(--yayrev-text-muted);
-}
-
-.yayrev-store-badge__count {
-    color: var(--yayrev-text-muted);
-}
-
-/* Compact Badge */
-.yayrev-store-badge__compact {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 14px;
-}
-
-.yayrev-store-badge--compact .yayrev-store-badge__rating {
-    font-weight: 600;
-}
-
-.yayrev-store-badge--compact .yayrev-star-icon--filled {
-    color: var(--yayrev-star-color);
-}
-
-/* Floating Badge */
-.yayrev-store-badge--floating {
-    position: fixed;
-    bottom: 20px;
-    left: 20px;
-    z-index: 1000;
-}
-
-.yayrev-store-badge__floating {
-    background: #fff;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    padding: 16px;
-    min-width: 180px;
-}
-
-.yayrev-store-badge__inner {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.yayrev-store-badge__info {
-    display: flex;
-    flex-direction: column;
-}
-
-.yayrev-store-badge__label {
-    display: block;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--yayrev-border);
-    font-size: 12px;
-    color: var(--yayrev-text-muted);
-}
-
 /* Store Reviews Summary */
 .yayrev-store-summary {
     margin-bottom: 32px;
@@ -667,25 +573,6 @@ a.yayrev-store-badge:hover {
     display: none !important;
 }
 
-/* Empty State */
-.yayrev-store-reviews__empty {
-    text-align: center;
-    padding: 48px 24px;
-}
-
-.yayrev-store-reviews__empty-icon {
-    width: 64px;
-    height: 64px;
-    color: var(--yayrev-text-muted);
-    margin-bottom: 16px;
-}
-
-.yayrev-store-reviews__empty p {
-    font-size: 16px;
-    color: var(--yayrev-text-muted);
-    margin: 0;
-}
-
 /* Write CTA */
 .yayrev-store-reviews__write-cta {
     margin-top: 32px;
@@ -940,16 +827,6 @@ body.yayrev-store-review-dialog-open {
 
     .yayrev-store-review__header {
         flex-direction: column;
-    }
-
-    .yayrev-store-badge--floating {
-        bottom: 10px;
-        left: 10px;
-        right: 10px;
-    }
-
-    .yayrev-store-badge__floating {
-        min-width: auto;
     }
 
     .yayrev-store-review-dialog-overlay {

@@ -44,6 +44,10 @@ class EmailSchedulerHooks {
     }
 
     public function on_review_submitted(int $comment_id, $approved): void {
+        if ($approved === 'spam' || $approved === 'trash') {
+            return;
+        }
+
         $comment = get_comment($comment_id);
         if (!$comment || $comment->comment_type !== 'review') {
             return;
@@ -56,7 +60,7 @@ class EmailSchedulerHooks {
             return;
         }
 
-        $this->email_service->handle_product_reviewed($product_id, $customer_email);
+        $this->email_service->handle_product_reviewed($product_id, $customer_email, (int) $comment->user_id);
     }
 
     /**

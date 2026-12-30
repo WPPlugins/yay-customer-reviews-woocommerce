@@ -66,17 +66,38 @@ class ReviewAccessService {
         );
     }
 
+    /** Query arg on the My Account login URL that carries where to return to. */
+    public const REDIRECT_QUERY_ARG = 'yayrev_redirect';
+
     /**
-     * wp-login.php URL that returns to the current request after login
+     * The login URL every storefront "Log in" link uses: WooCommerce's My
+     * Account page, which returns to $redirect after login (MyAccountHooks
+     * passes it to WooCommerce's login form). Falls back to wp-login.php when
+     * the store has no My Account page.
+     */
+    public static function login_url(string $redirect = ''): string {
+        $account = function_exists('wc_get_page_permalink') && wc_get_page_id('myaccount') > 0
+            ? wc_get_page_permalink('myaccount')
+            : '';
+
+        if (!$account) {
+            return wp_login_url($redirect);
+        }
+
+        return $redirect ? add_query_arg(self::REDIRECT_QUERY_ARG, rawurlencode($redirect), $account) : $account;
+    }
+
+    /**
+     * Login URL that returns to the current request after login
      *
-     * Keeps the query string, so a review-request email's yayrev_order /
-     * yayrev_token survive the login. The browser never sends the #anchor to
+     * Keeps the query string, so a review-request email's yayrev_order
+     * survives the login. The browser never sends the #anchor to
      * the server, so a caller that needs one passes it in.
      *
      * @param string $anchor Appended to the return URL, e.g. '#reviews'.
      */
     public function get_login_url(string $anchor = ''): string {
-        return wp_login_url($this->get_current_url() . $anchor);
+        return self::login_url($this->get_current_url() . $anchor);
     }
 
     /**
@@ -122,7 +143,7 @@ class ReviewAccessService {
         wp_enqueue_style('yayrev-review-actions', YAYREV_PLUGIN_URL . 'assets/css/frontend/review-actions.css', ['yayrev-review-display'], YAYREV_VERSION);
 
         $login_url = $redirect
-            ? wp_login_url($redirect)
+            ? self::login_url($redirect)
             : $this->get_login_url(is_product() ? '#reviews' : '');
 
         ob_start();

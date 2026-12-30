@@ -2,6 +2,7 @@
 namespace YayRev\Services;
 
 use YayRev\Contracts\SettingsInterface;
+use YayRev\Support\MyAccountEndpoints;
 defined('ABSPATH') || exit;
 
 /**
@@ -138,7 +139,7 @@ class MyAccountService {
                 'url' => get_comment_link($parent),
             ] : null,
             'reward' => null,
-            'view_url' => $is_reply ? null : wc_get_endpoint_url('reviews', (string) $comment->comment_ID, wc_get_page_permalink('myaccount')),
+            'view_url' => $is_reply ? null : MyAccountEndpoints::url(MyAccountEndpoints::REVIEWS, (string) $comment->comment_ID),
             // True when the overall rating is computed from criteria, so the edit form keeps it read-only.
             'criteria_locked' => false,
         ];

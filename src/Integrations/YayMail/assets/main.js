@@ -134,6 +134,7 @@ function ProductCardsElement(props) {
     const imageSize = parseInt(data.image_size, 10) || 60;
     const imageBorderRadius = parseInt(data.image_border_radius, 10) || 4;
     const showProductImage = data.show_product_image !== false;
+    const showRatingStars = data.show_rating_stars !== false;
 
     // Wrapper styles (section background)
     const wrapperStyles = {
@@ -217,6 +218,19 @@ function ProductCardsElement(props) {
             },
             product.name,
           ),
+          showRatingStars &&
+            createElement(
+              "div",
+              {
+                style: {
+                  margin: "0 0 8px 0",
+                  color: "#f59e0b",
+                  fontSize: "24px",
+                  lineHeight: 1,
+                },
+              },
+              "★★★★★",
+            ),
           createElement(
             "a",
             {

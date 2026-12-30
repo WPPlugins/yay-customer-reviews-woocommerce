@@ -23,7 +23,7 @@
         showMoreOne:   i18n.showMoreOne   || 'Show 1 more answer',
         showFewer:     i18n.showFewer     || 'Show fewer answers',
         showing:       i18n.showing       || 'Showing %1$d of %2$d questions',
-        verified:      i18n.verifiedOwner || 'Verified buyer',
+        verified:      i18n.verifiedOwner || 'Verified',
         storeName:     cfg.storeName      || 'The store',
         askQuestion:   i18n.askQuestion   || 'Ask a question',
     };
@@ -190,13 +190,11 @@
 
     function buildEmptyHtml() {
         const filtered = state.search !== '' || state.filter !== 'all';
-        return `
-            <div class="yayrev-qna-empty">
-                ${EMPTY_ART}
-                <p class="yayrev-qna-empty__title">${escHtml(filtered ? TXT.noMatchTitle : TXT.emptyTitle)}</p>
-                <p class="yayrev-qna-empty__text">${escHtml(filtered ? TXT.noMatchText : TXT.emptyText)}</p>
-            </div>
-        `;
+        return window.YayRevEmptyState.render({
+            icon:  'question',
+            title: filtered ? TXT.noMatchTitle : TXT.emptyTitle,
+            text:  filtered ? TXT.noMatchText : TXT.emptyText,
+        });
     }
 
     function buildQuestionCard(q) {
@@ -298,7 +296,6 @@
     // Same seal as templates/review-display/verified-badge.php (shared .yayrev-verified-badge design)
     const VERIFIED_ICON = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M13.6894 6.11822L12.7373 5.0125C12.5553 4.80255 12.4083 4.41065 12.4083 4.13072V2.94101C12.4083 2.1992 11.7992 1.59035 11.0572 1.59035H9.86711C9.5941 1.59035 9.19507 1.44339 8.98506 1.26143L7.87899 0.309673C7.39596 -0.103224 6.60491 -0.103224 6.11488 0.309673L5.01581 1.26843C4.8058 1.44339 4.40677 1.59035 4.13376 1.59035H2.92268C2.18064 1.59035 1.5716 2.1992 1.5716 2.94101V4.13772C1.5716 4.41065 1.42459 4.80255 1.24958 5.0125L0.304519 6.12522C-0.101506 6.6081 -0.101506 7.3919 0.304519 7.87478L1.24958 8.9875C1.42459 9.19745 1.5716 9.58935 1.5716 9.86228V11.059C1.5716 11.8008 2.18064 12.4096 2.92268 12.4096H4.13376C4.40677 12.4096 4.8058 12.5566 5.01581 12.7386L6.12188 13.6903C6.60491 14.1032 7.39596 14.1032 7.88599 13.6903L8.99206 12.7386C9.20207 12.5566 9.5941 12.4096 9.87411 12.4096H11.0642C11.8062 12.4096 12.4153 11.8008 12.4153 11.059V9.86928C12.4153 9.59635 12.5623 9.19745 12.7443 8.9875L13.6964 7.88178C14.1024 7.3989 14.1024 6.6011 13.6894 6.11822ZM9.90911 5.67733L6.5279 9.05748C6.4299 9.15546 6.29689 9.21145 6.15688 9.21145C6.01687 9.21145 5.88387 9.15546 5.78586 9.05748L4.09175 7.36391C3.88874 7.16096 3.88874 6.82504 4.09175 6.62209C4.29477 6.41915 4.63079 6.41915 4.8338 6.62209L6.15688 7.94476L9.16707 4.93552C9.37008 4.73257 9.7061 4.73257 9.90911 4.93552C10.1121 5.13847 10.1121 5.47438 9.90911 5.67733Z" fill="#088D59"/></svg>';
     const CHEVRON_ICON  = '<svg class="yayrev-qna-more__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>';
-    const EMPTY_ART     = '<svg class="yayrev-qna-empty__art" width="96" height="76" viewBox="0 0 96 76" fill="none" aria-hidden="true"><ellipse cx="50" cy="40" rx="30" ry="32" fill="currentColor" fill-opacity="0.08"></ellipse><rect x="14" y="14" width="38" height="30" rx="6" fill="#fff" stroke="currentColor" stroke-width="1.5"></rect><path d="M22 44v8l8-8" fill="#fff" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path><path d="M29 24a4 4 0 1 1 5.5 3.7c-1 .4-1.5 1.2-1.5 2.3v1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path><circle cx="33" cy="36" r="1" fill="currentColor"></circle><rect x="46" y="32" width="32" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.5"></rect><path d="M70 58v7l-7-7" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path><circle cx="56" cy="43" r="1.2" fill="currentColor"></circle><circle cx="68" cy="43" r="1.2" fill="currentColor"></circle><path d="M57 49c2.5 2.5 7.5 2.5 10 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path><path d="M8 50h6M11 47v6M82 20h6M85 17v6" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round"></path><circle cx="74" cy="12" r="1.5" fill="currentColor" fill-opacity="0.45"></circle><circle cx="90" cy="34" r="1.5" fill="currentColor" fill-opacity="0.45"></circle></svg>';
 
     // ── Vote controls ────────────────────────────────────────────────────────
     const VOTE_ICON_YES = '<svg class="yayrev-qna-vote__icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>';

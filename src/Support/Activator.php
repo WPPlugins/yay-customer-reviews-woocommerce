@@ -24,7 +24,8 @@ class Activator {
         // Set default settings if not exist
         if (!get_option('yayrev_settings')) {
             $settings = new \YayRev\Repositories\SettingsRepository();
-            $settings->update($settings->get_defaults());
+            $defaults = $settings->get_defaults();
+            $settings->update($defaults);
         }
 
         // Clear permalinks. Goes through MyAccountHooks::flush_rewrite_rules()

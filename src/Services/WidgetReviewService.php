@@ -55,6 +55,8 @@ class WidgetReviewService {
             'page'        => 1,
             'sort'        => 'date',
             'badge_ids'   => null,
+            // Batch-fetch each review's approved replies into Review::$replies
+            'with_replies' => false,
         ];
 
         $args = wp_parse_args($args, $defaults);
@@ -152,12 +154,49 @@ class WidgetReviewService {
             $review->product = $products_data[$review->get_product_id()] ?? null;
         }
 
+        if (!empty($args['with_replies'])) {
+            $this->attach_replies($reviews);
+        }
+
         return [
             'reviews'      => $reviews,
             'total'        => (int) $total,
             'pages'        => $pages,
             'current_page' => $args['page'],
         ];
+    }
+
+    /**
+     * Attach approved replies to each review in one query.
+     *
+     * Any approved child comment counts as a reply, the same rule as
+     * ReviewReplyService::get_store_replies(), so replies posted from
+     * wp-admin or another plugin show too.
+     *
+     * @param Review[] $reviews Reviews to fill
+     */
+    private function attach_replies(array $reviews): void {
+        if (empty($reviews)) {
+            return;
+        }
+
+        $replies = get_comments([
+            'parent__in' => array_map(function ($review) {
+                return (int) $review->get_id();
+            }, $reviews),
+            'status'     => 'approve',
+            'orderby'    => 'comment_date_gmt',
+            'order'      => 'ASC',
+        ]);
+
+        $grouped = [];
+        foreach ($replies as $reply) {
+            $grouped[(int) $reply->comment_parent][] = $reply;
+        }
+
+        foreach ($reviews as $review) {
+            $review->replies = $grouped[(int) $review->get_id()] ?? [];
+        }
     }
 
     /**
@@ -430,7 +469,7 @@ class WidgetReviewService {
         global $wp_object_cache;
 
         // Method 1: Flush comment-queries cache group if supported (WP 6.1+)
-        if (function_exists('wp_cache_supports') && wp_cache_supports('flush_group')) {
+        if (function_exists('wp_cache_flush_group') && function_exists('wp_cache_supports') && wp_cache_supports('flush_group')) {
             wp_cache_flush_group('comment-queries');
             wp_cache_flush_group('comments');
             return;

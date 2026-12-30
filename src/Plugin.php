@@ -11,9 +11,14 @@ use YayRev\Repositories\EmailQueueRepository;
 use YayRev\Repositories\ImportRepository;
 use YayRev\Repositories\QnaQuestionRepository;
 use YayRev\Repositories\QnaAnswerRepository;
+use YayRev\Services\AppearanceService;
 use YayRev\Services\QnaService;
 use YayRev\Services\ReviewService;
 use YayRev\Services\ReviewPurchaseService;
+use YayRev\Services\ReviewLimitService;
+use YayRev\Services\OrderReviewStatusService;
+use YayRev\Services\PurchaseQueryService;
+use YayRev\Services\RatingLinkService;
 use YayRev\Services\MediaService;
 use YayRev\Support\Sanitize;
 use YayRev\Support\ProductExclusionFilter;
@@ -29,6 +34,7 @@ use YayRev\Services\ReviewReplyService;
 use YayRev\Shortcodes\ShortcodeRegistry;
 use YayRev\Shortcodes\AllReviewsShortcode;
 use YayRev\Http\Controllers\WidgetController;
+use YayRev\Http\Controllers\RatingLinkController;
 use YayRev\Http\Controllers\SettingsController;
 use YayRev\Http\Controllers\MediaController;
 use YayRev\Http\Controllers\EmailController;
@@ -57,6 +63,7 @@ use YayRev\Hooks\RatingSummaryHooks;
 use YayRev\Hooks\ReviewFilterHooks;
 use YayRev\Hooks\SchemaHooks;
 use YayRev\Hooks\ReviewEnhancedAdminHooks;
+use YayRev\Hooks\ReviewReplyAdminHooks;
 use YayRev\Hooks\ReviewActionHooks;
 use YayRev\Hooks\AdminReviewNotificationHooks;
 use YayRev\Hooks\OrderEditHooks;
@@ -141,8 +148,12 @@ class Plugin {
             );
         });
 
-        $this->container->singleton(ReviewPurchaseService::class, function () {
-            return new ReviewPurchaseService();
+        $this->container->singleton(ReviewPurchaseService::class, function ($c) {
+            return new ReviewPurchaseService($c->get(ReviewLimitService::class));
+        });
+
+        $this->container->singleton(ReviewLimitService::class, function ($c) {
+            return new ReviewLimitService($c->get(SettingsInterface::class), new PurchaseQueryService());
         });
 
         $this->container->singleton(MediaService::class, function ($c) {
@@ -200,6 +211,7 @@ class Plugin {
                 $c->get(SettingsInterface::class),
                 $c->get(ReviewService::class),
                 $c->get(ReviewPurchaseService::class),
+                $c->get(ReviewLimitService::class),
                 );
         });
 
@@ -214,9 +226,18 @@ class Plugin {
                 );
         });
 
+        // Storefront colour tone
+        $this->container->singleton(AppearanceService::class, function ($c) {
+            return new AppearanceService($c->get(SettingsInterface::class));
+        });
+
         // Assets
         $this->container->singleton(Assets::class, function ($c) {
-            return new Assets($c->get(ReviewService::class), $c->get(QnaService::class));
+            return new Assets(
+                $c->get(ReviewService::class),
+                $c->get(QnaService::class),
+                $c->get(AppearanceService::class)
+            );
         });
 
         // Email Queue Repository
@@ -240,7 +261,8 @@ class Plugin {
                 $c->get(SettingsInterface::class),
                 $c->get(EmailQueueRepository::class),
                 $c->get(ProductExclusionFilter::class),
-                $c->get(EmailTrackingService::class)
+                $c->get(EmailTrackingService::class),
+                $c->get(ReviewLimitService::class)
             );
         });
 
@@ -278,6 +300,11 @@ class Plugin {
         // Review Enhanced Admin Hooks (title & media columns)
         $this->container->singleton(ReviewEnhancedAdminHooks::class, function () {
             return new ReviewEnhancedAdminHooks();
+        });
+
+        // Review Reply Admin Hooks (Reply to review popup on WC review screens)
+        $this->container->singleton(ReviewReplyAdminHooks::class, function ($c) {
+            return new ReviewReplyAdminHooks($c->get(ReviewReplyService::class));
         });
 
         // Analytics Service
@@ -362,7 +389,8 @@ class Plugin {
             return new RatingSummaryHooks(
                 $c->get(SettingsInterface::class),
                 $c->get(RatingSummaryService::class),
-                $c->get(ReviewRepository::class)
+                $c->get(ReviewRepository::class),
+                $c->get(Services\ReviewFilterService::class)
             );
         });
 
@@ -439,7 +467,8 @@ class Plugin {
         $this->container->singleton(ReviewReplyService::class, function ($c) {
             return new ReviewReplyService(
                 $c->get(SettingsInterface::class),
-                $c->get(ReviewRepository::class)
+                $c->get(ReviewRepository::class),
+                $c->get(ReviewLimitService::class)
             );
         });
 
@@ -464,7 +493,9 @@ class Plugin {
         // My Account Hooks (WooCommerce My Account reviews tab)
         $this->container->singleton(MyAccountHooks::class, function ($c) {
             return new MyAccountHooks(
-                $c->get(MyAccountService::class)
+                $c->get(MyAccountService::class),
+                $c->get(ReviewLimitService::class),
+                new PurchaseQueryService()
             );
         });
 
@@ -480,6 +511,14 @@ class Plugin {
         // comment_form(), not the Pro widget.
         $this->container->singleton(Hooks\NewReviewPageHooks::class, function () {
             return new Hooks\NewReviewPageHooks();
+        });
+
+        $this->container->singleton(RatingLinkService::class, function ($c) {
+            return new RatingLinkService(new PurchaseQueryService(), $c->get(RatingTypeService::class), $c->get(ReviewRepository::class), $c->get(ReviewService::class), $c->get(MediaService::class), $c->get(ReviewLimitService::class));
+        });
+
+        $this->container->singleton(RatingLinkController::class, function ($c) {
+            return new RatingLinkController($c->get(RatingLinkService::class));
         });
 
         // My Account Controller (REST API for reviews pagination)
@@ -576,6 +615,10 @@ class Plugin {
         $this->container->singleton(OrderManualReminderController::class, function ($c) {
             return new OrderManualReminderController($c->get(EmailService::class), $c->get(EmailQueueRepository::class));
         });
+        $this->container->singleton(OrderReviewStatusService::class, function ($c) {
+            return new OrderReviewStatusService($c->get(ReviewLimitService::class));
+        });
+
         $this->container->singleton(OrderListColumnHooks::class, function ($c) {
             return new OrderListColumnHooks($c->get(EmailService::class));
         });
@@ -686,6 +729,9 @@ class Plugin {
         // Review enhanced admin hooks (title & media columns)
         $this->container->get(ReviewEnhancedAdminHooks::class)->register();
 
+        // Review reply admin hooks (Reply to review popup on WC review screens)
+        $this->container->get(ReviewReplyAdminHooks::class)->register();
+
         // Import hooks
         $this->container->get(ImportHooks::class)->register();
 
@@ -718,6 +764,7 @@ class Plugin {
 
         // Orders list — "Automation Last Sent" column
         $this->container->get(OrderListColumnHooks::class)->register();
+        $this->container->get(OrderReviewStatusService::class)->register();
 
         // My Account hooks (reviews tab)
         $this->container->get(MyAccountHooks::class)->register();
@@ -750,6 +797,7 @@ class Plugin {
         $this->container->get(ReviewController::class)->register_routes();
         $this->container->get(ReviewFilterController::class)->register_routes();
         $this->container->get(WidgetController::class)->register_routes();
+        $this->container->get(RatingLinkController::class)->register_routes();
         $this->container->get(QnaPublicController::class)->register_routes();
         $this->container->get(MyAccountController::class)->register_routes();
         $this->container->get(QnaAdminController::class)->register_routes();

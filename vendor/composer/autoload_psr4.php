@@ -6,5 +6,4 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
-    'YayCommerce\\AdminShell\\' => array($vendorDir . '/yaycommerce/admin-shell/src'),
 );

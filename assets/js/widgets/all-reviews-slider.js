@@ -21,12 +21,25 @@
   }
 
   /**
-   * Initialize slider navigation for a widget
+   * Initialize slider navigation for a widget.
+   *
+   * The arrows float over the two ends of the list, so the slider is wrapped
+   * once in .yayrev-slider-wrap (position: relative). The wrap survives AJAX
+   * refreshes because only the slider's innerHTML is replaced.
+   *
    * @param {HTMLElement} slider The slider container element
    */
   function initSliderNav(slider) {
     if (!slider || slider.dataset.sliderInit) return;
     slider.dataset.sliderInit = 'true';
+
+    let wrap = slider.parentNode;
+    if (!wrap.classList.contains('yayrev-slider-wrap')) {
+      wrap = document.createElement('div');
+      wrap.className = 'yayrev-slider-wrap';
+      slider.parentNode.insertBefore(wrap, slider);
+      wrap.appendChild(slider);
+    }
 
     // Create navigation
     const nav = document.createElement('div');
@@ -44,17 +57,18 @@
       </button>
     `;
 
-    // Insert before slider
-    slider.parentNode.insertBefore(nav, slider);
+    wrap.insertBefore(nav, slider);
 
     const prevBtn = nav.querySelector('.yayrev-slider-prev');
     const nextBtn = nav.querySelector('.yayrev-slider-next');
 
-    // Update button disabled states
+    // Hide an arrow at its end. A class, not `disabled`: the widget's
+    // setLoading(false) re-enables every button after each AJAX refresh.
     function updateButtons() {
-      const maxScroll = slider.scrollWidth - slider.clientWidth;
-      prevBtn.disabled = Math.round(slider.scrollLeft) <= 0;
-      nextBtn.disabled = Math.round(slider.scrollLeft) >= Math.round(maxScroll);
+      const maxScroll = Math.round(slider.scrollWidth - slider.clientWidth);
+      const left = Math.round(slider.scrollLeft);
+      prevBtn.classList.toggle('is-hidden', left <= 0);
+      nextBtn.classList.toggle('is-hidden', left >= maxScroll - 1);
     }
 
     // Navigation click handlers
@@ -66,15 +80,18 @@
       slider.scrollBy({ left: getScrollAmount(slider), behavior: 'smooth' });
     });
 
-    // Update on scroll
-    slider.addEventListener('scroll', updateButtons);
+    // Mouse drag on desktop (touch already swipes natively)
+    if (window.YayRevSliderDrag) {
+      window.YayRevSliderDrag.attach(slider);
+    }
 
     // Initial state
     updateButtons();
 
-    // Store resize handler for cleanup
-    slider._resizeHandler = updateButtons;
-    window.addEventListener('resize', slider._resizeHandler);
+    // Stored so reinit can detach them: the slider element outlives each nav
+    slider._updateButtons = updateButtons;
+    slider.addEventListener('scroll', updateButtons, { passive: true });
+    window.addEventListener('resize', updateButtons);
   }
 
   /**
@@ -92,22 +109,23 @@
    */
   function reinitSlider(container) {
     const slider = container.querySelector('.yayrev-widget__reviews.yayrev-layout-slider');
+    if (!slider) return;
 
-    // Clean up old slider if exists
-    const oldSlider = container.querySelector('[data-slider-init="true"]');
-    if (oldSlider && oldSlider._resizeHandler) {
-      window.removeEventListener('resize', oldSlider._resizeHandler);
+    if (slider._updateButtons) {
+      slider.removeEventListener('scroll', slider._updateButtons);
+      window.removeEventListener('resize', slider._updateButtons);
+      delete slider._updateButtons;
     }
 
-    if (slider) {
-      // Remove existing nav if present
-      const existingNav = container.querySelector('.yayrev-slider-nav');
-      if (existingNav) existingNav.remove();
+    const existingNav = container.querySelector('.yayrev-slider-nav');
+    if (existingNav) existingNav.remove();
 
-      // Reset init flag and reinitialize
-      delete slider.dataset.sliderInit;
-      initSliderNav(slider);
-    }
+    // Only the slider's innerHTML was swapped, so it kept its old scroll
+    // position: a new page would open at the end. Start from the first review.
+    slider.scrollLeft = 0;
+
+    delete slider.dataset.sliderInit;
+    initSliderNav(slider);
   }
 
   // Initialize on DOM ready

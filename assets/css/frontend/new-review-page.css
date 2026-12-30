@@ -261,7 +261,8 @@
     color: #111827;
 }
 
-.yayrev-new-review-page #commentform label {
+.yayrev-new-review-page #commentform label,
+#yayrev-new-review-form .yayrev-reviewed-picker label {
     font-size: 0.875rem;
     font-weight: 600;
     color: #111827;
@@ -271,7 +272,8 @@
 .yayrev-new-review-page #commentform input[type="email"],
 .yayrev-new-review-page #commentform input[type="url"],
 .yayrev-new-review-page #commentform textarea,
-.yayrev-new-review-page #commentform select {
+.yayrev-new-review-page #commentform select,
+#yayrev-new-review-form .yayrev-reviewed-picker select {
     box-sizing: border-box;
     width: 100%;
     max-width: 100%;
@@ -288,7 +290,8 @@
 .yayrev-new-review-page #commentform input[type="email"]:focus,
 .yayrev-new-review-page #commentform input[type="url"]:focus,
 .yayrev-new-review-page #commentform textarea:focus,
-.yayrev-new-review-page #commentform select:focus {
+.yayrev-new-review-page #commentform select:focus,
+#yayrev-new-review-form .yayrev-reviewed-picker select:focus {
     outline: none;
     border-color: #9ca3af;
 }
@@ -321,13 +324,19 @@
     color: #6b7280;
 }
 
-/* Submit result notice - same box shape as .yayrev-new-review-page__error below,
-   just success gets the green palette instead of red. */
+/* Submit error notice - same box shape as .yayrev-new-review-page__error below.
+   Success replaces the form with the shared success card instead. */
 .yayrev-new-review-page__notice {
     margin: 0;
     padding: 1rem 1.25rem;
     border-radius: 0.5rem;
     font-size: 0.9375rem;
+}
+
+.yayrev-new-review-page__notice--error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
 }
 
 .yayrev-new-review-page__notice--success {
@@ -336,8 +345,8 @@
     color: #166534;
 }
 
-.yayrev-new-review-page__notice--error {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #991b1b;
+.yayrev-new-review-page__notice--info {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    color: #374151;
 }

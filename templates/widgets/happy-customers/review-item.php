@@ -40,6 +40,7 @@ if ($type === 'product') {
     $meta         = $review->get_meta();
     $product      = $review->product ?? null;
     $author_name  = $display_service->get_review_display_name($review_id);
+    $author_real_name = $review->get_author(); // multicolour avatar tone key
     $author_email = $review->get_author_email();
     $is_anonymous = $display_service->is_review_anonymous($review_id);
     $date         = $review->get_date();
@@ -60,6 +61,11 @@ if ($type === 'product') {
     $review_id    = 'store-' . $review->get_id();
     $rating       = $review->get_overall_rating();
     $author_name  = $review->get_author_name();
+    $author_real_name = $author_name; // multicolour avatar tone key, before formatting
+    // Store reviews follow Store Reviews → Display → Name Format.
+    if (class_exists(\YayRev\Premium\StoreReviews\Services\StoreReviewDisplayService::class)) {
+        $author_name = yayrev_container()->get(\YayRev\Premium\StoreReviews\Services\StoreReviewDisplayService::class)->format_author_name($author_name);
+    }
     $author_email = $review->get_author_email();
     $is_anonymous = false;
     // GMT so yayrev_format_date() (UTC-input) matches the product branch's comment_date_gmt.
@@ -94,6 +100,8 @@ $show_verified_badge = (bool) $settings->get('display.show_verified_badge', true
                     <?php echo yayrev_avatar_html([
                         'email' => $author_email,
                         'name'  => $author_name,
+                        'color_key' => $author_real_name,
+                        'anonymous' => $is_anonymous,
                         'size'  => 48,
                         'style' => ($avatar_style === 'gravatar' && $is_anonymous) ? 'none' : $avatar_style,
                         'class' => 'yayrev-hc__avatar yayrev-widget-review__avatar',
@@ -228,6 +236,7 @@ $show_verified_badge = (bool) $settings->get('display.show_verified_badge', true
                 'name'  => $author_name,
                 'size'  => 48,
                 'style' => $avatar_style,
+                'color_key' => $author_real_name,
             ]),
             'date'                => yayrev_format_date($date),
             // $date is GMT (see the store-review branch above); media-gallery.js

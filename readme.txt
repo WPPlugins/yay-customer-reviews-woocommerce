@@ -4,10 +4,10 @@ Tags: review reminder, email automation, customer reviews, product reviews, rewa
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.3
+Stable tag: 1.5.0
 Donate link: https://yaycommerce.com/
-License: GPL v3 or later
-License URI: https://www.gnu.org/licenses/gpl-3.0.html
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Automatically send follow-up emails to remind customers to rate your products. Boost your Woo Commerce store's credibility and increase sales.
 
@@ -113,19 +113,84 @@ Yes. YayReviews does not collect or transmit any personal data externally. It in
 
 == Changelog ==
 
+= Dec 29, 2026 - Version 1.5.0 =
+- Added: One-click star rating in review request emails - shoppers click a star to rate, then can add text and photos, also in YayMail templates
+- Added: Signed "Write a review" links in review request emails - shoppers open the right product's form without logging in
+- Added: "Customers say" AI summary card with Customers like and optional Good to know lists - upgraded sites keep the Classic card until you switch (Pro)
+- Added: AI summary display settings for card style and placement, in the Reviews tab or under the product summary (Pro)
+- Added: AI Summaries Products screen with the status of every product and bulk Generate, Exclude, Include and Delete (Pro)
+- Added: Use your own Google Gemini key for AI summaries (Pro)
+- Added: Colors settings with Light and Dark mode and one brand color for the storefront
+- Added: Step-by-step review form (Pro)
+- Added: Product page reviews layout setting to place the form above or below the reviews (Pro)
+- Added: Default Review Sorting setting for product pages
+- Added: One review per purchase option in Review Limit, counting each order or each option bought
+- Added: Repeat purchases setting for review requests - never ask again, ask again after some months, or ask every time
+- Added: Reviews column and filter on WooCommerce Orders - All reviewed, Partially reviewed or Not reviewed
+- Added: Product coverage report for the Google product reviews feed, listing reviewed products without a GTIN or SKU (Pro)
+- Added: Exact rating filter for the All Reviews widget's shopper filter, plus Testimonials, Review Gallery, UGC Media, Happy Customers, AI Summaries and the Social Proof popup (Pro)
+- Added: "Masked initials" reviewer name format and multicolor initials avatar style
+- Added: Settings to rename or hide the Reviews and Rewards (Pro) tabs in My Account, and to hide the Review button on order items
+- Added: Upload Folder setting to choose where customer photos and videos are saved
+- Added: Reply to review popup on the admin review screens, and an option to turn off the email reviewers get about store replies
+- Added: Review media thumbnails in Products → Reviews
+- Added: Quick-add menu on YayReviews admin screens (Pro)
+- Improved: The Google product reviews feed is built daily in the background, with build status and a Rebuild now button (Pro)
+- Improved: AI summaries are generated in the background, so posting a review no longer waits for them, and they refresh when a review is added, edited or removed (Pro)
+- Improved: With One review per purchase, logged-in customers pick which purchase they are reviewing
+- Improved: Customers who already reviewed a product can edit their review, and pick which one when they have several
+- Improved: Refunded purchases can no longer be reviewed from My Account, emails or the review form
+- Improved: Redesigned All Reviews filter bar with rating buttons, page range and store replies under each review
+- Improved: Review sliders can be dragged with the mouse on desktop (Pro)
+- Improved: Upload progress bar when submitting reviews and surveys with photos or videos
+- Improved: Consistent thank-you and empty-state design across storefront forms and review lists
+- Improved: Storefront login links open the My Account page and return shoppers to where they were
+- Improved: Pro features keep working after the license expires, an active license is still needed for updates and support (Pro)
+- Improved: Pro takes over when the Free and Pro plugins are both active, instead of failing to activate
+- Improved: Country flags are served from the plugin instead of an external service
+- Changed: The default Submit button on the product review form is now black instead of green, and review text is darker
+- Changed: The Review interval setting is replaced by Review Limit and Repeat purchases
+- Changed: Minimum rating choices are now all, 3+, 4+ and 5 stars - saved 1+ and 2+ values work as 3+
+- Changed: Removed the [yayrev_store_badge] shortcode, which caused a fatal error (Pro)
+- Updated: Integration with WooCommerce 11.4
+- Fixed: Fatal error when a comment was marked as spam, for example by Akismet
+- Fixed: Store replies no longer appear as 0-star reviews in the product schema Google reads
+- Fixed: Product review pages now run from newest to oldest
+- Fixed: Highest and Lowest rated sorts are kept after a reload and no longer list badged reviews first (Pro)
+- Fixed: Previous and next pagination arrows did nothing on first page load
+- Fixed: Customers can review the same option again when they bought it in another order, where the review limit allows it
+- Fixed: Purchase labels on reviews no longer show private order item details, and existing reviews are cleaned up on update
+- Fixed: Settings can no longer be overwritten after they fail to load, and a failed save no longer shows a success message
+- Fixed: The reviewer name format now applies on every storefront surface
+- Fixed: Store and reviewer names with an apostrophe showed HTML codes
+- Fixed: The product page no longer jumps when a review can't be submitted
+- Fixed: Store reviews stay hidden when Store Reviews is turned off (Pro)
+- Fixed: The upload button names only the allowed media types, and the email store review page follows the store media settings
+- Fixed: Criteria panel layout in the review form widget (Pro)
+- Fixed: Fatal error when saving rating types on WordPress versions older than 6.1
+- Fixed: Blank image after resizing the review lightbox on iOS
+- Fixed: Review styles broken by the Hello Elementor theme
+- Fixed: Storefront scripts no longer use jQuery features deprecated in WordPress 7.2
+- Fixed: Missing strings in the translation template, and badge labels can now be translated
+
+= Dec 1, 2026 - Version 1.4.4 =
+- Fixed: Importing a Yotpo CSV export failed with "CSV headers do not match the expected format" - current Yotpo exports now import, matching products by SKU or by the slug in the product URL
+- Changed: Yotpo reviews that weren't published in Yotpo are imported as pending, so they wait for moderation instead of going live
+- Improved: The import preview shows which columns will be imported for Yotpo, Judge.me and CusRev files
+- Improved: A rejected CSV upload now says why instead of "Request failed with status code 400"
+
 = Oct 22, 2026 - Version 1.4.3 =
 - Added: Write a Review page (/reviews/new) - a standalone page where customers pick a product and leave a review
 - Added: Admins can add a store review manually from the admin (Pro)
 - Added: Related Reviews setting - show similar approved reviews inline on /reviews/{id} (same product, shared topics, rating proximity, WooCommerce related products) (Pro)
-- Added: Review QR Code and Write a Review QR Code widgets - a review's page or the write-a-review page, as shortcodes,blocks and Widgets-builder cards for packaging inserts, receipts and signage (Pro)
+- Added: Review QR Code and Write a Review QR Code widgets - a review's page or the write-a-review page, as shortcodes, blocks and Widgets-builder cards for packaging inserts, receipts and signage (Pro)
 - Added: product_ids="all" in the Review Overall shortcode for a store-wide rating summary
 - Added: Topic tags can now link to product reviews and automatically activate the topic filter (Pro)
 - Improved: Refreshed storefront Q&A design
 - Improved: Refreshed review topics design
-- Improved: My Account → Reviews tells your reviews apart froreply counts and the latest store reply
-- Fixed: Public review REST routes now honour "Require login le-review endpoint no longer exposes reviewer emails orunapproved reviews, and product search no longer returns draft or private products to guests
-- Fixed: The single review page (/reviews/{id}) and store revire login to view reviews" - guests see the login prompt, and"Log In" returns them to the review
-- Fixed: Minor issues
+- Improved: My Account → Reviews tells your reviews apart from replies, with reply counts and the latest store reply
+- Fixed: Public review REST routes now honour "Require login to view reviews", the single-review endpoint no longer exposes reviewer emails or unapproved reviews, and product search no longer returns draft or private products to guests
+- Fixed: The single review page (/reviews/{id}) and store review pages now honour "Require login to view reviews" - guests see the login prompt, and "Log In" returns them to the review
 
 = Oct 14, 2026 - Version 1.4.2 =
 - Added: Multiple-criteria rating type for product reviews (Pro)

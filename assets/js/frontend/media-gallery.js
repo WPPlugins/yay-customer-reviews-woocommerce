@@ -375,7 +375,7 @@
             $('body').addClass('yayrev-gallery-open');
 
             // Focus trap
-            this.$modal.find('.yayrev-gallery-close').first().focus();
+            this.$modal.find('.yayrev-gallery-close').first().trigger('focus');
         },
 
         /**

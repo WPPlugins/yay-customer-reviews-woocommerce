@@ -183,7 +183,7 @@ $form_id = 'yayrev-store-review-form-' . uniqid();
         <!-- Media Upload -->
         <?php if ($media_enabled) : ?>
             <div class="yayrev-field yayrev-media-upload">
-                <label class="yayrev-field-label"><?php esc_html_e('Add Photos/Videos (optional)', 'yay-customer-reviews-woocommerce'); ?></label>
+                <label class="yayrev-field-label"><?php echo $allow_video ? esc_html__('Add Photos/Videos (optional)', 'yay-customer-reviews-woocommerce') : esc_html__('Add Photos (optional)', 'yay-customer-reviews-woocommerce'); ?></label>
                 <div class="yayrev-dropzone" id="<?php echo esc_attr($form_id); ?>_dropzone">
                     <input type="file" name="media[]" multiple
                         accept="image/jpeg,image/png,image/gif,image/webp<?php echo $allow_video ? ',video/mp4,video/webm,video/quicktime' : ''; ?>"
@@ -234,12 +234,13 @@ $form_id = 'yayrev-store-review-form-' . uniqid();
 
         <!-- Success Message -->
         <div class="yayrev-success-message" style="display:none;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                <polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-            <h3><?php esc_html_e('Thank You!', 'yay-customer-reviews-woocommerce'); ?></h3>
-            <p><?php esc_html_e('Your review has been submitted successfully.', 'yay-customer-reviews-woocommerce'); ?></p>
+            <?php
+            yayrev_success_state([
+                'title'     => __('Thank You!', 'yay-customer-reviews-woocommerce'),
+                'title_tag' => 'h3',
+                'text'      => __('Your feedback helps other shoppers and helps us serve you better.', 'yay-customer-reviews-woocommerce'),
+            ]);
+            ?>
         </div>
 
         <!-- Error Message -->

@@ -5,6 +5,9 @@ use YayMail\Abstracts\BaseElement;
 use YayMail\Elements\ElementsHelper;
 use YayRev\SingletonTrait;
 use YayRev\Integrations\YayMail\Bootstrap;
+use YayRev\Integrations\YayMail\RenderDataResolver;
+use YayRev\Contracts\SettingsInterface;
+use YayRev\Services\EmailTemplate;
 
 defined('ABSPATH') || exit;
 
@@ -165,6 +168,22 @@ class StarRatingElement extends BaseElement {
         $stars = '';
         for ($i = 0; $i < $star_count; $i++) {
             $stars .= '<span style="' . esc_attr($star_style) . '">&#9733;</span>';
+        }
+
+        $email_id = isset($args['template']) && is_object($args['template']) && method_exists($args['template'], 'get_name')
+            ? (string) $args['template']->get_name()
+            : '';
+        $resolved = RenderDataResolver::resolve($email_id, isset($args['render_data']) && is_array($args['render_data']) ? $args['render_data'] : []);
+        $products = array_values(array_filter($resolved['products'] ?? [], static function ($product) {
+            return $product instanceof \WC_Product;
+        }));
+        if (!empty($resolved['rating_links']) && count($products) === 1) {
+            // A linked row is always five stars, so each star stays the rating it saves.
+            $email_template = new EmailTemplate(yayrev_container()->get(SettingsInterface::class));
+            $star_links     = $email_template->get_rating_star_links($products[0], $resolved['order'], (string) $star_color, $star_size);
+            if ($star_links !== '') {
+                $stars = '<table border="0" cellpadding="0" cellspacing="0" role="presentation" align="' . esc_attr($alignment) . '"><tr><td>' . $star_links . '</td></tr></table>';
+            }
         }
 
         $prompt_html = '';

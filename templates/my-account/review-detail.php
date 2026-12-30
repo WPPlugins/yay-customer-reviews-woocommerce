@@ -44,8 +44,14 @@ $store_replies = get_comments([
 ?>
 
 <div class="yayrev-my-reviews yayrev-my-reviews--detail">
-    <a href="<?php echo esc_url(wc_get_endpoint_url('reviews', '', wc_get_page_permalink('myaccount'))); ?>" class="yayrev-review-detail__back">
-        <?php esc_html_e('Back to My Reviews', 'yay-customer-reviews-woocommerce'); ?>
+    <a href="<?php echo esc_url(\YayRev\Support\MyAccountEndpoints::url(\YayRev\Support\MyAccountEndpoints::REVIEWS)); ?>" class="yayrev-review-detail__back">
+        <?php
+        /* translators: %s is the merchant-configured name of the My Account reviews tab. */
+        echo esc_html(sprintf(
+            __('Back to %s', 'yay-customer-reviews-woocommerce'),
+            \YayRev\Support\MyAccountEndpoints::label(\YayRev\Support\MyAccountEndpoints::REVIEWS)
+        ));
+        ?>
     </a>
 
     <div class="yayrev-single-review-page__container">

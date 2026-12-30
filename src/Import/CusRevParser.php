@@ -89,7 +89,6 @@ class CusRevParser extends AbstractReviewParser {
         return [
             'product_id' => ['product_id', 'external_product_id'],
             'product_sku' => ['product_sku', 'sku'],
-            'product_handle' => ['product_handle', 'handle', 'slug'],
             'author_name' => ['display_name', 'name', 'reviewer_name'],
             'author_email' => ['email'],
             'rating' => ['review_score', 'score', 'rating'],
@@ -98,7 +97,6 @@ class CusRevParser extends AbstractReviewParser {
             'date' => ['date', 'created_at', 'review_date'],
             'verified' => ['verified_buyer', 'verified', 'verified_purchase'],
             'images' => ['images', 'image_urls', 'photos', 'media'],
-            'videos' => ['videos', 'video_urls', 'media'],
             'parent_source_id' => ['parent'],
         ];
     }

@@ -5,7 +5,7 @@ defined('ABSPATH') || exit;
 
 class Installer {
     private const DB_VERSION_KEY = 'yayrev_db_version';
-    private const DB_VERSION = '1.4.3';
+    private const DB_VERSION = '1.5.1';
 
     /**
      * Run installation (also handles upgrades on reactivation)
@@ -164,7 +164,40 @@ class Installer {
             self::migrate_to_1_4_3();
         }
 
+        // Migration to 1.4.4: purchase labels on reviews keep only variation attributes
+        if (version_compare($from_version, '1.4.4', '<')) {
+            self::migrate_to_1_4_4();
         }
+
+        // Migration to 1.5.0: orders get a saved review status (filled in the background)
+        if (version_compare($from_version, '1.5.0', '<')) {
+            update_option(\YayRev\Services\OrderReviewStatusService::BACKFILL_OPTION, 1, false);
+        }
+
+        if (version_compare($from_version, '1.5.1', '<')) {
+            self::migrate_to_1_5_1();
+        }
+
+        }
+
+    /**
+     * Migration to 1.5.1: AI summaries record when they were last checked, so the daily
+     * job moves past a summary whose reviews haven't changed, and how many reviews matched,
+     * so growth is counted even for reviews approved long after they were written. Idempotent, because dbDelta
+     * doesn't reliably ADD COLUMN on existing tables.
+     */
+    private static function migrate_to_1_5_1(): void {
+        global $wpdb;
+        $table   = $wpdb->prefix . 'yayrev_review_summaries';
+        $columns = $wpdb->get_col("SHOW COLUMNS FROM {$table}", 0);
+
+        if ($columns && !in_array('checked_at', $columns, true)) {
+            $wpdb->query("ALTER TABLE {$table} ADD COLUMN checked_at DATETIME NULL AFTER generated_at");
+        }
+        if ($columns && !in_array('reviews_total', $columns, true)) {
+            $wpdb->query("ALTER TABLE {$table} ADD COLUMN reviews_total INT UNSIGNED NULL AFTER review_count");
+        }
+    }
 
     /**
      * Migration to 1.4.1: Add meta column to the email queue. Store review requests
@@ -238,6 +271,44 @@ class Installer {
             $settings['automation']['rules'] = $rules;
             $settings['email']['templates']  = $templates;
             update_option('yayrev_settings', $settings);
+        }
+    }
+
+    /**
+     * Migration to 1.4.4: the purchase label saved on a review (shown publicly
+     * under it) took every visible order item meta field, so fields other
+     * plugins add at checkout (emails, passwords, account IDs) were published.
+     * Rebuild each stored label from its order item with the fixed builder,
+     * then drop the cached dropdowns. Idempotent.
+     */
+    private static function migrate_to_1_4_4(): void {
+        global $wpdb;
+        $builder = new \YayRev\Services\PurchaseLabelBuilder();
+        $last_id = 0;
+
+        do {
+            $ids = $wpdb->get_col($wpdb->prepare(
+                "SELECT DISTINCT comment_id FROM {$wpdb->commentmeta}
+                 WHERE meta_key IN (%s, %s) AND comment_id > %d
+                 ORDER BY comment_id ASC LIMIT 200",
+                \YayRev\Models\ReviewMeta::PURCHASE_ATTRIBUTES,
+                \YayRev\Models\ReviewMeta::PURCHASE_ATTRIBUTES_LABEL,
+                $last_id
+            ));
+            foreach ($ids as $id) {
+                $builder->refresh_review_purchase_meta((int) $id);
+                $last_id = (int) $id;
+            }
+        } while (count($ids) === 200);
+
+        $wpdb->query(
+            "DELETE FROM {$wpdb->options}
+             WHERE option_name LIKE '\\_transient\\_yayrev\\_purchase\\_options\\_%'
+                OR option_name LIKE '\\_transient\\_timeout\\_yayrev\\_purchase\\_options\\_%'"
+        );
+
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('YayReviews: Migrated to 1.4.4 - review purchase labels rebuilt from variation attributes');
         }
     }
 
@@ -677,6 +748,10 @@ class Installer {
         global $wpdb;
 
         $table = $wpdb->prefix . 'yayrev_review_summaries';
+        // Free installs don't create the table.
+        if (!$wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table))) {
+            return;
+        }
 
         // Check if column already exists
         $column_exists = $wpdb->get_var(
@@ -906,30 +981,6 @@ class Installer {
         ) {$charset_collate};";
 
         dbDelta($sql_reward_claims);
-
-        // AI Review Summaries table
-        $sql_summaries = "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}yayrev_review_summaries (
-            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-            product_id BIGINT(20) UNSIGNED NOT NULL,
-            summary_text TEXT NOT NULL,
-            custom_summary_text TEXT NULL,
-            pros TEXT NULL,
-            cons TEXT NULL,
-            review_count INT UNSIGNED NOT NULL DEFAULT 0,
-            avg_rating DECIMAL(3,2) NOT NULL DEFAULT 0.00,
-            sentiment VARCHAR(20) DEFAULT 'mixed',
-            confidence DECIMAL(3,2) DEFAULT 0.00,
-            reviews_hash VARCHAR(64) NOT NULL,
-            language VARCHAR(10) DEFAULT 'en',
-            generated_at DATETIME NOT NULL,
-            created_at DATETIME NOT NULL,
-            updated_at DATETIME NOT NULL,
-            PRIMARY KEY (id),
-            UNIQUE KEY idx_product_id (product_id),
-            KEY idx_generated_at (generated_at)
-        ) {$charset_collate};";
-
-        dbDelta($sql_summaries);
 
         // Store Review tables (Premium)
         self::create_store_review_tables();

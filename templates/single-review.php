@@ -54,9 +54,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 					$_copy_button = yayrev_copy_link_button( \YayRev\Hooks\SingleReviewHooks::get_review_url( (int) $comment->comment_ID ) );
 				}
 
+				// WooCommerce's review-meta.php prints a plain "(verified owner)" label.
+				// The shared verified badge (yayrev_review_meta_badges) replaces it, so
+				// switch the label off for this call only.
+				$_hide_wc_verified_label = static function () {
+					return 'no';
+				};
+				add_filter( 'pre_option_woocommerce_review_rating_verification_label', $_hide_wc_verified_label );
+
+				ob_start();
+				do_action( 'yayrev_review_meta_badges', $comment );
+				$_meta_badges = ob_get_clean();
+
 				ob_start();
 				do_action( 'woocommerce_review_meta', $comment );
-				echo str_replace( '</p>', $_copy_button . '</p>', ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput
+				echo str_replace( '</p>', $_meta_badges . $_copy_button . '</p>', ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput
+
+				remove_filter( 'pre_option_woocommerce_review_rating_verification_label', $_hide_wc_verified_label );
 				?>
 				<div class="yayrev-rating-row">
 					<?php do_action( 'yayrev_review_rating_row', $comment ); ?>

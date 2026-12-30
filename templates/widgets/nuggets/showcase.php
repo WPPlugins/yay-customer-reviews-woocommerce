@@ -18,6 +18,7 @@
  * @var string $accent_color
  * @var bool   $show_reviewer
  * @var bool   $show_product Product/store line; the spotlight layout always shows it (its image panel needs a name)
+ * @var string $color_style Colour custom properties set away from their defaults, or ''
  * @var bool   $show_topics Whether to show the "Topics in this review" topics line
  */
 
@@ -26,13 +27,7 @@ defined('ABSPATH') || exit;
 // Spotlight's image panel is only meaningful with the product/store name beside it.
 $show_product = $show_product || 'spotlight' === $layout;
 
-$style = sprintf(
-    '--yayrev-nugget-bg:%s;--yayrev-nugget-text:%s;--yayrev-nugget-accent:%s;--yayrev-nugget-cols:%d;',
-    esc_attr($card_bg),
-    esc_attr($text_color),
-    esc_attr($accent_color),
-    (int) $columns
-);
+$style = $color_style . '--yayrev-nugget-cols:' . (int) $columns . ';';
 ?>
 <div class="yayrev-nuggets yayrev-nuggets--<?php echo esc_attr($layout); ?>"<?php echo $is_slider ? ' data-slider' : ''; ?> style="<?php echo esc_attr($style); ?>">
 	<div class="yayrev-nuggets__track">

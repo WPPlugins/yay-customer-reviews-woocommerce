@@ -10,6 +10,7 @@
     'use strict';
 
     var config = window.yayrevFilterManager || {};
+    var defaultSort = config.defaultSort || 'recent';
     var debounceTimer = null;
     var currentRequest = null;
     // Per-topic counts respecting all OTHER active filters, refreshed from every
@@ -36,7 +37,7 @@
         hasReply: false,
         sameCountry: false,
         topicIds: [], // Review Topics chip filter (OR - any of the selected topics)
-        sortBy: 'recent',
+        sortBy: defaultSort,
         page: 1,
         filteredTotal: null // Total reviews matching current filters (null = no filter active)
     };
@@ -74,8 +75,9 @@
             ? topicIds.split(',').map(function(id) { return parseInt(id, 10); }).filter(function(id) { return id > 0; })
             : [];
 
-        state.sortBy = params.get('sort_by') || 'recent';
-        state.page = parseInt(params.get('page'), 10) || 1;
+        state.sortBy = params.get('sort_by') || defaultSort;
+        var pathPage = window.location.pathname.match(/\/comment-page-(\d+)/);
+        state.page = parseInt(params.get('cpage') || (pathPage && pathPage[1]), 10) || 1;
     }
 
     /**
@@ -86,7 +88,7 @@
         // a query param (?product=slug), and pathname alone would lose it.
         var params = new URLSearchParams(window.location.search);
         ['ratings', 'rating_levels', 'content_length', 'time_period', 'verified_only', 'has_media',
-            'has_reply', 'same_country', 'topic_ids', 'sort_by', 'page', 'paged'].forEach(function (key) {
+            'has_reply', 'same_country', 'topic_ids', 'sort_by', 'page', 'paged', 'cpage'].forEach(function (key) {
             params.delete(key);
         });
 
@@ -118,14 +120,14 @@
         if (state.topicIds.length > 0) {
             params.set('topic_ids', state.topicIds.join(','));
         }
-        if (state.sortBy !== 'recent') {
+        if (state.sortBy !== defaultSort) {
             params.set('sort_by', state.sortBy);
         }
         if (state.page > 1) {
-            params.set('page', state.page.toString());
+            params.set('cpage', state.page.toString());
         }
 
-        var newUrl = window.location.pathname;
+        var newUrl = window.location.pathname.replace(/\/comment-page-\d+(\/?)$/, '$1');
         var queryString = params.toString();
         if (queryString) {
             newUrl += '?' + queryString;
@@ -249,7 +251,7 @@
         // Refresh topic chip counts to reflect the filters that were just applied
         topicFacets = response.data.topic_facets || {};
 
-        // Sync page from response (handles 'last' page resolution)
+        // Sync page from response
         if (response.data.current_page) {
             state.page = response.data.current_page;
         }
@@ -378,7 +380,7 @@
                 state.hasReply ||
                 state.sameCountry ||
                 state.topicIds.length > 0 ||
-                state.sortBy !== 'recent';
+                state.sortBy !== defaultSort;
 
             $filterBar.find('.yayrev-filter-actions').toggle(hasActiveFilters);
         }
@@ -440,6 +442,8 @@
         $chips.first()
             .closest('.yayrev-customers-say')
             .toggleClass('is-hidden', visibleChips === 0);
+        // On the AI card the chips sit under their own label, which goes with them.
+        $chips.closest('.yayrev-ai-summary__topics').toggleClass('is-hidden', visibleChips === 0);
     }
 
     /**
@@ -510,8 +514,8 @@
             hasReply: false,
             sameCountry: false,
             topicIds: [],
-            sortBy: 'recent',
-            page: "last",
+            sortBy: defaultSort,
+            page: 1,
             filteredTotal: null
         };
         fetchReviews();
@@ -526,44 +530,44 @@
         // Dropdowns
         $(document).on('change', '[data-filter="content_length"]', function() {
             state.contentLength = $(this).val() || null;
-            state.page = 'last';
+            state.page = 1;
             debouncedFetch();
         });
 
         $(document).on('change', '[data-filter="time_period"]', function() {
             state.timePeriod = $(this).val() || null;
-            state.page = 'last';
+            state.page = 1;
             debouncedFetch();
         });
 
         $(document).on('change', '[data-filter="sort_by"]', function() {
-            state.sortBy = $(this).val() || 'recent';
-            state.page = 'last';
+            state.sortBy = $(this).val() || defaultSort;
+            state.page = 1;
             debouncedFetch();
         });
 
         // Boolean checkboxes
         $(document).on('change', '[data-filter="verified_only"]', function() {
             state.verifiedOnly = $(this).is(':checked');
-            state.page = 'last';
+            state.page = 1;
             debouncedFetch();
         });
 
         $(document).on('change', '[data-filter="has_media"]', function() {
             state.hasMedia = $(this).is(':checked');
-            state.page = 'last';
+            state.page = 1;
             debouncedFetch();
         });
 
         $(document).on('change', '[data-filter="has_reply"]', function() {
             state.hasReply = $(this).is(':checked');
-            state.page = 'last';
+            state.page = 1;
             debouncedFetch();
         });
 
         $(document).on('change', '[data-filter="same_country"]', function() {
             state.sameCountry = $(this).is(':checked');
-            state.page = 'last';
+            state.page = 1;
             debouncedFetch();
         });
 
@@ -572,9 +576,11 @@
             e.preventDefault();
             let page = parseInt($(this).data('page'), 10);
 
+            // First-paint links come from paginate_comments_links(): no data-page,
+            // and the prev/next arrows have no number, so read the page from the URL.
             if ( !page ) {
-                page = $(this).text();
-                page = parseInt(page, 10);
+                var match = (this.getAttribute('href') || '').match(/comment-page-(\d+)|[?&]cpage=(\d+)/);
+                page = match ? parseInt(match[1] || match[2], 10) : (parseInt($(this).text(), 10) || 1); // no page in the URL = page 1
             }
 
             if (page && page !== state.page || page === 1) {
@@ -636,7 +642,7 @@
                 state.ratingLevels = levels;
             }
 
-            state.page = 'last';
+            state.page = 1;
             fetchReviews();
             updateUrl();
             updateRatingBarUI();
@@ -646,7 +652,7 @@
         $(document).on('click', '.yayrev-rating-summary__clear-filter', function(e) {
             e.preventDefault();
             state.ratings = [];
-            state.page = 'last';
+            state.page = 1;
             fetchReviews();
             updateUrl();
             updateRatingBarUI();
@@ -667,7 +673,7 @@
                 state.topicIds.splice(index, 1);
             }
 
-            state.page = 'last';
+            state.page = 1;
             fetchReviews();
             updateUrl();
             updateTopicChipUI();

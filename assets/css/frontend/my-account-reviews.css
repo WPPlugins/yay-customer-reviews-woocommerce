@@ -19,18 +19,6 @@
     margin-bottom: 1.5rem;
 }
 
-.yayrev-my-reviews__empty {
-    text-align: center;
-    padding: 3rem 1rem;
-    background: #f9f9f9;
-    border-radius: 8px;
-}
-
-.yayrev-my-reviews__empty p {
-    margin-bottom: 1rem;
-    color: #666;
-}
-
 /* Review List */
 .yayrev-my-reviews__list {
     display: flex;

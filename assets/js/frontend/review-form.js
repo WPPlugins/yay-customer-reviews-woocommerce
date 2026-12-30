@@ -42,10 +42,29 @@
                 this.$contentTextarea.removeAttr('required').removeAttr('aria-required');
             }
 
+            // Step-by-step mode validates one step's fields at a time
+            this.$form[0].yayrevValidateWithin = this.validateWithin.bind(this);
+
             this.bindEvents();
             this.initCharCounters();
             this.initPurchaseSelectionFromUrl();
+            this.initPurchaseLinkFields();
+            if (this.$purchaseSelect.length) this.toggleReviewedOption();
             this.updateVariationDetails();
+        },
+
+        /**
+         * Carry the order and order item of an email or My Account link into the submission
+         */
+        initPurchaseLinkFields: function() {
+            const params = new URLSearchParams(window.location.search);
+            const fields = { yayrev_link_order: params.get('yayrev_order'), yayrev_link_item: params.get('yayrev_order_item_id') };
+
+            Object.keys(fields).forEach((name) => {
+                const value = parseInt(fields[name] || '', 10);
+                if (!value || value <= 0 || this.$form.find('input[name="' + name + '"]').length) return;
+                $('<input>', { type: 'hidden', name: name, value: String(value) }).appendTo(this.$form);
+            });
         },
 
         /**
@@ -88,6 +107,7 @@
             // Purchased variation dropdown events
             if (this.$purchaseSelect.length) {
                 this.$purchaseSelect.on('change', function() {
+                    self.toggleReviewedOption();
                     self.updateVariationDetails();
                     self.validatePurchaseSelection(true);
                 });
@@ -107,6 +127,14 @@
                 if (window.yayrevNewReviewConfig) {
                     e.preventDefault();
                     self.submitAjax();
+                    return false;
+                }
+
+                // With media attached, post the same request over XHR so the
+                // shopper sees upload progress; without it, keep the native POST.
+                if (!e.isDefaultPrevented() && self.hasStagedMedia()) {
+                    e.preventDefault();
+                    self.submitWithProgress();
                     return false;
                 }
 
@@ -298,10 +326,26 @@
 
             if (!orderItemId || orderItemId <= 0) return;
 
-            const $targetOption = this.$purchaseSelect.find('option[value="' + orderItemId + '"]');
+            const $targetOption = this.$purchaseSelect.find('option').filter(function() {
+                return this.value === String(orderItemId) || String($(this).data('item-ids') || '').split(',').indexOf(String(orderItemId)) !== -1;
+            }).first();
             if (!$targetOption.length) return;
 
-            this.$purchaseSelect.val(String(orderItemId)).trigger('change');
+            this.$purchaseSelect.val($targetOption.val()).trigger('change');
+        },
+
+        /**
+         * Show the "already reviewed" panel instead of the form while a reviewed option is picked
+         */
+        toggleReviewedOption: function() {
+            var itemId = this.$purchaseSelect.val() || '';
+            var reviewed = String(this.$purchaseSelect.find('option:selected').data('reviewed')) === '1';
+
+            this.$form.find('.yayrev-already-reviewed[data-order-item-id]').prop('hidden', true);
+            if (reviewed) {
+                this.$form.find('.yayrev-already-reviewed[data-order-item-id="' + itemId + '"]').prop('hidden', false);
+            }
+            this.$form.toggleClass('yayrev-option-reviewed', reviewed);
         },
 
         /**
@@ -376,6 +420,36 @@
                 isValid = false;
             }
 
+            return isValid;
+        },
+
+        /**
+         * Validate only the fields inside one container (a step of the
+         * step-by-step form). Same validators and messages as validateAll().
+         */
+        validateWithin: function(container) {
+            if (!container) return true;
+            const within = function($el) {
+                return $el && $el.length && container.contains($el[0]);
+            };
+            let isValid = true;
+
+            if (config.title && config.title.enabled && within(this.$titleInput)) {
+                if (!this.validateTitle(true)) isValid = false;
+            }
+            if (config.content && config.content.enabled !== false && within(this.$contentTextarea)) {
+                if (!this.validateContent(true)) isValid = false;
+            }
+            if (config.gdpr && config.gdpr.enabled && config.gdpr.required && within(this.$gdprCheckbox)) {
+                if (!this.validateGdpr()) isValid = false;
+            }
+            if (within(this.$purchaseSelect)) {
+                if (!this.validatePurchaseSelection(true)) isValid = false;
+            }
+
+            if (!isValid) {
+                $(container).find('.yayrev-field-invalid').first().find('input, textarea, select').first().trigger('focus');
+            }
             return isValid;
         },
 
@@ -479,6 +553,74 @@
         },
 
         /**
+         * Whether the shopper attached photos/videos and media-upload.js can show
+         * progress for them
+         */
+        hasStagedMedia: function() {
+            var input = this.$form.find('input[type="file"][name="yayrev_media[]"]')[0];
+
+            return !!(window.YayRevMediaUpload && input && input.files && input.files.length);
+        },
+
+        /**
+         * Classic product-page submit with an upload progress bar. Posts the form
+         * to wp-comments-post.php over XHR, then lands where the native POST would:
+         * the redirect target on success, or WordPress's error page (wp_die) as-is.
+         */
+        submitWithProgress: function() {
+            var self = this;
+            var form = this.$form[0];
+
+            // Enter in a field can resubmit while the button shows loading
+            if (this.isUploading) return;
+            this.isUploading = true;
+
+            this.showLoading();
+
+            // The header makes MediaUploadHooks::respond_to_progress_upload() answer
+            // with the redirect target as JSON instead of a 302 XHR would follow.
+            window.YayRevMediaUpload.post(form, form.action, {
+                headers: { 'X-YayRev-Upload': '1' },
+                body: new FormData(form),
+            })
+                .then(function(response) {
+                    return response.text().then(function(body) {
+                        var result = null;
+
+                        try {
+                            result = JSON.parse(body);
+                        } catch (err) {
+                            // Not JSON: WordPress's error page (wp_die)
+                        }
+
+                        if (response.ok && result && result.redirect) {
+                            var target = new URL(result.redirect, window.location.href);
+                            var samePage = target.href.split('#')[0] === window.location.href.split('#')[0];
+
+                            window.location.assign(target.href);
+
+                            // Only the #comment-N anchor differs, so assign() just
+                            // scrolls; reload to show the new review like the native POST.
+                            if (samePage) {
+                                window.location.reload();
+                            }
+                            return;
+                        }
+
+                        document.open();
+                        document.write(body);
+                        document.close();
+                    });
+                })
+                .catch(function() {
+                    // Network failure: fall back to the native POST
+                    self.isUploading = false;
+                    self.hideLoading();
+                    HTMLFormElement.prototype.submit.call(form);
+                });
+        },
+
+        /**
          * Submit via AJAX instead of a full-page POST - only reachable on the
          * /reviews/new page (see the yayrevNewReviewConfig check above). Posts to
          * NewReviewPageHooks::submit_review(), same validation/moderation
@@ -496,12 +638,32 @@
             var config = window.yayrevNewReviewConfig || {};
             var i18n = config.i18n || {};
 
-            fetch(config.submitUrl, {
+            // Opened from an email star link: the review already exists (or is saved
+            // first), and the form adds its text and photos through the link.
+            var ratingLink = config.ratingLink;
+            var submitUrl = ratingLink ? ratingLink.updateUrl : config.submitUrl;
+            if (ratingLink) {
+                Object.keys(ratingLink.args).forEach(function(key) {
+                    formData.set(key, ratingLink.args[key]);
+                });
+            }
+            var ready = ratingLink && ratingLink.ensureSaved ? ratingLink.ensureSaved() : Promise.resolve();
+
+            var request = {
                 method: 'POST',
                 headers: { 'X-WP-Nonce': config.restNonce || '' },
                 credentials: 'same-origin',
                 body: formData,
-            })
+            };
+            var form = this.$form[0];
+
+            // media-upload.js shows the upload progress bar when files are attached
+            ready
+                .then(function() {
+                    return window.YayRevMediaUpload
+                        ? window.YayRevMediaUpload.post(form, submitUrl, request)
+                        : fetch(submitUrl, request);
+                })
                 .then(function(response) {
                     return response.json().then(function(payload) {
                         return { ok: response.ok, payload: payload };
@@ -601,7 +763,7 @@
                 }, 300);
 
                 // Focus first invalid input
-                $firstError.find('input, textarea').first().focus();
+                $firstError.find('input, textarea').first().trigger('focus');
             }
         }
     };

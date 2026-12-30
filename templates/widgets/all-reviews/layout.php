@@ -38,13 +38,12 @@ $widget_id = 'yayrev-all-reviews-' . wp_unique_id();
     <div class="yayrev-widget__content">
         <div class="yayrev-widget__header">
             <span class="yayrev-widget__count">
-                <?php
-                printf(
-                    /* translators: %s: review count */
-                    esc_html(_n('%s review', '%s reviews', $total, 'yay-customer-reviews-woocommerce')),
-                    '<strong>' . esc_html(number_format_i18n($total)) . '</strong>'
-                );
-                ?>
+                <?php yayrev_get_template('widgets/all-reviews/count.php', [
+                    'total'    => $total,
+                    'current'  => $current_page,
+                    'per_page' => $atts['per_page'],
+                    'shown'    => count($reviews),
+                ]); ?>
             </span>
         </div>
 
@@ -63,6 +62,7 @@ $widget_id = 'yayrev-all-reviews-' . wp_unique_id();
                         'show_badges'  => $atts['show_badges'] ?? true,
                         'show_media'   => $atts['show_media'] ?? true,
                         'show_topics'  => $atts['show_topics'] ?? true,
+                        'show_replies' => $atts['show_replies'] ?? true,
                         'related'      => $atts['related'] ?? null,
                     ]); ?>
                 <?php endforeach; ?>

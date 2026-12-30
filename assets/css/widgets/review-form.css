@@ -332,6 +332,12 @@ body.yayrev-popup-open {
     padding: 0;
 }
 
+/* Some themes (Hello Elementor) fill a focused button. */
+.yayrev-popup-close:focus {
+    background: transparent;
+    color: var(--yayrev-text-muted);
+}
+
 .yayrev-popup-close:hover {
     background: var(--yayrev-bg-secondary);
     color: var(--yayrev-text);
@@ -538,11 +544,11 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-form-field--rating 
    Purchase Variation Selector
    ========================================================================== */
 
-.yayrev-review-form__form .yayrev-purchase-variation-select {
+:is(.yayrev-review-form__form, :where(.yayrev-review-form-widget) .yayrev-reviewed-picker) .yayrev-purchase-variation-select {
     width: 100%;
 }
 
-body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-select {
+body:not(.wp-theme-brandy) :is(.yayrev-review-form__form, :where(.yayrev-review-form-widget) .yayrev-reviewed-picker) .yayrev-purchase-variation-select {
     padding: 0.75rem 1rem;
     font-size: 0.9375rem;
     color: var(--yayrev-text);
@@ -554,17 +560,17 @@ body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-
     appearance: auto;
 }
 
-body:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-purchase-variation-select:focus {
+body:not(.wp-theme-brandy) :is(.yayrev-review-form__form, :where(.yayrev-review-form-widget) .yayrev-reviewed-picker) .yayrev-purchase-variation-select:focus {
     border-color: var(--yayrev-primary);
     outline: none;
     box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.05);
 }
 
-.yayrev-review-form__form .yayrev-purchase-variation-field {
+:is(.yayrev-review-form__form, :where(.yayrev-review-form-widget) .yayrev-reviewed-picker) .yayrev-purchase-variation-field {
     margin: 0;
 }
 
-.yayrev-review-form__form .yayrev-purchase-variation-field label {
+:is(.yayrev-review-form__form, :where(.yayrev-review-form-widget) .yayrev-reviewed-picker) .yayrev-purchase-variation-field label {
     display: block;
     font-size: 0.875rem;
     font-weight: 500;
@@ -961,6 +967,13 @@ body.yayrev-sidebar-open {
     flex-shrink: 0;
 }
 
+/* After submit only the close button stays, above the thank-you card */
+.yayrev-sidebar__header--done {
+    justify-content: flex-end;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
 .yayrev-sidebar__title-wrap {
     flex: 1;
     min-width: 0;
@@ -1286,4 +1299,42 @@ body.yayrev-sidebar-open {
     .yayrev-sidebar-trigger {
         display: none !important;
     }
+}
+
+.yayrev-review-form-widget .yayrev-already-reviewed {
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.yayrev-already-reviewed[hidden] {
+    display: none;
+}
+
+.yayrev-already-reviewed__title {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.yayrev-already-reviewed__meta {
+    margin: 4px 0 0;
+    color: #666;
+    font-size: 13px;
+}
+
+.yayrev-already-reviewed__edit {
+    margin-top: 12px;
+}
+
+.yayrev-reviewed-picker .yayrev-purchase-variation {
+    margin-bottom: 1rem;
+}
+
+.yayrev-option-reviewed [data-yayrev-step]:not([data-yayrev-step="about"]),
+.yayrev-option-reviewed .yayrev-form-footnote,
+.yayrev-option-reviewed .yayrev-steps__nav,
+.yayrev-option-reviewed .yayrev-steps__progress {
+    display: none !important;
 }

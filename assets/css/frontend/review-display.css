@@ -2,8 +2,9 @@
  * YayReviews - Review Display Styles
  */
 
-/* Section */
-.yayrev-reviews {
+/* Section. Two classes, so themes that lay out .woocommerce-Reviews themselves
+   (Brandy makes it a 1fr 1fr grid) can't turn every layout into two columns. */
+.woocommerce-Reviews.yayrev-reviews {
   /* List a little wider than the form. They wrap to one column once the
      section (not the window) is under ~780px, e.g. in themes with a sidebar. */
   display: flex;
@@ -22,8 +23,22 @@
   flex: 1.25 1 400px;
 }
 
-.yayrev-reviews > #review_form_wrapper {
+/* The form column: the inline form, the popup/sidebar prompt (the sidebar
+   widget is display: contents, so its prompt is the flex item) or the
+   verified-buyer notice. */
+.yayrev-reviews > :not([id="comments"]),
+.yayrev-reviews > .yayrev-review-form--sidebar > .yayrev-form-prompt {
   flex: 1 1 340px;
+}
+
+/* One column (Display > Product Page Reviews Layout): form and reviews stack at full width. */
+.yayrev-reviews.yayrev-reviews--form-above > *,
+.yayrev-reviews.yayrev-reviews--form-below > *,
+.yayrev-reviews.yayrev-reviews--form-above > #comments,
+.yayrev-reviews.yayrev-reviews--form-below > #comments,
+.yayrev-reviews.yayrev-reviews--form-above > .yayrev-review-form--sidebar > .yayrev-form-prompt,
+.yayrev-reviews.yayrev-reviews--form-below > .yayrev-review-form--sidebar > .yayrev-form-prompt {
+  flex: 1 1 100%;
 }
 
 /* "Beanie" over "Ratings & reviews" */
@@ -78,6 +93,10 @@ body:not(.theme-brandy)
   body:not(.theme-brandy)
   .yayrev-reviews.woocommerce-Reviews
   form
+  select,
+body:not(.theme-brandy)
+  .yayrev-reviews.woocommerce-Reviews
+  .yayrev-reviewed-picker
   select {
   padding: 10px;
   border-radius: 6px;
@@ -187,14 +206,15 @@ body:not(.theme-brandy)
 .yayrev-reviews .commentlist .comment-body > .yayrev-review-media { order: 4; }
 .yayrev-reviews .commentlist .comment-body > .yayrev-vote         { order: 6; }
 
-/* Initials avatars read grey in the list (the design), not the brand colour */
-.yayrev-reviews .commentlist .yayrev-avatar--initials {
+/* Initials avatars read grey in the list (the design), not the brand colour.
+   The multicolour style keeps its per-reviewer tone (avatar.css). */
+.yayrev-reviews .commentlist .yayrev-avatar--initials:not(.yayrev-avatar--multicolor) {
   background: #f3f4f6;
   color: #6b7280;
 }
 
 .yayrev-reviews .commentlist .description {
-  color: #374151;
+  color: #111827;
   line-height: 1.6;
 }
 
@@ -252,6 +272,10 @@ body:not(.theme-brandy)
   font-weight: 600;
 }
 
+#reviews.yayrev-reviews .commentlist .woocommerce-review__published-date {
+  color: #6b7280;
+}
+
 .yayrev-reviews .comment-header__end .meta .woocommerce-review__verified,
 #reviews.yayrev-reviews .commentlist li p.meta .verified {
   display: none;
@@ -303,7 +327,7 @@ body:not(.theme-brandy)
   font-size: 1.1em;
   font-weight: 600;
   line-height: 1.3;
-  color: #333;
+  color: #111827;
 }
 
 /* Verified Badge */
@@ -320,7 +344,7 @@ body:not(.theme-brandy)
   margin-left: 0.5em;
 }
 
-/* Flag image (CDN) */
+/* Flag image */
 .yayrev-flag {
   display: inline-block;
   width: 11px;

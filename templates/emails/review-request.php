@@ -8,6 +8,7 @@
  * @var string $customer_name Customer first name
  * @var WC_Order $order Order object
  * @var array $products Array of WC_Product objects
+ * @var array $review_lines One line per product or per option bought: product, shown (option), item_id (0 for a product line), url
  * @var string $review_url URL to leave review
  * @var string $unsubscribe_url Unsubscribe URL
  * @var array $placeholders Placeholder values for replacement
@@ -41,7 +42,19 @@ if (!empty($email_body)) {
                 <?php esc_html_e('How would you rate your purchase?', 'yay-customer-reviews-woocommerce'); ?>
             </p>
             <div style="font-size: 32px; letter-spacing: 4px;">
-                <?php echo $template->get_star_icons(5); ?>
+                <?php
+                $first_product = count($products) === 1 ? reset($products) : null;
+                $top_star_links = ($first_product instanceof \WC_Product && $order instanceof \WC_Order)
+                    ? $template->get_rating_star_links($first_product, $order, '#f59e0b', 32)
+                    : '';
+                ?>
+                <?php if ($top_star_links !== '') : ?>
+                    <table border="0" cellpadding="0" cellspacing="0" role="presentation" align="center"><tr><td>
+                        <?php echo $top_star_links; ?>
+                    </td></tr></table>
+                <?php else : ?>
+                    <?php echo $template->get_star_icons(5); ?>
+                <?php endif; ?>
             </div>
         </td>
     </tr>
@@ -52,11 +65,17 @@ if (!empty($email_body)) {
     <?php esc_html_e('Products from your order:', 'yay-customer-reviews-woocommerce'); ?>
 </p>
 
+<?php if (!empty($review_lines)) : ?>
+    <?php foreach ($review_lines as $review_line) : ?>
+        <?php echo $template->get_product_card($review_line['product'], $review_line['url'], empty($review_line['item_id']) && $order instanceof \WC_Order ? $order : null, $review_line['shown']); ?>
+    <?php endforeach; ?>
+<?php else : ?>
 <?php foreach ($products as $product) : 
-    $product_row_review_url = get_permalink($product->get_id()) . '#reviews';
+    $product_row_review_url = $order instanceof \WC_Order ? yayrev_container()->get(\YayRev\Services\RatingLinkService::class)->write_url($product, $order) : get_permalink($product->get_id()) . '#reviews';
     ?>
-    <?php echo $template->get_product_card($product, $product_row_review_url); ?>
+    <?php echo $template->get_product_card($product, $product_row_review_url, $order instanceof \WC_Order ? $order : null); ?>
 <?php endforeach; ?>
+<?php endif; ?>
 
 <!-- CTA Button -->
 <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 30px 0;">

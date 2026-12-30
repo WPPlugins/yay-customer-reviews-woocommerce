@@ -161,9 +161,19 @@ use YayRev\Premium\StoreReviews\Services\StoreReviewDisplayService;
             <?php endforeach; ?>
         </div>
     <?php else: ?>
-        <div class="yayrev-vendor-dashboard__empty">
-            <p><?php esc_html_e('No reviews found.', 'yay-customer-reviews-woocommerce'); ?></p>
-        </div>
+        <?php
+        if ($current_tab === 'all') {
+            yayrev_empty_state([
+                'title' => __('No reviews yet', 'yay-customer-reviews-woocommerce'),
+                'text'  => __('Reviews customers leave for your store will show up here.', 'yay-customer-reviews-woocommerce'),
+            ]);
+        } else {
+            yayrev_empty_state([
+                'title' => __('No reviews in this tab', 'yay-customer-reviews-woocommerce'),
+                'text'  => __('Switch tabs to see your other reviews.', 'yay-customer-reviews-woocommerce'),
+            ]);
+        }
+        ?>
     <?php endif; ?>
 
 </div>
@@ -354,12 +364,6 @@ use YayRev\Premium\StoreReviews\Services\StoreReviewDisplayService;
 .yayrev-vendor-dashboard__action-form .button {
     padding: 6px 12px;
     font-size: 13px;
-}
-
-.yayrev-vendor-dashboard__empty {
-    text-align: center;
-    padding: 48px;
-    color: #666;
 }
 
 @media (max-width: 600px) {

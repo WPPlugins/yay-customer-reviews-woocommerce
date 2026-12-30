@@ -451,7 +451,7 @@ class EmailTemplate {
      * Detect link type for analytics
      */
     private function detect_link_type(string $url): string {
-        if (strpos($url, '#reviews') !== false || strpos($url, 'yayrev_order') !== false) {
+        if (strpos($url, '#reviews') !== false || strpos($url, 'yayrev_order') !== false || strpos($url, RatingLinkService::ARG_TOKEN . '=') !== false) {
             return 'review';
         }
 
@@ -534,10 +534,13 @@ class EmailTemplate {
      *
      * @param \WC_Product $product The product
      * @param string $review_url URL to write review
+     * @param \WC_Order|null $order Order the email is for; when given, the card gets one-click rating stars
+     * @param \WC_Product|null $shown Option bought, whose name and image the card shows; the stars still rate $product
      * @return string Product card HTML
      */
-    public function get_product_card(\WC_Product $product, string $review_url): string {
-        $image_url = wp_get_attachment_image_url($product->get_image_id(), 'thumbnail') ?: wc_placeholder_img_src('thumbnail');
+    public function get_product_card(\WC_Product $product, string $review_url, ?\WC_Order $order = null, ?\WC_Product $shown = null): string {
+        $shown     = $shown ?? $product;
+        $image_url = wp_get_attachment_image_url($shown->get_image_id(), 'thumbnail') ?: wc_placeholder_img_src('thumbnail');
 
         $html = sprintf(
             '<table border="0" cellpadding="0" cellspacing="0" width="100%%" style="margin: 15px 0; border: 1px solid #e5e5e5; border-radius: 8px; overflow: hidden;">
@@ -547,13 +550,15 @@ class EmailTemplate {
                     </td>
                     <td style="padding: 15px 15px 15px 0;">
                         <p style="margin: 0 0 8px; font-weight: 600; color: #333;">%s</p>
+                        %s
                         <a href="%s" style="color: %s; text-decoration: none; font-size: 14px;">%s →</a>
                     </td>
                 </tr>
             </table>',
             esc_url($image_url),
-            esc_attr($product->get_name()),
-            esc_html($product->get_name()),
+            esc_attr($shown->get_name()),
+            esc_html($shown->get_name()),
+            $order ? $this->get_rating_star_links($product, $order) : '',
             esc_url($review_url),
             esc_attr(get_option('woocommerce_email_base_color', '#3858e9')),
             esc_html__('Write a review', 'yay-customer-reviews-woocommerce')
@@ -567,6 +572,39 @@ class EmailTemplate {
          * @param string $review_url The review URL
          */
         return apply_filters('yayrev_email_product_card_html', $html, $product, $review_url);
+    }
+
+    /**
+     * Five star links, each saving that rating for the product in one click.
+     *
+     * @param \WC_Product $product Product to rate
+     * @param \WC_Order   $order   Order the email is for
+     * @param string      $color   Star color
+     * @param int         $size    Star size in px
+     * @return string Star links HTML (a table, so Outlook keeps the row), or '' when one star can't rate the product
+     * @since 1.5.0
+     */
+    public function get_rating_star_links(\WC_Product $product, \WC_Order $order, string $color = '#f59e0b', int $size = 24): string {
+        $links = yayrev_container()->get(RatingLinkService::class);
+        if (!$links->supports($product)) {
+            return '';
+        }
+
+        $cells = '';
+        for ($rating = 1; $rating <= 5; $rating++) {
+            /* translators: %d: star number, 1 to 5 */
+            $label = sprintf(__('Rate %d out of 5', 'yay-customer-reviews-woocommerce'), $rating);
+            $cells .= sprintf(
+                '<td style="padding: 0 2px;"><a href="%s" title="%s" aria-label="%s" style="color: %s; font-size: %dpx; line-height: 1; text-decoration: none;">★</a></td>',
+                esc_url($links->star_url($product, $order, $rating)),
+                esc_attr($label),
+                esc_attr($label),
+                esc_attr($color),
+                $size
+            );
+        }
+
+        return '<table border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin: 0 0 8px;"><tr>' . $cells . '</tr></table>';
     }
 
     /**

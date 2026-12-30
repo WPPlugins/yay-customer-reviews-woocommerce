@@ -111,40 +111,58 @@
   background: var(--yayrev-card-bg, #fff);
 }
 
-/* Slider navigation */
-.yayrev-slider-nav {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+/* Slider navigation: arrows float over the two ends of the list, matching
+   the All Reviews widget. Scoped to #reviews so the widget keeps its own. */
+.yayrev-reviews .yayrev-slider-wrap {
+  position: relative;
 }
 
-.yayrev-slider-prev,
-.yayrev-slider-next {
+.yayrev-reviews .yayrev-slider-nav {
+  position: absolute;
+  top: 0.5rem; /* the list's vertical padding */
+  right: 0;
+  bottom: 0.5rem;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  padding: 0 0.5rem;
+  pointer-events: none; /* the overlay must not block clicks or drags */
+}
+
+.yayrev-reviews .yayrev-slider-prev,
+.yayrev-reviews .yayrev-slider-next {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
   border: 1px solid var(--yayrev-border-color, #e5e7eb);
   border-radius: 50%;
   background: var(--yayrev-card-bg, #fff);
   color: var(--yayrev-text-color, #374151);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   cursor: pointer;
-  transition: all 0.2s ease;
-  padding: 0;
+  pointer-events: auto;
+  transition: opacity 0.2s ease, visibility 0.2s ease, background-color 0.2s ease;
 }
 
-.yayrev-slider-prev:hover,
-.yayrev-slider-next:hover {
+.yayrev-reviews .yayrev-slider-prev:hover,
+.yayrev-reviews .yayrev-slider-next:hover {
   background: var(--yayrev-hover-bg, #f3f4f6);
-  border-color: var(--yayrev-hover-border, #d1d5db);
+  color: var(--yayrev-text-color, #374151);
 }
 
-.yayrev-slider-prev:disabled,
-.yayrev-slider-next:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+/* At the first / last review. visibility also drops it from the tab order. */
+.yayrev-reviews .yayrev-slider-prev.is-hidden,
+.yayrev-reviews .yayrev-slider-next.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* Responsive slider item width */
@@ -354,7 +372,7 @@
 /* Date */
 .yayrev-review-card__date {
   font-size: 0.75rem;
-  color: var(--yayrev-muted-color, #9ca3af);
+  color: var(--yayrev-muted-color, #6b7280);
 }
 
 /* @premium-start */
@@ -423,7 +441,7 @@
   flex: 1;
   font-size: 0.875rem;
   line-height: 1.6;
-  color: var(--yayrev-text-color, #4b5563);
+  color: var(--yayrev-text-color, #111827);
   margin-top: 0.75rem;
 }
 

@@ -27,7 +27,11 @@ class AdminReviewNotificationHooks {
      * @param int|string $comment_approved Approval status.
      * @param array      $commentdata      Raw comment data.
      */
-    public function notify_admin(int $comment_id, $_comment_approved, array $commentdata): void {
+    public function notify_admin(int $comment_id, $comment_approved, array $commentdata): void {
+        if ($comment_approved === 'spam' || $comment_approved === 'trash') {
+            return;
+        }
+
         if (!$this->settings->get('admin_notifications.enabled', false)) {
             return;
         }

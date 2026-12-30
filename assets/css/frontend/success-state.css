@@ -1,0 +1,90 @@
+/* ==========================================================================
+   YayReviews — shared success ("thank you") card
+   Markup: templates/partials/success-state.php and its JS mirror
+   assets/js/frontend/success-state.js. Used by the Q&A form, review form
+   widget, store review form, survey and new review page.
+   ========================================================================== */
+
+.yayrev-success-state {
+    --yayrev-success-state-accent: var(--yayrev-primary, var(--wp--preset--color--brandy-primary, #111111));
+    --yayrev-success-state-text: #111827;
+    --yayrev-success-state-muted: #6b7280;
+    --yayrev-success-state-border: #e5e7eb;
+    max-width: 400px;
+    margin-inline: auto;
+    padding: 8px 0 0;
+    text-align: center;
+    color: var(--yayrev-success-state-text);
+}
+
+.yayrev-success-state__icon {
+    display: inline-flex;
+    color: var(--yayrev-success-state-accent);
+    margin-bottom: 10px;
+}
+
+.yayrev-success-state__tint {
+    fill: color-mix(in srgb, var(--yayrev-success-state-accent) 8%, #fff);
+}
+
+.yayrev-success-state__lines {
+    stroke: color-mix(in srgb, var(--yayrev-success-state-accent) 50%, #fff);
+}
+
+.yayrev-success-state .yayrev-success-state__title {
+    margin: 0 0 4px;
+    padding: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--yayrev-success-state-text);
+}
+
+.yayrev-success-state .yayrev-success-state__title:focus {
+    outline: none;
+}
+
+.yayrev-success-state .yayrev-success-state__text {
+    margin: 0 0 16px;
+    font-size: 12px;
+    color: var(--yayrev-success-state-muted);
+}
+
+/* No title: the text is the message itself */
+.yayrev-success-state .yayrev-success-state__icon + .yayrev-success-state__text {
+    font-size: 14px;
+    color: var(--yayrev-success-state-text);
+}
+
+.yayrev-success-state__text > :last-child {
+    margin-bottom: 0;
+}
+
+.yayrev-success-state .yayrev-success-state__action {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 8px 16px;
+    border: 1px solid var(--yayrev-success-state-border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--yayrev-success-state-text);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.yayrev-success-state .yayrev-success-state__action:hover {
+    background: #f9fafb;
+    color: var(--yayrev-success-state-text);
+}
+
+.yayrev-success-state .yayrev-success-state__action:focus-visible {
+    outline: 2px solid var(--yayrev-success-state-accent);
+    outline-offset: 2px;
+}

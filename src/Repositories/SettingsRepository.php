@@ -75,6 +75,7 @@ class SettingsRepository implements SettingsInterface {
                 $this->get_woocommerce_review_form_settings()
             );
 
+            $this->settings['review_form']['form_style'] = 'classic';
             $this->settings['review_form']['form_layout'] = 'inline';
             }
         return $this->settings;
@@ -200,8 +201,32 @@ class SettingsRepository implements SettingsInterface {
                 'guest_required_fields' => 'name_email',
                 // Require visitors to be logged in to view the product review list
                 'reviews_login_required' => false,
+                // What the single-review limit counts when single_review is on:
+                // 'customer' (one review per customer) or 'purchase' (one per order
+                // containing the product). Defaults to today's behaviour, so no migration.
+                'review_limit_by' => 'customer',
+                // What one purchase is under the per-purchase limit: 'order' or 'item' (each order line).
+                'purchase_unit' => 'order',
+                'ask_purchased_option' => true,
+                'show_purchased_option' => true,
                 // WooCommerce settings are injected dynamically in get_all()
             ],
+            // WooCommerce My Account tabs this plugin adds. Each tab's slug is
+            // its URL segment under the account page and the key WooCommerce
+            // builds its link from; its label is the menu entry's text. Both
+            // default to empty and hold merchant overrides only: the fallbacks
+            // live in Support\MyAccountEndpoints, so the default label stays
+            // translatable instead of being frozen into the saved option.
+            // `*_show_in_menu` only hides the menu entry: the endpoint stays
+            // registered so emails and in-page links to the tab keep working.
+            'my_account' => [
+                'reviews_show_in_menu' => true,
+                'reviews_slug' => '',
+                'reviews_label' => '',
+                // The "Review" button on each purchased item of the shopper's
+                // My Account order view (MyAccountHooks::render_order_item_review_button()).
+                'order_item_review_button' => true,
+                ],
             'admin_notifications' => [
                 'enabled' => false,
                 'email'   => '', // falls back to admin_email option when empty
@@ -219,6 +244,24 @@ class SettingsRepository implements SettingsInterface {
                 'gdpr_enabled' => false,
                 'gdpr_checkbox_text' => '',
                 'gdpr_required' => true,
+                // classic, steps (Pro). Steps run in the listed order: rating
+                // first, about + confirm last, the middle reorderable. A step
+                // shows whenever its field renders. Empty heading/reply
+                // strings fall back to translated defaults.
+                'form_style' => 'classic',
+                'steps' => [
+                    ['id' => 'rating', 'heading' => ''],
+                    ['id' => 'write', 'heading' => ''],
+                    ['id' => 'media', 'heading' => ''],
+                    ['id' => 'topics', 'heading' => ''],
+                    ['id' => 'about', 'heading' => ''],
+                    ['id' => 'confirm', 'heading' => ''],
+                ],
+                'rating_replies' => [
+                    'negative' => ['reaction' => '', 'prompt' => ''],
+                    'neutral'  => ['reaction' => '', 'prompt' => ''],
+                    'positive' => ['reaction' => '', 'prompt' => ''],
+                ],
             ],
             'media' => [
                 'enable_media_uploads' => true,
@@ -234,6 +277,8 @@ class SettingsRepository implements SettingsInterface {
                 'video_allowed_extensions' => ['mp4', 'webm', 'mov'],
                 // Gallery display settings
                 'gallery_thumbnails_count' => 6,
+                // Folder under wp-content/uploads for customer uploads ('' = WordPress default); Support\UploadFolder
+                'upload_folder' => '',
                 'gallery_thumbnail_size' => 'thumbnail',
             ],
             'email' => [
@@ -241,6 +286,11 @@ class SettingsRepository implements SettingsInterface {
                 'tracking_anonymize_after_days' => 90,
                 'only_verified_purchases' => true,
                 'exclude_already_reviewed' => true,
+                // Ask a repeat buyer again: '' follows the review limit, else 'never', 'after' (repeat_purchase_months) or 'every'.
+                'repeat_purchase' => '',
+                'repeat_purchase_months' => 12,
+                // Variable products in the request email: one line per 'product' or per order 'item'.
+                'variation_lines' => 'product',
                 'templates' => [
                     'tpl_default_review_request' => [
                         'id' => 'tpl_default_review_request',
@@ -270,8 +320,9 @@ class SettingsRepository implements SettingsInterface {
                 // Review list layout
                 'review_list_layout' => 'list', // list, grid, masonry, slider
                 'review_list_grid_columns' => 2, // 2-5 columns
+                'default_review_sort' => 'recent', // recent, helpful, highest, lowest
                 // Reviewer name settings
-                'reviewer_name_format' => 'full', // full, first_name, first_last_initial, masked, custom
+                'reviewer_name_format' => 'full', // full, first_name, first_last_initial, masked, masked_words, custom
                 'reviewer_name_custom_text' => 'Verified Customer',
                 // Anonymous reviews
                 'allow_anonymous_reviews' => true,
@@ -283,6 +334,8 @@ class SettingsRepository implements SettingsInterface {
                 // Date settings
                 'show_review_date' => true,
                 'date_format' => 'relative',
+                // Product-page section: form beside the reviews, or one column (ReviewDisplayService::PRODUCT_REVIEWS_LAYOUTS; one column is Pro)
+                'product_reviews_layout' => 'two_column',
                 // Rating summary settings
                 'show_rating_summary' => true,
                 'rating_summary_layout' => 'classic', // RatingSummaryService::PRODUCT_PAGE_LAYOUTS; non-classic is Pro
@@ -314,6 +367,7 @@ class SettingsRepository implements SettingsInterface {
                 'popup_max_per_session' => 5,
                 'popup_review_age_days' => 30,
                 'popup_min_rating' => 4,
+                'popup_rating_mode' => 'min', // 'min' = popup_min_rating and up, 'exact' = exactly popup_min_rating
                 'popup_show_on' => ['shop', 'product', 'home'],
                 'popup_exclude_current' => true,
             ],
@@ -341,6 +395,7 @@ class SettingsRepository implements SettingsInterface {
                 'customer_edit_enabled' => true,      // Allow customers to edit their reviews
                 'customer_edit_window' => 48,         // Hours (0 = unlimited until replied)
                 'show_edited_badge' => true,          // Show "Edited" label on edited reviews
+                'reply_email_enabled' => true,
                 ],
             'ai_summary' => [
                 'enabled' => false,
@@ -349,11 +404,12 @@ class SettingsRepository implements SettingsInterface {
                 'regenerate_after_days' => 30,
                 'manual_only' => false,
                 'api_mode' => 'default', // 'default' (proxy) | 'byok' (user's key)
-                'api_key' => '',         // Encrypted BYOK API key
+                'api_key' => '',         // BYOK API key, stored as entered
                 'filter_verified_only' => false,
                 'filter_months' => 0,    // 0 = no limit
                 'filter_min_stars' => 0, // 0 = all ratings
-            ],
+                'filter_rating_mode' => 'min', // 'min' = filter_min_stars and up, 'exact' = exactly filter_min_stars
+                ],
             'filter_bar' => [
                 'enabled' => true,           // Master toggle for entire filter bar
                 'sort_by' => true,           // Sort dropdown (recent, helpful, highest, lowest)
@@ -383,6 +439,10 @@ class SettingsRepository implements SettingsInterface {
                         'additional_message' => '',
                     ],
                 ],
+            ],
+            'appearance' => [
+                'mode'  => 'light',
+                'brand' => '',
             ],
             ];
     }
@@ -715,7 +775,7 @@ class SettingsRepository implements SettingsInterface {
             $current_path = $path ? "{$path}.{$key}" : $key;
 
             // For these paths, saved value completely replaces default (no merge)
-            $replace_paths = ['automation.rules', 'email.templates', 'rating_types.custom', 'rewards.items', 'general.auto_approve.groups', 'display.related_reviews_signals'];
+            $replace_paths = ['automation.rules', 'email.templates', 'rating_types.custom', 'rewards.items', 'general.auto_approve.groups', 'display.related_reviews_signals', 'review_form.steps'];
             if (in_array($current_path, $replace_paths, true)) {
                 $merged[$key] = $value;
             } elseif (isset($merged[$key]) && is_array($merged[$key]) && is_array($value) && ! empty($value)) {

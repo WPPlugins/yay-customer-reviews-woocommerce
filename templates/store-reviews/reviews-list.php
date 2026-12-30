@@ -159,12 +159,13 @@ $store_rating_type = yayrev_rating_type();
 
     <?php else : ?>
 
-        <div class="yayrev-store-reviews__empty">
-            <svg class="yayrev-store-reviews__empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-            </svg>
-            <p><?php esc_html_e('No reviews yet. Be the first to share your experience!', 'yay-customer-reviews-woocommerce'); ?></p>
-        </div>
+        <?php
+        yayrev_empty_state([
+            'title'       => __('No store reviews yet', 'yay-customer-reviews-woocommerce'),
+            'text'        => __('Be the first to share your experience with this store.', 'yay-customer-reviews-woocommerce'),
+            'extra_class' => 'yayrev-store-reviews__empty',
+        ]);
+        ?>
 
     <?php endif; ?>
     <?php endif; ?>
@@ -192,7 +193,7 @@ $store_rating_type = yayrev_rating_type();
             <div class="yayrev-store-reviews__write-cta">
                 <?php if ($cannot_review_reason === 'login_required') : ?>
                     <p><?php esc_html_e('Please log in to write a review.', 'yay-customer-reviews-woocommerce'); ?></p>
-                    <a href="<?php echo esc_url(wp_login_url(get_permalink())); ?>" class="yayrev-btn yayrev-btn--primary">
+                    <a href="<?php echo esc_url(\YayRev\Services\ReviewAccessService::login_url((string) get_permalink())); ?>" class="yayrev-btn yayrev-btn--primary">
                         <?php esc_html_e('Log In', 'yay-customer-reviews-woocommerce'); ?>
                     </a>
                 <?php elseif ($cannot_review_reason === 'already_reviewed') : ?>

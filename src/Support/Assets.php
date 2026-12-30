@@ -1,7 +1,9 @@
 <?php
 namespace YayRev\Support;
 
+use YayRev\Services\AppearanceService;
 use YayRev\Services\QnaService;
+use YayRev\Services\ReviewAccessService;
 use YayRev\Services\ReviewService;
 
 defined('ABSPATH') || exit;
@@ -12,10 +14,12 @@ defined('ABSPATH') || exit;
 class Assets {
     private ReviewService $review_service;
     private QnaService $qna_service;
+    private AppearanceService $appearance;
 
-    public function __construct(ReviewService $review_service, QnaService $qna_service) {
+    public function __construct(ReviewService $review_service, QnaService $qna_service, AppearanceService $appearance) {
         $this->review_service = $review_service;
         $this->qna_service    = $qna_service;
+        $this->appearance     = $appearance;
     }
 
     /**
@@ -26,7 +30,79 @@ class Assets {
         // declares it as a dependency resolves it, including scripts enqueued
         // later during shortcode/content rendering.
         add_action('wp_enqueue_scripts', [$this, 'register_shared_scripts'], 1);
+        add_action('wp_enqueue_scripts', [$this, 'enqueue_appearance'], 1);
+        add_filter('body_class', [$this, 'appearance_body_class']);
         add_action('wp_enqueue_scripts', [$this, 'enqueue_frontend_assets']);
+        // After the theme has enqueued its own sheets.
+        add_action('wp_enqueue_scripts', [$this, 'print_after_hello_elementor'], PHP_INT_MAX);
+    }
+
+    /**
+     * Hello Elementor's reset.css gives every button a display, border, padding
+     * and colours with an attribute selector, the specificity of our one-class
+     * rules. The theme's sheets print after a plugin's, so they would win each
+     * of those ties: make ours depend on them so they print after.
+     */
+    public function print_after_hello_elementor(): void {
+        $theme_handles = array_values(array_filter(
+            ['hello-elementor', 'hello-elementor-theme-style'],
+            static function (string $handle): bool {
+                return wp_style_is($handle, 'enqueued');
+            }
+        ));
+        if (!$theme_handles) {
+            return;
+        }
+
+        // Registered, not only queued: a yayrev sheet pulled in as another's
+        // dependency must print after the theme too.
+        foreach (wp_styles()->registered as $handle => $style) {
+            if (strpos($handle, 'yayrev-') === 0) {
+                $style->deps = array_values(array_unique(array_merge($style->deps, $theme_handles)));
+            }
+        }
+    }
+
+    /**
+     * The merchant's Light/Dark mode and brand colour, on every page so the
+     * modals and popups JS appends to <body> pick them up too. Light with no
+     * brand colour enqueues nothing.
+     */
+    public function enqueue_appearance(): void {
+        $deps = [];
+        if ($this->appearance->is_dark()) {
+            wp_enqueue_style('yayrev-dark', YAYREV_PLUGIN_URL . 'assets/css/dark.css', [], YAYREV_VERSION);
+            $deps[] = 'yayrev-dark';
+        }
+
+        $css = $this->appearance->brand_css();
+        if ($css === '') {
+            return;
+        }
+
+        wp_register_style('yayrev-brand', false, $deps, YAYREV_VERSION);
+        wp_enqueue_style('yayrev-brand');
+        wp_add_inline_style('yayrev-brand', $css);
+    }
+
+    /**
+     * The body classes dark.css and the brand rules are scoped to.
+     *
+     * @param string[] $classes
+     * @return string[]
+     */
+    public function appearance_body_class(array $classes): array {
+        if ($this->appearance->is_dark()) {
+            $classes[] = 'yayrev-dark';
+        }
+        $tone = $this->appearance->tone_class();
+        if ($tone !== '') {
+            $classes[] = $tone;
+        }
+        if ($this->appearance->get_brand() !== '') {
+            $classes[] = 'yayrev-brand';
+        }
+        return $classes;
     }
 
     /**
@@ -51,6 +127,73 @@ class Assets {
             [],
             YAYREV_VERSION,
             true
+        );
+
+        // Shared upload progress bar for every form that sends files (product
+        // reviews, store reviews, surveys).
+        wp_register_script(
+            'yayrev-upload-progress',
+            YAYREV_PLUGIN_URL . 'assets/js/frontend/upload-progress.js',
+            [],
+            YAYREV_VERSION,
+            true
+        );
+
+        wp_localize_script('yayrev-upload-progress', 'yayrevUploadProgress', [
+            'i18n' => [
+                /* translators: %s: share of the files uploaded so far, e.g. 45% */
+                'progress' => __('Uploading your files… %s', 'yay-customer-reviews-woocommerce'),
+                'processing' => __('Upload finished. Saving…', 'yay-customer-reviews-woocommerce'),
+                'complete' => __('Your files were uploaded.', 'yay-customer-reviews-woocommerce'),
+            ],
+        ]);
+
+        wp_register_style(
+            'yayrev-upload-progress',
+            YAYREV_PLUGIN_URL . 'assets/css/frontend/upload-progress.css',
+            [],
+            YAYREV_VERSION
+        );
+
+        // Shared success ("thank you") card: PHP partials/success-state.php and
+        // its JS mirror. Surfaces list these handles as dependencies.
+        wp_register_script(
+            'yayrev-success-state',
+            YAYREV_PLUGIN_URL . 'assets/js/frontend/success-state.js',
+            [],
+            YAYREV_VERSION,
+            true
+        );
+        wp_register_style(
+            'yayrev-success-state',
+            YAYREV_PLUGIN_URL . 'assets/css/frontend/success-state.css',
+            [],
+            YAYREV_VERSION
+        );
+
+        // Dropdown of the "You already reviewed" panel; both review form scripts depend on it.
+        wp_register_script(
+            'yayrev-reviewed-picker',
+            YAYREV_PLUGIN_URL . 'assets/js/frontend/reviewed-picker.js',
+            [],
+            YAYREV_VERSION,
+            true
+        );
+
+        // Shared empty state: PHP partials/empty-state.php and its JS mirror.
+        // Surfaces list these handles as dependencies.
+        wp_register_script(
+            'yayrev-empty-state',
+            YAYREV_PLUGIN_URL . 'assets/js/frontend/empty-state.js',
+            [],
+            YAYREV_VERSION,
+            true
+        );
+        wp_register_style(
+            'yayrev-empty-state',
+            YAYREV_PLUGIN_URL . 'assets/css/frontend/empty-state.css',
+            [],
+            YAYREV_VERSION
         );
 
         // Shared rating-distribution-bar design, reused across surfaces.
@@ -137,7 +280,7 @@ class Assets {
         wp_enqueue_style(
             'yayrev-review-form-widget',
             YAYREV_PLUGIN_URL . 'assets/css/widgets/review-form.css',
-            [],
+            ['yayrev-success-state'],
             YAYREV_VERSION
         );
 
@@ -146,14 +289,14 @@ class Assets {
             wp_enqueue_style(
                 'yayrev-qna-form',
                 YAYREV_PLUGIN_URL . 'assets/css/frontend/qna-form.css',
-                [],
+                ['yayrev-success-state'],
                 YAYREV_VERSION
             );
 
             wp_enqueue_script(
                 'yayrev-qna-form',
                 YAYREV_PLUGIN_URL . 'assets/js/frontend/qna-form.js',
-                [],
+                ['yayrev-success-state'],
                 YAYREV_VERSION,
                 true
             );
@@ -168,7 +311,7 @@ class Assets {
                 'productId'      => $product_id,
                 'isGuest'        => $is_guest,
                 'isGuestAllowed' => $this->qna_service->allow_guest_questions(),
-                'loginUrl'       => wp_login_url(get_permalink()),
+                'loginUrl'       => ReviewAccessService::login_url((string) get_permalink()),
                 'hpFieldName'    => 'yayrev_hp',
                 'showUnanswered'              => $this->qna_service->show_unanswered_questions(),
                 'emailCustomerWhenAnswered'   => $this->qna_service->email_customer_when_answered(),
@@ -192,7 +335,8 @@ class Assets {
                     'name_required'        => __('Please enter your name.', 'yay-customer-reviews-woocommerce'),
                     'email_invalid'        => __('Please enter a valid email.', 'yay-customer-reviews-woocommerce'),
                     'success_title'        => __('Thanks for your question!', 'yay-customer-reviews-woocommerce'),
-                    'success_message'      => __('Your question has been received.', 'yay-customer-reviews-woocommerce'),
+                    'success_message'      => __("We'll post the answer here once it's ready.", 'yay-customer-reviews-woocommerce'),
+                    'success_message_notify' => __("We'll email you as soon as it's answered.", 'yay-customer-reviews-woocommerce'),
                     'generic_error'        => __('Something went wrong. Please try again.', 'yay-customer-reviews-woocommerce'),
                     'emptyTitle'           => __('No questions yet', 'yay-customer-reviews-woocommerce'),
                     'emptyText'            => __('Be the first to ask using the question form.', 'yay-customer-reviews-woocommerce'),
@@ -209,7 +353,7 @@ class Assets {
                     'askQuestion'          => __('Ask a question', 'yay-customer-reviews-woocommerce'),
                     'loading'              => __('Loading questions…', 'yay-customer-reviews-woocommerce'),
                     'loadError'            => __('Failed to load questions. Please refresh.', 'yay-customer-reviews-woocommerce'),
-                    'verifiedOwner'        => __('Verified buyer', 'yay-customer-reviews-woocommerce'),
+                    'verifiedOwner'        => __('Verified', 'yay-customer-reviews-woocommerce'),
                     'answeredPrivately'    => __('Already answered privately.', 'yay-customer-reviews-woocommerce'),
                     'privateAnswer'        => __('Private Answer', 'yay-customer-reviews-woocommerce'),
                     'rejectedQuestion'     => __('Rejected', 'yay-customer-reviews-woocommerce'),
@@ -219,14 +363,14 @@ class Assets {
             wp_enqueue_style(
                 'yayrev-qna-display',
                 YAYREV_PLUGIN_URL . 'assets/css/frontend/qna-display.css',
-                [],
+                ['yayrev-empty-state'],
                 YAYREV_VERSION
             );
 
             wp_enqueue_script(
                 'yayrev-qna-display',
                 YAYREV_PLUGIN_URL . 'assets/js/frontend/qna-display.js',
-                ['yayrev-avatar-render', 'yayrev-time-localizer'],
+                ['yayrev-avatar-render', 'yayrev-time-localizer', 'yayrev-empty-state'],
                 YAYREV_VERSION,
                 true
             );
@@ -254,7 +398,7 @@ class Assets {
         wp_enqueue_script(
             'yayrev-review-form',
             YAYREV_PLUGIN_URL . 'assets/js/frontend/review-form.js',
-            ['jquery'],
+            ['jquery', 'yayrev-reviewed-picker'],
             YAYREV_VERSION,
             true
         );

@@ -2,6 +2,7 @@
 namespace YayRev\Hooks;
 
 use YayRev\Contracts\SettingsInterface;
+use YayRev\Services\AvatarService;
 use YayRev\Services\MediaService;
 use YayRev\Services\ReviewDisplayService;
 use YayRev\Models\ReviewMeta;
@@ -70,9 +71,10 @@ class ReviewDisplayHooks {
 
         // Review rating row
         add_action('yayrev_review_rating_row', [$this, 'render_overall_rating'], 10);
-        add_action('yayrev_review_rating_row', [$this, 'render_verified_badge'], 11);
+        add_action('yayrev_review_meta_badges', [$this, 'render_verified_badge'], 10);
+        add_action('yayrev_review_rating_row', [$this, 'render_variation_attributes'], 11);
         // Review variation attributes
-        add_action('yayrev_review_after_rating_row', [$this, 'render_variation_attributes'], 10);
+        add_action('yayrev_review_card_after_rating', [$this, 'render_variation_attributes'], 20);
 
         // Add product media gallery (all customer photos/videos)
         add_action('yayrev_before_reviews_list', [$this, 'render_product_media'], 30);
@@ -100,6 +102,7 @@ class ReviewDisplayHooks {
         $layout = $this->display_service->get_layout();
 
         $classes .= ' yayrev-layout-' . $layout;
+        $classes .= ' yayrev-reviews--' . str_replace('_', '-', $this->display_service->get_product_reviews_layout());
 
         return $classes;
     }
@@ -144,7 +147,7 @@ class ReviewDisplayHooks {
      */
     public function render_variation_attributes($comment): void {
         $comment_id = is_object($comment) ? (int) $comment->comment_ID : (int) $comment;
-        if ($comment_id <= 0) {
+        if ($comment_id <= 0 || !$this->settings->get('general.show_purchased_option', true)) {
             return;
         }
 
@@ -230,8 +233,9 @@ class ReviewDisplayHooks {
         $meta = ReviewMeta::for_review($comment->comment_ID);
         $is_anonymous = $meta->is_anonymous();
 
-        // Check if avatar style is initials
-        if ($this->display_service->get_avatar_style() !== 'initials' && !$is_anonymous) {
+        // Check if avatar style is initials (single or multicolour)
+        $avatar_style = $this->display_service->get_avatar_style();
+        if (!AvatarService::is_initials_style($avatar_style) && !$is_anonymous) {
             return $avatar;
         }
 
@@ -249,11 +253,15 @@ class ReviewDisplayHooks {
 
         // Generate initials avatar HTML via the shared renderer. $initial is
         // already resolved above (incl. the anonymous 'A'), so pass it as the
-        // name — get_avatar_initial() returns a single char unchanged.
+        // name — get_avatar_initial() returns a single char unchanged. The
+        // multicolour tone hashes the real author name, not that initial.
+        // Anonymous reviews under the gravatar style fall back to single-colour initials.
         return yayrev_avatar_html([
-            'name'  => $initial,
-            'size'  => 32,
-            'style' => 'initials',
+            'name'      => $initial,
+            'size'      => 32,
+            'style'     => AvatarService::is_initials_style($avatar_style) ? $avatar_style : AvatarService::STYLE_INITIALS,
+            'color_key' => (string) $comment->comment_author,
+            'anonymous' => $is_anonymous,
         ]);
     }
 
@@ -332,7 +340,7 @@ class ReviewDisplayHooks {
     /**
      * Save anonymous flag when review is posted
      */
-    public function save_anonymous_flag(int $comment_id, int $comment_approved, array $comment_data): void {
+    public function save_anonymous_flag(int $comment_id, $comment_approved, array $comment_data): void {
         // Only for product reviews
         $comment = get_comment($comment_id);
         if (!$comment || $comment->comment_type !== 'review') {

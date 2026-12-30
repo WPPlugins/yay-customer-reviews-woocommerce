@@ -26,6 +26,24 @@ class RestGuards {
     }
 
     /**
+     * Flat error response with no field-level detail, the shape the storefront review scripts read.
+     *
+     * @param string $code        Machine-readable error code.
+     * @param string $message     Message shown to the shopper.
+     * @param int    $http_status HTTP status.
+     * @return WP_REST_Response
+     * @since 1.5.0
+     */
+    public static function error_response(string $code, string $message, int $http_status): WP_REST_Response {
+        return new WP_REST_Response([
+            'success' => false,
+            'code'    => $code,
+            'message' => $message,
+            'errors'  => [],
+        ], $http_status);
+    }
+
+    /**
      * 400 response with one message per WP_Error code, so the client can map
      * errors onto form fields (see review-form.js applyServerErrors()).
      */

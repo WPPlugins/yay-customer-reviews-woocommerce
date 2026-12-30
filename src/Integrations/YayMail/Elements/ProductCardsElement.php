@@ -138,6 +138,13 @@ class ProductCardsElement extends BaseElement {
                     'default_value' => $attributes['show_product_image'] ?? true,
                     'type'          => 'content',
                 ],
+                'show_rating_stars' => [
+                    'value_path'    => 'show_rating_stars',
+                    'component'     => 'Toggle',
+                    'title'         => __('Show rating stars', 'yay-customer-reviews-woocommerce'),
+                    'default_value' => $attributes['show_rating_stars'] ?? true,
+                    'type'          => 'content',
+                ],
             ],
         ];
     }

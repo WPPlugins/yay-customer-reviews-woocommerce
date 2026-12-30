@@ -49,6 +49,8 @@
             }
 
             if (this.form) {
+                // Step-by-step mode validates one step's fields at a time
+                this.form.yayrevValidateWithin = (el) => this.validateForm(el);
                 this.bindFormEvents();
                 this.initRatingSelector();
                 this.initPurchaseSelector();
@@ -410,6 +412,17 @@
             const purchaseSelect = this.form.querySelector('select[name="yayrev_purchase_order_item_id"]');
             if (!purchaseSelect) return;
 
+            const toggleReviewed = () => {
+                const selected = purchaseSelect.options[purchaseSelect.selectedIndex];
+                const reviewed = !!selected && selected.dataset.reviewed === '1';
+                this.form.querySelectorAll('.yayrev-already-reviewed[data-order-item-id]').forEach((panel) => {
+                    panel.hidden = !(reviewed && panel.dataset.orderItemId === purchaseSelect.value);
+                });
+                this.form.classList.toggle('yayrev-option-reviewed', reviewed);
+            };
+            purchaseSelect.addEventListener('change', toggleReviewed);
+            toggleReviewed();
+
             const detailsEl = purchaseSelect.closest('.yayrev-purchase-variation')?.querySelector('.yayrev-variation-details');
 
             purchaseSelect.addEventListener('change', () => {
@@ -537,7 +550,7 @@
             const formData = this.collectFormData();
 
             try {
-                const response = await fetch(this.config.ajaxUrl, {
+                const request = {
                     method: 'POST',
                     // No Content-Type header: the browser sets multipart/form-data
                     // with the boundary itself.
@@ -545,7 +558,12 @@
                         'X-WP-Nonce': this.config.nonce,
                     },
                     body: this.buildRequestBody(formData),
-                });
+                };
+
+                // media-upload.js shows the upload progress bar when files are attached
+                const response = await (window.YayRevMediaUpload
+                    ? window.YayRevMediaUpload.post(this.form, this.config.ajaxUrl, request)
+                    : fetch(this.config.ajaxUrl, request));
 
                 const data = await response.json();
 
@@ -613,6 +631,12 @@
                 data.order_item_id = parseInt(purchaseSelect.value, 10);
             }
 
+            const linkParams = new URLSearchParams(window.location.search);
+            const linkOrder = parseInt(linkParams.get('yayrev_order') || '', 10);
+            const linkItem = parseInt(linkParams.get('yayrev_order_item_id') || '', 10);
+            if (linkOrder > 0) data.link_order = linkOrder;
+            if (linkItem > 0) data.link_item = linkItem;
+
             // Media IDs
             const mediaInput = this.form.querySelector('input[name="media_ids"]');
             if (mediaInput && mediaInput.value) {
@@ -676,7 +700,7 @@
         /**
          * Validate form
          */
-        validateForm() {
+        validateForm(scope = null) {
             let isValid = true;
             const validation = this.config.validation || {};
 
@@ -803,9 +827,17 @@
                 isValid = false;
             }
 
+            // Step-by-step mode: only the current step's fields count
+            if (scope) {
+                this.form.querySelectorAll('.yayrev-form-field--error').forEach((field) => {
+                    if (!scope.contains(field)) this.clearFieldError(field);
+                });
+                isValid = !scope.querySelector('.yayrev-form-field--error');
+            }
+
             // Scroll to first error
             if (!isValid) {
-                const firstError = this.form.querySelector('.yayrev-form-field--error');
+                const firstError = (scope || this.form).querySelector('.yayrev-form-field--error');
                 if (firstError) {
                     firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     const input = firstError.querySelector('input, select, textarea, button');
@@ -905,36 +937,58 @@
             const bodyEl = wrapper.querySelector('.yayrev-review-form__body, .yayrev-popup__body, .yayrev-sidebar__body');
             const headerEl = wrapper.querySelector('.yayrev-review-form__header, .yayrev-popup__header, .yayrev-sidebar__header');
 
+            const i18n = this.config.i18n || {};
+            const isPending = (data.data?.status || data.status) === 'pending';
+
+            // Title: the custom success message, else the thank-you line (the
+            // pending state is told by the description, not the title).
             let successMessage = '';
-            // Update success message if custom
             if (this.config.successMsg) {
                 successMessage = this.config.successMsg;
+            } else if (isPending) {
+                successMessage = i18n.success || 'Thank you for your review!';
             } else if (data.message) {
                 successMessage = data.message;
             }
 
+            // Description: pending note, else the custom subtext (else the template's default)
+            let successSubtext = '';
+            if (isPending) {
+                successSubtext = i18n.pendingText || "Your review will appear once it's approved.";
+            } else if (this.config.successSubtext) {
+                successSubtext = this.config.successSubtext;
+            }
+
+            // Shared success card classes first; the .yayrev-message__* ones keep
+            // theme overrides of the old messages.php template working.
+            const titleSelector = '.yayrev-success-state__title, .yayrev-message__text';
+            const subtextSelector = '.yayrev-success-state__text, .yayrev-message__subtext';
+
             if (successMessage) {
-                const msgEl = successEl?.querySelector('.yayrev-message__text');
+                const msgEl = successEl?.querySelector(titleSelector);
                 if (msgEl) msgEl.textContent = successMessage;
             }
 
-            // Update success subtext if custom
-            if (this.config.successSubtext) {
-                const subtextEl = successEl?.querySelector('.yayrev-message__subtext');
-                if (subtextEl) subtextEl.textContent = this.config.successSubtext;
-            }
-
-
-            // Show pending message if applicable
-            if (data.status === 'pending') {
-                const msgEl = successEl?.querySelector('.yayrev-message__text');
-                if (msgEl) msgEl.textContent = this.config.i18n?.pending || 'Thank you! Your review is pending approval.';
+            if (successSubtext) {
+                const subtextEl = successEl?.querySelector(subtextSelector);
+                if (subtextEl) subtextEl.textContent = successSubtext;
             }
 
             // Hide form, show success
             if (bodyEl) bodyEl.style.display = 'none';
-            if (headerEl && (this.modal || this.sidebar)) headerEl.style.display = 'none';
-            if (successEl) successEl.style.display = 'block';
+            if (headerEl && this.modal) headerEl.style.display = 'none';
+            // The sidebar's close button lives in its header: keep it, so the
+            // thank-you panel can still be closed.
+            if (headerEl && this.sidebar) {
+                Array.from(headerEl.children).forEach((child) => {
+                    if (!child.classList.contains('yayrev-sidebar-close')) child.style.display = 'none';
+                });
+                headerEl.classList.add('yayrev-sidebar__header--done');
+            }
+            if (successEl) {
+                successEl.style.display = 'block';
+                successEl.querySelector('.yayrev-success-state__title')?.focus();
+            }
 
             // Redirect if configured
             if (this.config.redirect) {

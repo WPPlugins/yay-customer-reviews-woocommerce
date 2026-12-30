@@ -32,19 +32,7 @@ $summary_text = $summary['summary'] ?? '';
     <?php if (!empty($chips)) : ?>
         <span class="yayrev-customers-say__label"><?php esc_html_e('What customers mention', 'yay-customer-reviews-woocommerce'); ?></span>
         <div class="yayrev-customers-say__chips" role="group" aria-label="<?php esc_attr_e('Review topics', 'yay-customer-reviews-woocommerce'); ?>">
-            <?php foreach ($chips as $chip) : ?>
-                <button
-                    type="button"
-                    class="yayrev-customers-say__chip"
-                    data-filter="topic_id"
-                    data-value="<?php echo esc_attr($chip['id']); ?>"
-                    aria-pressed="false"
-                >
-                    <span class="yayrev-customers-say__chip-name"><?php echo esc_html($chip['name']); ?></span>
-                    <?php // Inside the filter bar the count reads "Fit (5)"; on its own it keeps its pill. ?>
-                    <?php if (!empty($in_filter_bar)) : ?>(<?php endif; ?><span class="yayrev-customers-say__chip-count"><?php echo esc_html($chip['review_count']); ?></span><?php if (!empty($in_filter_bar)) : ?>)<?php endif; ?>
-                </button>
-            <?php endforeach; ?>
+            <?php yayrev_get_template('review-topics/chip-buttons.php', ['chips' => $chips, 'in_filter_bar' => !empty($in_filter_bar)]); ?>
         </div>
     <?php endif; ?>
 </div>

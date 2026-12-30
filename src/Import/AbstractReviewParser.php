@@ -29,6 +29,45 @@ abstract class AbstractReviewParser implements ReviewParserInterface {
     }
 
     /**
+     * Header row in the form this parser compares column names against.
+     *
+     * @param array $headers Raw CSV header row.
+     * @return array
+     * @since 1.5.0
+     */
+    protected function normalize_headers(array $headers): array {
+        return array_map('strtolower', $headers);
+    }
+
+    /**
+     * Map each field to the CSV column this parser reads it from, for the import preview.
+     *
+     * @param array $headers Raw CSV header row.
+     * @return array Field => CSV header.
+     * @since 1.5.0
+     */
+    public function detect_mapping(array $headers): array {
+        $keys = $this->normalize_headers($headers);
+        $mapping = [];
+
+        foreach ($this->get_column_mapping() as $field => $aliases) {
+            // Product ID is never used to match products, so don't present it as mapped.
+            if ($field === 'product_id') {
+                continue;
+            }
+            foreach ($aliases as $alias) {
+                $index = array_search($alias, $keys, true);
+                if ($index !== false) {
+                    $mapping[$field] = $headers[$index];
+                    break;
+                }
+            }
+        }
+
+        return $mapping;
+    }
+
+    /**
      * Get value by multiple possible column names
      */
     protected function get_value_multi(array $row, array $headers, array $columns, $default = ''): string {

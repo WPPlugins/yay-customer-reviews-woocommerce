@@ -28,6 +28,11 @@
 
         // Handle escape key to close forms
         $(document).on('keydown', handleEscapeKey);
+
+        // The /reviews/new edit link opens its form at once
+        $('.yayrev-action-forms[data-return-url] .yayrev-edit-form').each(function() {
+            initRatingSelector($(this));
+        });
     }
 
     /**
@@ -114,6 +119,11 @@
             return;
         }
 
+        if ($formsContainer.data('return-url')) {
+            window.location.href = $formsContainer.data('return-url');
+            return;
+        }
+
         // Reset form
         resetForm($form);
 
@@ -165,6 +175,8 @@
                     const $review = $(`#comment-${reviewId}`);
                     if ($review.length) {
                         $review.replaceWith(response.data.html);
+                    } else if ($formsContainer.data('return-url')) {
+                        window.location.href = $formsContainer.data('return-url');
                     } else {
                         // Fallback: reload page
                         window.location.reload();

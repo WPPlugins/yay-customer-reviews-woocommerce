@@ -15,14 +15,19 @@ defined('ABSPATH') || exit;
 class ReviewReplyService {
     private SettingsInterface $settings;
     private ReviewRepository $repository;
+    private ?ReviewLimitService $limits;
 
     // Meta keys
     public const META_EDITED = '_yayrev_edited';
     public const META_EDITED_AT = '_yayrev_edited_at';
 
-    public function __construct(SettingsInterface $settings, ReviewRepository $repository) {
+    // Longest store reply, in characters of plain text
+    public const MAX_REPLY_LENGTH = 4000;
+
+    public function __construct(SettingsInterface $settings, ReviewRepository $repository, ?ReviewLimitService $limits = null) {
         $this->settings = $settings;
         $this->repository = $repository;
+        $this->limits = $limits;
     }
 
     /**
@@ -44,6 +49,13 @@ class ReviewReplyService {
      */
     public function should_show_edited_badge(): bool {
         return (bool) $this->settings->get('reviews.show_edited_badge', true);
+    }
+
+    /**
+     * Check if reviewers are emailed about store replies
+     */
+    public function is_reply_email_enabled(): bool {
+        return (bool) $this->settings->get('reviews.reply_email_enabled', true);
     }
 
     /**
@@ -89,7 +101,7 @@ class ReviewReplyService {
 
         // Check time window
         $window_hours = $this->get_edit_window_hours();
-        if ($window_hours > 0) {
+        if ($window_hours > 0 && !$this->bought_again_since($comment)) {
             $review_age_hours = (time() - strtotime($comment->comment_date_gmt)) / 3600;
             if ($review_age_hours > $window_hours) {
                 return new WP_Error(
@@ -103,6 +115,24 @@ class ReviewReplyService {
         }
 
         return true;
+    }
+
+    /**
+     * Under one review per customer, a purchase completed after the review reopens it for editing.
+     */
+    private function bought_again_since(\WP_Comment $review): bool {
+        if (!$this->limits || $this->limits->mode() !== ReviewLimitService::MODE_CUSTOMER) {
+            return false;
+        }
+
+        $purchases = $this->limits->get_purchase_units((int) $review->comment_post_ID, (int) $review->user_id, (string) $review->comment_author_email, ReviewLimitService::UNIT_ORDER);
+        foreach ($purchases as $purchase) {
+            if (strtotime($purchase['date']) > strtotime($review->comment_date_gmt)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -184,6 +214,14 @@ class ReviewReplyService {
             return new WP_Error('empty_content', __('Reply content cannot be empty.', 'yay-customer-reviews-woocommerce'));
         }
 
+        if (mb_strlen(wp_strip_all_tags($content)) > self::MAX_REPLY_LENGTH) {
+            return new WP_Error(
+                'too_long',
+                /* translators: %s: maximum number of characters */
+                sprintf(__('Reply cannot be longer than %s characters.', 'yay-customer-reviews-woocommerce'), number_format_i18n(self::MAX_REPLY_LENGTH))
+            );
+        }
+
         // Get current user info
         $user = wp_get_current_user();
         $store_name = get_bloginfo('name');
@@ -208,7 +246,9 @@ class ReviewReplyService {
         }
 
         // Send notification to review author
-        $this->send_reply_notification($parent, $content);
+        if ($this->is_reply_email_enabled()) {
+            $this->send_reply_notification($parent, $content);
+        }
 
         do_action('yayrev_store_reply_created', $reply_id, $review_id, $content);
 

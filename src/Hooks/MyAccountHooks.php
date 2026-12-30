@@ -2,6 +2,10 @@
 namespace YayRev\Hooks;
 
 use YayRev\Services\MyAccountService;
+use YayRev\Services\PurchaseQueryService;
+use YayRev\Services\ReviewAccessService;
+use YayRev\Services\ReviewLimitService;
+use YayRev\Support\MyAccountEndpoints;
 
 defined('ABSPATH') || exit;
 
@@ -10,9 +14,13 @@ defined('ABSPATH') || exit;
  */
 class MyAccountHooks {
     private MyAccountService $service;
+    private ReviewLimitService $limits;
+    private PurchaseQueryService $purchases;
 
-    public function __construct(MyAccountService $service) {
-        $this->service = $service;
+    public function __construct(MyAccountService $service, ReviewLimitService $limits, PurchaseQueryService $purchases) {
+        $this->service   = $service;
+        $this->limits    = $limits;
+        $this->purchases = $purchases;
     }
 
     /**
@@ -31,11 +39,13 @@ class MyAccountHooks {
         // Add menu item
         add_filter('woocommerce_account_menu_items', [$this, 'add_menu_item']);
 
-        // Render content
-        add_action('woocommerce_account_reviews_endpoint', [$this, 'render_content']);
+        // Render content. WooCommerce derives both hook names from the endpoint
+        // slug, so a merchant-renamed tab has to attach under its own slug.
+        $reviews_slug = MyAccountEndpoints::slug(MyAccountEndpoints::REVIEWS);
+        add_action('woocommerce_account_' . $reviews_slug . '_endpoint', [$this, 'render_content']);
 
         // Endpoint title (list vs. detail)
-        add_filter('woocommerce_endpoint_reviews_title', [$this, 'get_reviews_endpoint_title'], 10, 2);
+        add_filter('woocommerce_endpoint_' . $reviews_slug . '_title', [$this, 'get_reviews_endpoint_title'], 10, 2);
 
         // Enqueue assets
         add_action('wp_enqueue_scripts', [$this, 'enqueue_assets']);
@@ -43,6 +53,9 @@ class MyAccountHooks {
 
         // review button for each purchased item
         add_action('woocommerce_order_item_meta_end', [$this, 'render_order_item_review_button'], 20, 4);
+
+        // Our "Log in" links point at this page; send the shopper back after login
+        add_action('woocommerce_login_form_end', [$this, 'render_login_redirect_field']);
 
         }
 
@@ -54,7 +67,7 @@ class MyAccountHooks {
      * site page win when paths collide.
      */
     private function get_endpoint_slugs(): array {
-        $slugs = ['reviews'];
+        $slugs = [MyAccountEndpoints::slug(MyAccountEndpoints::REVIEWS)];
 
         return $slugs;
     }
@@ -132,6 +145,16 @@ class MyAccountHooks {
      * Add menu item(s) after Orders
      */
     public function add_menu_item(array $items): array {
+        // Keyed by slug, because WooCommerce builds each tab's URL from the key
+        // (wc_get_account_menu_item_classes() / wc_get_account_endpoint_url()).
+        // A hidden tab only loses its menu entry; its endpoint stays registered
+        // (see MyAccountEndpoints::shows_in_menu()).
+        $ours = [];
+        if (MyAccountEndpoints::shows_in_menu(MyAccountEndpoints::REVIEWS)) {
+            $ours[MyAccountEndpoints::slug(MyAccountEndpoints::REVIEWS)] =
+                MyAccountEndpoints::label(MyAccountEndpoints::REVIEWS);
+        }
+
         $new_items = [];
 
         foreach ($items as $key => $label) {
@@ -139,16 +162,12 @@ class MyAccountHooks {
 
             // Insert after orders
             if ($key === 'orders') {
-                $new_items['reviews'] = __('My Reviews', 'yay-customer-reviews-woocommerce');
-                }
+                $new_items += $ours;
+            }
         }
 
         // Fallback if orders not found
-        if (!isset($new_items['reviews'])) {
-            $new_items['reviews'] = __('My Reviews', 'yay-customer-reviews-woocommerce');
-            }
-
-        return $new_items;
+        return $new_items + $ours;
     }
 
     /**
@@ -236,13 +255,14 @@ class MyAccountHooks {
      */
     public function get_reviews_endpoint_title($title, $endpoint) {
         global $wp;
-        $value = isset($wp->query_vars['reviews']) ? trim((string) $wp->query_vars['reviews']) : '';
+        $slug = MyAccountEndpoints::slug(MyAccountEndpoints::REVIEWS);
+        $value = isset($wp->query_vars[$slug]) ? trim((string) $wp->query_vars[$slug]) : '';
 
         if ($value !== '' && $this->parse_positive_int($value) !== null) {
             return __('Review details', 'yay-customer-reviews-woocommerce');
         }
 
-        return __('My Reviews', 'yay-customer-reviews-woocommerce');
+        return MyAccountEndpoints::label(MyAccountEndpoints::REVIEWS);
     }
 
     /**
@@ -256,11 +276,12 @@ class MyAccountHooks {
         global $wp_query;
 
         // Only load on reviews endpoint
-        if (!isset($wp_query->query_vars['reviews'])) {
+        $slug = MyAccountEndpoints::slug(MyAccountEndpoints::REVIEWS);
+        if (!isset($wp_query->query_vars[$slug])) {
             return;
         }
 
-        $reviews_value = trim((string) $wp_query->query_vars['reviews']);
+        $reviews_value = trim((string) $wp_query->query_vars[$slug]);
         if ($this->parse_positive_int($reviews_value) !== null) {
             $this->enqueue_review_detail_assets();
         }
@@ -288,7 +309,7 @@ class MyAccountHooks {
         wp_enqueue_style(
             'yayrev-my-account-reviews',
             YAYREV_PLUGIN_URL . 'assets/css/frontend/my-account-reviews.css',
-            ['yayrev-rating-input'],
+            ['yayrev-rating-input', 'yayrev-empty-state'],
             YAYREV_VERSION
         );
 
@@ -421,6 +442,12 @@ class MyAccountHooks {
             return;
         }
 
+        // Merchant switch (Settings > My Account > Order Items). Read here, not
+        // in register(), so it applies to the page being rendered.
+        if (!yayrev_get_setting('my_account.order_item_review_button', true)) {
+            return;
+        }
+
         // Strictly limit to the WooCommerce My Account pages. The
         // woocommerce_order_item_meta_end hook also fires inside order emails and
         // the order-received/thank-you page, so gate those contexts out here.
@@ -450,8 +477,12 @@ class MyAccountHooks {
         $product_id = (int) $item->get_product_id();
         $order_item_id = (int) $item->get_id();
 
-        $allowed_statuses = apply_filters('yayrev_review_button_order_statuses', ['completed', 'refunded']);
+        $allowed_statuses = apply_filters('yayrev_review_button_order_statuses', $this->limits->eligible_statuses($product_id, $user_id));
         if (!in_array((string) $order->get_status(), $allowed_statuses, true)) {
+            return;
+        }
+
+        if ($order instanceof \WC_Order && $item instanceof \WC_Order_Item_Product && $this->purchases->is_item_fully_refunded($order, $order_item_id, $item)) {
             return;
         }
 
@@ -471,5 +502,21 @@ class MyAccountHooks {
         echo '<a class="yayrev-order-item-review" href="' . esc_url(NewReviewPageHooks::get_new_review_url($product_id)) . '">' .
             esc_html__('Review', 'yay-customer-reviews-woocommerce') .
             '</a>';
+    }
+
+    /**
+     * WooCommerce's login form returns to $_POST['redirect'] (validated with
+     * wp_validate_redirect()). Pass on the page a storefront "Log in" link came
+     * from, via ReviewAccessService::login_url().
+     */
+    public function render_login_redirect_field(): void {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only: a same-site return URL, validated below
+        $raw = isset($_GET[ReviewAccessService::REDIRECT_QUERY_ARG]) ? wp_unslash($_GET[ReviewAccessService::REDIRECT_QUERY_ARG]) : '';
+        $redirect = is_string($raw) ? wp_validate_redirect(esc_url_raw($raw), '') : '';
+        if ($redirect === '') {
+            return;
+        }
+
+        echo '<input type="hidden" name="redirect" value="' . esc_url($redirect) . '" />';
     }
 }

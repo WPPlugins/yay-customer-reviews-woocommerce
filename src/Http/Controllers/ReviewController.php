@@ -102,6 +102,11 @@ class ReviewController extends WP_REST_Controller {
                         'type' => 'string',
                         'sanitize_callback' => 'wp_kses_post',
                     ],
+                    // Approve a pending review before replying (admin "Approve & Reply")
+                    'approve_parent' => [
+                        'type' => 'boolean',
+                        'default' => false,
+                    ],
                 ],
             ],
         ]);
@@ -171,6 +176,7 @@ class ReviewController extends WP_REST_Controller {
 
         $data = $review->to_array();
         unset($data['author_email']); // public route: never expose the reviewer's email
+        $data['author'] = yayrev_container()->get(\YayRev\Services\ReviewDisplayService::class)->get_review_display_name((int) $review_id);
         $data['actions'] = $this->reply_service->get_review_action_data($review_id);
         $data['replies'] = $this->get_replies_data($review_id);
 
@@ -242,6 +248,14 @@ class ReviewController extends WP_REST_Controller {
         $content = $request->get_param('content');
 
         $result = $this->reply_service->create_reply($review_id, $content);
+
+        // Approve only once the reply exists, so a rejected reply leaves the review pending
+        if (!is_wp_error($result) && $request->get_param('approve_parent')) {
+            $parent = get_comment($review_id);
+            if ($parent && '0' === (string) $parent->comment_approved) {
+                wp_set_comment_status($parent, 'approve');
+            }
+        }
 
         if (is_wp_error($result)) {
             $status = $result->get_error_code() === 'not_found' ? 404 : 400;

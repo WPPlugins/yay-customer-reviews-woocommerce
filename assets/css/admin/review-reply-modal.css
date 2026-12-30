@@ -1,0 +1,451 @@
+/* "Reply to review" popup on WooCommerce's review screens
+   (assets/js/admin/review-reply-modal.js). The SPA's ReplyToReviewDialog
+   renders the same layout with Tailwind. */
+
+.yayrev-reply-modal {
+	--yayrev-reply-border: #e5e7eb;
+	--yayrev-reply-muted: #6b7280;
+	--yayrev-reply-star: #f5b942;
+	--yayrev-reply-green: #2f7d4f;
+	position: fixed;
+	inset: 0;
+	z-index: 100000; /* above #adminmenuwrap (9990) and the admin bar (99999) */
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	font-size: 14px;
+	color: #1f2937;
+}
+
+body.yayrev-reply-modal-open {
+	overflow: hidden;
+}
+
+.yayrev-reply-modal__overlay {
+	position: absolute;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.5);
+}
+
+.yayrev-reply-modal__dialog {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: 640px;
+	max-height: calc(100vh - 32px);
+	background: #fff;
+	border-radius: 16px;
+	box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+	overflow: hidden;
+}
+
+.yayrev-reply-modal__dialog:focus {
+	outline: none;
+}
+
+.yayrev-reply-modal__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px 16px 14px 24px;
+	background: #f3f4f6;
+	border-bottom: 1px solid var(--yayrev-reply-border);
+}
+
+.yayrev-reply-modal__title {
+	margin: 0;
+	padding: 0;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.yayrev-reply-modal__close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: #374151;
+	cursor: pointer;
+}
+
+.yayrev-reply-modal__close:hover {
+	background: #e5e7eb;
+}
+
+.yayrev-reply-modal__close:focus-visible,
+.yayrev-reply-modal__product-link:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 1px;
+}
+
+.yayrev-reply-modal__body {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	padding: 10px;
+}
+
+.yayrev-reply-modal__status {
+	margin: 24px;
+	color: var(--yayrev-reply-muted);
+	text-align: center;
+}
+
+.yayrev-reply-modal__status.is-error,
+.yayrev-reply-modal__error {
+	color: #b32d2e;
+}
+
+/* Product card */
+
+.yayrev-reply-modal__product {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 16px;
+	background: #f6f8f8;
+	border-radius: 12px;
+}
+
+.yayrev-reply-modal__product-thumb {
+	flex: 0 0 auto;
+	width: 54px;
+	height: 54px;
+	overflow: hidden;
+	background: #fff;
+	border: 1px solid var(--yayrev-reply-border);
+	border-radius: 8px;
+}
+
+.yayrev-reply-modal__product-thumb img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.yayrev-reply-modal__product-info {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.yayrev-reply-modal__product-name {
+	font-size: 14px;
+	font-weight: 500;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.yayrev-reply-modal__product-meta {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: 4px;
+	color: var(--yayrev-reply-muted);
+}
+
+.yayrev-reply-modal__product-avg {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.yayrev-reply-modal__product-avg svg {
+	width: 14px;
+	height: 14px;
+	fill: var(--yayrev-reply-star);
+}
+
+.yayrev-reply-modal__dot {
+	width: 4px;
+	height: 4px;
+	border-radius: 50%;
+	background: #d1d5db;
+}
+
+.yayrev-reply-modal__product-link {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	background: #fff;
+	color: #1f2937;
+	text-decoration: none;
+}
+
+.yayrev-reply-modal__product-link:hover {
+	color: #2271b1;
+}
+
+/* Review thread */
+
+.yayrev-reply-modal__thread {
+	padding: 16px 6px 6px;
+}
+
+.yayrev-reply-modal__review {
+	position: relative;
+	display: flex;
+	gap: 12px;
+}
+
+/* Thread line from under the avatar down to the first reply's elbow */
+.yayrev-reply-modal__review::after {
+	content: "";
+	position: absolute;
+	left: 19px;
+	top: 46px;
+	bottom: -12px;
+	border-left: 1px solid var(--yayrev-reply-border);
+}
+
+.yayrev-reply-modal__avatar {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 50%;
+	background: #cdb8ea;
+	color: #fff;
+	font-size: 15px;
+	font-weight: 500;
+}
+
+.yayrev-reply-modal__review-main {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding-bottom: 4px;
+}
+
+.yayrev-reply-modal__review-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 12px;
+}
+
+.yayrev-reply-modal__author {
+	font-weight: 500;
+}
+
+.yayrev-reply-modal__date {
+	flex: 0 0 auto;
+	color: var(--yayrev-reply-muted);
+}
+
+.yayrev-reply-modal__stars {
+	display: inline-flex;
+	gap: 1px;
+	margin-top: 2px;
+}
+
+.yayrev-reply-modal__stars svg {
+	width: 14px;
+	height: 14px;
+}
+
+.yayrev-reply-modal__stars svg.is-filled {
+	fill: var(--yayrev-reply-star);
+}
+
+.yayrev-reply-modal__stars svg.is-empty {
+	fill: #e5e7eb;
+}
+
+.yayrev-reply-modal__review-title {
+	margin-top: 10px;
+	font-weight: 500;
+}
+
+.yayrev-reply-modal__content {
+	margin-top: 6px;
+	color: #4b5563;
+	overflow-wrap: anywhere;
+}
+
+.yayrev-reply-modal__content p {
+	margin: 0 0 6px;
+}
+
+.yayrev-reply-modal__content p:last-child {
+	margin-bottom: 0;
+}
+
+/* Existing replies and composer hang off the review with an elbow line */
+
+.yayrev-reply-modal__replies,
+.yayrev-reply-modal__composer {
+	position: relative;
+	margin-left: 52px;
+	margin-top: 12px;
+}
+
+.yayrev-reply-modal__reply::before,
+.yayrev-reply-modal__composer::before {
+	content: "";
+	position: absolute;
+	left: -33px;
+	top: -12px;
+	width: 26px;
+	height: 32px;
+	border-left: 1px solid var(--yayrev-reply-border);
+	border-bottom: 1px solid var(--yayrev-reply-border);
+	border-bottom-left-radius: 8px;
+}
+
+.yayrev-reply-modal__reply {
+	position: relative;
+	margin-bottom: 12px;
+}
+
+.yayrev-reply-modal__store {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.yayrev-reply-modal__store-icon {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border: 1px solid #d6e4e0;
+	border-radius: 8px;
+	background: #e8f0ee;
+	color: #2c7a6b;
+}
+
+.yayrev-reply-modal__store-name {
+	font-weight: 500;
+}
+
+.yayrev-reply-modal__store-role {
+	color: var(--yayrev-reply-green);
+}
+
+.yayrev-reply-modal__reply .yayrev-reply-modal__store-role {
+	color: var(--yayrev-reply-muted);
+}
+
+.yayrev-reply-modal__reply .yayrev-reply-modal__content {
+	margin-left: 50px;
+}
+
+.yayrev-reply-modal .yayrev-reply-modal__textarea {
+	display: block;
+	width: 100%;
+	min-height: 130px;
+	margin-top: 20px;
+	padding: 14px 16px;
+	border: 1px solid #9ca3af;
+	border-radius: 10px;
+	font-size: 14px;
+	line-height: 1.5;
+	resize: vertical;
+}
+
+.yayrev-reply-modal .yayrev-reply-modal__textarea:focus {
+	border-color: #2271b1;
+	box-shadow: 0 0 0 1px #2271b1;
+	outline: none;
+}
+
+.yayrev-reply-modal__composer-foot {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	margin-top: 10px;
+	color: var(--yayrev-reply-muted);
+}
+
+.yayrev-reply-modal__note {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.yayrev-reply-modal__note svg {
+	flex: 0 0 auto;
+	color: #4b5563;
+}
+
+.yayrev-reply-modal__counter {
+	flex: 0 0 auto;
+	font-variant-numeric: tabular-nums;
+}
+
+.yayrev-reply-modal__counter.is-over {
+	color: #b32d2e;
+	font-weight: 600;
+}
+
+.yayrev-reply-modal__error {
+	margin: 8px 0 0;
+}
+
+.yayrev-reply-modal__error[hidden] {
+	display: none;
+}
+
+/* Footer */
+
+.yayrev-reply-modal__footer {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 16px 24px;
+	border-top: 1px solid var(--yayrev-reply-border);
+}
+
+.yayrev-reply-modal .yayrev-reply-modal__footer .button {
+	min-height: 36px;
+	padding: 0 16px;
+	border-radius: 8px;
+	font-size: 14px;
+}
+
+.yayrev-reply-modal .yayrev-reply-modal__submit.button-primary {
+	background: #1f2937;
+	border-color: #111827;
+}
+
+.yayrev-reply-modal .yayrev-reply-modal__submit.button-primary:hover,
+.yayrev-reply-modal .yayrev-reply-modal__submit.button-primary:focus {
+	background: #111827;
+	border-color: #111827;
+}
+
+@media (max-width: 600px) {
+	.yayrev-reply-modal__review-head {
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.yayrev-reply-modal__replies,
+	.yayrev-reply-modal__composer {
+		margin-left: 0;
+	}
+
+	.yayrev-reply-modal__review::after,
+	.yayrev-reply-modal__reply::before,
+	.yayrev-reply-modal__composer::before {
+		display: none;
+	}
+}

@@ -1,0 +1,1975 @@
+/* YayReviews dark mode: loaded only when Settings → Colors is Dark. */
+
+/* components/rating-input.css */
+body.yayrev-dark .yayrev-rating-input {
+  --yayrev-border: var(--yayrev-dk-border);
+  --yayrev-border-hover: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-rating-input__option {
+  border: 2px solid transparent;
+}
+body.yayrev-dark .yayrev-rating-input__option:focus {
+  outline: 2px solid var(--yayrev-primary, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-rating-input__option:focus:not(:focus-visible) {
+  outline: none;
+}
+body.yayrev-dark .yayrev-rating-input--single .yayrev-rating-input__option:hover {
+  border-color: var(--yayrev-primary, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-rating-input--single .yayrev-rating-input__option[aria-checked="true"] {
+  border-color: var(--yayrev-primary, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-rating-input__change {
+  color: var(--yayrev-primary, var(--yayrev-dk-text));
+}
+body.yayrev-dark.wp-theme-hello-elementor .yayrev-rating-input__change:hover,
+body.yayrev-dark.wp-theme-hello-elementor .yayrev-rating-input__change:focus {
+  color: var(--yayrev-primary, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-rating-input__selected-label {
+  color: var(--yayrev-text-muted, var(--yayrev-dk-muted));
+}
+body.yayrev-dark .yayrev-rating-input__trigger {
+  background: var(--yayrev-bg, var(--yayrev-dk-card));
+  border: 1px solid var(--yayrev-border, var(--yayrev-dk-border));
+  color: var(--yayrev-text, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-rating-input__trigger:hover {
+  border-color: var(--yayrev-border-hover, var(--yayrev-dk-border));
+}
+body.yayrev-dark .yayrev-rating-input__trigger:focus,
+body.yayrev-dark .yayrev-rating-input__trigger[aria-expanded="true"] {
+  border-color: var(--yayrev-border-hover, var(--yayrev-dk-border));
+}
+body.yayrev-dark .yayrev-rating-input__placeholder {
+  color: var(--yayrev-text-muted, var(--yayrev-dk-muted));
+}
+body.yayrev-dark .yayrev-rating-input__chevron {
+  color: var(--yayrev-text, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-rating-input__options {
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-border, var(--yayrev-dk-border));
+}
+body.yayrev-dark .yayrev-rating-input__options .yayrev-rating-input__dropdown-item {
+  color: var(--yayrev-dk-text);
+  background: transparent !important;
+  border-bottom: 1px solid var(--yayrev-dk-border) !important;
+}
+body.yayrev-dark .yayrev-rating-input__options .yayrev-rating-input__dropdown-item:last-child {
+  border-bottom: none !important;
+}
+body.yayrev-dark .yayrev-rating-input__options .yayrev-rating-input__dropdown-item:hover,
+body.yayrev-dark .yayrev-rating-input__options .yayrev-rating-input__dropdown-item:focus {
+  background: var(--yayrev-dk-soft) !important;
+}
+body.yayrev-dark .yayrev-rating-input__options .yayrev-rating-input__dropdown-item[aria-selected="true"] {
+  background: var(--yayrev-dk-text) !important;
+  color: var(--yayrev-dk-on-text) !important;
+}
+
+/* components/reward-badge.css */
+body.yayrev-dark .yayrev-reward--sent {
+  background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+  border: 1px solid #28a745;
+}
+body.yayrev-dark .yayrev-reward--sent .yayrev-my-review__reward-code {
+  background: var(--yayrev-dk-card);
+  border: 1px dashed #28a745;
+  color: #155724;
+}
+body.yayrev-dark .yayrev-reward--sent .yayrev-my-review__reward-amount {
+  color: #28a745;
+}
+body.yayrev-dark .yayrev-reward--pending {
+  background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+  border: 1px solid #ffc107;
+}
+body.yayrev-dark .yayrev-reward--pending .yayrev-my-review__reward-code {
+  background: var(--yayrev-dk-card);
+  border: 1px dashed #ffc107;
+  color: #856404;
+}
+body.yayrev-dark .yayrev-reward--pending .yayrev-my-review__reward-amount {
+  color: #856404;
+}
+body.yayrev-dark .yayrev-reward--used {
+  background: var(--yayrev-dk-soft);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-reward--used .yayrev-my-review__reward-code {
+  background: var(--yayrev-dk-soft);
+  border: 1px solid var(--yayrev-dk-border);
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-reward--used .yayrev-my-review__reward-amount {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-reward--expired {
+  background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%);
+  border: 1px solid #dc3545;
+}
+body.yayrev-dark .yayrev-reward--expired .yayrev-my-review__reward-code {
+  background: var(--yayrev-dk-card);
+  border: 1px dashed #dc3545;
+  color: #721c24;
+}
+body.yayrev-dark .yayrev-reward--expired .yayrev-my-review__reward-amount {
+  color: #dc3545;
+}
+body.yayrev-dark .yayrev-my-review__reward-type {
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-reward-type--referral .yayrev-my-review__reward-type {
+  background: #d1ecf1;
+  color: #0c5460;
+}
+body.yayrev-dark .yayrev-my-review__reward-expires {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-my-review__reward-detail-link {
+  color: var(--yayrev-dk-text);
+}
+
+/* frontend/copy-review-link.css */
+body.yayrev-dark .yayrev-copy-link {
+  color: var(--yayrev-dk-muted);
+  background: transparent;
+}
+body.yayrev-dark .yayrev-copy-link:focus {
+  color: var(--yayrev-dk-muted);
+  background: transparent;
+}
+body.yayrev-dark .yayrev-copy-link:hover {
+  color: var(--yayrev-dk-text);
+  background: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-copy-link[data-tooltip]:hover::before,
+body.yayrev-dark .yayrev-copy-link--copied::before {
+  background: #1f2937;
+  color: #fff;
+}
+
+/* frontend/empty-state.css */
+body.yayrev-dark .yayrev-empty-state {
+  --yayrev-empty-state-accent: var(--yayrev-dk-text);
+  --yayrev-empty-state-text: var(--yayrev-dk-text);
+  --yayrev-empty-state-muted: var(--yayrev-dk-muted);
+  --yayrev-empty-state-border: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-empty-state .yayrev-empty-state__action {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-empty-state .yayrev-empty-state__action:hover {
+  background: var(--yayrev-dk-soft);
+}
+
+/* frontend/media-gallery.css */
+body.yayrev-dark .yayrev-gallery-container {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-gallery-review-panel {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-gallery-review-author {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-gallery-review-date {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-gallery-review-count {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-gallery-review-rating .yayrev-star {
+  color: #f59e0b;
+}
+body.yayrev-dark .yayrev-gallery-review-rating .yayrev-star.empty {
+  color: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-gallery-review-rating .yayrev-rating-label {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-gallery-badge {
+  background-color: var(--badge-color, #6b7280);
+  color: #fff;
+}
+body.yayrev-dark .yayrev-gallery-review-variation-attributes {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-gallery-badge--more {
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-gallery-review-title {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-gallery-review-text {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-gallery-review-replies {
+  --yayrev-reply-bg: var(--yayrev-dk-soft);
+  --yayrev-reply-border: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-gallery-review-reply {
+  border: 1px solid var(--yayrev-reply-border);
+}
+body.yayrev-dark .yayrev-gallery-review-reply::before {
+  border-left: 1px solid var(--yayrev-dk-border);
+  border-bottom: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-gallery-review-reply:not(:last-child)::after {
+  border-left: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-gallery-review-reply-author {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-gallery-review-reply-date {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-gallery-review-reply-content {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-gallery-review-product {
+  border-top: 1px solid var(--yayrev-dk-border);
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-gallery-review-product__img {
+  background: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-gallery-review-product__name {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-gallery-review-product__link {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-media-grid__item,
+body.yayrev-dark .yayrev-product-media-item {
+  background: var(--yayrev-dk-soft);
+}
+@media (max-width: 768px) {
+  body.yayrev-dark .yayrev-gallery-review-panel {
+    border-top: 1px solid var(--yayrev-dk-border);
+  }
+}
+@media (max-width: 768px) {
+  body.yayrev-dark .yayrev-gallery-close-mobile,
+  body.yayrev-dark .yayrev-gallery-close-mobile:focus {
+    color: var(--yayrev-dk-text);
+  }
+}
+body.yayrev-dark .yayrev-grid-modal-container {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-grid-modal-header {
+  border-bottom: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-grid-modal-title {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-grid-modal-close {
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-grid-modal-close:focus {
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-grid-modal-close:hover {
+  background: var(--yayrev-dk-border);
+}
+body.yayrev-dark.wp-theme-hello-elementor .yayrev-grid-modal-close:hover {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-grid-modal-item {
+  background: var(--yayrev-dk-soft);
+}
+
+/* frontend/media-upload.css */
+body.yayrev-dark .yayrev-upload-dropzone {
+  border: 1px dashed var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-upload-dropzone:hover,
+body.yayrev-dark .yayrev-upload-area.dragging .yayrev-upload-dropzone {
+  border-color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-upload-icon {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-upload-text {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-upload-browse {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-upload-help {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-preview-item {
+  background: var(--yayrev-dk-soft);
+}
+
+/* frontend/my-account-reviews.css */
+body.yayrev-dark .yayrev-my-reviews__count {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-my-review {
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-my-review__image img {
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-my-review__product-name {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-my-review__product-name:hover {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-my-review__rating-text {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-my-review__title {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-my-review__text {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-my-review__meta {
+  border-top: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-my-review__date {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-my-review__edit-btn {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-my-review__edit-form {
+  background: var(--yayrev-dk-soft);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-edit-rating label,
+body.yayrev-dark .yayrev-edit-content label {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-edit-content textarea {
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-edit-content textarea:focus {
+  border-color: var(--yayrev-dk-text);
+  box-shadow: 0 0 0 1px var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-my-review__type {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-my-review__type-badge {
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-my-review__type-badge--reply {
+  background: rgba(0, 115, 170, 0.1);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-my-review__parent {
+  border-left: 3px solid var(--yayrev-dk-border);
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-my-reviews .yayrev-my-review a.yayrev-my-review__parent,
+body.yayrev-dark .yayrev-my-reviews .yayrev-my-review a.yayrev-my-review__parent:hover {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-my-review__parent:hover {
+  border-left-color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-my-review__reply-count {
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-my-review__reply {
+  background: var(--yayrev-dk-soft);
+  border-left: 3px solid var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-my-review__reply-badge {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-my-review__reply-author {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-my-review__reply-date {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-my-review__reply-text {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-my-review__reply-more {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-my-review__view {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-review-detail__back {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-review-detail__back:hover {
+  color: var(--yayrev-dk-text);
+}
+
+/* frontend/my-account-rewards.css */
+body.yayrev-dark .yayrev-my-rewards__count {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-my-reward {
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-my-reward__image img {
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-my-reward__name {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-my-reward__earned-for {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-my-reward__date {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-my-reward__view {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-my-rewards--detail {
+  --yrv-border: var(--yayrev-dk-border);
+  --yrv-foreground: var(--yayrev-dk-text);
+  --yrv-muted-foreground: var(--yayrev-dk-muted);
+  --yrv-muted: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-reward-detail-card {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-reward-earned-card {
+  background: var(--yayrev-dk-card);
+}
+
+/* frontend/new-review-page.css */
+body.yayrev-dark .yayrev-new-review-page__heading {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-new-review-page__form:not([hidden]) {
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-new-review-page__skeleton {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-new-review-page__btn {
+  color: var(--yayrev-dk-text);
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-new-review-page__btn:hover {
+  color: var(--yayrev-dk-text);
+  border-color: var(--yayrev-dk-border);
+  background: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-product-picker {
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-product-picker__label {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-product-picker__input {
+  color: var(--yayrev-dk-text);
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-product-picker__input:focus {
+  border-color: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-product-picker__list {
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-product-picker__option {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-product-picker__option.is-active,
+body.yayrev-dark .yayrev-product-picker__option:hover {
+  background: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-product-picker__status {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-product-picker__selected:not([hidden]) {
+  background: var(--yayrev-dk-soft);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-product-picker__selected-name {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-product-picker__change {
+  color: var(--yayrev-dk-text);
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-product-picker__change:hover {
+  color: var(--yayrev-dk-text);
+  border-color: var(--yayrev-dk-border);
+  background: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-new-review-page #reply-title {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-new-review-page #commentform label,
+body.yayrev-dark #yayrev-new-review-form .yayrev-reviewed-picker label {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-new-review-page #commentform input[type="text"],
+body.yayrev-dark .yayrev-new-review-page #commentform input[type="email"],
+body.yayrev-dark .yayrev-new-review-page #commentform input[type="url"],
+body.yayrev-dark .yayrev-new-review-page #commentform textarea,
+body.yayrev-dark .yayrev-new-review-page #commentform select,
+body.yayrev-dark #yayrev-new-review-form .yayrev-reviewed-picker select {
+  color: var(--yayrev-dk-text);
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-new-review-page #commentform input[type="text"]:focus,
+body.yayrev-dark .yayrev-new-review-page #commentform input[type="email"]:focus,
+body.yayrev-dark .yayrev-new-review-page #commentform input[type="url"]:focus,
+body.yayrev-dark .yayrev-new-review-page #commentform textarea:focus,
+body.yayrev-dark .yayrev-new-review-page #commentform select:focus,
+body.yayrev-dark #yayrev-new-review-form .yayrev-reviewed-picker select:focus {
+  border-color: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-new-review-page #commentform .form-submit input[type="submit"],
+body.yayrev-dark .yayrev-new-review-page #commentform .form-submit button {
+  color: var(--yayrev-dk-on-text);
+  background: var(--yayrev-dk-text);
+  border: 1px solid var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-new-review-page #commentform .form-submit input[type="submit"]:hover,
+body.yayrev-dark .yayrev-new-review-page #commentform .form-submit button:hover {
+  background: var(--yayrev-dk-text);
+  border-color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-new-review-page .yayrev-reviews-closed,
+body.yayrev-dark .yayrev-new-review-page .woocommerce-verification-required {
+  color: var(--yayrev-dk-muted);
+}
+
+/* frontend/nuggets.css */
+body.yayrev-dark .yayrev-nuggets {
+  --yayrev-nugget-bg: var(--yayrev-dk-card);
+  --yayrev-nugget-text: var(--yayrev-dk-text);
+  --yayrev-nugget-accent: var(--yayrev-dk-muted);
+}
+
+/* frontend/qna-display.css */
+body.yayrev-dark .yayrev-qna-tab .yayrev-qna-search {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-qna-tab .yayrev-qna-sort {
+  background: var(--yayrev-dk-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+}
+body.yayrev-dark .yayrev-qna-avatar.yayrev-avatar--initials:not(.yayrev-avatar--multicolor) {
+  background: var(--yayrev-qna-accent-soft, var(--yayrev-dk-soft));
+}
+body.yayrev-dark .yayrev-qna-answer {
+  border: 1px solid var(--yayrev-reply-border, var(--yayrev-dk-border));
+  background: var(--yayrev-reply-bg, var(--yayrev-dk-soft));
+}
+body.yayrev-dark .yayrev-qna-answer::before {
+  border-left: 1px solid var(--yayrev-qna-border, #e5e7eb);
+  border-bottom: 1px solid var(--yayrev-qna-border, #e5e7eb);
+}
+body.yayrev-dark .yayrev-qna-answer:not(:last-child)::after {
+  border-left: 1px solid var(--yayrev-qna-border, #e5e7eb);
+}
+body.yayrev-dark .yayrev-qna-more__avatar {
+  border: 2px solid var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-qna-tab .yayrev-qna-load-more {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-qna-tab .yayrev-qna-load-more:hover {
+  background: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-qna-tab .yayrev-qna-jump {
+  background: var(--yayrev-dk-card);
+}
+
+/* frontend/qna-form.css */
+body.yayrev-dark .yayrev-qna-tab {
+  --yayrev-qna-text: var(--yayrev-dk-text);
+  --yayrev-qna-muted: var(--yayrev-dk-muted);
+  --yayrev-qna-border: var(--yayrev-dk-border);
+  --yayrev-qna-accent: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-qna-ask {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-qna-tab .yayrev-qna-input,
+body.yayrev-dark .yayrev-qna-tab .yayrev-qna-textarea {
+  background: var(--yayrev-dk-card);
+  color: var(--yayrev-qna-text);
+}
+body.yayrev-dark .yayrev-qna-tab .yayrev-qna-input::placeholder,
+body.yayrev-dark .yayrev-qna-tab .yayrev-qna-textarea::placeholder {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-qna-tab .yayrev-qna-submit {
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-qna-tab .yayrev-qna-submit:hover {
+  color: var(--yayrev-dk-on-text);
+}
+
+/* frontend/qna-vote.css */
+body.yayrev-dark .yayrev-qna-vote__buttons {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-qna-tab .yayrev-qna-vote__btn {
+  background: transparent;
+}
+body.yayrev-dark .yayrev-qna-tab .yayrev-qna-vote__btn:hover:not(:disabled):not(.yayrev-qna-vote__btn--voted) {
+  background: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-qna-tab .yayrev-qna-vote__btn--yes.yayrev-qna-vote__btn--voted {
+  background: var(--yayrev-vote-yes-bg, var(--yayrev-qna-accent-soft, var(--yayrev-dk-soft)));
+}
+body.yayrev-dark .yayrev-qna-tab .yayrev-qna-vote__btn--no.yayrev-qna-vote__btn--voted {
+  background: var(--yayrev-vote-no-bg, #fbf1f2);
+}
+
+/* frontend/rating-bars.css */
+body.yayrev-dark .yayrev-rating-bar {
+  background: transparent;
+}
+body.yayrev-dark .yayrev-rating-bar:hover,
+body.yayrev-dark .yayrev-rating-bar:focus {
+  background-color: transparent;
+}
+body.yayrev-dark .yayrev-rating-bar:hover:not(.yayrev-rating-bar--empty),
+body.yayrev-dark .yayrev-rating-bar:focus-visible:not(.yayrev-rating-bar--empty) {
+  background-color: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-rating-bar--active,
+body.yayrev-dark .yayrev-rating-bar--active:focus {
+  background-color: #dbeafe;
+}
+body.yayrev-dark .yayrev-rating-bar--active:hover {
+  background-color: #bfdbfe;
+}
+body.yayrev-dark div.yayrev-rating-bar:hover {
+  background-color: transparent;
+}
+body.yayrev-dark .yayrev-rating-bar__number {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-rating-bar__track {
+  background-color: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-rating-bar__count {
+  color: var(--yayrev-dk-muted);
+}
+
+/* frontend/rating-summary.css */
+body.yayrev-dark .yayrev-rating-summary {
+  --yayrev-summary-bg: var(--yayrev-dk-soft);
+  --yayrev-summary-text: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-rating-summary__recommend {
+  border-top: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-rating-summary__recommend-text {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-reviews .yayrev-rating-summary--classic .yayrev-rating-summary__recommend {
+  border-top: 0;
+}
+body.yayrev-dark .yayrev-reviews .yayrev-rating-summary--classic .yayrev-rating-summary__recommend-pct,
+body.yayrev-dark .yayrev-reviews .yayrev-rating-summary--classic .yayrev-rating-summary__recommend-text {
+  color: var(--yayrev-review-accent, #3f7b5e);
+}
+body.yayrev-dark .yayrev-rating-summary__filter-text {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-rating-summary__clear-filter {
+  color: var(--yayrev-dk-text);
+}
+
+/* frontend/related-reviews-modal.css */
+body.yayrev-dark .yayrev-related-modal {
+  background: var(--yayrev-dk-card);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-related-modal::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+body.yayrev-dark .yayrev-related-modal__header {
+  border-bottom: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-related-modal__close {
+  background: transparent;
+}
+body.yayrev-dark .yayrev-related-modal__close:hover,
+body.yayrev-dark .yayrev-related-modal__close:focus-visible {
+  background: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-related-modal__message {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-related-modal__message--error {
+  color: #b91c1c;
+}
+
+/* frontend/review-actions.css */
+body.yayrev-dark .yayrev-btn {
+  color: var(--yayrev-dk-text);
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-btn:where(button):focus {
+  color: var(--yayrev-dk-text);
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-btn:hover {
+  color: var(--yayrev-dk-text);
+  border-color: var(--yayrev-dk-border);
+  background: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-btn-primary,
+body.yayrev-dark .yayrev-btn-primary:focus {
+  color: var(--yayrev-dk-on-text);
+  background: var(--yayrev-dk-text);
+  border-color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-btn-primary:hover {
+  color: var(--yayrev-dk-on-text);
+  background: var(--yayrev-dk-text);
+  border-color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-btn.yayrev-loading::after {
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+}
+body.yayrev-dark .yayrev-btn-primary.yayrev-loading::after {
+  border-top-color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-form {
+  background: var(--yayrev-dk-soft);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-form-header h4 {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-form-field label {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-textarea {
+  color: var(--yayrev-dk-text);
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-form .yayrev-input {
+  color: var(--yayrev-dk-text);
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-form .yayrev-input:focus {
+  border-color: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-form-actions {
+  border-top: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-store-replies {
+  --yayrev-reply-primary: var(--yayrev-dk-text);
+  --yayrev-reply-bg: var(--yayrev-dk-soft);
+  --yayrev-reply-border: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-store-reply {
+  border: 1px solid var(--yayrev-reply-border);
+}
+body.yayrev-dark .yayrev-store-reply::before {
+  border-left: 1px solid var(--yayrev-dk-border);
+  border-bottom: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-store-reply:not(:last-child)::after {
+  border-left: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-reply-mark {
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-reply-author {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-reply-date {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-reply-text {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-edited-badge {
+  color: var(--yayrev-dk-muted);
+  background: var(--yayrev-dk-soft);
+}
+
+/* frontend/review-display.css */
+body.yayrev-dark .yayrev-reviews .yayrev-reviews-eyebrow {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark:not(.theme-brandy) .yayrev-reviews.woocommerce-Reviews form textarea,
+body.yayrev-dark:not(.theme-brandy)
+  .yayrev-reviews.woocommerce-Reviews
+  form
+  input[type="text"],
+body.yayrev-dark:not(.theme-brandy)
+  .yayrev-reviews.woocommerce-Reviews
+  form
+  input[type="email"],
+body.yayrev-dark:not(.theme-brandy)
+  .yayrev-reviews.woocommerce-Reviews
+  form
+  input[type="number"],
+body.yayrev-dark:not(.theme-brandy)
+  .yayrev-reviews.woocommerce-Reviews
+  form
+  input[type="tel"],
+body.yayrev-dark:not(.theme-brandy)
+  .yayrev-reviews.woocommerce-Reviews
+  form
+  input[type="url"],
+body.yayrev-dark:not(.theme-brandy)
+  .yayrev-reviews.woocommerce-Reviews
+  form
+  input[type="search"],
+body.yayrev-dark:not(.theme-brandy)
+  .yayrev-reviews.woocommerce-Reviews
+  form
+  input[type="password"],
+body.yayrev-dark:not(.theme-brandy)
+  .yayrev-reviews.woocommerce-Reviews
+  form
+  select,
+body.yayrev-dark:not(.theme-brandy)
+  .yayrev-reviews.woocommerce-Reviews
+  .yayrev-reviewed-picker
+  select {
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark #reviews.yayrev-reviews #comments ol.commentlist li {
+  border-bottom: 1px solid var(--yayrev-dk-border);
+  border-top: none;
+}
+body.yayrev-dark #reviews.yayrev-reviews #comments ol.commentlist li:last-child {
+  border-bottom: none;
+}
+body.yayrev-dark #reviews.yayrev-reviews #comments ol.commentlist li img.avatar,
+body.yayrev-dark.wp-theme-bricks #reviews #comments ol.commentlist li img.avatar {
+  background-color: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-reviews .commentlist .yayrev-avatar--initials:not(.yayrev-avatar--multicolor) {
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-reviews .commentlist .description {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark #reviews.yayrev-reviews .commentlist .woocommerce-review__published-date {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-review-variation-attributes {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-review-title {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-location-badge {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-media-thumb {
+  background-color: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-reviews
+  .woocommerce-pagination
+  ul.page-numbers
+  > li
+  .page-numbers:not(.dots) {
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-reviews
+  .woocommerce-pagination
+  ul.page-numbers
+  > li
+  .page-numbers.current:not(.dots),
+body.yayrev-dark .yayrev-reviews
+  .woocommerce-pagination
+  ul.page-numbers
+  > li
+  .page-numbers.current-page:not(.dots),
+body.yayrev-dark .yayrev-reviews
+  .woocommerce-pagination
+  ul.page-numbers
+  > li
+  .page-numbers:not(.dots):hover {
+  background: var(--yayrev-dk-text) !important;
+  color: var(--yayrev-dk-on-text) !important;
+}
+body.yayrev-dark .yayrev-reviews nav.woocommerce-pagination ul li {
+  border: none;
+}
+body.yayrev-dark .yayrev-reviews-login-required {
+  background: var(--yayrev-dk-soft);
+  border: 1px dashed var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-reviews-login-required p {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-reviews-login-required .yayrev-btn {
+  background: var(--yayrev-dk-text);
+  color: var(--yayrev-dk-on-text);
+  border-color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-reviews-login-required .yayrev-btn:hover {
+  background: var(--yayrev-dk-text);
+  border-color: var(--yayrev-dk-text);
+  color: var(--yayrev-dk-on-text);
+}
+
+/* frontend/review-filters.css */
+body.yayrev-dark {
+  --yayrev-filter-bg: var(--yayrev-dk-soft);
+  --yayrev-filter-border: var(--yayrev-dk-border);
+  --yayrev-filter-text: var(--yayrev-dk-text);
+  --yayrev-filter-text-muted: var(--yayrev-dk-muted);
+  --yayrev-filter-accent: var(--yayrev-dk-text);
+  --yayrev-filter-accent-hover: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-filter-bar .yayrev-filter-select {
+  background: var(--yayrev-dk-card) url('data:image/svg+xml;charset=utf-8,%3Csvg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="%236b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="m6 9 6 6 6-6"/%3E%3C/svg%3E') no-repeat right 10px center;
+}
+body.yayrev-dark .yayrev-filter-checkbox {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-filter-toggles .yayrev-filter-checkbox {
+  background: transparent;
+}
+body.yayrev-dark .yayrev-filter-bar .yayrev-clear-all {
+  color: var(--yayrev-filter-accent);
+}
+body.yayrev-dark .yayrev-filter-bar .yayrev-clear-all:hover,
+body.yayrev-dark .yayrev-filter-bar .yayrev-clear-all:focus {
+  color: var(--yayrev-dk-on-text);
+}
+
+/* frontend/review-form-steps.css */
+body.yayrev-dark .yayrev-steps--ready {
+  --yayrev-steps-text: var(--yayrev-dk-text);
+  --yayrev-steps-muted: var(--yayrev-dk-muted);
+  --yayrev-steps-border: var(--yayrev-dk-border);
+  --yayrev-steps-surface: var(--yayrev-dk-card);
+  --yayrev-steps-subtle: var(--yayrev-dk-soft);
+  --yayrev-steps-primary: var(--yayrev-dk-text);
+  --yayrev-steps-primary-text: var(--yayrev-dk-on-text);
+}
+
+/* frontend/review-form.css */
+body.yayrev-dark .yayrev-reviews #respond {
+  border: 1px solid var(--yayrev-dk-border);
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark #review_form .optional {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-reviews #commentform > .comment-notes {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-reviews #commentform > .yayrev-form-footnote {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-reviews #commentform #submit {
+  background: var(--yayrev-review-accent, var(--yayrev-dk-text));
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-reviews #commentform #submit:hover {
+  background: var(--yayrev-review-accent-hover, var(--yayrev-dk-text));
+}
+body.yayrev-dark #review_form_wrapper #commentform .yayrev-form-field--topics .yayrev-checkbox-label {
+  border: 1px solid var(--yayrev-dk-border);
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark #review_form_wrapper #commentform .yayrev-form-field--topics .yayrev-checkbox-label:has(.yayrev-checkbox:checked) {
+  border-color: var(--yayrev-review-accent, var(--yayrev-dk-text));
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-review-accent, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-char-count {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-char-count.near-limit {
+  color: #f39c12;
+}
+body.yayrev-dark .yayrev-char-count.at-limit {
+  color: #e74c3c;
+}
+body.yayrev-dark .yayrev-variation-details-attributes {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-content-char-count {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .comment-form-comment.yayrev-field-invalid .yayrev-content-char-count.too-short {
+  color: #e74c3c;
+}
+body.yayrev-dark .yayrev-content-char-count.near-limit {
+  color: #f39c12;
+}
+body.yayrev-dark .yayrev-content-char-count.at-limit {
+  color: #e74c3c;
+}
+
+/* frontend/review-gallery-slider.css */
+body.yayrev-dark .yayrev-review-gallery__nav {
+  border: 1px solid var(--yayrev-dk-border);
+  background: var(--yayrev-dk-card);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-review-gallery__nav:focus {
+  background: var(--yayrev-dk-card);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-review-gallery__nav:hover {
+  background: var(--yayrev-dk-soft);
+  border-color: var(--yayrev-dk-text);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-review-gallery__dot {
+  background: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-review-gallery__dot:hover {
+  background: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-review-gallery__dot.is-active {
+  background: var(--yayrev-dk-text);
+}
+@media (max-width: 768px) {
+  body.yayrev-dark .yayrev-review-gallery__nav,
+  body.yayrev-dark .yayrev-review-gallery__nav:focus {
+    background: rgba(255, 255, 255, 0.9);
+  }
+}
+
+/* frontend/review-layouts.css */
+body.yayrev-dark .yayrev-layout-grid .commentlist li.review {
+  border-bottom: none;
+  border: 1px solid var(--yayrev-border-color, var(--yayrev-dk-border));
+  background: var(--yayrev-card-bg, var(--yayrev-dk-card));
+}
+body.yayrev-dark .yayrev-layout-masonry .commentlist li.review {
+  border: 1px solid var(--yayrev-border-color, var(--yayrev-dk-border));
+  background: var(--yayrev-card-bg, var(--yayrev-dk-card));
+}
+body.yayrev-dark .yayrev-layout-slider .commentlist {
+  scrollbar-color: var(--yayrev-dk-border) transparent;
+}
+body.yayrev-dark .yayrev-layout-slider .commentlist::-webkit-scrollbar-track {
+  background: transparent;
+}
+body.yayrev-dark .yayrev-layout-slider .commentlist::-webkit-scrollbar-thumb {
+  background-color: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-layout-slider .commentlist li.review {
+  border: 1px solid var(--yayrev-border-color, var(--yayrev-dk-border));
+  background: var(--yayrev-card-bg, var(--yayrev-dk-card));
+}
+body.yayrev-dark .yayrev-reviews .yayrev-slider-prev,
+body.yayrev-dark .yayrev-reviews .yayrev-slider-next {
+  border: 1px solid var(--yayrev-border-color, var(--yayrev-dk-border));
+  background: var(--yayrev-card-bg, var(--yayrev-dk-card));
+  color: var(--yayrev-text-color, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-reviews .yayrev-slider-prev:hover,
+body.yayrev-dark .yayrev-reviews .yayrev-slider-next:hover {
+  background: var(--yayrev-hover-bg, var(--yayrev-dk-soft));
+  color: var(--yayrev-text-color, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-layout-grid .commentlist li.review,
+body.yayrev-dark .yayrev-layout-masonry .commentlist li.review,
+body.yayrev-dark .yayrev-layout-slider .commentlist li.review {
+  border-bottom: none;
+}
+body.yayrev-dark .yayrev-review-card {
+  background: var(--yayrev-card-bg, var(--yayrev-dk-card));
+  border: 1px solid var(--yayrev-border-color, var(--yayrev-dk-border));
+}
+body.yayrev-dark .yayrev-review-card__hero {
+  background: var(--yayrev-muted-bg, var(--yayrev-dk-soft));
+}
+body.yayrev-dark .yayrev-review-card__name {
+  color: var(--yayrev-heading-color, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-review-card__star--filled {
+  color: #fbbf24;
+}
+body.yayrev-dark .yayrev-review-card__star--empty {
+  color: var(--yayrev-muted-color, var(--yayrev-dk-border));
+}
+body.yayrev-dark .yayrev-review-card__date {
+  color: var(--yayrev-muted-color, var(--yayrev-dk-muted));
+}
+body.yayrev-dark .yayrev-review-card__badge {
+  background-color: var(--badge-color, #6b7280);
+  color: #fff;
+}
+body.yayrev-dark .yayrev-review-card__badge--more {
+  background-color: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-review-card__badge--more[data-tooltip]:hover::before {
+  background: #1f2937;
+  color: #fff;
+}
+body.yayrev-dark .yayrev-review-card__title {
+  color: var(--yayrev-heading-color, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-review-card__text {
+  color: var(--yayrev-text-color, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-review-card__text strong,
+body.yayrev-dark .yayrev-review-card__text b {
+  color: var(--yayrev-heading-color, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-review-card__thumb {
+  background: var(--yayrev-muted-bg, var(--yayrev-dk-soft));
+  border: 1px solid var(--yayrev-border-color, var(--yayrev-dk-border));
+}
+body.yayrev-dark .yayrev-review-card__thumb--more {
+  background: var(--yayrev-muted-bg, var(--yayrev-dk-soft));
+  color: var(--yayrev-text-color, var(--yayrev-dk-muted));
+}
+body.yayrev-dark .yayrev-review-card .yayrev-action-buttons {
+  border-top: 1px solid var(--yayrev-border-color, var(--yayrev-dk-border));
+}
+
+/* frontend/review-topics-also-mentioned.css */
+body.yayrev-dark .yayrev-also-mentioned .yayrev-also-mentioned__label {
+  color: var(--yayrev-topic-label, var(--yayrev-dk-muted));
+}
+body.yayrev-dark p.yayrev-also-mentioned :is(span, a).yayrev-also-mentioned__topic {
+  background: var(--yayrev-topic-chip-bg, var(--yayrev-dk-soft));
+  color: var(--yayrev-topic-chip-fg, var(--yayrev-dk-text));
+}
+body.yayrev-dark p.yayrev-also-mentioned a.yayrev-also-mentioned__topic:hover,
+body.yayrev-dark p.yayrev-also-mentioned a.yayrev-also-mentioned__topic:focus-visible {
+  background: var(--yayrev-topic-chip-hover-bg, var(--yayrev-dk-soft));
+}
+
+/* frontend/review-topics-customers-say.css */
+body.yayrev-dark .yayrev-customers-say {
+  background: var(--yayrev-dk-soft);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-customers-say__text {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-customers-say__disclosure {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-customers-say__chip {
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-dk-border);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-customers-say__chip:focus {
+  background: var(--yayrev-dk-card);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-customers-say__chip:hover {
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-customers-say__chip.is-active {
+  background: var(--yayrev-dk-text);
+  border-color: var(--yayrev-dk-text);
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-customers-say__label {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-customers-say--in-filter-bar {
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--yayrev-filter-border, #e5e7eb);
+}
+body.yayrev-dark .yayrev-customers-say--in-filter-bar .yayrev-customers-say__chip {
+  border-color: var(--yayrev-filter-border, #e5e7eb);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-customers-say--in-filter-bar .yayrev-customers-say__chip.is-active {
+  background: #eef6f1;
+  border-color: #3f7b5e;
+  color: #3f7b5e;
+}
+
+/* frontend/review-vote.css */
+body.yayrev-dark .yayrev-vote__label {
+  color: var(--yayrev-text-muted, var(--yayrev-dk-muted));
+}
+body.yayrev-dark .yayrev-vote__buttons {
+  border: 1px solid var(--yayrev-border-color, var(--yayrev-dk-border));
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-vote .yayrev-vote__btn {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--yayrev-text-muted, var(--yayrev-dk-muted));
+}
+body.yayrev-dark .yayrev-vote .yayrev-vote__btn + .yayrev-vote__btn {
+  border-left: 1px solid var(--yayrev-border-color, var(--yayrev-dk-border));
+}
+body.yayrev-dark .yayrev-vote .yayrev-vote__btn:hover:not(:disabled):not(.yayrev-vote__btn--voted) {
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-text-color, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-vote .yayrev-vote__btn:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--yayrev-primary, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-vote .yayrev-vote__btn--yes.yayrev-vote__btn--voted {
+  background: var(--yayrev-vote-yes-bg, color-mix(in srgb, var(--yayrev-primary, var(--yayrev-dk-text)) 8%, var(--yayrev-dk-card)));
+  color: var(--yayrev-vote-yes-color, var(--yayrev-primary, var(--yayrev-dk-text)));
+}
+body.yayrev-dark .yayrev-vote .yayrev-vote__btn--no.yayrev-vote__btn--voted {
+  background: var(--yayrev-vote-no-bg, #fbf1f2);
+  color: var(--yayrev-vote-no-color, #be0010);
+}
+body.yayrev-dark .yayrev-vote__summary {
+  color: var(--yayrev-text-muted, var(--yayrev-dk-muted));
+}
+body.yayrev-dark .yayrev-vote--readonly .yayrev-vote__icon {
+  color: var(--yayrev-text-muted, var(--yayrev-dk-muted));
+}
+
+/* frontend/single-review-page.css */
+body.yayrev-dark .yayrev-single-review-page__product-context {
+  background: var(--yayrev-dk-soft);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-single-review-page__label {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-single-review-page__product-name {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-single-review-page__card {
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-single-review-page__author-name {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-single-review-page__date {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-single-review-page__title {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-single-review-page__content {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-single-review-page__btn {
+  color: var(--yayrev-dk-text);
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-single-review-page__btn:hover {
+  color: var(--yayrev-dk-text);
+  border-color: var(--yayrev-dk-border);
+  background: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-single-review-page__btn--primary {
+  color: var(--yayrev-dk-on-text);
+  background: var(--yayrev-dk-text);
+  border-color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-single-review-page__btn--primary:hover {
+  color: var(--yayrev-dk-on-text);
+  background: var(--yayrev-dk-text);
+  border-color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-single-review-page__btn--disabled,
+body.yayrev-dark .yayrev-single-review-page__btn--disabled:hover {
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-muted);
+  border-color: var(--yayrev-dk-border);
+}
+
+/* frontend/social-proof-popup.css */
+body.yayrev-dark .yayrev-social-proof {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-social-proof__close {
+  background: transparent;
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-social-proof__close:hover {
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-social-proof__star {
+  color: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-social-proof__star--filled {
+  color: #fbbf24;
+}
+body.yayrev-dark .yayrev-social-proof__text {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-social-proof__author {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-social-proof__location {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-social-proof__product {
+  border-top: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-social-proof__product-name {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-social-proof__time {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-social-proof__link:hover .yayrev-social-proof__product-name {
+  color: var(--yayrev-dk-text);
+}
+
+/* frontend/store-review-vote.css */
+body.yayrev-dark .yayrev-store-vote__label {
+  color: var(--yayrev-text-muted, var(--yayrev-dk-muted));
+}
+body.yayrev-dark .yayrev-store-vote__buttons {
+  border: 1px solid var(--yayrev-border-color, var(--yayrev-dk-border));
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-store-vote .yayrev-store-vote__btn {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--yayrev-text-muted, var(--yayrev-dk-muted));
+}
+body.yayrev-dark .yayrev-store-vote .yayrev-store-vote__btn + .yayrev-store-vote__btn {
+  border-left: 1px solid var(--yayrev-border-color, var(--yayrev-dk-border));
+}
+body.yayrev-dark .yayrev-store-vote .yayrev-store-vote__btn:hover:not(:disabled):not(.yayrev-store-vote__btn--voted) {
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-text-color, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-store-vote .yayrev-store-vote__btn:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--yayrev-primary, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-store-vote .yayrev-store-vote__btn--yes.yayrev-store-vote__btn--voted {
+  background: var(--yayrev-vote-yes-bg, color-mix(in srgb, var(--yayrev-primary, var(--wp--preset--color--brandy-primary, #111111)) 8%, #fff));
+  color: var(--yayrev-vote-yes-color, var(--yayrev-primary, var(--wp--preset--color--brandy-primary, #111111)));
+}
+body.yayrev-dark .yayrev-store-vote .yayrev-store-vote__btn--no.yayrev-store-vote__btn--voted {
+  background: var(--yayrev-vote-no-bg, #fbf1f2);
+  color: var(--yayrev-vote-no-color, #be0010);
+}
+body.yayrev-dark .yayrev-store-vote__summary {
+  color: var(--yayrev-text-muted, var(--yayrev-dk-muted));
+}
+body.yayrev-dark .yayrev-store-vote--readonly .yayrev-store-vote__icon {
+  color: var(--yayrev-text-muted, var(--yayrev-dk-muted));
+}
+
+/* frontend/success-state.css */
+body.yayrev-dark .yayrev-success-state {
+  --yayrev-success-state-accent: var(--yayrev-dk-text);
+  --yayrev-success-state-text: var(--yayrev-dk-text);
+  --yayrev-success-state-muted: var(--yayrev-dk-muted);
+  --yayrev-success-state-border: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-success-state__tint {
+  fill: color-mix(in srgb, var(--yayrev-success-state-accent) 8%, var(--yayrev-dk-card));
+}
+body.yayrev-dark .yayrev-success-state__lines {
+  stroke: color-mix(in srgb, var(--yayrev-success-state-accent) 50%, var(--yayrev-dk-card));
+}
+body.yayrev-dark .yayrev-success-state .yayrev-success-state__action {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-success-state .yayrev-success-state__action:hover {
+  background: var(--yayrev-dk-soft);
+}
+
+/* frontend/survey-form.css */
+body.yayrev-dark .yayrev-survey {
+  --yayrev-card: var(--yayrev-dk-card);
+  --yayrev-foreground: var(--yayrev-dk-text);
+  --yayrev-muted: var(--yayrev-dk-soft);
+  --yayrev-muted-foreground: var(--yayrev-dk-muted);
+  --yayrev-accent: var(--yayrev-dk-soft);
+  --yayrev-border: var(--yayrev-dk-border);
+  --yayrev-primary: var(--yayrev-dk-text);
+  --yayrev-primary-foreground: var(--yayrev-dk-on-text);
+}
+
+/* frontend/testimonial-slider.css */
+body.yayrev-dark .yayrev-testimonial-card {
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-testimonial-rating .yayrev-rating-label {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-testimonial-card__quote::before {
+  color: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-testimonial-card__quote p {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-testimonial-card__readmore {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-testimonial-card__footer {
+  border-top: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-testimonial-card__name {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-testimonial-card__product {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-testimonial-card__product:hover {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-testimonials__nav {
+  border: 1px solid var(--yayrev-dk-border);
+  background: var(--yayrev-dk-card);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-testimonials__nav:focus {
+  background: var(--yayrev-dk-card);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-testimonials__nav:hover {
+  background: var(--yayrev-dk-soft);
+  border-color: var(--yayrev-dk-text);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-testimonials__dot {
+  background: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-testimonials__dot:hover {
+  background: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-testimonials__dot.is-active {
+  background: var(--yayrev-dk-text);
+}
+@media (max-width: 768px) {
+  body.yayrev-dark .yayrev-testimonials__nav,
+  body.yayrev-dark .yayrev-testimonials__nav:focus {
+    background: rgba(255, 255, 255, 0.9);
+  }
+}
+
+/* frontend/upload-progress.css */
+body.yayrev-dark .yayrev-upload-progress__track {
+  background: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-upload-progress__label {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-upload-progress--done .yayrev-upload-progress__label {
+  color: var(--yayrev-upload-progress-done-color, #2e7d32);
+}
+
+/* rating-criteria.css */
+body.yayrev-dark .yayrev-criteria-inputs {
+  --yayrev-criteria-border: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-criteria-scale__option {
+  border: 1px solid var(--yayrev-criteria-border);
+}
+body.yayrev-dark .yayrev-criteria-scale__option:hover {
+  border-color: var(--input-hover-border-color, var(--yayrev-dk-border));
+}
+body.yayrev-dark .yayrev-criteria-scale__option:has(.yayrev-criteria-scale__input:checked) {
+  border-color: var(--yayrev-primary, var(--yayrev-dk-text));
+  background-color: var(--yayrev-primary, var(--yayrev-dk-text));
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-criteria-scale__option:has(.yayrev-criteria-scale__input:focus-visible) {
+  outline: 2px solid var(--yayrev-primary, var(--yayrev-dk-text));
+}
+body.yayrev-dark .yayrev-review-form__form .yayrev-criteria-inputs {
+  --yayrev-criteria-border: var(--yayrev-border, var(--yayrev-dk-border));
+}
+
+/* store-review-form.css */
+body.yayrev-dark .yayrev-store-review-form {
+  --primary-color: var(--yayrev-dk-text);
+  --foreground-color: var(--yayrev-dk-text);
+  --muted-foreground-color: var(--yayrev-dk-muted);
+  --gray-color: var(--yayrev-dk-border);
+  --border-color: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-store-review-form .yayrev-input,
+body.yayrev-dark .yayrev-store-review-form .yayrev-textarea {
+  border: 1px solid var(--input-border-color, var(--yayrev-dk-border));
+}
+body.yayrev-dark .yayrev-store-review-form .yayrev-criteria-section {
+  background: var(--yayrev-bg, var(--yayrev-dk-soft));
+}
+body.yayrev-dark .yayrev-store-review-form .yayrev-dropzone {
+  border: 2px dashed var(--input-border-color, var(--yayrev-dk-border));
+}
+body.yayrev-dark .yayrev-store-review-form .yayrev-dropzone:hover {
+  border-color: var(--primary-color);
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-store-review-form .yayrev-dropzone.dragover {
+  border-color: var(--primary-color);
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-store-review-form .yayrev-preview-item {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-store-review-form .yayrev-order-info {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-store-review-form .yayrev-submit-btn {
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-store-review-form .yayrev-submit-btn:hover {
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-store-review-form .yayrev-field.has-error .yayrev-input,
+body.yayrev-dark .yayrev-store-review-form .yayrev-field.has-error .yayrev-textarea {
+  border-color: var(--error-color);
+}
+body.yayrev-dark .yayrev-store-review-message {
+  --foreground-color: var(--yayrev-dk-text);
+  --muted-foreground-color: var(--yayrev-dk-muted);
+  --border-color: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-store-review-message__card {
+  background: var(--yayrev-dk-card);
+}
+
+/* store-reviews.css */
+body.yayrev-dark {
+  --yayrev-star-empty: var(--yayrev-dk-border);
+  --yayrev-primary: var(--yayrev-dk-text);
+  --yayrev-primary-hover: var(--yayrev-dk-text);
+  --yayrev-text: var(--yayrev-dk-text);
+  --yayrev-text-muted: var(--yayrev-dk-muted);
+  --yayrev-border: var(--yayrev-dk-border);
+  --yayrev-bg: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-store-reviews__sort {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-store-reviews__filters .yayrev-filter-btn {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-store-reviews__filters .yayrev-filter-btn:hover {
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-primary);
+}
+body.yayrev-dark .yayrev-store-reviews__filters .yayrev-filter-btn--active,
+body.yayrev-dark .yayrev-store-reviews__filters .yayrev-filter-btn--active:hover {
+  background: var(--yayrev-primary);
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-store-reviews__filters .yayrev-filter-btn--active .yayrev-star-icon {
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-store-review {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-store-review .yayrev-media-thumb {
+  background-color: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-store-review__reply {
+  background: var(--yayrev-bg);
+}
+body.yayrev-dark .yayrev-store-review__reply--owner {
+  background: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-store-reviews__pagination .current {
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-btn--primary {
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-btn--primary:hover {
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-store-media {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-store-media__item {
+  background: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-store-review-dialog {
+  background: var(--yayrev-dk-card);
+}
+
+/* widgets/all-reviews.css */
+body.yayrev-dark .yayrev-all-reviews-widget {
+  --yayrev-primary: var(--yayrev-dk-text);
+  --yayrev-border: var(--yayrev-dk-border);
+  --yayrev-text: var(--yayrev-dk-text);
+  --yayrev-text-muted: var(--yayrev-dk-muted);
+  --yayrev-bg: var(--yayrev-dk-card);
+  --yayrev-bg-hover: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-widget__reviews.yayrev-layout-slider {
+  scrollbar-color: var(--yayrev-dk-border) transparent;
+}
+body.yayrev-dark .yayrev-widget__reviews.yayrev-layout-slider::-webkit-scrollbar-track {
+  background: transparent;
+}
+body.yayrev-dark .yayrev-widget__reviews.yayrev-layout-slider::-webkit-scrollbar-thumb {
+  background-color: var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-widget-review__badge--custom {
+  background-color: var(--badge-color, #6b7280);
+  color: #fff;
+}
+body.yayrev-dark .yayrev-widget-review__badge--more {
+  background-color: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-widget-review__badge--more[data-tooltip]:hover::before {
+  background: #1f2937;
+  color: #fff;
+}
+body.yayrev-dark .yayrev-widget__page-btn {
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-widget__page-btn:hover,
+body.yayrev-dark .yayrev-widget__page-btn:focus,
+body.yayrev-dark .yayrev-widget__page-btn--active {
+  background: var(--yayrev-dk-text) !important;
+  color: var(--yayrev-dk-on-text) !important;
+}
+
+/* widgets/review-form.css */
+body.yayrev-dark .yayrev-review-form-widget,
+body.yayrev-dark .yayrev-popup-overlay,
+body.yayrev-dark .yayrev-sidebar-overlay,
+body.yayrev-dark .yayrev-form-layout-wrapper {
+  --yayrev-primary: var(--yayrev-dk-text);
+  --yayrev-primary-hover: var(--yayrev-dk-text);
+  --yayrev-text: var(--yayrev-dk-text);
+  --yayrev-text-muted: var(--yayrev-dk-muted);
+  --yayrev-border: var(--yayrev-dk-border);
+  --yayrev-bg: var(--yayrev-dk-card);
+  --yayrev-bg-secondary: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-popup-trigger,
+body.yayrev-dark .yayrev-sidebar-trigger {
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-popup-trigger:hover,
+body.yayrev-dark .yayrev-sidebar-trigger:hover {
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-form-prompt__button.yayrev-popup-trigger,
+body.yayrev-dark .yayrev-form-prompt__button.yayrev-sidebar-trigger {
+  color: var(--yayrev-primary);
+}
+body.yayrev-dark .yayrev-form-prompt__button.yayrev-popup-trigger:hover,
+body.yayrev-dark .yayrev-form-prompt__button.yayrev-sidebar-trigger:hover {
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-input {
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark:not(.wp-theme-brandy) .yayrev-review-form__form .yayrev-form-field--rating .yayrev-rating-input__trigger {
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-review-form__form .yayrev-form-field--topics .yayrev-checkbox-label {
+  border: 1px solid var(--yayrev-dk-border);
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-review-form__form .yayrev-form-field--topics .yayrev-checkbox-label:has(.yayrev-checkbox:checked) {
+  border-color: var(--yayrev-primary);
+  background: color-mix(in srgb, var(--yayrev-primary) 8%, var(--yayrev-dk-card));
+}
+body.yayrev-dark .yayrev-review-form__form .yayrev-submit-button {
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-review-form__form .yayrev-submit-button:hover:not(:disabled) {
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-review-form__form .yayrev-form-field--error .yayrev-input {
+  border-color: var(--yayrev-error);
+}
+
+/* widgets/ugc-media-popup.css */
+body.yayrev-dark .yayrev-ugc-popup__container {
+  background: var(--yayrev-dk-card);
+}
+body.yayrev-dark .yayrev-ugc-popup__author {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-ugc-popup__content {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-ugc-popup__date {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-ugc-popup__product-link {
+  color: var(--yayrev-dk-text);
+}
+
+/* widgets/ugc-media.css */
+body.yayrev-dark .yayrev-ugc-media__item {
+  background: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-ugc-media__item:focus-visible {
+  outline: 2px solid var(--yayrev-dk-text);
+}
+
+/* templates/store-reviews/vendor-dashboard.php */
+body.yayrev-dark .yayrev-vendor-dashboard__store-name {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-vendor-dashboard__stat {
+  background: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-vendor-dashboard__stat-value {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-vendor-dashboard__stat-label {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-vendor-dashboard__tabs {
+  border-bottom: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-vendor-dashboard__tab {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-vendor-dashboard__tab:hover {
+  background: var(--yayrev-dk-soft);
+}
+body.yayrev-dark .yayrev-vendor-dashboard__tab--active {
+  background: var(--yayrev-dk-text);
+  color: var(--yayrev-dk-on-text);
+}
+body.yayrev-dark .yayrev-vendor-dashboard__tab--active:hover {
+  background: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-vendor-dashboard__review {
+  background: var(--yayrev-dk-card);
+  border: 1px solid var(--yayrev-dk-border);
+}
+body.yayrev-dark .yayrev-vendor-dashboard__review-email {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-vendor-dashboard__review-content {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-vendor-dashboard__review-footer {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-vendor-dashboard__review-order {
+  color: var(--yayrev-dk-text);
+}
+body.yayrev-dark .yayrev-vendor-dashboard__review-actions {
+  border-top: 1px solid var(--yayrev-dk-border);
+}
+
+/* Not generated: colours the stylesheets set outside the colour roles. */
+
+/* The tone palette. Dark is the default; Dim and Warm (Settings → Colors) add
+   body.yayrev-tone-<name> and swap these values, so every rule above follows. */
+body.yayrev-dark {
+  --yayrev-dk-card: #1a1d23;
+  --yayrev-dk-soft: #23272f;
+  --yayrev-dk-border: #2e333b;
+  --yayrev-dk-text: #f3f4f6;
+  --yayrev-dk-text-soft: #d1d5db;
+  --yayrev-dk-muted: #9ca3af;
+  --yayrev-dk-on-text: #111111;
+}
+body.yayrev-dark.yayrev-tone-dim {
+  --yayrev-dk-card: #1e293b;
+  --yayrev-dk-soft: #273449;
+  --yayrev-dk-border: #334155;
+  --yayrev-dk-text: #f1f5f9;
+  --yayrev-dk-text-soft: #cbd5e1;
+  --yayrev-dk-muted: #94a3b8;
+  --yayrev-dk-on-text: #0f172a;
+}
+body.yayrev-dark.yayrev-tone-warm {
+  --yayrev-dk-card: #fbf6ee;
+  --yayrev-dk-soft: #f3ebdd;
+  --yayrev-dk-border: #e4d8c4;
+  --yayrev-dk-text: #2b2118;
+  --yayrev-dk-text-soft: #4a3b2c;
+  --yayrev-dk-muted: #6f5f4b;
+  --yayrev-dk-on-text: #fbf6ee;
+}
+
+/* Native inputs, selects, checkboxes and dropdown lists follow dark mode. */
+body.yayrev-dark [class*="yayrev-"] {
+  color-scheme: dark;
+}
+
+/* Status fills: the same hue on a dark tint, so meaning stays readable. */
+body.yayrev-dark .yayrev-reward-status--sent,
+body.yayrev-dark .yayrev-status--approved,
+body.yayrev-dark .yayrev-vendor-dashboard__review-status--approved,
+body.yayrev-dark .yayrev-my-review__reward-badge {
+  background: #0f2e1d;
+  color: #86efac;
+}
+body.yayrev-dark .yayrev-reward-status--pending,
+body.yayrev-dark .yayrev-status--pending,
+body.yayrev-dark .yayrev-vendor-dashboard__review-status--pending,
+body.yayrev-dark .yayrev-reviews .woocommerce-review__awaiting-approval {
+  background: #3a2e0b;
+  color: #fcd34d;
+}
+body.yayrev-dark .yayrev-reward-status--used {
+  background: var(--yayrev-dk-border);
+  color: var(--yayrev-dk-text-soft);
+}
+body.yayrev-dark .yayrev-reward-status--expired,
+body.yayrev-dark .yayrev-status--spam,
+body.yayrev-dark .yayrev-vendor-dashboard__review-status--spam,
+body.yayrev-dark .yayrev-qna-badge--rejected {
+  background: #3b1416;
+  color: #fca5a5;
+}
+body.yayrev-dark .yayrev-qna-badge--private {
+  background: #2e1f4d;
+  color: #c4b5fd;
+}
+body.yayrev-dark .yayrev-new-review-page__error,
+body.yayrev-dark .yayrev-new-review-page__notice--error,
+body.yayrev-dark .yayrev-form-error,
+body.yayrev-dark .yayrev-filter-error,
+body.yayrev-dark .yayrev-review-form__form .yayrev-review-form__error {
+  background: #3b1416;
+  border-color: #7f1d1d;
+  color: #fca5a5;
+}
+body.yayrev-dark .yayrev-new-review-page__choose-another,
+body.yayrev-dark .yayrev-filter-error p {
+  color: #fca5a5;
+}
+body.yayrev-dark .yayrev-new-review-page__notice--success {
+  background: #0f2e1d;
+  border-color: #14532d;
+  color: #86efac;
+}
+body.yayrev-dark .yayrev-new-review-page__notice--info {
+  background: var(--yayrev-dk-soft);
+  border-color: var(--yayrev-dk-border);
+  color: var(--yayrev-dk-text-soft);
+}
+body.yayrev-dark .yayrev-widget__retry:hover {
+  background: #3b1416;
+}
+body.yayrev-dark .yayrev-survey {
+  --yayrev-destructive-soft: #3b1416;
+  --yayrev-success-soft: #0f2e1d;
+}
+
+/* CSS printed by PHP, not in a stylesheet. */
+body.yayrev-dark .yayrev-rating-label {
+  color: var(--yayrev-dk-muted);
+}
+body.yayrev-dark .yayrev-badge--overflow {
+  background-color: var(--yayrev-dk-border);
+  color: var(--yayrev-dk-text-soft);
+}
+
+/* The store-review vote chip mixes its tint with white; the product twin is generated with the dark card. */
+body.yayrev-dark .yayrev-store-vote .yayrev-store-vote__btn--yes.yayrev-store-vote__btn--voted {
+  background: var(--yayrev-vote-yes-bg, color-mix(in srgb, var(--yayrev-primary, var(--yayrev-dk-text)) 8%, var(--yayrev-dk-card)));
+  color: var(--yayrev-vote-yes-color, var(--yayrev-primary, var(--yayrev-dk-text)));
+}
+
+/* Rating bars tint the text colour, so the track shows on any dark background. */
+body.yayrev-dark .yayrev-rating-bar__track {
+  background-color: color-mix(in srgb, var(--yayrev-dk-text) 16%, transparent);
+}
+body.yayrev-dark .yayrev-rating-bar:hover:not(.yayrev-rating-bar--empty),
+body.yayrev-dark .yayrev-rating-bar:focus-visible:not(.yayrev-rating-bar--empty) {
+  background-color: color-mix(in srgb, var(--yayrev-dk-text) 8%, transparent);
+}
+body.yayrev-dark .yayrev-rating-bar--active,
+body.yayrev-dark .yayrev-rating-bar--active:focus,
+body.yayrev-dark .yayrev-rating-bar--active:hover {
+  background: color-mix(in srgb, var(--yayrev-dk-text) 16%, transparent) !important;
+}
+body.yayrev-dark .yayrev-reviews .yayrev-rating-summary--classic .yayrev-rating-summary__recommend-pct,
+body.yayrev-dark .yayrev-reviews .yayrev-rating-summary--classic .yayrev-rating-summary__recommend-text {
+  color: var(--yayrev-review-accent, #5fb88a);
+}
+
+/* Warm is a light tone: light native controls and the light status fills. */
+body.yayrev-dark.yayrev-tone-warm [class*="yayrev-"] {
+  color-scheme: light;
+}
+body.yayrev-dark.yayrev-tone-warm .yayrev-reward-status--sent,
+body.yayrev-dark.yayrev-tone-warm .yayrev-status--approved,
+body.yayrev-dark.yayrev-tone-warm .yayrev-vendor-dashboard__review-status--approved,
+body.yayrev-dark.yayrev-tone-warm .yayrev-my-review__reward-badge,
+body.yayrev-dark.yayrev-tone-warm .yayrev-new-review-page__notice--success {
+  background: #e3f1e6;
+  border-color: #b7dcc0;
+  color: #1e5b32;
+}
+body.yayrev-dark.yayrev-tone-warm .yayrev-reward-status--pending,
+body.yayrev-dark.yayrev-tone-warm .yayrev-status--pending,
+body.yayrev-dark.yayrev-tone-warm .yayrev-vendor-dashboard__review-status--pending,
+body.yayrev-dark.yayrev-tone-warm .yayrev-reviews .woocommerce-review__awaiting-approval {
+  background: #fbefcf;
+  color: #6b4e00;
+}
+body.yayrev-dark.yayrev-tone-warm .yayrev-reward-status--expired,
+body.yayrev-dark.yayrev-tone-warm .yayrev-status--spam,
+body.yayrev-dark.yayrev-tone-warm .yayrev-vendor-dashboard__review-status--spam,
+body.yayrev-dark.yayrev-tone-warm .yayrev-qna-badge--rejected,
+body.yayrev-dark.yayrev-tone-warm .yayrev-new-review-page__error,
+body.yayrev-dark.yayrev-tone-warm .yayrev-new-review-page__notice--error,
+body.yayrev-dark.yayrev-tone-warm .yayrev-form-error,
+body.yayrev-dark.yayrev-tone-warm .yayrev-filter-error,
+body.yayrev-dark.yayrev-tone-warm .yayrev-review-form__form .yayrev-review-form__error,
+body.yayrev-dark.yayrev-tone-warm .yayrev-widget__retry:hover {
+  background: #fbe5e1;
+  border-color: #f0b8ae;
+  color: #8f1d12;
+}
+body.yayrev-dark.yayrev-tone-warm .yayrev-new-review-page__choose-another,
+body.yayrev-dark.yayrev-tone-warm .yayrev-filter-error p {
+  color: #8f1d12;
+}
+body.yayrev-dark.yayrev-tone-warm .yayrev-qna-badge--private {
+  background: #ede6f8;
+  color: #4c2f8f;
+}
+body.yayrev-dark.yayrev-tone-warm .yayrev-survey {
+  --yayrev-destructive-soft: #fbe5e1;
+  --yayrev-success-soft: #e3f1e6;
+}
+body.yayrev-dark.yayrev-tone-warm .yayrev-related-modal::backdrop {
+  background: rgba(43, 33, 24, 0.45);
+}
+body.yayrev-dark.yayrev-tone-warm .yayrev-reviews .yayrev-rating-summary--classic .yayrev-rating-summary__recommend-pct,
+body.yayrev-dark.yayrev-tone-warm .yayrev-reviews .yayrev-rating-summary--classic .yayrev-rating-summary__recommend-text {
+  color: var(--yayrev-review-accent, #3f7b5e);
+}

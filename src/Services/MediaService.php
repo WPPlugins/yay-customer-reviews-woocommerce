@@ -259,7 +259,9 @@ class MediaService {
                 'mimes' => $this->get_allowed_mime_types(),
             ];
 
-            $uploaded = wp_handle_upload($file, $upload_overrides);
+            $uploaded = \YayRev\Support\UploadFolder::run(static function () use ($file, $upload_overrides) {
+                return wp_handle_upload($file, $upload_overrides);
+            });
 
             if (isset($uploaded['error'])) {
                 continue;
@@ -405,7 +407,7 @@ class MediaService {
         $rating = get_comment_meta($review_id, 'rating', true);
         $title = get_comment_meta($review_id, ReviewMeta::TITLE, true);
         $is_verified = get_comment_meta($review_id, 'verified', true);
-        $variation_attributes = get_comment_meta($review_id, ReviewMeta::PURCHASE_ATTRIBUTES_LABEL, true);
+        $variation_attributes = $this->settings->get('general.show_purchased_option', true) ? get_comment_meta($review_id, ReviewMeta::PURCHASE_ATTRIBUTES_LABEL, true) : '';
 
         // Get review badges
         $badges = [];
@@ -423,10 +425,12 @@ class MediaService {
 
         // Format avatar (gravatar vs initials)
         $avatar = yayrev_avatar_data([
-            'email' => $comment->comment_author_email,
-            'name'  => $formatted_author,
-            'size'  => 48,
-            'style' => $this->display_service->get_avatar_style(),
+            'email'     => $comment->comment_author_email,
+            'name'      => $formatted_author,
+            'size'      => 48,
+            'style'     => $this->display_service->get_avatar_style(),
+            'color_key' => (string) $comment->comment_author,
+            'anonymous' => $this->display_service->is_review_anonymous((int) $review_id),
         ]);
 
         // Format date according to settings
@@ -540,8 +544,11 @@ class MediaService {
 
     /**
      * Get all media for a product (from all reviews)
+     *
+     * @param int $min_rating Only reviews rated at least this (0 = all).
+     * @param int $rating     Only reviews rated exactly this (0 = all).
      */
-    public function get_product_media(int $product_id, int $limit = 0, bool $include_review_data = true, int $min_rating = 0): array {
+    public function get_product_media(int $product_id, int $limit = 0, bool $include_review_data = true, int $min_rating = 0, int $rating = 0): array {
         global $wpdb;
 
         // product_id = 0 aggregates media across ALL products (all-reviews widget).
@@ -554,10 +561,16 @@ class MediaService {
 
         $rating_join  = '';
         $rating_where = '';
+        if ($min_rating > 0 || $rating > 0) {
+            $rating_join = "INNER JOIN {$wpdb->commentmeta} rm ON c.comment_ID = rm.comment_id AND rm.meta_key = 'rating'";
+        }
         if ($min_rating > 0) {
-            $rating_join  = "INNER JOIN {$wpdb->commentmeta} rm ON c.comment_ID = rm.comment_id AND rm.meta_key = 'rating'";
-            $rating_where = ' AND CAST(rm.meta_value AS UNSIGNED) >= %d';
-            $args[]       = $min_rating;
+            $rating_where .= ' AND CAST(rm.meta_value AS UNSIGNED) >= %d';
+            $args[]        = $min_rating;
+        }
+        if ($rating > 0) {
+            $rating_where .= ' AND CAST(rm.meta_value AS UNSIGNED) = %d';
+            $args[]        = $rating;
         }
 
         $sql = "SELECT DISTINCT c.comment_ID, c.comment_post_ID
@@ -679,7 +692,7 @@ class MediaService {
     public function get_aggregated_media(string $context, int $id = 0, array $opts = []): array {
         if ($context === 'product') {
             // $id = 0 with a limit aggregates across all products (all-reviews widget).
-            $media = $this->get_product_media($id, $opts['limit'] ?? 0, true, $opts['min_rating'] ?? 0);
+            $media = $this->get_product_media($id, $opts['limit'] ?? 0, true, $opts['min_rating'] ?? 0, $opts['rating'] ?? 0);
             return ['media' => $media, 'counts' => $this->count_media($media)];
         }
 

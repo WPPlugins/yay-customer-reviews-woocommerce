@@ -108,11 +108,20 @@ class RatingSummaryService {
      * @param array<string,string> $colors Subset of ['bg','text','accent'] => hex colour.
      */
     public static function color_style(array $colors, string $layout = 'classic'): string {
+        return self::custom_color_style($colors, self::color_defaults($layout), '--yayrev-summary-');
+    }
+
+    /**
+     * @param array<string,string> $colors   Token => hex colour.
+     * @param array<string,string> $defaults Token => lowercase default hex.
+     * @param string               $prefix   Custom property prefix, e.g. '--yayrev-summary-'.
+     */
+    public static function custom_color_style(array $colors, array $defaults, string $prefix): string {
         $style = '';
-        foreach (self::color_defaults($layout) as $token => $default) {
+        foreach ($defaults as $token => $default) {
             $value = sanitize_hex_color((string) ($colors[$token] ?? ''));
             if ($value && strtolower($value) !== $default) {
-                $style .= "--yayrev-summary-{$token}:{$value};";
+                $style .= "{$prefix}{$token}:{$value};";
             }
         }
         return $style;

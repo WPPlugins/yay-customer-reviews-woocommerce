@@ -35,9 +35,7 @@ class ReviewLinkBuilder {
             'product_id' => $product ? (string) $product->get_id() : '',
             'order_id' => $order ? (string) $order->get_id() : '',
             'order_number' => $order ? (string) $order->get_order_number() : '',
-            'my_account_reviews_url' => function_exists('wc_get_account_endpoint_url')
-                ? wc_get_account_endpoint_url('reviews')
-                : '',
+            'my_account_reviews_url' => MyAccountEndpoints::url(MyAccountEndpoints::REVIEWS),
         ];
 
         foreach ($values as $key => $value) {

@@ -31,6 +31,17 @@
     text-align: left;
 }
 
+/* Some themes (Hello Elementor) fill a hovered or focused button. */
+.yayrev-rating-bar:hover,
+.yayrev-rating-bar:focus {
+    background-color: transparent;
+}
+
+/* Hello Elementor also colours a button's text, in every state. */
+.wp-theme-hello-elementor .yayrev-rating-bar {
+    color: inherit;
+}
+
 .yayrev-rating-bar:hover:not(.yayrev-rating-bar--empty),
 .yayrev-rating-bar:focus-visible:not(.yayrev-rating-bar--empty) {
     background-color: #f0f1f2c1;
@@ -41,7 +52,8 @@
     outline-offset: 2px;
 }
 
-.yayrev-rating-bar--active {
+.yayrev-rating-bar--active,
+.yayrev-rating-bar--active:focus {
     background-color: #dbeafe;
 }
 

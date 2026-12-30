@@ -2,8 +2,11 @@
 namespace YayRev\Hooks;
 
 use YayRev\Contracts\SettingsInterface;
+use YayRev\Models\ReviewMeta;
 use YayRev\Services\ReviewService;
 use YayRev\Services\ReviewPurchaseService;
+use YayRev\Services\ReviewLimitService;
+use YayRev\Services\ReviewReplyService;
 use YayRev\Services\ReviewDisplayService;
 use YayRev\Support\AutoApproveEvaluator;
 use YayRev\Support\Cache;
@@ -19,14 +22,16 @@ class ReviewFormHooks {
     private SettingsInterface $settings;
     private ReviewService $review_service;
     private ReviewPurchaseService $purchase_service;
+    private ReviewLimitService $limit_service;
     private ?GeolocationService $geolocation_service = null;
     private ReviewDisplayService $display_service;
     private AutoApproveEvaluator $auto_approve_evaluator;
 
-    public function __construct(SettingsInterface $settings, ReviewService $review_service, ReviewPurchaseService $purchase_service, ?GeolocationService $geolocation_service = null) {
+    public function __construct(SettingsInterface $settings, ReviewService $review_service, ReviewPurchaseService $purchase_service, ReviewLimitService $limit_service, ?GeolocationService $geolocation_service = null) {
         $this->settings = $settings;
         $this->review_service = $review_service;
         $this->purchase_service = $purchase_service;
+        $this->limit_service = $limit_service;
         $this->geolocation_service = $geolocation_service;
         $this->display_service = new ReviewDisplayService($settings);
         $this->auto_approve_evaluator = new AutoApproveEvaluator();
@@ -337,8 +342,11 @@ class ReviewFormHooks {
             return $comment_data;
         }
 
+        // Email rating link: the author comes from the order, so guest-field and content checks don't apply.
+        $is_rating_link = !empty($comment_data['yayrev_rating_link']);
+
         // Guest name/email per-field validation (WP's built-in check is disabled on product pages)
-        if (empty($comment_data['user_id'])) {
+        if (empty($comment_data['user_id']) && !$is_rating_link) {
             $require_name  = $this->is_guest_name_required();
             $require_email = $this->is_guest_email_required();
 
@@ -371,7 +379,7 @@ class ReviewFormHooks {
         if (!$this->review_service->is_content_enabled()) {
             // Content disabled: inject placeholder to bypass WordPress validation
             $comment_data['comment_content'] = ''; // Rating-only review placeholder
-        } elseif (!$this->review_service->is_content_required() && $content_empty) {
+        } elseif ((!$this->review_service->is_content_required() || $is_rating_link) && $content_empty) {
             // Content optional and empty: inject placeholder
             $comment_data['comment_content'] = ''; // Rating-only review placeholder
         }
@@ -389,7 +397,7 @@ class ReviewFormHooks {
         $form_data = apply_filters('yayrev_review_form_data', $form_data, $comment_data);
 
         // Validate
-        $result = $this->review_service->validate($form_data);
+        $result = $is_rating_link ? true : $this->review_service->validate($form_data);
 
         /**
          * Filters the validation result of a product review submission, after the
@@ -412,10 +420,10 @@ class ReviewFormHooks {
 
         // Capture rating into comment_data so it's available in pre_comment_approved.
         // phpcs:ignore WordPress.Security.NonceVerification.Missing
-        if (isset($_POST['rating'])) {
+        if (!$is_rating_link && isset($_POST['rating'])) {
             // phpcs:ignore WordPress.Security.NonceVerification.Missing
             $comment_data['yayrev_rating'] = absint(wp_unslash($_POST['rating']));
-        } else {
+        } elseif (!$is_rating_link) {
             // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
             $raw = file_get_contents('php://input');
             if (!empty($raw)) {
@@ -470,7 +478,7 @@ class ReviewFormHooks {
     /**
      * Save review meta after comment is posted
      */
-    public function save_review_meta(int $comment_id, int $comment_approved, array $comment_data): void {
+    public function save_review_meta(int $comment_id, $comment_approved, array $comment_data): void {
         // Only for product reviews
         $comment = get_comment($comment_id);
         if (!$comment || $comment->comment_type !== 'review') {
@@ -489,16 +497,24 @@ class ReviewFormHooks {
         $this->review_service->save_review_meta($comment_id, $form_data);
 
         $order_item_id = $this->read_submitted_order_item_id($comment_data);
-        if ($order_item_id > 0) {
-            $user_id = (int) $comment->user_id;
-            if ($user_id <= 0) {
-                $user_id = get_current_user_id();
-            }
-            $this->purchase_service->save_purchase_meta(
+        $user_id = (int) $comment->user_id;
+        if ($user_id <= 0) {
+            $user_id = get_current_user_id();
+        }
+        $tied = $order_item_id > 0 && $this->purchase_service->save_purchase_meta(
+            $comment_id,
+            $order_item_id,
+            (int) $comment->comment_post_ID,
+            $user_id
+        );
+        if (!$tied && (int) $comment->comment_parent === 0) {
+            $this->purchase_service->tie_review_to_purchase(
                 $comment_id,
-                $order_item_id,
                 (int) $comment->comment_post_ID,
-                $user_id
+                (int) $comment->user_id,
+                (string) $comment->comment_author_email,
+                $this->read_submitted_int($comment_data, 'yayrev_link_order'),
+                $this->read_submitted_int($comment_data, 'yayrev_link_item')
             );
         }
 
@@ -558,7 +574,7 @@ class ReviewFormHooks {
         // Add helper text for optional content with min length
         if (!$is_required && $min_length > 0) {
             $helper_text = sprintf(
-                '<p class="yayrev-content-helper-text">%s</p>',
+                '<p class="yayrev-content-helper-text" data-yayrev-step="write">%s</p>',
                 esc_html(
                     sprintf(
                         __('Review text is optional. If provided, it must be at least %d characters.', 'yay-customer-reviews-woocommerce'),
@@ -642,9 +658,13 @@ class ReviewFormHooks {
      * Selected purchased variation order item, from either submission path
      */
     private function read_submitted_order_item_id(array $comment_data): int {
-        $order_item_id = $this->read_submitted_value($comment_data, 'yayrev_purchase_order_item_id');
+        return $this->read_submitted_int($comment_data, 'yayrev_purchase_order_item_id');
+    }
 
-        return is_scalar($order_item_id) ? absint($order_item_id) : 0;
+    private function read_submitted_int(array $comment_data, string $key): int {
+        $value = $this->read_submitted_value($comment_data, $key);
+
+        return is_scalar($value) ? absint($value) : 0;
     }
 
     /**
@@ -669,12 +689,12 @@ class ReviewFormHooks {
      * Render purchased variation dropdown field
      */
     private function render_purchase_variation_field(): void {
-        if (!is_user_logged_in()) {
+        if (!is_user_logged_in() || !$this->limit_service->asks_purchased_option()) {
             return;
         }
 
         global $product;
-        if (!$product) {
+        if (!$product || yayrev_container()->get(NewReviewPageHooks::class)->get_rating_link_context((int) $product->get_id()) !== null) {
             return;
         }
 
@@ -695,14 +715,113 @@ class ReviewFormHooks {
             'options' => $options,
             'selected' => $selected,
             'required' => $required,
-            'label' => __('Select your purchased variation', 'yay-customer-reviews-woocommerce'),
-            'placeholder' => __('Select a purchased variation', 'yay-customer-reviews-woocommerce'),
-            'required_message' => __('Please select the purchased variation for this review.', 'yay-customer-reviews-woocommerce'),
-        ];
+        ] + $this->purchase_service->get_dropdown_texts();
+
+        $reviewed = array_filter($options, static function ($option) {
+            return !empty($option['reviewed']);
+        });
+        if ($selected === 0 && $options && count($reviewed) === count($options)) {
+            $args['selected'] = (int) $options[0]['order_item_id'];
+        }
 
         $args = apply_filters('yayrev_purchase_variation_field_args', $args, $product_id, $user_id);
 
         yayrev_get_template('review-form/purchase-variation.php', $args);
+
+        foreach ($reviewed as $option) {
+            $review = get_comment((int) $option['review_id']);
+            if ($review instanceof \WP_Comment) {
+                echo $this->render_already_reviewed($review, __('You already reviewed this option', 'yay-customer-reviews-woocommerce'), (int) $option['order_item_id']); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
+            }
+        }
+    }
+
+    /**
+     * The "already reviewed" panel that replaces the form for a logged-in customer whose
+     * review limit is used up, or '' when they can still review (or a variable product
+     * still offers its options under one per customer). With several reviews still open
+     * for editing, a dropdown picks which one the panel shows.
+     */
+    public function get_already_reviewed_panel(\WC_Product $product, string $title = ''): string {
+        $user = wp_get_current_user();
+        if (!$user->ID || $this->limit_service->mode() === ReviewLimitService::MODE_NONE) {
+            return '';
+        }
+
+        $product_id = (int) $product->get_id();
+        $result     = $this->limit_service->check($product_id, (int) $user->ID, (string) $user->user_email);
+        if (!is_wp_error($result) || $result->get_error_code() !== 'already_reviewed') {
+            return '';
+        }
+
+        if ($product->is_type('variable') && $this->limit_service->mode() === ReviewLimitService::MODE_CUSTOMER
+            && $this->limit_service->asks_purchased_option()
+            && $this->purchase_service->get_purchased_variation_options($product_id, (int) $user->ID)) {
+            return '';
+        }
+
+        $reviews = $this->limit_service->get_reviewer_reviews($product_id, (int) $user->ID, (string) $user->user_email);
+        if (!$reviews) {
+            return '';
+        }
+
+        $title         = $title !== '' ? $title : __('You already reviewed this product', 'yay-customer-reviews-woocommerce');
+        $reply_service = yayrev_container()->get(ReviewReplyService::class);
+        $editable      = array_values(array_filter($reviews, static function ($review) use ($reply_service) {
+            return $reply_service->can_edit_review((int) $review->comment_ID) === true;
+        }));
+        if (count($editable) < 2) {
+            return $this->render_already_reviewed($editable[0] ?? $reviews[0], $title);
+        }
+
+        return yayrev_get_template_html('review-form/reviewed-picker.php', [
+            'product_id' => $product_id,
+            'choices'    => array_map(function ($review) use ($title) {
+                return [
+                    'review_id' => (int) $review->comment_ID,
+                    'label'     => $this->get_review_label($review),
+                    'panel'     => $this->render_already_reviewed($review, $title),
+                ];
+            }, $editable),
+        ]);
+    }
+
+    /**
+     * Name a review by the start of its text (else its title, else its rating) and its date.
+     */
+    private function get_review_label(\WP_Comment $review): string {
+        $rating = (int) get_comment_meta((int) $review->comment_ID, 'rating', true);
+        $name   = $rating > 0
+            /* translators: %d: star rating */
+            ? sprintf(__('Rated %d out of 5', 'yay-customer-reviews-woocommerce'), $rating)
+            : __('Review', 'yay-customer-reviews-woocommerce');
+
+        foreach ([$review->comment_content, ReviewMeta::for_review((int) $review->comment_ID)->get_title()] as $text) {
+            $text = trim(wp_strip_all_tags((string) $text, true));
+            if ($text !== '') {
+                $name = wp_html_excerpt($text, 50, '…');
+                break;
+            }
+        }
+
+        /* translators: 1: start of the review's text, 2: date of the review */
+        $label = sprintf(__('%1$s - %2$s', 'yay-customer-reviews-woocommerce'), $name, yayrev_format_date($review->comment_date_gmt, 'absolute'));
+
+        return (string) $review->comment_approved === '0' ? $label . ' · ' . __('Awaiting approval', 'yay-customer-reviews-woocommerce') : $label;
+    }
+
+    /**
+     * Render the "already reviewed" panel for a review; with an order item, it stays hidden until that option is picked.
+     */
+    public function render_already_reviewed(\WP_Comment $review, string $title, int $order_item_id = 0): string {
+        $can_edit = yayrev_container()->get(ReviewReplyService::class)->can_edit_review((int) $review->comment_ID) === true;
+
+        return yayrev_get_template_html('review-form/already-reviewed.php', [
+            'review'        => $review,
+            'title'         => $title,
+            'edit_url'      => $can_edit ? add_query_arg('yayrev_edit', (int) $review->comment_ID, NewReviewPageHooks::get_new_review_url((int) $review->comment_post_ID)) : '',
+            'order_item_id' => $order_item_id,
+        ]);
     }
 
     /**
@@ -710,7 +829,7 @@ class ReviewFormHooks {
      */
     private function validate_purchase_selection(array $comment_data): void {
         $user_id = get_current_user_id();
-        if ($user_id <= 0) {
+        if ($user_id <= 0 || !empty($comment_data['yayrev_rating_link'])) {
             return;
         }
 
@@ -726,7 +845,7 @@ class ReviewFormHooks {
 
         if ($required && $order_item_id === 0) {
             $this->die_with_validation_error(
-                __('Please select the purchased variation for this review.', 'yay-customer-reviews-woocommerce'),
+                $this->purchase_service->get_dropdown_texts()['required_message'],
                 'purchase_variation_required'
             );
         }
@@ -743,7 +862,8 @@ class ReviewFormHooks {
      * Prevent duplicate reviews
      *
      * Identifies the reviewer by user ID (logged-in) or email (guest).
-     * For variable products with a selected variation, restriction is per-variation.
+     * Per customer: one review of the product, or of each option bought. Per
+     * purchase: one review for each purchase of the product (ReviewLimitService).
      */
     private function validate_single_review(array $comment_data): void {
         if (!$this->settings->get('general.single_review', false)) {
@@ -762,96 +882,15 @@ class ReviewFormHooks {
             return;
         }
 
-        $variation_id = $this->get_submitted_variation_id();
-
-        $existing = $this->find_existing_reviews($product_id, $user_id, $email, $variation_id);
-        if (empty($existing)) {
-            return;
-        }
-
-        $re_review_days = (int) $this->settings->get('general.review_retry_days', 0);
-
-        if ($re_review_days <= 0) {
-            $this->die_with_validation_error(
-                __('You have already submitted a review for this product.', 'yay-customer-reviews-woocommerce'),
-                'already_reviewed'
-            );
-        }
-
-        // Check days elapsed since most recent review
-        $most_recent  = reset($existing);
-        $review_time  = strtotime($most_recent->comment_date_gmt);
-        $days_elapsed = (time() - $review_time) / DAY_IN_SECONDS;
-
-        if ($days_elapsed < $re_review_days) {
-            $days_left = (int) ceil($re_review_days - $days_elapsed);
-            $this->die_with_validation_error(
-                sprintf(
-                    _n(
-                        'You can submit another review in %d day.',
-                        'You can submit another review in %d days.',
-                        $days_left,
-                        'yay-customer-reviews-woocommerce'
-                    ),
-                    $days_left
-                ),
-                'already_reviewed'
-            );
-        }
-    }
-
-    /**
-     * Get the variation ID from the submitted purchase order item
-     */
-    private function get_submitted_variation_id(): int {
-        $order_item_id = isset($_POST['yayrev_purchase_order_item_id'])
-            ? absint(wp_unslash($_POST['yayrev_purchase_order_item_id']))
-            : 0;
-
-        if ($order_item_id <= 0) {
-            return 0;
-        }
-
-        $item = \WC_Order_Factory::get_order_item($order_item_id);
-        if (!$item instanceof \WC_Order_Item_Product) {
-            return 0;
-        }
-
-        return (int) $item->get_variation_id();
-    }
-
-    /**
-     * Find approved/ unapproved reviews by user/email for a product, optionally scoped to a variation
-     */
-    private function find_existing_reviews(int $product_id, int $user_id, string $email, int $variation_id): array {
-        $args = [
-            'post_id' => $product_id,
-            'type'    => 'review',
-            'status'  => 'all',
-            'orderby' => 'comment_date_gmt',
-            'order'   => 'DESC',
-            'number'  => 1,
-        ];
-
         if ($user_id > 0) {
-            $args['user_id'] = $user_id;
-        } else {
-            $args['author_email'] = $email;
+            $user  = get_userdata($user_id);
+            $email = $user ? (string) $user->user_email : $email;
         }
 
-        // Narrow to specific variation when the reviewer selected one
-        if ($variation_id > 0) {
-            $args['meta_query'] = [
-                [
-                    'key'     => \YayRev\Models\ReviewMeta::PURCHASE_VARIATION_ID,
-                    'value'   => $variation_id,
-                    'compare' => '=',
-                    'type'    => 'NUMERIC',
-                ],
-            ];
+        $result = $this->limit_service->check($product_id, $user_id, (string) $email, $this->read_submitted_order_item_id($comment_data));
+        if (is_wp_error($result)) {
+            $this->die_with_validation_error($result->get_error_message(), $result->get_error_code());
         }
-
-        return get_comments($args);
     }
 
     /**
@@ -922,9 +961,7 @@ class ReviewFormHooks {
         $product_id = isset($_POST['comment_post_ID']) ? absint(wp_unslash($_POST['comment_post_ID'])) : 0;
         $redirect   = $product_id ? get_permalink($product_id) : '';
 
-        if ($redirect) {
-            $redirect .= '#reviews';
-        } else {
+        if (!$redirect) {
             $redirect = wp_get_referer() ?: home_url('/');
         }
 

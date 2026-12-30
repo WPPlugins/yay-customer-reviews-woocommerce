@@ -18,7 +18,7 @@ $required_attr = $required ? 'required="required"' : '';
 $maxlength_attr = $max_length > 0 ? sprintf('maxlength="%d"', $max_length) : '';
 ?>
 
-<p class="yayrev-review-title-field comment-form-title">
+<p class="yayrev-review-title-field comment-form-title" data-yayrev-step="write">
     <label for="yayrev_title">
         <?php esc_html_e('Review Title', 'yay-customer-reviews-woocommerce'); ?>
         <?php if ($required) : ?>

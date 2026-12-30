@@ -48,8 +48,26 @@
 }
 
 .yayrev-widget__filters-row--secondary {
-  padding-top: 0.5rem;
+  justify-content: space-between;
+}
+
+/* Row 1 is not rendered when search and product are both off, so the
+   separator only appears when there is a row above it. */
+.yayrev-widget__filters-row + .yayrev-widget__filters-row--secondary {
+  padding-top: 1rem;
   border-top: 1px solid var(--yayrev-border);
+}
+
+.yayrev-widget__filters-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+/* Stays on the right even when the verified/media group is hidden. */
+.yayrev-widget__filters-group--end {
+  margin-left: auto;
 }
 
 .yayrev-widget__filter--search {
@@ -58,7 +76,9 @@
   min-width: 200px;
 }
 
-.yayrev-widget__search-input {
+/* Hello Elementor styles input[type=text], which outranks one class. */
+.yayrev-widget__search-input,
+.wp-theme-hello-elementor .yayrev-widget__search-input {
   width: 100%;
   padding: 0.5rem 0.75rem 0.5rem 2.25rem;
   border: 1px solid var(--yayrev-border);
@@ -70,7 +90,8 @@
   box-sizing: border-box;
 }
 
-.yayrev-widget__search-input:focus {
+.yayrev-widget__search-input:focus,
+.wp-theme-hello-elementor .yayrev-widget__search-input:focus {
   outline: none;
   border-color: var(--yayrev-primary);
 }
@@ -103,19 +124,82 @@
   border-color: var(--yayrev-primary);
 }
 
-.yayrev-widget__checkbox {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  cursor: pointer;
+/* Verified / media toggles: same box as .yayrev-widget__select. Themes style
+   bare <button>, so the reset needs two classes' worth of weight. */
+.yayrev-widget__filters .yayrev-widget__toggle {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--yayrev-border);
+  border-radius: 6px;
+  background: var(--yayrev-bg);
+  color: var(--yayrev-text-muted);
+  font-family: inherit;
   font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: none;
+  cursor: pointer;
   user-select: none;
+  transition: border-color 0.2s, color 0.2s;
 }
 
-.yayrev-widget__checkbox-input {
-  width: 1rem;
-  height: 1rem;
-  cursor: pointer;
+/* Themes restyle button :focus/:active too (Storefront's button:focus, block
+   themes' :where(.wp-site-blocks :focus) outline), which flashes a dark
+   outline/background on a mouse click. Pin every state to our own look. */
+.yayrev-widget__filters .yayrev-widget__toggle:hover,
+.yayrev-widget__filters .yayrev-widget__toggle:focus,
+.yayrev-widget__filters .yayrev-widget__toggle:active {
+  background: var(--yayrev-bg);
+  color: var(--yayrev-text-muted);
+  box-shadow: none;
+  outline: none;
+}
+
+/* Hover only where a pointer can hover: on touch screens :hover sticks after
+   a tap, so a deselected button kept looking active. */
+@media (hover: hover) {
+  .yayrev-widget__filters .yayrev-widget__toggle:hover {
+    border-color: var(--yayrev-text);
+    color: var(--yayrev-text);
+  }
+}
+
+.yayrev-widget__filters .yayrev-widget__toggle[aria-pressed="true"] {
+  border-color: var(--yayrev-primary);
+  color: var(--yayrev-primary);
+}
+
+/* Keyboard focus keeps a visible ring. */
+.yayrev-widget__filters .yayrev-widget__toggle:focus-visible {
+  outline: 2px solid var(--yayrev-primary);
+  outline-offset: 2px;
+}
+
+/* Rating filter: buttons on desktop, the select on mobile (<= 640px). The
+   select stays in the DOM either way; it holds the value the JS reads. */
+/* The select's wrapper is hidden too, so it leaves no gap beside sort. */
+.yayrev-widget__filters .yayrev-widget__filter--rating,
+.yayrev-widget__filters .yayrev-widget__rating-select {
+  display: none;
+}
+
+.yayrev-widget__filters .yayrev-widget__rating-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.yayrev-widget__rating-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.yayrev-widget__rating-btn-star {
+  color: #f59e0b;
+  line-height: 1;
 }
 
 /* Product Search */
@@ -124,8 +208,79 @@
   min-width: 200px;
 }
 
-.yayrev-product-search__input {
+.yayrev-widget__filters .yayrev-product-search__trigger {
+  display: block;
   width: 100%;
+  margin: 0;
+  padding: 0.5rem 2.25rem 0.5rem 0.75rem;
+  border: 1px solid var(--yayrev-border);
+  border-radius: 6px;
+  background: var(--yayrev-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.5rem center;
+  color: var(--yayrev-text);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: none;
+  outline: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.yayrev-widget__filters .yayrev-product-search__trigger:hover,
+.yayrev-widget__filters .yayrev-product-search__trigger:focus,
+.yayrev-widget__filters .yayrev-product-search__trigger:active {
+  background-color: var(--yayrev-bg);
+  color: var(--yayrev-text);
+  box-shadow: none;
+  outline: none;
+}
+
+.yayrev-widget__filters .yayrev-product-search__trigger:focus-visible {
+  outline: 2px solid var(--yayrev-primary);
+  outline-offset: 2px;
+}
+
+.yayrev-widget__filters .yayrev-product-search--open .yayrev-product-search__trigger {
+  border-color: var(--yayrev-primary);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E");
+}
+
+/* Popover under the trigger: search field on top, product list below. */
+.yayrev-product-search__panel {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: max-content;
+  min-width: 100%;
+  max-width: max(100%, 320px);
+  margin-top: 4px;
+  background: var(--yayrev-bg);
+  border: 1px solid var(--yayrev-border);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  z-index: 100;
+  box-sizing: border-box;
+}
+
+.yayrev-product-search--open .yayrev-product-search__panel {
+  display: block;
+}
+
+/* Two classes: themes style input[type="text"] (Brandy sets width: 100%),
+   which outranks one class and pushed the field past the panel's edge. */
+.yayrev-product-search .yayrev-product-search__input,
+.wp-theme-hello-elementor .yayrev-product-search__input {
+  display: block;
+  width: calc(100% - 1rem);
+  margin: 0.5rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--yayrev-border);
   border-radius: 6px;
@@ -135,9 +290,12 @@
   box-sizing: border-box;
 }
 
-.yayrev-product-search__input:focus {
+/* !important: some themes hide focused borders with their own !important
+   (Brandy: input[type="text"]:focus { border-color: transparent !important }). */
+.yayrev-product-search .yayrev-product-search__input:focus,
+.wp-theme-hello-elementor .yayrev-product-search__input:focus {
   outline: none;
-  border-color: var(--yayrev-primary);
+  border-color: var(--yayrev-primary) !important;
 }
 
 .yayrev-product-search__selected {
@@ -175,23 +333,13 @@
 }
 
 .yayrev-product-search__dropdown {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  margin-top: 4px;
-  background: var(--yayrev-bg);
-  border: 1px solid var(--yayrev-border);
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   max-height: 250px;
   overflow-y: auto;
-  z-index: 100;
+  border-top: 1px solid var(--yayrev-border);
 }
 
-.yayrev-product-search__dropdown--open {
-  display: block;
+.yayrev-product-search__dropdown:empty {
+  display: none;
 }
 
 .yayrev-product-search__item {
@@ -235,6 +383,32 @@
 
 .yayrev-product-search__error {
   color: #dc2626;
+}
+
+/* All filter controls share one height: syncControlHeight() measures the
+   tallest visible search box or select (the theme decides it) and sets
+   --yayrev-filter-control-height. Until then the controls keep their
+   padding-based size. */
+.yayrev-widget__filters--sized .yayrev-widget__search-input,
+.yayrev-widget__filters--sized .yayrev-widget__select,
+.yayrev-widget__filters--sized .yayrev-widget__toggle,
+.yayrev-widget__filters--sized .yayrev-product-search__trigger,
+.yayrev-widget__filters--sized .yayrev-product-search__selected {
+  height: var(--yayrev-filter-control-height);
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.yayrev-widget__filters.yayrev-widget__filters--sized .yayrev-widget__toggle,
+.yayrev-widget__filters.yayrev-widget__filters--sized .yayrev-product-search__trigger {
+  display: inline-flex;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.yayrev-widget__filters.yayrev-widget__filters--sized .yayrev-product-search__trigger {
+  display: flex;
 }
 
 /* Widget Header */
@@ -314,39 +488,59 @@
   scroll-snap-align: start;
 }
 
-/* Slider navigation */
-.yayrev-slider-nav {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+/* Slider navigation: arrows float over the two ends of the list. Scoped to
+   the widget so review-layouts.css (product-page slider) can't override it. */
+.yayrev-all-reviews-widget .yayrev-slider-wrap {
+  position: relative;
 }
 
-.yayrev-slider-prev,
-.yayrev-slider-next {
+.yayrev-all-reviews-widget .yayrev-slider-nav {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0.5rem; /* the slider's scrollbar padding */
+  left: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  padding: 0 0.5rem;
+  pointer-events: none; /* the overlay must not block clicks or drags */
+}
+
+.yayrev-all-reviews-widget .yayrev-slider-prev,
+.yayrev-all-reviews-widget .yayrev-slider-next {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
   border: 1px solid var(--yayrev-border);
   border-radius: 50%;
   background: var(--yayrev-bg);
   color: var(--yayrev-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   cursor: pointer;
-  transition: all 0.2s ease;
-  padding: 0;
+  pointer-events: auto;
+  transition: opacity 0.2s ease, visibility 0.2s ease, background-color 0.2s ease;
 }
 
-.yayrev-slider-prev:hover,
-.yayrev-slider-next:hover {
-  background: var(--yayrev-bg-hover, #f5f5f5);
+.yayrev-all-reviews-widget .yayrev-slider-prev:hover,
+.yayrev-all-reviews-widget .yayrev-slider-next:hover {
+  background: var(--yayrev-bg-hover);
+  color: var(--yayrev-text);
 }
 
-.yayrev-slider-prev:disabled,
-.yayrev-slider-next:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+/* At the first / last review. visibility also drops it from the tab order. */
+.yayrev-all-reviews-widget .yayrev-slider-prev.is-hidden,
+.yayrev-all-reviews-widget .yayrev-slider-next.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* Slider truncate long content */
@@ -523,13 +717,24 @@
   gap: 0.75rem;
 }
 
+/* Two rows: name + Verified badge (wrapping when narrow), then the date */
 .yayrev-widget-review__author-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
   line-height: 1;
+}
+
+.yayrev-widget-review__author-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
 }
 
 .yayrev-widget-review__author-name {
   font-weight: 500;
-  display: block;
   font-size: 1rem;
 }
 
@@ -757,47 +962,11 @@
   }
 }
 
-/* Empty State */
-.yayrev-widget__empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 3rem 1rem;
-  text-align: center;
-  color: var(--yayrev-text-muted);
-}
-
-.yayrev-widget__empty svg {
-  margin-bottom: 1rem;
-  opacity: 0.5;
-}
-
-.yayrev-widget__empty-title {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--yayrev-text);
-  margin: 0 0 0.5rem;
-}
-
-.yayrev-widget__empty-message {
-  margin: 0 0 1rem;
-}
-
-.yayrev-widget__clear-filters {
-  padding: 0.5rem 1rem;
-  background: var(--yayrev-primary);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: background-color 0.2s;
-}
-
-.yayrev-widget__clear-filters:hover {
-  background: #38404d;
-  color: white;
+/* Empty state (shared .yayrev-empty-state) spans every layout's full width */
+.yayrev-widget__reviews > .yayrev-empty-state {
+  grid-column: 1 / -1;
+  column-span: all;
+  flex: 1 0 100%;
 }
 
 /* Error State */
@@ -836,6 +1005,19 @@
     min-width: 100%;
   }
 
+  .yayrev-widget__filters-group {
+    width: 100%;
+  }
+
+  .yayrev-widget__filters-group--end {
+    margin-left: 0;
+  }
+
+  .yayrev-widget__filters-group > .yayrev-widget__filter,
+  .yayrev-widget__filters .yayrev-widget__toggle {
+    flex: 1;
+  }
+
   .yayrev-widget__filter--product,
   .yayrev-widget__filter--rating,
   .yayrev-widget__filter--sort {
@@ -844,6 +1026,21 @@
 
   .yayrev-widget__select {
     width: 100%;
+  }
+
+  .yayrev-widget__filters .yayrev-widget__filter--rating,
+  .yayrev-widget__filters .yayrev-widget__rating-select {
+    display: block;
+  }
+
+  .yayrev-widget__filters .yayrev-widget__rating-buttons {
+    display: none;
+  }
+
+  /* A left group holding only the (hidden) rating buttons would leave an
+     empty line. */
+  .yayrev-widget__filters-group:not(:has(> :not(.yayrev-widget__rating-buttons))) {
+    display: none;
   }
 
   .yayrev-widget-review__header {

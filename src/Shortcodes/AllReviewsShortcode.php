@@ -11,6 +11,7 @@ use YayRev\Contracts\SettingsInterface;
 use YayRev\Services\MediaService;
 use YayRev\Services\ReviewAccessService;
 use YayRev\Services\WidgetReviewService;
+use YayRev\Support\RatingFilter;
 
 defined('ABSPATH') || exit;
 
@@ -48,6 +49,7 @@ class AllReviewsShortcode {
         'show_filters'    => 'true',
         'show_search'     => 'true',
         'filter_rating'   => 'true',
+        'filter_rating_mode' => 'min', // shopper's rating filter: 'min' = N+ (yayrev_rating), 'exact' = exactly N (yayrev_stars)
         'filter_verified' => 'true',
         'filter_media'    => 'true',
         'filter_product'  => 'true',
@@ -61,6 +63,7 @@ class AllReviewsShortcode {
         'show_media'      => 'true',
         'show_media_wall' => 'false',
         'show_topics'     => 'true',
+        'show_replies'    => 'true',
         ];
 
     /**
@@ -107,12 +110,14 @@ class AllReviewsShortcode {
 
         // Determine effective filter values (URL params override shortcode defaults)
         $effective_min_rating = 0;
+        $effective_rating     = $url_filters['rating'];
 
         $effective_sort = $url_filters['sort'] ?: $atts['sort_default'];
 
         // Get reviews with URL filters applied
         $result = $this->review_service->get_all_reviews([
             'min_rating'  => $effective_min_rating,
+            'rating'      => $effective_rating,
             'product_id'  => $url_filters['product_id'],
             'verified'    => $url_filters['verified'],
             'has_media'   => $url_filters['has_media'],
@@ -122,6 +127,7 @@ class AllReviewsShortcode {
             'orderby'     => $this->get_orderby($effective_sort),
             'order'       => 'DESC',
             'sort'        => $effective_sort,
+            'with_replies' => $atts['show_replies'],
         ]);
 
         // Media wall: cross-product photos/videos via the shared aggregation API
@@ -131,6 +137,7 @@ class AllReviewsShortcode {
             ? $this->media_service->get_aggregated_media('product', 0, [
                 'limit'      => 50,
                 'min_rating' => $effective_min_rating,
+                'rating'     => $effective_rating,
             ])
             : ['media' => [], 'counts' => ['total' => 0, 'images' => 0, 'videos' => 0]];
 
@@ -159,6 +166,7 @@ class AllReviewsShortcode {
         // phpcs:disable WordPress.Security.NonceVerification.Recommended
         $page = isset($_GET['yayrev_page']) ? absint($_GET['yayrev_page']) : 1;
         $min_rating = isset($_GET['yayrev_rating']) ? absint($_GET['yayrev_rating']) : 0;
+        $rating = isset($_GET['yayrev_stars']) ? absint($_GET['yayrev_stars']) : 0;
         $product_id = isset($_GET['yayrev_product']) ? absint($_GET['yayrev_product']) : null;
         $verified = isset($_GET['yayrev_verified']) ? true : null;
         $has_media = isset($_GET['yayrev_media']) ? true : null;
@@ -169,6 +177,18 @@ class AllReviewsShortcode {
         // Validate values
         $page = max(1, $page);
         $min_rating = max(0, min(5, $min_rating));
+        // The filter offers only 3+, 4+ and 5; an old 1+ or 2+ link reads as 3+.
+        if ($min_rating > 0 && $min_rating < 3) {
+            $min_rating = 3;
+        }
+        // The shopper's rating filter reads one param: yayrev_stars when it matches exactly,
+        // yayrev_rating otherwise.
+        if ($atts['filter_rating_mode'] === RatingFilter::MODE_EXACT) {
+            $min_rating = 0;
+            $rating     = max(0, min(5, $rating));
+        } else {
+            $rating = 0;
+        }
 
         $valid_sorts = ['date', 'rating', 'helpful'];
         if (!in_array($sort, $valid_sorts, true)) {
@@ -178,6 +198,7 @@ class AllReviewsShortcode {
         return [
             'page'       => $page,
             'min_rating' => $min_rating,
+            'rating'     => $rating,
             'product_id' => $product_id,
             'verified'   => $verified,
             'has_media'  => $has_media,
@@ -209,6 +230,7 @@ class AllReviewsShortcode {
             'show_media',
             'show_media_wall',
             'show_topics',
+            'show_replies',
         ];
         foreach ($bool_keys as $key) {
             $atts[$key] = filter_var($atts[$key], FILTER_VALIDATE_BOOLEAN);
@@ -217,6 +239,7 @@ class AllReviewsShortcode {
         // Sanitize integers
         $atts['per_page'] = absint($atts['per_page']) ?: 10;
         $atts['min_rating'] = max(0, min(5, absint($atts['min_rating'])));
+        $atts['filter_rating_mode'] = RatingFilter::normalize_mode($atts['filter_rating_mode']);
 
         // Sanitize sort
         $valid_sorts = ['date', 'rating', 'helpful'];
@@ -270,6 +293,16 @@ class AllReviewsShortcode {
             do_action('yayrev_enqueue_review_topics_styles');
         }
 
+        // Store reply card styles (markup: review-display/store-reply.php)
+        if ($atts['show_replies']) {
+            wp_enqueue_style(
+                'yayrev-review-actions',
+                YAYREV_PLUGIN_URL . 'assets/css/frontend/review-actions.css',
+                [],
+                YAYREV_VERSION
+            );
+        }
+
         // Media gallery assets (only if media is enabled)
         $media_enabled = $this->media_service->is_enabled();
         $widget_js_deps = ['jquery'];
@@ -319,7 +352,7 @@ class AllReviewsShortcode {
         wp_enqueue_style(
             'yayrev-widget-all-reviews',
             YAYREV_PLUGIN_URL . 'assets/css/widgets/all-reviews.css',
-            $media_enabled ? ['woocommerce-general', 'yayrev-media-gallery'] : ['woocommerce-general'],
+            $media_enabled ? ['woocommerce-general', 'yayrev-media-gallery', 'yayrev-empty-state'] : ['woocommerce-general', 'yayrev-empty-state'],
             YAYREV_VERSION
         );
 

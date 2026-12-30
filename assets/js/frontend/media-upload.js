@@ -313,6 +313,7 @@
             this.$previewGrid.empty();
             this.$previewContainer.hide();
             this.hideError();
+            window.YayRevUploadProgress.reset(this.$root[0]);
         }
     };
 
@@ -358,6 +359,27 @@
          */
         reinit: function(context) {
             this.init(context);
+        },
+
+        /**
+         * Drop-in for fetch(url, options) on a review form submit: when the body
+         * carries files, the form's upload field shows a progress bar while they
+         * upload. Without files (or a field) it is plain fetch().
+         *
+         * @param {HTMLElement} form    The review form holding the upload field
+         * @param {string}      url
+         * @param {Object}      options fetch() options: headers, body
+         * @return {Promise} Resolves with a fetch-like response
+         */
+        post: function(form, url, options) {
+            const field = $(form).find('.yayrev-media-upload-field').first().data(INSTANCE_KEY);
+
+            return window.YayRevUploadProgress.post(
+                url,
+                options,
+                field ? field.$root[0] : null,
+                field ? field.$errorMessage[0] : null
+            );
         }
     };
 

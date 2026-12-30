@@ -2,7 +2,7 @@
   "name": "yaycommerce/yay-reviews",
   "type": "wordpress-plugin",
   "require": {
-    "yaycommerce/admin-shell": "^2.5"
+    "yaycommerce/admin-shell": "^2.10"
   },
   "repositories": {
     "admin-shell": {
@@ -13,7 +13,9 @@
   "require-dev": {
     "humbug/php-scoper": "^0.18.20",
     "thecodingmachine/safe": "^3.4",
-    "phpunit/phpunit": "^9.6"
+    "phpunit/phpunit": "^9.6",
+    "yoast/phpunit-polyfills": "^2.0",
+    "brain/monkey": "^2.6"
   },
   "autoload": {
     "classmap": [
@@ -22,6 +24,7 @@
     ]
   },
   "scripts": {
-    "test": "phpunit --bootstrap tests/bootstrap.php tests"
+    "test": "phpunit -c tests/site.xml.dist",
+    "shell-update": "yaycommerce-update"
   }
 }

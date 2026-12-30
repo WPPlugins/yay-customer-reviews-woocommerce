@@ -515,6 +515,7 @@ class AnalyticsService {
             FROM {$wpdb->comments} c
             LEFT JOIN {$wpdb->commentmeta} cm ON c.comment_ID = cm.comment_id AND cm.meta_key = 'rating'
             WHERE c.comment_type = 'review'
+            AND c.comment_parent = 0
             AND c.comment_date >= %s
             AND c.comment_date <= %s
             AND c.comment_approved <> 'trash' AND c.comment_approved <> 'spam'

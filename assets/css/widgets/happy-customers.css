@@ -177,8 +177,19 @@
   transition: background-color 0.15s;
 }
 
+/* Some themes (Hello Elementor) fill a focused button. */
+.yayrev-hc__search-toggle:focus {
+  background: var(--yayrev-bg);
+  color: var(--yayrev-text);
+}
+
 .yayrev-hc__search-toggle:hover {
   background: var(--yayrev-bg-hover);
+}
+
+/* Hello Elementor also colours a hovered button's text. */
+.wp-theme-hello-elementor .yayrev-hc__search-toggle:hover {
+  color: var(--yayrev-text);
 }
 
 .yayrev-hc .yayrev-hc__search-input {

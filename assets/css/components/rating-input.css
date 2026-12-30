@@ -38,6 +38,14 @@
     position: relative;
 }
 
+/* Hello Elementor fills a hovered or focused button and colours its text. */
+.wp-theme-hello-elementor .yayrev-rating-input__option,
+.wp-theme-hello-elementor .yayrev-rating-input__option:hover,
+.wp-theme-hello-elementor .yayrev-rating-input__option:focus {
+    background: none;
+    color: inherit;
+}
+
 .yayrev-rating-input__option:focus {
     outline: 2px solid var(--yayrev-primary, #111111);
     outline-offset: 2px;
@@ -122,6 +130,13 @@
     text-decoration: underline;
     padding: 0.25rem 0.5rem;
     margin-left: 0.5rem;
+}
+
+/* Hello Elementor fills a hovered or focused button. */
+.wp-theme-hello-elementor .yayrev-rating-input__change:hover,
+.wp-theme-hello-elementor .yayrev-rating-input__change:focus {
+    background: none;
+    color: var(--yayrev-primary, #111111);
 }
 
 .yayrev-rating-input__change:hover {

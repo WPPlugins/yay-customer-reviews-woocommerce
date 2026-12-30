@@ -4,7 +4,7 @@
  *
  * @var array $stats      ['average', 'total', 'distribution' => [5..1 => count], 'product_count', 'store_count']
  * @var array $wall_media Wall media items (empty array hides the wall column)
- * @var array $atts       Shortcode attributes
+ * @var array $atts       Shortcode attributes (rating_mode 'exact' makes the bars static)
  *
  * @package YayReviews
  */
@@ -22,6 +22,9 @@ $max_bucket   = max(1, max($distribution));
 
 // Bars + hero use the default stars type so the summary matches the rating UI.
 $bar_rating_type = yayrev_rating_type();
+
+// An exact-rating widget (rating_mode="exact") shows one rating, so its bars are static, not filters.
+$bars_filter = ($atts['rating_mode'] ?? 'min') !== 'exact';
 ?>
 
 <div class="yayrev-hc__summary">
@@ -45,15 +48,19 @@ $bar_rating_type = yayrev_rating_type();
 
     <div class="yayrev-hc__overview">
         <?php
-        yayrev_distribution_bars([
+        yayrev_distribution_bars(array_merge([
             'container_class'   => 'yayrev-hc__bars',
-            'container_aria'    => __('Filter reviews by rating', 'yay-customer-reviews-woocommerce'),
+            'container_aria'    => $bars_filter ? __('Filter reviews by rating', 'yay-customer-reviews-woocommerce') : '',
             'distribution'      => $distribution,
             'max_bucket'        => $max_bucket,
             'bar_hook_class'    => 'yayrev-hc__bar',
             'aria_label_format' => __('%1$d star reviews: %2$d', 'yay-customer-reviews-woocommerce'),
             'rating_type'       => $bar_rating_type,
-        ]);
+        ], $bars_filter ? [] : [
+            // 'levels' mode without a filter renders plain <div> bars with no data-rating.
+            'data_mode'      => 'levels',
+            'filter_enabled' => false,
+        ]));
         ?>
 
         <?php if (!empty($wall_media)) : ?>

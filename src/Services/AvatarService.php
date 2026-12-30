@@ -11,7 +11,8 @@ defined('ABSPATH') || exit;
  * global wrappers yayrev_avatar_html() / yayrev_avatar_data(). The JS mirror is
  * assets/js/frontend/avatar-render.js — keep the markup in sync with render_html().
  *
- * Style is caller-parameterized ('gravatar' | 'initials' | 'none'); this service
+ * Style is caller-parameterized ('gravatar' | 'initials' | 'initials_multicolor'
+ * | 'none'); this service
  * holds no settings so it can be reused by both the frontend and store surfaces
  * (which read different avatar-style settings). Size is caller-controlled and
  * applied inline — the shared CSS (.yayrev-avatar) carries no dimensions.
@@ -20,9 +21,42 @@ defined('ABSPATH') || exit;
  */
 class AvatarService {
     /**
+     * Initials circle, one background colour (avatar.css --yayrev-avatar-bg).
+     */
+    public const STYLE_INITIALS = 'initials';
+
+    /**
+     * Initials circle, background picked per reviewer from TONE_COUNT colours.
+     */
+    public const STYLE_INITIALS_MULTICOLOR = 'initials_multicolor';
+
+    /**
+     * Number of .yayrev-avatar--tone-N classes in assets/css/frontend/avatar.css.
+     */
+    public const TONE_COUNT = 20;
+
+    /**
+     * Tone for anonymous or nameless reviewers: one neutral colour, so a colour
+     * never links an anonymous review to its author's other reviews.
+     */
+    public const TONE_NEUTRAL = 'neutral';
+
+    /**
+     * Whether a style renders an initials circle (single or multicolour).
+     */
+    public static function is_initials_style(string $style): bool {
+        return $style === self::STYLE_INITIALS || $style === self::STYLE_INITIALS_MULTICOLOR;
+    }
+
+    /**
      * Normalize caller args to a predictable shape.
      *
-     * @param array $args ['email','email_hash','name','size','style','class']
+     * 'color_key' is the stable identity the multicolour tone is hashed from:
+     * the reviewer's real name, not the formatted display name (a name format
+     * like masked initials would collapse many reviewers into a few colours).
+     * Falls back to 'name'. 'anonymous' forces the neutral tone.
+     *
+     * @param array $args ['email','email_hash','name','size','style','class','color_key','anonymous']
      * @return array
      */
     private function normalize(array $args): array {
@@ -33,7 +67,30 @@ class AvatarService {
             'size'       => (int) ($args['size'] ?? 48),
             'style'      => (string) ($args['style'] ?? 'gravatar'),
             'class'      => (string) ($args['class'] ?? ''),
+            'color_key'  => (string) ($args['color_key'] ?? ''),
+            'anonymous'  => !empty($args['anonymous']),
         ];
+    }
+
+    /**
+     * Multicolour tone for a reviewer: the same name always maps to the same
+     * colour, on every surface and every request.
+     *
+     * @param array $a Normalized args.
+     * @return int|string 0..TONE_COUNT-1, or TONE_NEUTRAL.
+     */
+    private function resolve_tone(array $a) {
+        if ($a['anonymous']) {
+            return self::TONE_NEUTRAL;
+        }
+
+        $key = $a['color_key'] !== '' ? $a['color_key'] : $a['name'];
+        $key = mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $key)));
+        if ($key === '') {
+            return self::TONE_NEUTRAL;
+        }
+
+        return (int) (sprintf('%u', crc32($key)) % self::TONE_COUNT);
     }
 
     /**
@@ -50,8 +107,12 @@ class AvatarService {
             return '';
         }
 
-        if ($a['style'] === 'initials') {
-            $classes = trim('yayrev-avatar yayrev-avatar--initials ' . $a['class']);
+        if (self::is_initials_style($a['style'])) {
+            $classes = 'yayrev-avatar yayrev-avatar--initials';
+            if ($a['style'] === self::STYLE_INITIALS_MULTICOLOR) {
+                $classes .= ' yayrev-avatar--multicolor yayrev-avatar--tone-' . $this->resolve_tone($a);
+            }
+            $classes = trim($classes . ' ' . $a['class']);
             // size <= 0 → no inline dimensions; the consumer's CSS controls sizing.
             $style = $size > 0
                 ? sprintf(' style="width:%1$dpx;height:%1$dpx;font-size:%2$dpx;"', $size, (int) round($size * 0.4))
@@ -96,7 +157,8 @@ class AvatarService {
      * Build the avatar data payload for client-side JS rendering.
      *
      * @param array $args See normalize().
-     * @return array ['type'=>'initials','initial'=>..] | ['type'=>'gravatar','url'=>..] | ['type'=>'none']
+     * @return array ['type'=>'initials','initial'=>..,'tone'?=>..] | ['type'=>'gravatar','url'=>..] | ['type'=>'none']
+     *               'tone' is present only for the multicolour style.
      */
     public function build_data(array $args): array {
         $a = $this->normalize($args);
@@ -105,11 +167,15 @@ class AvatarService {
             return ['type' => 'none'];
         }
 
-        if ($a['style'] === 'initials') {
-            return [
+        if (self::is_initials_style($a['style'])) {
+            $data = [
                 'type'    => 'initials',
                 'initial' => $this->get_avatar_initial($a['name']),
             ];
+            if ($a['style'] === self::STYLE_INITIALS_MULTICOLOR) {
+                $data['tone'] = $this->resolve_tone($a);
+            }
+            return $data;
         }
 
         return [

@@ -31,6 +31,7 @@ $link_text           = $data['link_text'] ?? __('Write a review', 'yay-customer-
 $image_size          = (int) ($data['image_size'] ?? 60);
 $image_border_radius = (int) ($data['image_border_radius'] ?? 4);
 $show_product_image  = $data['show_product_image'] ?? true;
+$show_rating_stars   = $data['show_rating_stars'] ?? true;
 
 // Resolve render data (order-aware) so the element reflects the selected order
 // in preview, or coherent sample products when no order is selected. The
@@ -47,6 +48,10 @@ if (isset($args['template']) && is_object($args['template']) && method_exists($a
 $resolved   = \YayRev\Integrations\YayMail\RenderDataResolver::resolve($email_id, $raw_render_data);
 $products   = $resolved['products'] ?? [];
 $review_url = $resolved['review_url'] ?? '#';
+$order      = !empty($resolved['rating_links']) ? $resolved['order'] : null;
+$email_template = $show_rating_stars
+    ? new \YayRev\Services\EmailTemplate(yayrev_container()->get(\YayRev\Contracts\SettingsInterface::class))
+    : null;
 
 // Build wrapper style (section background + padding)
 $wrapper_style = sprintf(
@@ -104,7 +109,14 @@ $image_style = sprintf(
                             <p style="margin: 0 0 8px; font-weight: 600; color: <?php echo esc_attr($product_name_color); ?>;">
                                 <?php echo esc_html($product_name); ?>
                             </p>
-                            <a href="<?php echo esc_url($review_url); ?>"
+                            <?php $card_star_links = ($email_template && $order && $product instanceof \WC_Product) ? $email_template->get_rating_star_links($product, $order) : ''; ?>
+                            <?php if ($card_star_links !== '') : ?>
+                                <?php echo $card_star_links; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts in EmailTemplate. ?>
+                            <?php elseif ($email_template) : ?>
+                                <p style="margin: 0 0 8px;"><?php echo $email_template->get_star_icons(5); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static star markup. ?></p>
+                            <?php endif; ?>
+                            <?php $card_review_url = ($order && $product instanceof \WC_Product) ? yayrev_container()->get(\YayRev\Services\RatingLinkService::class)->write_url($product, $order) : $review_url; ?>
+                            <a href="<?php echo esc_url($card_review_url); ?>"
                                style="color: <?php echo esc_attr($link_color); ?>; text-decoration: none; font-size: 14px;">
                                 <?php echo esc_html($link_text); ?> &rarr;
                             </a>

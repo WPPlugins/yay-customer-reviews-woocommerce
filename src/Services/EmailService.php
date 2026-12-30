@@ -3,6 +3,7 @@ namespace YayRev\Services;
 
 use YayRev\Contracts\SettingsInterface;
 use YayRev\Models\EmailQueue;
+use YayRev\Models\ReviewMeta;
 use YayRev\Repositories\EmailQueueRepository;
 use YayRev\Support\EmailText;
 use YayRev\Support\ProductExclusionFilter;
@@ -19,6 +20,7 @@ class EmailService {
     private EmailQueueRepository $repository;
     private ProductExclusionFilter $exclusion_filter;
     private ?EmailTrackingService $tracking_service = null;
+    private ?ReviewLimitService $limit_service = null;
     private ?array $pending_custom_template = null;
 
     // Action Scheduler hook names
@@ -30,12 +32,14 @@ class EmailService {
         SettingsInterface $settings,
         EmailQueueRepository $repository,
         ProductExclusionFilter $exclusion_filter,
-        ?EmailTrackingService $tracking_service = null
+        ?EmailTrackingService $tracking_service = null,
+        ?ReviewLimitService $limit_service = null
     ) {
         $this->settings = $settings;
         $this->repository = $repository;
         $this->exclusion_filter = $exclusion_filter;
         $this->tracking_service = $tracking_service;
+        $this->limit_service = $limit_service;
     }
 
     /**
@@ -100,7 +104,7 @@ class EmailService {
         }
 
         // Filter out already reviewed products, then rule-excluded products/categories
-        $filtered = $this->filter_reminder_eligible_products($product_ids, $customer_email, $rule);
+        $filtered = $this->filter_reminder_eligible_products($product_ids, $customer_email, $rule, (int) $order->get_customer_id(), $order);
         if (empty($filtered['product_ids'])) {
             return new WP_Error(
                 $filtered['reason'],
@@ -213,7 +217,8 @@ class EmailService {
 
         // Filter products that haven't been reviewed yet, then re-check rule exclusions
         // (the rule may have been edited to exclude more products since scheduling)
-        $filtered = $this->filter_reminder_eligible_products($email->product_ids, $email->customer_email, $rule ?? []);
+        $order = $email->get_order();
+        $filtered = $this->filter_reminder_eligible_products($email->product_ids, $email->customer_email, $rule ?? [], $order ? (int) $order->get_customer_id() : 0, $order ?: null);
         if (empty($filtered['product_ids'])) {
             $note_code = $filtered['reason'] === 'all_excluded' ? 'cancelled_all_excluded' : 'cancelled_all_reviewed';
             $this->cancel_unless_previously_sent($queue_id, $email, $note_code);
@@ -304,9 +309,11 @@ class EmailService {
             'customer_name'   => $email->customer_name,
             'order'           => $order,
             'products'        => $products,
+            'review_lines'    => $this->get_review_lines($products, $order, $email->customer_email),
             'review_url'      => $this->get_review_url($products[0], $order, $rule),
             'unsubscribe_url' => $this->get_unsubscribe_url($email->customer_email),
             'rule_id'         => $email->rule_id ?? '',
+            'rating_links'    => true,
         ];
 
         // Attempt YayMail rendering first (if available and template exists)
@@ -391,6 +398,7 @@ class EmailService {
             'customer_name'   => $email->customer_name,
             'order'           => $order,
             'products'        => $products,
+            'review_lines'    => $email_data['review_lines'],
             'review_url'      => $email_data['review_url'],
             'unsubscribe_url' => $email_data['unsubscribe_url'],
             'placeholders'    => $placeholders,
@@ -536,13 +544,13 @@ class EmailService {
      * If all products in an email are now reviewed, cancel the email
      * Otherwise, update the product list to exclude reviewed product
      */
-    public function handle_product_reviewed(int $product_id, string $customer_email): void {
+    public function handle_product_reviewed(int $product_id, string $customer_email, int $user_id = 0): void {
         global $wpdb;
         $table = $this->repository->get_table();
 
         // Find pending review request emails for this customer
         $pending = $wpdb->get_results($wpdb->prepare(
-            "SELECT id, product_ids FROM {$table}
+            "SELECT id, order_id, product_ids FROM {$table}
             WHERE customer_email = %s
             AND status IN (%s, %s)
             AND email_type = %s",
@@ -555,6 +563,11 @@ class EmailService {
         foreach ($pending as $row) {
             $product_ids = maybe_unserialize($row->product_ids);
             if (!is_array($product_ids) || !in_array($product_id, $product_ids, true)) {
+                continue;
+            }
+
+            $order = wc_get_order((int) $row->order_id);
+            if (!$this->has_reviewed_product($product_id, $customer_email, $user_id, $order ?: null)) {
                 continue;
             }
 
@@ -606,7 +619,7 @@ class EmailService {
         }
 
         $product_ids = $this->get_order_product_ids($order);
-        $unreviewed = $this->filter_unreviewed_products($product_ids, $email);
+        $unreviewed = $this->filter_unreviewed_products($product_ids, $email, (int) $order->get_customer_id(), $order);
 
         return !empty($unreviewed);
     }
@@ -621,11 +634,11 @@ class EmailService {
     /**
      * Filter out products that have already been reviewed
      */
-    private function filter_unreviewed_products(array $product_ids, string $email): array {
+    private function filter_unreviewed_products(array $product_ids, string $email, int $user_id = 0, ?\WC_Order $order = null): array {
         $unreviewed = [];
 
         foreach ($product_ids as $product_id) {
-            if (!$this->has_reviewed_product($product_id, $email)) {
+            if (!$this->has_reviewed_product((int) $product_id, $email, $user_id, $order)) {
                 $unreviewed[] = $product_id;
             }
         }
@@ -640,8 +653,8 @@ class EmailService {
      *
      * @return array{product_ids: int[], reason: ?string} reason is 'all_reviewed'|'all_excluded'|null
      */
-    private function filter_reminder_eligible_products(array $product_ids, string $email, array $rule): array {
-        $product_ids = $this->filter_unreviewed_products($product_ids, $email);
+    private function filter_reminder_eligible_products(array $product_ids, string $email, array $rule, int $user_id = 0, ?\WC_Order $order = null): array {
+        $product_ids = $this->filter_unreviewed_products($product_ids, $email, $user_id, $order);
         if (empty($product_ids)) {
             return ['product_ids' => [], 'reason' => 'all_reviewed'];
         }
@@ -655,17 +668,59 @@ class EmailService {
     }
 
     /**
-     * Check if customer has reviewed a product
+     * Whether a reminder for this order should leave the product out: its purchase in
+     * the order is reviewed, or the customer reviewed it from another purchase and the
+     * repeat-purchase setting doesn't ask again.
      */
-    private function has_reviewed_product(int $product_id, string $email): bool {
-        $reviews = get_comments([
-            'post_id' => $product_id,
-            'author_email' => $email,
-            'type' => 'review',
-            'count' => true,
-        ]);
+    private function has_reviewed_product(int $product_id, string $email, int $user_id = 0, ?\WC_Order $order = null): bool {
+        if (!$this->limit_service) {
+            return (int) get_comments([
+                'post_id' => $product_id,
+                'author_email' => $email,
+                'type' => 'review',
+                'count' => true,
+            ]) > 0;
+        }
 
-        return $reviews > 0;
+        $reviews = $this->limit_service->get_reviewer_reviews($product_id, $user_id, $email);
+        if (empty($reviews)) {
+            return false;
+        }
+
+        $repeat = $this->limit_service->repeat_purchase_mode();
+        if ($order && $repeat === ReviewLimitService::REPEAT_NEVER && $this->limit_service->variation_lines() === 'item') {
+            $order_id = (int) $order->get_id();
+            $options  = $this->limit_service->units_in_order($this->limit_service->get_purchase_units($product_id, $user_id, $email, ReviewLimitService::UNIT_VARIATION), $order_id);
+            if ($options) {
+                return !$this->limit_service->units_in_order($this->limit_service->unreviewed_units($product_id, $user_id, $email, ReviewLimitService::UNIT_VARIATION), $order_id);
+            }
+        }
+
+        if ($order) {
+            $order_id = (int) $order->get_id();
+            $in_order = $this->limit_service->units_in_order($this->limit_service->get_purchase_units($product_id, $user_id, $email), $order_id);
+            if ($in_order) {
+                if (!$this->limit_service->units_in_order($this->limit_service->unreviewed_units($product_id, $user_id, $email, null, 0, $this->limit_service->untied_reviews_cover_purchases()), $order_id)) {
+                    return true;
+                }
+                $reviews = array_values(array_filter($reviews, static function ($review) use ($order_id) {
+                    return (int) ReviewMeta::for_review((int) $review->comment_ID)->get(ReviewMeta::PURCHASE_ORDER_ID, 0) !== $order_id;
+                }));
+                if (empty($reviews)) {
+                    return false;
+                }
+            }
+        }
+
+        if ($repeat === ReviewLimitService::REPEAT_NEVER) {
+            return true;
+        }
+
+        if ($repeat === ReviewLimitService::REPEAT_AFTER) {
+            return strtotime($reviews[0]->comment_date_gmt . ' UTC') > strtotime('-' . $this->limit_service->repeat_purchase_months() . ' months');
+        }
+
+        return false;
     }
 
     /**
@@ -683,7 +738,7 @@ class EmailService {
         if (!$order) {
             return [];
         }
-        return $this->filter_unreviewed_products($this->get_order_product_ids($order), $email);
+        return $this->filter_unreviewed_products($this->get_order_product_ids($order), $email, (int) $order->get_customer_id(), $order);
     }
 
     /**
@@ -697,6 +752,21 @@ class EmailService {
      */
     public function batch_is_fully_reviewed(array $emails): array {
         global $wpdb;
+
+        // Asking again depends on each row's order, which one comment query can't answer.
+        if ($this->limit_service && ($this->limit_service->repeat_purchase_mode() !== ReviewLimitService::REPEAT_NEVER || $this->limit_service->effective_unit() !== ReviewLimitService::UNIT_ORDER)) {
+            $result = [];
+            foreach ($emails as $email) {
+                $order = $email->get_order();
+                $result[$email->id] = !empty($email->product_ids) && empty($this->filter_unreviewed_products(
+                    $email->product_ids,
+                    $email->customer_email,
+                    $order ? (int) $order->get_customer_id() : 0,
+                    $order ?: null
+                ));
+            }
+            return $result;
+        }
 
         $product_ids = [];
         $customer_emails = [];
@@ -1016,18 +1086,63 @@ class EmailService {
         // product's reviews tab when unset or unusable
         $template = $rule ? $this->settings->get_email_template((string) ($rule['template_id'] ?? '')) : null;
         $url      = ReviewLinkBuilder::build((string) ($template['review_link'] ?? ''), $product, $order);
-        if ($url === '') {
-            $url = $product->get_permalink() . '#reviews';
-        }
-
-        if ($order) {
-            $url = add_query_arg([
-                'yayrev_order' => $order->get_id(),
-                'yayrev_token' => $this->generate_review_token($order->get_id()),
-            ], $url);
+        if ($url === '' && $order) {
+            $url = yayrev_container()->get(RatingLinkService::class)->write_url($product, $order);
+        } else {
+            if ($url === '') {
+                $url = $product->get_permalink() . '#reviews';
+            }
+            if ($order) {
+                $url = add_query_arg('yayrev_order', $order->get_id(), $url);
+            }
         }
 
         return apply_filters('yayrev_review_url', $url, $product, $order, $rule);
+    }
+
+    /**
+     * One line per product, or, with variation lines on, one per option of the order still to review.
+     * Each line links to the product's review form, signed for the order (with that option picked).
+     *
+     * @param \WC_Product[] $products
+     * @return array<int, array{product: \WC_Product, shown: \WC_Product, item_id: int, url: string}>
+     */
+    private function get_review_lines(array $products, \WC_Order $order, string $email): array {
+        $user_id  = (int) $order->get_customer_id();
+        $order_id = (int) $order->get_id();
+        $by_item  = $this->limit_service ? $this->limit_service->variation_lines() === 'item' : $this->settings->get('email.variation_lines', 'product') === 'item';
+        $unit     = $this->limit_service && $this->limit_service->repeat_purchase_mode() === ReviewLimitService::REPEAT_NEVER ? ReviewLimitService::UNIT_VARIATION : null;
+        $in_order = array_keys($order->get_items('line_item'));
+        $links    = yayrev_container()->get(RatingLinkService::class);
+        $lines    = [];
+
+        foreach ($products as $product) {
+            $item_ids = [];
+            if ($by_item && $this->limit_service && $product->is_type('variable')) {
+                foreach ($this->limit_service->units_in_order($this->limit_service->unreviewed_units($product->get_id(), $user_id, $email, $unit, 0, $this->limit_service->untied_reviews_cover_purchases()), $order_id) as $purchase) {
+                    $lines_of = array_values(array_intersect($purchase['item_ids'], $in_order));
+                    $item_ids = array_merge($item_ids, $unit === ReviewLimitService::UNIT_VARIATION ? array_slice($lines_of, 0, 1) : $lines_of);
+                }
+            }
+
+            if (!$item_ids) {
+                $lines[] = ['product' => $product, 'shown' => $product, 'item_id' => 0, 'url' => $links->write_url($product, $order)];
+                continue;
+            }
+
+            foreach ($item_ids as $item_id) {
+                $item  = $order->get_item($item_id);
+                $shown = $item instanceof \WC_Order_Item_Product ? $item->get_product() : null;
+                $lines[] = [
+                    'product' => $product,
+                    'shown'   => $shown instanceof \WC_Product ? $shown : $product,
+                    'item_id' => (int) $item_id,
+                    'url'     => $links->write_url($product, $order, (int) $item_id),
+                ];
+            }
+        }
+
+        return $lines;
     }
 
     /**
@@ -1041,13 +1156,6 @@ class EmailService {
             'email' => urlencode($email),
             'token' => $token,
         ], home_url());
-    }
-
-    /**
-     * Generate review token
-     */
-    private function generate_review_token(int $order_id): string {
-        return wp_hash($order_id . 'yayrev_review');
     }
 
     /**

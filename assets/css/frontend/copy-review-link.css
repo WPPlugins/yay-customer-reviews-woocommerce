@@ -20,6 +20,12 @@
   border: none;
 }
 
+/* Some themes (Hello Elementor) fill a focused button. */
+.yayrev-copy-link:focus {
+  color: #555;
+  background: transparent;
+}
+
 .yayrev-copy-link:hover {
   color: #333;
   background: #f9f9f9;

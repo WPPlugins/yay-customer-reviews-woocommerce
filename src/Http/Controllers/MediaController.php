@@ -200,7 +200,7 @@ class MediaController extends WP_REST_Controller {
                 $media['review_id'] = $review->get_id();
                 $media['review'] = [
                     'id' => $review->get_id(),
-                    'author' => $review->get_author(),
+                    'author' => yayrev_container()->get(\YayRev\Services\ReviewDisplayService::class)->get_review_display_name($review->get_id()),
                     'rating' => $review->get_rating(),
                     'title' => $review->get_title(),
                     'content' => wp_trim_words($review->get_content(), 20),

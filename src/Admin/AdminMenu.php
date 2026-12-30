@@ -77,6 +77,8 @@ class AdminMenu {
 				'isOnboardingComplete' => (bool) get_option( 'yayrev_onboarding_complete', false ),
 				'isDevMode' => defined('YAYREV_DEBUG') && YAYREV_DEBUG,
 				'adminEmail' => wp_get_current_user()->user_email,
+				// Store replies are authored by the site name (ReviewReplyService::create_reply()).
+				'siteName' => get_bloginfo( 'name' ),
 				'hasReviewed' => (bool) get_option( 'yayrev_has_reviewed', false ),
 				// Known at render so the SPA can hide what the user can't do; REST is the gate.
 				'caps'        => \YayRev\Support\Capabilities::payload(),

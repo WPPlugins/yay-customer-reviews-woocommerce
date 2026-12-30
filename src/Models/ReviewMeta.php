@@ -34,6 +34,7 @@ class ReviewMeta {
     public const PURCHASE_VARIATION_ID = '_yayrev_purchase_variation_id';
     public const PURCHASE_ATTRIBUTES = '_yayrev_purchase_attributes';
     public const PURCHASE_ATTRIBUTES_LABEL = '_yayrev_purchase_attributes_label';
+    public const PURCHASE_INFERRED = '_yayrev_purchase_inferred';
 
     private int $review_id;
     private array $meta_cache = [];
@@ -298,26 +299,8 @@ class ReviewMeta {
             return '';
         }
 
-        $flag = $this->country_code_to_flag($code);
+        $flag = \YayRev\Support\CountryFlag::html($code);
         return $flag . ' ' . $country;
-    }
-
-    /**
-     * Convert ISO 3166-1 alpha-2 country code to flag image (CDN)
-     */
-    private function country_code_to_flag(string $code): string {
-        if (strlen($code) !== 2) {
-            return '';
-        }
-
-        $code_lower = strtolower($code);
-        $code_upper = strtoupper($code);
-
-        return sprintf(
-            '<img class="yayrev-flag" src="https://flagcdn.com/16x12/%s.png" srcset="https://flagcdn.com/32x24/%1$s.png 2x" width="11" height="8" alt="%s" loading="lazy" />',
-            esc_attr($code_lower),
-            esc_attr($code_upper)
-        );
     }
 
     /**

@@ -98,7 +98,7 @@
     // Click to select files
     $dropzone.on('click', function (e) {
       if (!$(e.target).is('input')) {
-        $input.click();
+        $input.trigger('click');
       }
     });
 
@@ -182,7 +182,12 @@
         };
         reader.readAsDataURL(file);
       } else {
-        $item.prepend('<div class="yayrev-preview-video"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>');
+        var videoUrl = URL.createObjectURL(file);
+        var $video = $('<video class="yayrev-preview-video" muted playsinline preload="metadata"></video>');
+        // #t=0.1 makes browsers (notably Safari) paint a frame instead of a blank tile.
+        $video.attr('src', videoUrl + '#t=0.1');
+        $item.prepend($video, '<span class="yayrev-preview-video-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>');
+        $item.data('object-url', videoUrl);
       }
 
       $item.append($remove);
@@ -191,6 +196,9 @@
       $remove.on('click', function () {
         var idx = $item.data('index');
         files.splice(idx, 1);
+        if ($item.data('object-url')) {
+          URL.revokeObjectURL($item.data('object-url'));
+        }
         $item.remove();
         updatePreviewIndexes();
         updateFileInput();
@@ -294,16 +302,30 @@
 
     // Submit via AJAX
     var formData = new FormData($form[0]);
-
-    $.ajax({
+    var progress = window.YayRevUploadProgress;
+    var mediaField = $form.find('.yayrev-media-upload')[0];
+    var request = {
       url: config.ajaxUrl,
       type: 'POST',
       data: formData,
       processData: false,
       contentType: false,
+    };
+
+    // Show upload progress when photos/videos are attached
+    if (progress && mediaField && progress.hasFiles(formData)) {
+      request.xhr = progress.xhr(mediaField);
+    }
+
+    $.ajax($.extend(request, {
       success: function (response) {
+        if (!response.success && progress) {
+          // admin-ajax reports a rejected review as HTTP 200
+          progress.reset(mediaField);
+        }
+
         if (response.success) {
-          showSuccess($form);
+          showSuccess($form, response.data && response.data.description);
 
           // Check for redirect
           var redirectUrl = $form.find('input[name="redirect_url"]').val();
@@ -325,7 +347,7 @@
         showError($form, message);
         resetButton();
       },
-    });
+    }));
 
     function resetButton() {
       $btn.prop('disabled', false);
@@ -337,18 +359,24 @@
   /**
    * Show success message
    */
-  function showSuccess($form) {
+  function showSuccess($form, description) {
     $form.find('.yayrev-field, .yayrev-guest-fields, .yayrev-criteria-section').hide();
-    $form.find('.yayrev-success-message').show();
+    // Approved vs pending description, decided by StoreReviewService::submit()
+    if (description) {
+      $form.find('.yayrev-success-message .yayrev-success-state__text').text(description);
+    }
+    $form.find('.yayrev-success-message').show().find('.yayrev-success-state__title').trigger('focus');
 
     // If form is inside the review dialog, add a refresh link
     if ($form.closest('.yayrev-store-review-dialog').length) {
       var $success = $form.find('.yayrev-success-message');
       if (!$success.find('.yayrev-refresh-link').length) {
+        var i18n = (window.yayrevStoreReviewForm || {}).i18n || {};
         $success.append(
-          '<p style="margin-top:12px"><a href="#" class="yayrev-refresh-link" style="color:var(--yayrev-primary,#2563eb);text-decoration:underline">' +
-            'Refresh page to see your review' +
-            '</a></p>'
+          $('<p style="margin-top:12px"></p>').append(
+            $('<a href="#" class="yayrev-refresh-link" style="color:var(--yayrev-primary,#2563eb);text-decoration:underline"></a>')
+              .text(i18n.refreshToSee || 'Refresh page to see your review')
+          )
         );
         $success.on('click', '.yayrev-refresh-link', function (e) {
           e.preventDefault();

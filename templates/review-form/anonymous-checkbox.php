@@ -17,7 +17,7 @@ $tooltip_text = sprintf(
 );
 ?>
 
-<p class="yayrev-anonymous-field comment-form-anonymous">
+<p class="yayrev-anonymous-field comment-form-anonymous" data-yayrev-step="confirm">
     <label for="yayrev_anonymous" class="yayrev-anonymous-label">
         <input
             type="checkbox"

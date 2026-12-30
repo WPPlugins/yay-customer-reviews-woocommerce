@@ -10,6 +10,9 @@ defined('ABSPATH') || exit;
  * ReviewDisplayService - Handle review display formatting
  */
 class ReviewDisplayService {
+    /** Values of display.product_reviews_layout; mirrored in the SPA's DisplaySettings type. */
+    public const PRODUCT_REVIEWS_LAYOUTS = ['two_column', 'form_above', 'form_below'];
+
     private SettingsInterface $settings;
 
     /**
@@ -41,6 +44,8 @@ class ReviewDisplayService {
                 return $this->get_first_last_initial($name);
             case 'masked':
                 return $this->get_masked_name($name);
+            case 'masked_words':
+                return self::mask_words($name);
             case 'custom':
                 return $display_settings['reviewer_name_custom_text'] ?? 'Customer';
             case 'full':
@@ -79,6 +84,21 @@ class ReviewDisplayService {
     private function get_masked_name(string $name): string {
         $first_two = mb_substr(trim($name), 0, 2);
         return $first_two . '*******';
+    }
+
+    /**
+     * Keep each word's first letter and star the rest, one star per letter:
+     * "John Doe Stuart" -> "J*** D** S*****". Store reviews use it too.
+     */
+    public static function mask_words(string $name): string {
+        $words = preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        $masked = array_map(static function (string $word): string {
+            $length = mb_strlen($word);
+            return mb_substr($word, 0, 1) . str_repeat('*', max(0, $length - 1));
+        }, $words);
+
+        return implode(' ', $masked);
     }
 
     /**
@@ -264,6 +284,14 @@ class ReviewDisplayService {
     public function get_layout(): string {
         $layout_setting = $this->settings->get('display.review_list_layout', 'list');
         return in_array( $layout_setting, array( 'list', 'grid' ) ) ? $layout_setting : 'list';
+    }
+
+    /**
+     * Get the product-page section layout: the form beside the reviews, or one column with
+     * the form above or below them. Free always renders two columns.
+     */
+    public function get_product_reviews_layout(): string {
+        return 'two_column';
     }
 
     /**

@@ -26,23 +26,28 @@ $validation = $config['validation'];
 $rating_type = $config['ratingType'];
 ?>
 
-<form class="yayrev-review-form__form" method="post" novalidate>
+<form class="yayrev-review-form__form<?php echo ($config['formStyle'] ?? 'classic') === 'steps' ? ' yayrev-review-form--steps' : ''; ?>" method="post" data-product-name="<?php echo esc_attr($product->get_name()); ?>" novalidate>
     <input type="hidden" name="product_id" value="<?php echo esc_attr($product->get_id()); ?>">
 
-    <?php // Purchase variation selector (variable products, logged-in users) ?>
+    <?php ?>
+
+    <?php // Purchase selector (logged-in users) ?>
     <?php if (!empty($purchase_options)) :
         yayrev_get_template('review-form/purchase-variation.php', [
             'options'          => $purchase_options,
             'selected'         => absint($selected_order_item_id ?? 0),
             'required'         => $purchase_required,
-            'label'            => __('Which purchase are you reviewing?', 'yay-customer-reviews-woocommerce'),
-            'placeholder'      => __('Select your purchase...', 'yay-customer-reviews-woocommerce'),
-            'required_message' => __('Please select the purchased variation.', 'yay-customer-reviews-woocommerce'),
-        ]);
+        ] + yayrev_container()->get(\YayRev\Services\ReviewPurchaseService::class)->get_dropdown_texts());
+        foreach ($purchase_options as $purchase_option) {
+            $option_review = !empty($purchase_option['reviewed']) ? get_comment((int) $purchase_option['review_id']) : null;
+            if ($option_review instanceof WP_Comment) {
+                echo yayrev_container()->get(\YayRev\Hooks\ReviewFormHooks::class)->render_already_reviewed($option_review, __('You already reviewed this option', 'yay-customer-reviews-woocommerce'), (int) $purchase_option['order_item_id']); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
+            }
+        }
     endif; ?>
 
     <?php // Rating selector - uses shared rating input component ?>
-    <div class="yayrev-form-field yayrev-form-field--rating">
+    <div class="yayrev-form-field yayrev-form-field--rating" data-yayrev-step="rating">
         <label>
             <?php esc_html_e('Your rating', 'yay-customer-reviews-woocommerce'); ?>
             <?php if ($config['ratingRequired']) : ?>
@@ -73,7 +78,7 @@ $rating_type = $config['ratingType'];
 
     <?php // Title field ?>
     <?php if ($show_title && $validation['title']['enabled']) : ?>
-        <p class="yayrev-form-field yayrev-form-field--title">
+        <p class="yayrev-form-field yayrev-form-field--title" data-yayrev-step="write">
             <label for="yayrev_widget_title_<?php echo esc_attr($product->get_id()); ?>">
                 <?php esc_html_e('Review Title', 'yay-customer-reviews-woocommerce'); ?>
                 <?php if ($validation['title']['required']) : ?>
@@ -103,7 +108,7 @@ $rating_type = $config['ratingType'];
 
     <?php // Content field ?>
     <?php if ($validation['content']['enabled']) : ?>
-        <p class="yayrev-form-field yayrev-form-field--content">
+        <p class="yayrev-form-field yayrev-form-field--content" data-yayrev-step="write">
             <label for="yayrev_widget_content_<?php echo esc_attr($product->get_id()); ?>">
                 <?php esc_html_e('Your review', 'yay-customer-reviews-woocommerce'); ?>
                 <?php if ($validation['content']['required']) : ?>
@@ -148,7 +153,7 @@ $rating_type = $config['ratingType'];
 
     <?php // Media upload ?>
     <?php if ($show_media && $config['mediaEnabled']) : ?>
-        <div class="yayrev-form-field yayrev-form-field--media">
+        <div class="yayrev-form-field yayrev-form-field--media" data-yayrev-step="media">
             <div class="yayrev-media-upload-wrapper">
                 <?php
                 yayrev_get_template('review-form/media-upload.php', [
@@ -177,7 +182,7 @@ $rating_type = $config['ratingType'];
         $saved_author = isset($_COOKIE['comment_author_' . $cookie_hash]) ? wp_unslash($_COOKIE['comment_author_' . $cookie_hash]) : '';
         $saved_email = isset($_COOKIE['comment_author_email_' . $cookie_hash]) ? wp_unslash($_COOKIE['comment_author_email_' . $cookie_hash]) : '';
     ?>
-        <div class="yayrev-review-form__guest-fields"
+        <div class="yayrev-review-form__guest-fields" data-yayrev-step="about"
              data-cookie-hash="<?php echo esc_attr($cookie_hash); ?>"
              data-show-cookies-opt-in="<?php echo $show_cookies_opt_in ? '1' : '0'; ?>">
             <p class="yayrev-form-field yayrev-form-field--name">
@@ -235,7 +240,7 @@ $rating_type = $config['ratingType'];
 
     <?php // GDPR checkbox ?>
     <?php if ($validation['gdpr']['enabled']) : ?>
-        <p class="yayrev-form-field yayrev-form-field--gdpr">
+        <p class="yayrev-form-field yayrev-form-field--gdpr" data-yayrev-step="confirm">
             <label class="yayrev-checkbox-label">
                 <input type="checkbox"
                        name="gdpr_consent"
@@ -249,7 +254,7 @@ $rating_type = $config['ratingType'];
 
     <?php // Anonymous checkbox ?>
     <?php if ($display_service->is_anonymous_allowed()) : ?>
-        <p class="yayrev-form-field yayrev-form-field--anonymous">
+        <p class="yayrev-form-field yayrev-form-field--anonymous" data-yayrev-step="confirm">
             <label class="yayrev-checkbox-label">
                 <input type="checkbox" name="anonymous" class="yayrev-checkbox">
                 <span class="yayrev-checkbox-text"><?php printf(esc_html__('Post this review anonymously (your name will be shown as "%s")', 'yay-customer-reviews-woocommerce'), esc_html($display_service->get_anonymous_text())); ?></span>
@@ -258,7 +263,7 @@ $rating_type = $config['ratingType'];
     <?php endif; ?>
 
     <?php // Submit button ?>
-    <p class="yayrev-form-field yayrev-form-field--submit">
+    <p class="yayrev-form-field yayrev-form-field--submit" data-yayrev-step="confirm">
         <button type="submit" class="button yayrev-submit-button">
             <?php esc_html_e('Submit review', 'yay-customer-reviews-woocommerce'); ?>
         </button>

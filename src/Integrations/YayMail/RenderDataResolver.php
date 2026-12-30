@@ -76,7 +76,8 @@ class RenderDataResolver {
         if ($review_url === null) {
             if ($first instanceof \WC_Product) {
                 $service    = self::email_service();
-                $review_url = $service ? $service->get_review_url($first, $order) : $first->get_permalink() . '#reviews';
+                // Only a real send gets a signed link; a preview or test send must not review as the order's customer.
+                $review_url = $service ? $service->get_review_url($first, !empty($context['rating_links']) ? $order : null) : $first->get_permalink() . '#reviews';
             } else {
                 $review_url = home_url('/product/sample-product/#reviews');
             }
@@ -87,6 +88,7 @@ class RenderDataResolver {
             'review_url'   => $review_url,
             'product_name' => $context['product_name'] ?? self::product_names($products),
             'rule_id'      => $context['rule_id'] ?? substr($email_id, strlen('yayrev_review_request_')),
+            'rating_links' => !empty($context['rating_links']) && $order instanceof \WC_Order,
         ];
     }
 

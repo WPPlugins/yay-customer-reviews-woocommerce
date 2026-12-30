@@ -1,0 +1,370 @@
+/* YayReviews brand colour: AppearanceService::brand_css() fills {{brand}}, {{brand_hover}}, {{brand_text}}, {{brand_on_dark}}.
+   Scope: primary buttons, active and selected states, and focus rings. Stars, links, icons and neutral colours keep the stylesheets' own values,
+   so the brand variables are set on those elements only, never on body or a whole component. */
+
+/* components/rating-input.css */
+body.yayrev-brand .yayrev-rating-input__option:focus {
+  outline: 2px solid {{brand_hover}};
+}
+body.yayrev-brand .yayrev-rating-input__option:focus:not(:focus-visible) {
+  outline: none;
+}
+body.yayrev-brand .yayrev-rating-input--single .yayrev-rating-input__option[aria-checked="true"] {
+  border-color: {{brand}};
+}
+body.yayrev-brand .yayrev-rating-input__options .yayrev-rating-input__dropdown-item[aria-selected="true"] {
+  background: {{brand}} !important;
+  color: {{brand_text}} !important;
+}
+
+/* frontend/empty-state.css */
+body.yayrev-brand .yayrev-empty-state .yayrev-empty-state__action:focus-visible {
+  outline-color: {{brand_hover}};
+}
+
+/* frontend/new-review-page.css */
+body.yayrev-brand .yayrev-new-review-page #commentform .form-submit input[type="submit"],
+body.yayrev-brand .yayrev-new-review-page #commentform .form-submit button {
+  color: {{brand_text}};
+  background: {{brand}};
+  border: 1px solid {{brand}};
+}
+body.yayrev-brand .yayrev-new-review-page #commentform .form-submit input[type="submit"]:hover,
+body.yayrev-brand .yayrev-new-review-page #commentform .form-submit button:hover {
+  background: {{brand_hover}};
+  border-color: {{brand_hover}};
+}
+
+/* frontend/qna-display.css */
+body.yayrev-brand .yayrev-qna-tab .yayrev-qna-filter-btn.is-active {
+  --yayrev-qna-accent: {{brand}};
+}
+body.yayrev-brand.yayrev-dark .yayrev-qna-tab .yayrev-qna-filter-btn.is-active {
+  --yayrev-qna-accent: {{brand_on_dark}};
+}
+
+/* frontend/qna-form.css */
+body.yayrev-brand .yayrev-qna-tab .yayrev-qna-submit {
+  --yayrev-qna-accent: {{brand}};
+  color: {{brand_text}};
+}
+body.yayrev-brand .yayrev-qna-tab .yayrev-qna-submit:hover {
+  color: {{brand_text}};
+}
+
+/* frontend/qna-vote.css */
+body.yayrev-brand .yayrev-qna-tab .yayrev-qna-vote__btn:focus-visible {
+  --yayrev-qna-accent: {{brand_hover}};
+}
+body.yayrev-brand .yayrev-qna-tab .yayrev-qna-vote__btn--yes.yayrev-qna-vote__btn--voted {
+  --yayrev-qna-accent: {{brand}};
+}
+body.yayrev-brand.yayrev-dark .yayrev-qna-tab .yayrev-qna-vote__btn--yes.yayrev-qna-vote__btn--voted {
+  --yayrev-qna-accent: {{brand_on_dark}};
+}
+
+/* frontend/review-actions.css */
+body.yayrev-brand .yayrev-btn-primary,
+body.yayrev-brand .yayrev-btn-primary:focus {
+  color: {{brand_text}};
+  background: {{brand_hover}};
+  border-color: {{brand_hover}};
+}
+body.yayrev-brand .yayrev-btn-primary:hover {
+  color: {{brand_text}};
+  background: {{brand_hover}};
+  border-color: {{brand_hover}};
+}
+body.yayrev-brand .yayrev-btn-primary.yayrev-loading::after {
+  border-top-color: {{brand_text}};
+}
+
+/* frontend/review-display.css */
+body.yayrev-brand .yayrev-reviews
+  .woocommerce-pagination
+  ul.page-numbers
+  > li
+  .page-numbers.current:not(.dots),
+body.yayrev-brand .yayrev-reviews
+  .woocommerce-pagination
+  ul.page-numbers
+  > li
+  .page-numbers.current-page:not(.dots),
+body.yayrev-brand .yayrev-reviews
+  .woocommerce-pagination
+  ul.page-numbers
+  > li
+  .page-numbers:not(.dots):hover {
+  background: {{brand_hover}} !important;
+  color: {{brand_text}} !important;
+}
+body.yayrev-brand .yayrev-reviews-login-required .yayrev-btn {
+  background: {{brand}};
+  color: {{brand_text}};
+  border-color: {{brand}};
+}
+body.yayrev-brand .yayrev-reviews-login-required .yayrev-btn:hover {
+  background: {{brand_hover}};
+  border-color: {{brand_hover}};
+  color: {{brand_text}};
+}
+
+/* frontend/review-filters.css: the filter bar's accent marks checked filters, Clear all and focus. */
+body.yayrev-brand {
+  --yayrev-filter-accent: {{brand}};
+  --yayrev-filter-accent-hover: {{brand_hover}};
+}
+body.yayrev-brand .yayrev-filter-bar .yayrev-clear-all:hover,
+body.yayrev-brand .yayrev-filter-bar .yayrev-clear-all:focus {
+  color: {{brand_text}};
+}
+
+/* frontend/review-form-steps.css */
+body.yayrev-brand .yayrev-steps .yayrev-steps__next {
+  --yayrev-steps-primary: {{brand}};
+  --yayrev-steps-primary-text: {{brand_text}};
+}
+body.yayrev-brand .yayrev-steps__heading:focus-visible {
+  --yayrev-steps-primary: {{brand_hover}};
+}
+
+/* frontend/review-form.css */
+body.yayrev-brand .yayrev-reviews #commentform #submit {
+  background: var(--yayrev-review-accent, {{brand}});
+  color: {{brand_text}};
+}
+body.yayrev-brand .yayrev-reviews #commentform #submit:hover {
+  background: var(--yayrev-review-accent-hover, {{brand_hover}});
+}
+body.yayrev-brand #review_form_wrapper #commentform .yayrev-form-field--topics .yayrev-checkbox-label:has(.yayrev-checkbox:checked) {
+  border-color: var(--yayrev-review-accent, {{brand}});
+  color: var(--yayrev-review-accent, {{brand}});
+}
+body.yayrev-brand.yayrev-dark #review_form_wrapper #commentform .yayrev-form-field--topics .yayrev-checkbox-label:has(.yayrev-checkbox:checked) {
+  color: var(--yayrev-review-accent, {{brand_on_dark}});
+}
+
+/* frontend/review-gallery-slider.css */
+body.yayrev-brand .yayrev-review-gallery__dot.is-active {
+  background: {{brand}};
+}
+
+/* frontend/review-topics-customers-say.css */
+body.yayrev-brand .yayrev-customers-say__chip.is-active {
+  background: {{brand}};
+  border-color: {{brand}};
+  color: {{brand_text}};
+}
+body.yayrev-brand .yayrev-customers-say--in-filter-bar .yayrev-customers-say__chip.is-active {
+  background: #eef6f1;
+  border-color: #3f7b5e;
+  color: #3f7b5e;
+}
+
+/* frontend/review-vote.css */
+body.yayrev-brand .yayrev-vote .yayrev-vote__btn:focus-visible {
+  box-shadow: inset 0 0 0 2px {{brand_hover}};
+}
+body.yayrev-brand .yayrev-vote .yayrev-vote__btn--yes.yayrev-vote__btn--voted {
+  --yayrev-primary: {{brand}};
+}
+body.yayrev-brand.yayrev-dark .yayrev-vote .yayrev-vote__btn--yes.yayrev-vote__btn--voted {
+  color: var(--yayrev-vote-yes-color, {{brand_on_dark}});
+}
+
+/* frontend/single-review-page.css */
+body.yayrev-brand .yayrev-single-review-page__btn--primary {
+  color: {{brand_text}};
+  background: {{brand}};
+  border-color: {{brand}};
+}
+body.yayrev-brand .yayrev-single-review-page__btn--primary:hover {
+  color: {{brand_text}};
+  background: {{brand_hover}};
+  border-color: {{brand_hover}};
+}
+body.yayrev-brand:not(.yayrev-dark) .yayrev-single-review-page__btn--disabled,
+body.yayrev-brand:not(.yayrev-dark) .yayrev-single-review-page__btn--disabled:hover {
+  background: #e5e7eb;
+  color: #9ca3af;
+  border-color: #e5e7eb;
+}
+body.yayrev-brand.yayrev-dark .yayrev-single-review-page__btn--disabled,
+body.yayrev-brand.yayrev-dark .yayrev-single-review-page__btn--disabled:hover {
+  background: var(--yayrev-dk-soft);
+  color: var(--yayrev-dk-muted);
+  border-color: var(--yayrev-dk-border);
+}
+
+/* frontend/store-review-vote.css */
+body.yayrev-brand .yayrev-store-vote .yayrev-store-vote__btn:focus-visible {
+  box-shadow: inset 0 0 0 2px {{brand_hover}};
+}
+body.yayrev-brand .yayrev-store-vote .yayrev-store-vote__btn--yes.yayrev-store-vote__btn--voted {
+  --yayrev-primary: {{brand}};
+}
+body.yayrev-brand.yayrev-dark .yayrev-store-vote .yayrev-store-vote__btn--yes.yayrev-store-vote__btn--voted {
+  color: var(--yayrev-vote-yes-color, {{brand_on_dark}});
+}
+
+/* frontend/success-state.css */
+body.yayrev-brand .yayrev-success-state .yayrev-success-state__action:focus-visible {
+  outline-color: {{brand_hover}};
+}
+
+/* frontend/survey-form.css */
+body.yayrev-brand .yayrev-survey {
+  --yayrev-ring: {{brand_hover}};
+}
+body.yayrev-brand .yayrev-survey .yayrev-survey-btn,
+body.yayrev-brand .yayrev-survey .yayrev-survey-emoji.is-selected,
+body.yayrev-brand .yayrev-survey .yayrev-survey-nps-btn.is-selected,
+body.yayrev-brand .yayrev-survey .yayrev-survey-choice-btn.is-selected,
+body.yayrev-brand .yayrev-survey .yayrev-survey-option.is-selected,
+body.yayrev-brand .yayrev-survey .yayrev-survey-option input:checked {
+  --yayrev-primary: {{brand}};
+  --yayrev-primary-foreground: {{brand_text}};
+}
+
+/* frontend/testimonial-slider.css */
+body.yayrev-brand .yayrev-testimonials__dot.is-active {
+  background: {{brand}};
+}
+
+/* rating-criteria.css */
+body.yayrev-brand .yayrev-criteria-scale__option:has(.yayrev-criteria-scale__input:checked) {
+  border-color: {{brand}};
+  background-color: {{brand}};
+  color: {{brand_text}};
+}
+body.yayrev-brand .yayrev-criteria-scale__option:has(.yayrev-criteria-scale__input:focus-visible) {
+  outline: 2px solid {{brand_hover}};
+}
+
+/* store-review-form.css */
+body.yayrev-brand .yayrev-store-review-form .yayrev-submit-btn {
+  --primary-color: {{brand}};
+  color: {{brand_text}};
+}
+body.yayrev-brand .yayrev-store-review-form .yayrev-submit-btn:hover {
+  color: {{brand_text}};
+}
+
+/* store-reviews.css */
+body.yayrev-brand .yayrev-store-reviews__filters .yayrev-filter-btn--active,
+body.yayrev-brand .yayrev-store-reviews__filters .yayrev-filter-btn--active:hover {
+  --yayrev-primary: {{brand}};
+  color: {{brand_text}};
+}
+body.yayrev-brand .yayrev-store-reviews__filters .yayrev-filter-btn--active .yayrev-star-icon {
+  color: {{brand_text}};
+}
+body.yayrev-brand .yayrev-store-reviews__pagination .current {
+  --yayrev-primary: {{brand}};
+  color: {{brand_text}};
+}
+body.yayrev-brand .yayrev-btn--primary {
+  --yayrev-primary: {{brand}};
+  --yayrev-primary-hover: {{brand_hover}};
+  color: {{brand_text}};
+}
+body.yayrev-brand .yayrev-btn--primary:hover {
+  color: {{brand_text}};
+}
+
+/* widgets/all-reviews.css */
+body.yayrev-brand .yayrev-widget__filters .yayrev-widget__toggle[aria-pressed="true"] {
+  --yayrev-primary: {{brand}};
+}
+body.yayrev-brand.yayrev-dark .yayrev-widget__filters .yayrev-widget__toggle[aria-pressed="true"] {
+  --yayrev-primary: {{brand_on_dark}};
+  color: {{brand_on_dark}};
+}
+body.yayrev-brand .yayrev-widget__filters .yayrev-widget__toggle:focus-visible,
+body.yayrev-brand .yayrev-widget__filters .yayrev-product-search__trigger:focus-visible {
+  --yayrev-primary: {{brand_hover}};
+}
+body.yayrev-brand .yayrev-widget__filters .yayrev-product-search--open .yayrev-product-search__trigger {
+  --yayrev-primary: {{brand}};
+}
+body.yayrev-brand .yayrev-widget__page-btn--active {
+  background: {{brand_hover}} !important;
+  color: {{brand_text}} !important;
+}
+
+/* widgets/happy-customers.css */
+body.yayrev-brand .yayrev-hc__tab--active {
+  --yayrev-primary: {{brand}};
+}
+
+/* widgets/review-form.css */
+body.yayrev-brand .yayrev-popup-trigger,
+body.yayrev-brand .yayrev-sidebar-trigger {
+  --yayrev-primary: {{brand}};
+  --yayrev-primary-hover: {{brand_hover}};
+  color: {{brand_text}};
+}
+body.yayrev-brand .yayrev-popup-trigger:hover,
+body.yayrev-brand .yayrev-sidebar-trigger:hover {
+  color: {{brand_text}};
+}
+body.yayrev-brand .yayrev-form-prompt__button.yayrev-popup-trigger,
+body.yayrev-brand .yayrev-form-prompt__button.yayrev-sidebar-trigger {
+  color: {{brand}};
+}
+body.yayrev-brand.yayrev-dark .yayrev-form-prompt__button.yayrev-popup-trigger,
+body.yayrev-brand.yayrev-dark .yayrev-form-prompt__button.yayrev-sidebar-trigger {
+  color: {{brand_on_dark}};
+}
+body.yayrev-brand .yayrev-form-prompt__button.yayrev-popup-trigger:hover,
+body.yayrev-brand .yayrev-form-prompt__button.yayrev-sidebar-trigger:hover {
+  color: {{brand_text}};
+}
+body.yayrev-brand .yayrev-review-form__form .yayrev-checkbox,
+body.yayrev-brand .yayrev-review-form__form .yayrev-form-field--topics .yayrev-checkbox-label:has(.yayrev-checkbox:checked),
+body.yayrev-brand .yayrev-review-form__form .yayrev-form-field--topics .yayrev-checkbox-label:has(.yayrev-checkbox:focus-visible) {
+  --yayrev-primary: {{brand}};
+}
+body.yayrev-brand.yayrev-dark .yayrev-review-form__form .yayrev-form-field--topics .yayrev-checkbox-label:has(.yayrev-checkbox:checked) {
+  color: {{brand_on_dark}};
+}
+body.yayrev-brand .yayrev-review-form__form .yayrev-submit-button {
+  --yayrev-primary: {{brand}};
+  --yayrev-primary-hover: {{brand_hover}};
+  color: {{brand_text}};
+}
+body.yayrev-brand .yayrev-review-form__form .yayrev-submit-button:hover:not(:disabled) {
+  color: {{brand_text}};
+}
+
+/* widgets/ugc-media.css */
+body.yayrev-brand .yayrev-ugc-media__item:focus-visible {
+  outline: 2px solid {{brand_hover}};
+}
+
+/* templates/store-reviews/vendor-dashboard.php */
+body.yayrev-brand .yayrev-vendor-dashboard__tab--active {
+  background: {{brand}};
+  color: {{brand_text}};
+}
+body.yayrev-brand .yayrev-vendor-dashboard__tab--active:hover {
+  background: {{brand_hover}};
+}
+
+/* Not generated: brand rules for selectors that are not written this way in a stylesheet. */
+body.yayrev-brand .yayrev-review-form-widget .yayrev-message__action,
+body.yayrev-brand .yayrev-popup-overlay .yayrev-message__action,
+body.yayrev-brand .yayrev-sidebar-overlay .yayrev-message__action {
+  --yayrev-primary: {{brand}};
+  --yayrev-primary-hover: {{brand_hover}};
+  --yayrev-bg: {{brand_text}};
+}
+body.yayrev-brand .yayrev-anchor-btn {
+  --bg-color: {{brand}};
+  --text-color: {{brand_text}};
+}
+body.yayrev-brand .yayrev-rating-bar--active,
+body.yayrev-brand .yayrev-rating-bar--active:focus,
+body.yayrev-brand .yayrev-rating-bar--active:hover {
+  background: color-mix(in srgb, {{brand}} 16%, transparent) !important;
+}

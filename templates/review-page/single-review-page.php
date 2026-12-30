@@ -102,16 +102,17 @@ yayrev_page_header();
 
             <div class="yayrev-single-review-page__header">
                 <div class="yayrev-single-review-page__author-row">
+                    <?php $author_name = yayrev_container()->get(\YayRev\Services\ReviewDisplayService::class)->get_review_display_name((int) $comment->comment_ID); ?>
                     <?php echo yayrev_avatar_html([
                         'email' => $comment->comment_author_email,
-                        'name'  => $comment->comment_author,
+                        'name'  => $author_name,
                         'size'  => 48,
                         'style' => 'gravatar',
                         'class' => 'yayrev-single-review-page__avatar',
                     ]); ?>
                     <div class="yayrev-single-review-page__author-info">
                         <span class="yayrev-single-review-page__author-name">
-                            <?php echo esc_html($comment->comment_author); ?>
+                            <?php echo esc_html($author_name); ?>
                         </span>
                         <?php if ($is_verified) : ?>
                             <?php yayrev_verified_badge($comment); ?>

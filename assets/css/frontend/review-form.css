@@ -106,11 +106,13 @@ body.theme-brandy .woocommerce p.stars.selected a.active::before {
 .yayrev-reviews #commentform > .comment-form-cookies-consent   { order: 10; }
 .yayrev-reviews #commentform > .yayrev-gdpr-consent-field      { order: 11; }
 .yayrev-reviews #commentform > .form-submit                    { order: 12; }
-.yayrev-reviews #commentform > #submit                         { order: 13; }
+.yayrev-reviews #commentform > #submit,
+.yayrev-reviews #commentform > .yayrev-submit-loading          { order: 13; }
 .yayrev-reviews #commentform > .yayrev-form-footnote           { order: 14; color: #6b7280; font-size: 11px; }
 .yayrev-reviews #commentform > p:empty                         { display: none; }
 
-.yayrev-reviews #commentform label {
+.yayrev-reviews #commentform label,
+.yayrev-reviews .yayrev-reviewed-picker label {
     font-size: 13px;
     font-weight: 500;
 }
@@ -142,13 +144,13 @@ body.theme-brandy .woocommerce p.stars.selected a.active::before {
     font-weight: 400;
 }
 
-/* Full-width green submit */
+/* Full-width submit */
 .yayrev-reviews #commentform #submit {
     width: 100%;
     padding: 10px 16px;
     border: 0;
     border-radius: 6px;
-    background: var(--yayrev-review-accent, #3f7b5e);
+    background: var(--yayrev-review-accent, #111111);
     color: #fff;
     font-size: 13px;
     font-weight: 500;
@@ -156,7 +158,7 @@ body.theme-brandy .woocommerce p.stars.selected a.active::before {
 }
 
 .yayrev-reviews #commentform #submit:hover {
-    background: var(--yayrev-review-accent-hover, #346851);
+    background: var(--yayrev-review-accent-hover, #000000);
 }
 
 
@@ -471,4 +473,53 @@ body.et_divi_theme .comment-form-comment label {
     .yayrev-gdpr-label {
         font-size: 0.875em;
     }
+}
+
+.yayrev-already-reviewed {
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.yayrev-already-reviewed[hidden] {
+    display: none;
+}
+
+.yayrev-already-reviewed__title {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.yayrev-already-reviewed__review-title {
+    margin: 6px 0 0;
+    font-weight: 600;
+}
+
+.yayrev-already-reviewed__excerpt,
+.yayrev-already-reviewed__meta {
+    margin: 4px 0 0;
+}
+
+.yayrev-already-reviewed__meta {
+    color: #666;
+    font-size: 13px;
+}
+
+.yayrev-already-reviewed__edit {
+    margin-top: 12px;
+}
+
+.yayrev-reviewed-picker .yayrev-purchase-variation {
+    margin-bottom: 1rem;
+}
+
+.yayrev-option-reviewed [data-yayrev-step]:not([data-yayrev-step="about"]),
+.yayrev-option-reviewed .form-submit,
+.yayrev-option-reviewed [type="submit"],
+.yayrev-option-reviewed .yayrev-form-footnote,
+.yayrev-option-reviewed .yayrev-steps__nav,
+.yayrev-option-reviewed .yayrev-steps__progress {
+    display: none !important;
 }

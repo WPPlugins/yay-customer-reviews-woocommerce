@@ -1,0 +1,59 @@
+/**
+ * YayReviews - Upload Progress
+ *
+ * The bar assets/js/frontend/upload-progress.js adds to forms that send files.
+ */
+
+.yayrev-upload-progress {
+    margin-top: 1em;
+}
+
+.yayrev-upload-progress__track {
+    height: 6px;
+    border-radius: 3px;
+    background: #ececec;
+    overflow: hidden;
+}
+
+.yayrev-upload-progress__bar {
+    width: 0;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--yayrev-upload-progress-color, #000);
+    transition: width 0.2s ease;
+}
+
+.yayrev-upload-progress--processing .yayrev-upload-progress__bar {
+    animation: yayrev-upload-progress-pulse 1.2s ease-in-out infinite;
+}
+
+.yayrev-upload-progress--done .yayrev-upload-progress__bar {
+    background: var(--yayrev-upload-progress-done-color, #2e7d32);
+}
+
+.yayrev-upload-progress__label {
+    display: block;
+    margin-top: 0.4em;
+    font-size: 0.75em;
+    color: #666;
+}
+
+.yayrev-upload-progress--done .yayrev-upload-progress__label {
+    color: var(--yayrev-upload-progress-done-color, #2e7d32);
+}
+
+@keyframes yayrev-upload-progress-pulse {
+    50% {
+        opacity: 0.5;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .yayrev-upload-progress__bar {
+        transition: none;
+    }
+
+    .yayrev-upload-progress--processing .yayrev-upload-progress__bar {
+        animation: none;
+    }
+}

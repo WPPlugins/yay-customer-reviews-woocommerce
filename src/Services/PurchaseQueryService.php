@@ -14,80 +14,140 @@ class PurchaseQueryService {
     private array $parent_image_cache = [];
 
     /**
-     * Fetch order IDs for a customer's purchases of a specific product (HPOS-compatible)
+     * Count the distinct orders in the given statuses that contain a product,
+     * matched by customer ID or billing email like wc_customer_bought_product(),
+     * so a member's earlier guest orders count too (HPOS-compatible).
+     *
+     * Reads order item meta rather than wc_order_product_lookup, which can lag
+     * behind a new order. _product_id holds a variation's parent, so every
+     * variation counts toward its parent product.
      */
-    public function fetch_order_ids_for_customer_product(int $user_id, int $parent_product_id, array $statuses): array {
+    public function count_orders_for_customer_product(int $user_id, string $email, int $product_id, array $statuses): int {
         global $wpdb;
-        $limit = (int) apply_filters('yayrev_purchase_dropdown_order_limit', 20, $parent_product_id, $user_id);
-        // Non-positive filter value means "no limit": bind a max row count so LIMIT stays a prepared placeholder
-        $row_limit = $limit > 0 ? $limit : PHP_INT_MAX;
+
+        if ($product_id <= 0 || ($user_id <= 0 && $email === '') || empty($statuses)) {
+            return 0;
+        }
 
         $status_in = array_map(function ($status) {
             return str_starts_with($status, 'wc-') ? $status : 'wc-' . $status;
         }, $statuses);
         $status_placeholders = implode(',', array_fill(0, count($status_in), '%s'));
 
+        // An empty email never matches a real order, but a 0 customer ID would match every guest order.
+        $customer_id = $user_id > 0 ? $user_id : -1;
+        $email = $email !== '' ? $email : '-';
+
         if (class_exists(\Automattic\WooCommerce\Utilities\OrderUtil::class) &&
             \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()) {
-            $order_ids = $wpdb->get_col($wpdb->prepare(
-                "SELECT DISTINCT o.id
+            $count = $wpdb->get_var($wpdb->prepare(
+                "SELECT COUNT(DISTINCT o.id)
                 FROM {$wpdb->prefix}wc_orders o
-                INNER JOIN {$wpdb->prefix}wc_order_product_lookup opl ON o.id = opl.order_id
-                WHERE o.customer_id = %d
-                AND opl.product_id = %d
-                AND o.status IN ($status_placeholders)
-                ORDER BY o.date_created_gmt DESC
-                LIMIT %d",
-                array_merge([$user_id, $parent_product_id], $status_in, [$row_limit])
+                INNER JOIN {$wpdb->prefix}woocommerce_order_items oi ON o.id = oi.order_id AND oi.order_item_type = 'line_item'
+                INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta oim ON oi.order_item_id = oim.order_item_id AND oim.meta_key = '_product_id'
+                WHERE oim.meta_value = %d
+                AND (o.customer_id = %d OR o.billing_email = %s)
+                AND o.type = 'shop_order'
+                AND o.status IN ($status_placeholders)",
+                array_merge([$product_id, $customer_id, $email], $status_in)
             ));
-
-            // Fallback: query order items directly
-            if (empty($order_ids)) {
-                $order_ids = $wpdb->get_col($wpdb->prepare(
-                    "SELECT DISTINCT o.id
-                    FROM {$wpdb->prefix}wc_orders o
-                    INNER JOIN {$wpdb->prefix}woocommerce_order_items oi ON o.id = oi.order_id AND oi.order_item_type = 'line_item'
-                    INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta oim ON oi.order_item_id = oim.order_item_id AND oim.meta_key = '_product_id' AND oim.meta_value = %d
-                    WHERE o.customer_id = %d
-                    AND o.status IN ($status_placeholders)
-                    ORDER BY o.date_created_gmt DESC
-                    LIMIT %d",
-                    array_merge([$parent_product_id, $user_id], $status_in, [$row_limit])
-                ));
-            }
         } else {
-            $order_ids = $wpdb->get_col($wpdb->prepare(
-                "SELECT DISTINCT p.ID
+            $count = $wpdb->get_var($wpdb->prepare(
+                "SELECT COUNT(DISTINCT p.ID)
                 FROM {$wpdb->posts} p
-                INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id AND pm.meta_key = '_customer_user'
-                INNER JOIN {$wpdb->prefix}wc_order_product_lookup opl ON p.ID = opl.order_id
-                WHERE pm.meta_value = %d
-                AND opl.product_id = %d
+                INNER JOIN {$wpdb->prefix}woocommerce_order_items oi ON p.ID = oi.order_id AND oi.order_item_type = 'line_item'
+                INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta oim ON oi.order_item_id = oim.order_item_id AND oim.meta_key = '_product_id'
+                LEFT JOIN {$wpdb->postmeta} pm_user ON p.ID = pm_user.post_id AND pm_user.meta_key = '_customer_user'
+                LEFT JOIN {$wpdb->postmeta} pm_email ON p.ID = pm_email.post_id AND pm_email.meta_key = '_billing_email'
+                WHERE oim.meta_value = %d
+                AND (pm_user.meta_value = %d OR pm_email.meta_value = %s)
                 AND p.post_type = 'shop_order'
-                AND p.post_status IN ($status_placeholders)
-                ORDER BY p.post_date DESC
-                LIMIT %d",
-                array_merge([$user_id, $parent_product_id], $status_in, [$row_limit])
+                AND p.post_status IN ($status_placeholders)",
+                array_merge([$product_id, $customer_id, $email], $status_in)
             ));
-
-            // Fallback: query order items directly
-            if (empty($order_ids)) {
-                $order_ids = $wpdb->get_col($wpdb->prepare(
-                    "SELECT DISTINCT p.ID
-                    FROM {$wpdb->posts} p
-                    INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id AND pm.meta_key = '_customer_user' AND pm.meta_value = %d
-                    INNER JOIN {$wpdb->prefix}woocommerce_order_items oi ON p.ID = oi.order_id AND oi.order_item_type = 'line_item'
-                    INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta oim ON oi.order_item_id = oim.order_item_id AND oim.meta_key = '_product_id' AND oim.meta_value = %d
-                    WHERE p.post_type = 'shop_order'
-                    AND p.post_status IN ($status_placeholders)
-                    ORDER BY p.post_date DESC
-                    LIMIT %d",
-                    array_merge([$user_id, $parent_product_id], $status_in, [$row_limit])
-                ));
-            }
         }
 
-        return is_array($order_ids) ? $order_ids : [];
+        return (int) $count;
+    }
+
+    /**
+     * The customer's line items of a product in orders of the given statuses, oldest first,
+     * matched by customer ID or billing email (HPOS-compatible). Reads order item meta,
+     * so a variation counts toward its parent product.
+     *
+     * @return array<int, array{order_id: int, order_item_id: int, variation_id: int, date: string}>
+     */
+    public function fetch_customer_product_items(int $user_id, string $email, int $product_id, array $statuses): array {
+        global $wpdb;
+
+        if ($product_id <= 0 || ($user_id <= 0 && $email === '') || empty($statuses)) {
+            return [];
+        }
+
+        $status_in = array_map(function ($status) {
+            return str_starts_with($status, 'wc-') ? $status : 'wc-' . $status;
+        }, $statuses);
+        $status_placeholders = implode(',', array_fill(0, count($status_in), '%s'));
+
+        $customer_id = $user_id > 0 ? $user_id : -1;
+        $email = $email !== '' ? $email : '-';
+
+        if (class_exists(\Automattic\WooCommerce\Utilities\OrderUtil::class) &&
+            \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()) {
+            $rows = $wpdb->get_results($wpdb->prepare(
+                "SELECT o.id AS order_id, oi.order_item_id, COALESCE(vim.meta_value, 0) AS variation_id, o.date_created_gmt AS date
+                FROM {$wpdb->prefix}wc_orders o
+                INNER JOIN {$wpdb->prefix}woocommerce_order_items oi ON o.id = oi.order_id AND oi.order_item_type = 'line_item'
+                INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta oim ON oi.order_item_id = oim.order_item_id AND oim.meta_key = '_product_id'
+                LEFT JOIN {$wpdb->prefix}woocommerce_order_itemmeta vim ON oi.order_item_id = vim.order_item_id AND vim.meta_key = '_variation_id'
+                WHERE oim.meta_value = %d
+                AND (o.customer_id = %d OR o.billing_email = %s)
+                AND o.type = 'shop_order'
+                AND o.status IN ($status_placeholders)
+                ORDER BY o.date_created_gmt ASC, oi.order_item_id ASC",
+                array_merge([$product_id, $customer_id, $email], $status_in)
+            ), ARRAY_A);
+        } else {
+            $rows = $wpdb->get_results($wpdb->prepare(
+                "SELECT p.ID AS order_id, oi.order_item_id, COALESCE(vim.meta_value, 0) AS variation_id, p.post_date_gmt AS date
+                FROM {$wpdb->posts} p
+                INNER JOIN {$wpdb->prefix}woocommerce_order_items oi ON p.ID = oi.order_id AND oi.order_item_type = 'line_item'
+                INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta oim ON oi.order_item_id = oim.order_item_id AND oim.meta_key = '_product_id'
+                LEFT JOIN {$wpdb->prefix}woocommerce_order_itemmeta vim ON oi.order_item_id = vim.order_item_id AND vim.meta_key = '_variation_id'
+                LEFT JOIN {$wpdb->postmeta} pm_user ON p.ID = pm_user.post_id AND pm_user.meta_key = '_customer_user'
+                LEFT JOIN {$wpdb->postmeta} pm_email ON p.ID = pm_email.post_id AND pm_email.meta_key = '_billing_email'
+                WHERE oim.meta_value = %d
+                AND (pm_user.meta_value = %d OR pm_email.meta_value = %s)
+                AND p.post_type = 'shop_order'
+                AND p.post_status IN ($status_placeholders)
+                ORDER BY p.post_date_gmt ASC, oi.order_item_id ASC",
+                array_merge([$product_id, $customer_id, $email], $status_in)
+            ), ARRAY_A);
+        }
+
+        $items = [];
+        $refunded_orders = [];
+        foreach ((array) $rows as $row) {
+            $order_id = (int) $row['order_id'];
+            if (!array_key_exists($order_id, $refunded_orders)) {
+                $order = \wc_get_order($order_id);
+                $refunded_orders[$order_id] = $order instanceof \WC_Order && $order->get_refunds() ? $order : null;
+            }
+            if ($refunded_orders[$order_id]) {
+                $item = $refunded_orders[$order_id]->get_item((int) $row['order_item_id']);
+                if ($item instanceof \WC_Order_Item_Product && $this->is_item_fully_refunded($refunded_orders[$order_id], (int) $row['order_item_id'], $item)) {
+                    continue;
+                }
+            }
+            $items[] = [
+                'order_id' => (int) $row['order_id'],
+                'order_item_id' => (int) $row['order_item_id'],
+                'variation_id' => (int) $row['variation_id'],
+                'date' => (string) $row['date'],
+            ];
+        }
+
+        return $items;
     }
 
     /**
@@ -119,34 +179,6 @@ class PurchaseQueryService {
         return array_values(array_unique($reviewed_item_ids));
     }
 
-    /**
-     * Get variation IDs already reviewed by this user for this product (any order)
-     */
-    public function get_reviewed_variation_ids(int $user_id, int $parent_product_id): array {
-        if ($user_id <= 0 || $parent_product_id <= 0) {
-            return [];
-        }
-
-        $comment_ids = get_comments([
-            'user_id' => $user_id,
-            'post_id' => $parent_product_id,
-            'type' => 'review',
-            'status' => 'all',
-            'fields' => 'ids',
-            'meta_key' => ReviewMeta::PURCHASE_VARIATION_ID,
-            'meta_compare' => 'EXISTS',
-        ]);
-
-        $reviewed_variation_ids = [];
-        foreach ($comment_ids as $comment_id) {
-            $variation_id = get_comment_meta((int) $comment_id, ReviewMeta::PURCHASE_VARIATION_ID, true);
-            if ($variation_id) {
-                $reviewed_variation_ids[] = (int) $variation_id;
-            }
-        }
-
-        return array_values(array_unique($reviewed_variation_ids));
-    }
 
     /**
      * Get variation image URL, fallback to parent product image

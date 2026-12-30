@@ -15,9 +15,9 @@
  * @version 9.7.0
  */
 
-use YayRev\Http\Requests\ReviewFilterRequest;
 use YayRev\Contracts\SettingsInterface;
 use YayRev\Services\ReviewAccessService;
+use YayRev\Services\ReviewDisplayService;
 use YayRev\Services\ReviewFilterService;
 
 defined( 'ABSPATH' ) || exit;
@@ -29,8 +29,14 @@ if ( ! comments_open() ) {
 }
 
 $wrapper_class = apply_filters('yayrev_reviews_wrapper_class', 'woocommerce-Reviews yayrev-reviews');
+// The form moves in the markup, not by CSS order, so tab order matches what shoppers see.
+$form_first = yayrev_container()->get( ReviewDisplayService::class )->get_product_reviews_layout() === 'form_above';
+yayrev_container()->get( ReviewFilterService::class )->begin_list_page();
 ?>
 <div id="reviews" class="<?php echo esc_attr($wrapper_class); ?>">
+	<?php if ( $form_first ) : ?>
+		<?php yayrev_get_template( 'review-form/native-form.php', array( 'product' => $product ) ); ?>
+	<?php endif; ?>
 	<div id="comments">
 		<?php $count = $product->get_review_count() ?? 0; ?>
 		<?php if ( wc_review_ratings_enabled() ) : ?>
@@ -63,7 +69,7 @@ $wrapper_class = apply_filters('yayrev_reviews_wrapper_class', 'woocommerce-Revi
 		</h3>
 		<?php if ( have_comments() ) : ?>
 			<ol class="commentlist">
-				<?php wp_list_comments( apply_filters( 'woocommerce_product_review_list_args', array( 'callback' => 'woocommerce_comments' ) ) ); ?>
+				<?php wp_list_comments( apply_filters( 'woocommerce_product_review_list_args', array( 'callback' => 'woocommerce_comments', 'reverse_top_level' => false ) ) ); ?>
 			</ol>
 			<?php
 			if ( get_comment_pages_count() > 1 && get_option( 'page_comments' ) ) :
@@ -82,37 +88,30 @@ $wrapper_class = apply_filters('yayrev_reviews_wrapper_class', 'woocommerce-Revi
 			endif;
 			?>
 		<?php else :
-			$request = ReviewFilterRequest::from_url($product->get_id());
-			$have_no_reviews = ! $request;
+			// No reviews at all vs. a filter that matched none. ReviewFilterRequest::from_url()
+			// always returns a request, so it can't tell the two apart.
+			$have_no_reviews = (int) $product->get_review_count() === 0;
 			$filter_bar_enabled = (bool) yayrev_container()->get(\YayRev\Contracts\SettingsInterface::class)->get('filter_bar.enabled', true);
-			$title = esc_html__('No reviews found', 'yay-customer-reviews-woocommerce');
-			$clear_text = '';
-            if ( $have_no_reviews ) {
-				$message = esc_html__('No reviews found. Be the first to review this product.', 'yay-customer-reviews-woocommerce');
+			if ( $have_no_reviews ) {
+				yayrev_empty_state([
+					'title' => __('No reviews yet', 'yay-customer-reviews-woocommerce'),
+					'text'  => __('Be the first to share what you think of this product.', 'yay-customer-reviews-woocommerce'),
+				]);
 			} else {
-				$message = esc_html__('No reviews match your current filters. Try adjusting or clearing your filters to see more reviews.', 'yay-customer-reviews-woocommerce');
-				$clear_text = esc_html__('Clear all filters', 'yay-customer-reviews-woocommerce');
+				yayrev_empty_state([
+					'title'        => __('No matching reviews', 'yay-customer-reviews-woocommerce'),
+					'text'         => __('Try other filters, or clear them to see every review.', 'yay-customer-reviews-woocommerce'),
+					'action_label' => $filter_bar_enabled ? __('Clear all filters', 'yay-customer-reviews-woocommerce') : '',
+					'action_class' => 'yayrev-clear-all',
+				]);
 			}
-            echo sprintf(
-               '<div class="yayrev-empty-state">
-                   <div class="yayrev-empty-state__icon">
-                       <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                           <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                           <path d="M10 7v6m-3-3h6"/>
-                       </svg>
-                   </div>
-                   <h3 class="yayrev-empty-state__title">%s</h3>
-                   <p class="yayrev-empty-state__message">%s</p>
-				   %s
-               </div>',
-               $title,
-               $message,
-               ( $have_no_reviews || ! $filter_bar_enabled ) ? '' : sprintf( '<button type="button" class="yayrev-empty-state__action yayrev-clear-all">%s</button>', $clear_text )
-           );
 		endif; ?>
 		<?php do_action('yayrev_after_reviews_list'); ?>
 		<?php endif; ?>
 	</div>
 
-	<?php yayrev_get_template( 'review-form/native-form.php', array( 'product' => $product ) ); ?>
+	<?php if ( ! $form_first ) : ?>
+		<?php yayrev_get_template( 'review-form/native-form.php', array( 'product' => $product ) ); ?>
+	<?php endif; ?>
 </div>
+<?php yayrev_container()->get( ReviewFilterService::class )->end_list_page(); ?>

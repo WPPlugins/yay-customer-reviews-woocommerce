@@ -20,7 +20,6 @@ class ReviewFilterRequest {
     public string $sort_by = 'recent';
     public int $page = 1;
     public int $per_page = 10;
-    public bool $go_to_last = false; // Go to last page (for rewind pagination UX)
 
     /**
      * Check if URL has any filter parameters
@@ -44,9 +43,10 @@ class ReviewFilterRequest {
      *
      * @param int $product_id Product ID
      * @param int $per_page Reviews per page
+     * @param string $default_sort Sort used when the URL has no sort_by
      * @return self|null Null if no URL filters present
      */
-    public static function from_url(int $product_id, int $per_page = 10): ?self {
+    public static function from_url(int $product_id, int $per_page = 10, string $default_sort = 'recent'): ?self {
         if (!self::has_url_filters()) {
             return null;
         }
@@ -62,7 +62,7 @@ class ReviewFilterRequest {
         $dto->verified_only = ($_GET['verified_only'] ?? '') === '1';
         $dto->has_media = ($_GET['has_media'] ?? '') === '1';
         $dto->has_reply = ($_GET['has_reply'] ?? '') === '1';
-        $dto->sort_by = sanitize_key($_GET['sort_by'] ?? '') ?: 'recent';
+        $dto->sort_by = sanitize_key($_GET['sort_by'] ?? '') ?: $default_sort;
         $dto->page = max(1, absint($_GET['paged'] ?? $_GET['page'] ?? 1));
         $dto->per_page = $per_page;
 
@@ -84,14 +84,7 @@ class ReviewFilterRequest {
         $dto->has_reply = (bool) $request->get_param('has_reply');
         $dto->sort_by = sanitize_key($request->get_param('sort_by')) ?: 'recent';
 
-        // Handle 'last' page for rewind pagination UX
-        $page_param = $request->get_param('page');
-        if ($page_param === 'last') {
-            $dto->go_to_last = true;
-            $dto->page = 1; // Will be recalculated in service
-        } else {
-            $dto->page = max(1, absint($page_param));
-        }
+        $dto->page = max(1, absint($request->get_param('page')));
 
         $dto->per_page = min(50, max(1, absint($request->get_param('per_page'))));
         return $dto;
@@ -134,8 +127,10 @@ class ReviewFilterRequest {
 
     /**
      * Get list of active filter names
+     *
+     * @param string $default_sort Sort that doesn't count as a filter
      */
-    public function get_active_filters(): array {
+    public function get_active_filters(string $default_sort): array {
         $active = [];
         if (!empty($this->ratings)) {
             $active[] = 'ratings';
@@ -155,7 +150,7 @@ class ReviewFilterRequest {
         if ($this->has_reply) {
             $active[] = 'has_reply';
         }
-        if ($this->sort_by !== 'recent') {
+        if ($this->sort_by !== $default_sort) {
             $active[] = 'sort_by';
         }
         return $active;

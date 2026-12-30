@@ -109,7 +109,7 @@ class ReviewFilterController {
             'page' => [
                 'type' => ['integer', 'string'],
                 'default' => 1,
-                'description' => 'Page number or "last" for last page (rewind pagination)',
+                'description' => 'Page number; "last" is accepted for older clients and means page 1',
             ],
             'per_page' => [
                 'type' => 'integer',
@@ -157,7 +157,7 @@ class ReviewFilterController {
                 'total' => $result['total'],
                 'pages' => $result['pages'],
                 'current_page' => $result['current_page'],
-                'filters_applied' => $dto->get_active_filters(),
+                'filters_applied' => $dto->get_active_filters($this->filter_service->get_default_sort()),
                 ],
         ], 200);
 

@@ -59,7 +59,9 @@ class MediaSideloader {
             $file_array['name'] .= '.jpg';
         }
 
-        $attachment_id = media_handle_sideload($file_array, 0);
+        $attachment_id = UploadFolder::run(static function () use ($file_array) {
+            return media_handle_sideload($file_array, 0);
+        });
 
         if (is_wp_error($attachment_id)) {
             @unlink($tmp);

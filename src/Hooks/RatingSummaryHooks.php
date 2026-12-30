@@ -3,6 +3,7 @@ namespace YayRev\Hooks;
 
 use YayRev\Contracts\SettingsInterface;
 use YayRev\Services\RatingSummaryService;
+use YayRev\Services\ReviewFilterService;
 use YayRev\Repositories\ReviewRepository;
 use YayRev\Support\Cache;
 
@@ -15,15 +16,18 @@ class RatingSummaryHooks {
     private SettingsInterface $settings;
     private RatingSummaryService $summary_service;
     private ReviewRepository $review_repository;
+    private ReviewFilterService $filter_service;
 
     public function __construct(
         SettingsInterface $settings,
         RatingSummaryService $summary_service,
-        ReviewRepository $review_repository
+        ReviewRepository $review_repository,
+        ReviewFilterService $filter_service
     ) {
         $this->settings = $settings;
         $this->summary_service = $summary_service;
         $this->review_repository = $review_repository;
+        $this->filter_service = $filter_service;
     }
 
     /**
@@ -52,7 +56,7 @@ class RatingSummaryHooks {
     /**
      * Invalidate rating cache when a new review is posted
      */
-    public function invalidate_cache_on_review(int $comment_id, int $comment_approved): void {
+    public function invalidate_cache_on_review(int $comment_id, $comment_approved): void {
         $comment = get_comment($comment_id);
         if (!$comment || $comment->comment_type !== 'review') {
             return;
@@ -128,26 +132,12 @@ class RatingSummaryHooks {
      * Render filter bar below rating summary
      */
     private function render_filter_bar(int $product_id, array $summary): void {
-        // Check if filter bar is enabled
-        if (!$this->settings->get('filter_bar.enabled', true)) {
+        if (!$this->filter_bar_shows()) {
             return;
         }
 
-        // Get enabled filter criteria
-        $filter_settings = [
-            'sort_by' => (bool) $this->settings->get('filter_bar.sort_by', true),
-            'time_period' => (bool) $this->settings->get('filter_bar.time_period', true),
-            'content_length' => (bool) $this->settings->get('filter_bar.content_length', true),
-            'verified_only' => (bool) $this->settings->get('filter_bar.verified_only', true),
-            'has_media' => (bool) $this->settings->get('filter_bar.has_media', true),
-            'has_reply' => (bool) $this->settings->get('filter_bar.has_reply', true),
-            'same_country' => (bool) $this->settings->get('filter_bar.same_country', true),
-        ];
-
-        // If no criteria enabled, don't render filter bar
-        if (!array_filter($filter_settings)) {
-            return;
-        }
+        $filter_settings = $this->filter_bar_settings();
+        $default_sort = $this->filter_service->get_default_sort();
 
         // Parse current filter state from URL
         $current = [
@@ -158,7 +148,7 @@ class RatingSummaryHooks {
             'has_media' => isset($_GET['has_media']) && $_GET['has_media'] === '1',
             'has_reply' => isset($_GET['has_reply']) && $_GET['has_reply'] === '1',
             'same_country' => isset($_GET['same_country']) && $_GET['same_country'] === '1',
-            'sort_by' => sanitize_key($_GET['sort_by'] ?? 'recent'),
+            'sort_by' => sanitize_key($_GET['sort_by'] ?? '') ?: $default_sort,
         ];
 
         yayrev_get_template('review-display/filter-bar.php', [
@@ -166,40 +156,69 @@ class RatingSummaryHooks {
             'summary' => $summary,
             'current' => $current,
             'filter_settings' => $filter_settings,
+            'default_sort' => $default_sort,
         ]);
+    }
+
+    private function filter_bar_shows(): bool {
+        return $this->settings->get('filter_bar.enabled', true) && array_filter($this->filter_bar_settings());
+    }
+
+    private function filter_bar_settings(): array {
+        return [
+            'sort_by' => (bool) $this->settings->get('filter_bar.sort_by', true),
+            'time_period' => (bool) $this->settings->get('filter_bar.time_period', true),
+            'content_length' => (bool) $this->settings->get('filter_bar.content_length', true),
+            'verified_only' => (bool) $this->settings->get('filter_bar.verified_only', true),
+            'has_media' => (bool) $this->settings->get('filter_bar.has_media', true),
+            'has_reply' => (bool) $this->settings->get('filter_bar.has_reply', true),
+            'same_country' => (bool) $this->settings->get('filter_bar.same_country', true),
+        ];
     }
 
     /**
      * Render AI summary below rating summary
      */
     private function render_ai_summary(int $product_id): void {
-        // Get AISummaryService from container
-        $container = \YayRev\Container::get_instance();
-        if (!$container->has(AISummaryService::class)) {
+        $ai_service = yayrev_get_service(AISummaryService::class);
+        if (!$ai_service || $ai_service->get_settings()['placement'] === 'under_summary') {
             return;
         }
 
-        $ai_service = $container->get(AISummaryService::class);
-
-        if (!$ai_service->is_enabled()) {
-            return;
-        }
-
-        $summary = $ai_service->get_summary($product_id);
-
+        $summary = $ai_service->get_displayable_summary($product_id);
         if (!$summary) {
             return;
         }
 
-        $hide_negative = (bool) $this->settings->get('ai_summary.hide_negative', true);
-        if ($hide_negative && ($summary['sentiment'] ?? '') === 'negative') {
+        // The Customers say card takes the topic chips unless the filter bar holds them; either way the separate box stays out.
+        $chips = [];
+        $topics = yayrev_get_service(CustomersSayHooks::class);
+        if ($topics && $ai_service->get_settings()['card_style'] === 'customers_say') {
+            $chips = $topics->attach_to_ai_card($product_id, !$this->filter_bar_shows());
+        }
+
+        echo $ai_service->render_card($summary, $product_id, 'full', $chips); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the template.
+    }
+
+    /**
+     * AI summary under the product summary, when that place is chosen (classic or compact card, no chips)
+     */
+    public function render_ai_summary_under_product_summary(): void {
+        $product = yayrev_get_current_product();
+        $ai_service = yayrev_get_service(AISummaryService::class);
+        if (!$product || !$ai_service || $ai_service->get_settings()['placement'] !== 'under_summary') {
             return;
         }
 
-        yayrev_get_template('rating-summary/ai-summary.php', [
-            'summary' => $summary,
-            'product_id' => $product_id,
-        ]);
+        $summary = $ai_service->get_displayable_summary($product->get_id());
+        if ($summary) {
+            echo $ai_service->render_card($summary, $product->get_id(), 'compact'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the template.
+            // The Review Topics box in the tab keeps its chips but not a second summary sentence.
+            $topics = yayrev_get_service(CustomersSayHooks::class);
+            if ($topics) {
+                $topics->ai_summary_shown_elsewhere();
+            }
+        }
     }
 
     /**
@@ -348,9 +367,6 @@ class RatingSummaryHooks {
         // CSS (shared with the Review Overall widget)
         yayrev_enqueue_rating_summary_styles($this->summary_service->get_layout());
 
-        // AI Summary CSS (enqueue if feature enabled)
-        $this->maybe_enqueue_ai_summary_css($product->get_id());
-
         // JS (only if filter is enabled)
         if ($this->summary_service->is_filter_enabled()) {
             wp_enqueue_script(
@@ -370,39 +386,5 @@ class RatingSummaryHooks {
                 ],
             ]);
         }
-    }
-
-    /**
-     * Conditionally enqueue AI summary CSS
-     */
-    private function maybe_enqueue_ai_summary_css(int $product_id): void {
-        $container = \YayRev\Container::get_instance();
-        if (!$container->has(AISummaryService::class)) {
-            return;
-        }
-
-        $ai_service = $container->get(AISummaryService::class);
-
-        if (!$ai_service->is_enabled()) {
-            return;
-        }
-
-        // Check if product has an AI summary
-        $summary = $ai_service->get_summary($product_id);
-        if (!$summary) {
-            return;
-        }
-
-        $hide_negative = (bool) $this->settings->get('ai_summary.hide_negative', true);
-        if ($hide_negative && ($summary['sentiment'] ?? '') === 'negative') {
-            return;
-        }
-
-        wp_enqueue_style(
-            'yayrev-ai-summary',
-            YAYREV_PLUGIN_URL . 'assets/css/frontend/ai-summary.css',
-            ['yayrev-rating-summary'],
-            YAYREV_VERSION
-        );
     }
 }

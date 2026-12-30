@@ -9,8 +9,14 @@ defined('ABSPATH') || exit;
 ?>
 
 <div class="yayrev-my-rewards yayrev-my-rewards--detail">
-    <a href="<?php echo esc_url(wc_get_endpoint_url('rewards', '', wc_get_page_permalink('myaccount'))); ?>" class="yayrev-reward-detail__back">
-        <?php esc_html_e('Back to My Rewards', 'yay-customer-reviews-woocommerce'); ?>
+    <a href="<?php echo esc_url(\YayRev\Support\MyAccountEndpoints::url(\YayRev\Support\MyAccountEndpoints::REWARDS)); ?>" class="yayrev-reward-detail__back">
+        <?php
+        /* translators: %s is the merchant-configured name of the My Account rewards tab. */
+        echo esc_html(sprintf(
+            __('Back to %s', 'yay-customer-reviews-woocommerce'),
+            \YayRev\Support\MyAccountEndpoints::label(\YayRev\Support\MyAccountEndpoints::REWARDS)
+        ));
+        ?>
     </a>
 
     <?php if (!empty($reward['product']['name'])) : ?>

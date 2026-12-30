@@ -113,6 +113,8 @@
     }
 
     onBarClick(bar) {
+      // An exact-rating widget shows one rating; its bars are static.
+      if (this.widgetConfig.rating_mode === 'exact') return;
       const rating = parseInt(bar.dataset.rating, 10) || 0;
       // Clicking the active bar clears the rating filter
       this.currentRating = rating === this.currentRating ? 0 : rating;
@@ -164,6 +166,7 @@
         per_page: this.widgetConfig.per_page || 10,
         type: this.currentType,
         min_rating: this.widgetConfig.min_rating || 0,
+        rating_mode: this.widgetConfig.rating_mode || 'min',
         rating: this.currentRating,
         search: this.elements.search?.value || '',
         sort: this.elements.sort?.value || this.widgetConfig.sort_default || 'date',

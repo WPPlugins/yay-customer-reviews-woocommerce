@@ -47,7 +47,7 @@
             // Normal/inline layout — scroll to the form
             var $form = $('#review_form_wrapper');
             smoothScrollTo($form);
-            $form.find('input, textarea').first().focus();
+            $form.find('input, textarea').first().trigger('focus');
         }, 300);
     }
 
@@ -65,7 +65,7 @@
 
                 // Set focus on the list for accessibility
                 if ($list.length) {
-                    $list.attr('tabindex', '-1').focus();
+                    $list.attr('tabindex', '-1').trigger('focus');
                 }
 
                 // Open the gallery modal if the product has a media gallery section

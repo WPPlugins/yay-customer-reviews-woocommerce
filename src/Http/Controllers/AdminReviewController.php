@@ -4,8 +4,10 @@ namespace YayRev\Http\Controllers;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
+use YayRev\Models\Review;
 use YayRev\Models\ReviewMeta;
 use YayRev\Repositories\ReviewRepository;
+use YayRev\Services\ReviewReplyService;
 use YayRev\Support\Cache;
 use YayRev\Support\Capabilities;
 
@@ -19,14 +21,17 @@ defined('ABSPATH') || exit;
  *   GET  /admin/products/search?q=               → search WC products
  *   GET  /admin/customers/search?q=              → search WC users
  *   GET  /admin/reviews/check-duplicate          → advisory duplicate check
+ *   GET  /admin/reviews/{id}/reply-context       → data for the Reply to review popup
  */
 class AdminReviewController {
     private const NAMESPACE = 'yayrev/v1';
 
     private ReviewRepository $review_repository;
+    private ReviewReplyService $reply_service;
 
-    public function __construct(ReviewRepository $review_repository) {
+    public function __construct(ReviewRepository $review_repository, ReviewReplyService $reply_service) {
         $this->review_repository = $review_repository;
+        $this->reply_service     = $reply_service;
     }
 
     public function register_routes(): void {
@@ -61,6 +66,15 @@ class AdminReviewController {
             'args'                => [
                 'product_id' => ['type' => 'integer', 'required' => true, 'minimum' => 1],
                 'email'      => ['type' => 'string', 'required' => true, 'format' => 'email'],
+            ],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/admin/reviews/(?P<id>\d+)/reply-context', [
+            'methods'             => WP_REST_Server::READABLE,
+            'callback'            => [$this, 'get_reply_context'],
+            'permission_callback' => [$this, 'check_permission'],
+            'args'                => [
+                'id' => ['type' => 'integer', 'required' => true, 'sanitize_callback' => 'absint'],
             ],
         ]);
     }
@@ -169,10 +183,8 @@ class AdminReviewController {
         $meta->set_purchase_verified($is_purchase_verified);
         $meta->set_admin_created(true);
 
-        // Refresh WC product rating cache
-        if (class_exists('\WC_Comments')) {
-            \WC_Comments::clear_transients($product_id);
-        }
+        // Refresh WC product rating cache: WooCommerce recounts on wp_update_comment_count, now that the rating meta is saved.
+        wp_update_comment_count_now($product_id);
 
         // wp_insert_comment() doesn't fire the `comment_post` hook (unlike wp_new_comment()),
         // so RatingSummaryHooks' cache invalidation never runs for admin-created reviews.
@@ -254,6 +266,88 @@ class AdminReviewController {
         ]);
 
         return new WP_REST_Response(['exists' => $count > 0], 200);
+    }
+
+    /**
+     * Product card, review thread and existing store replies for the Reply to
+     * review popup (WooCommerce review screens and the SPA dashboard).
+     */
+    public function get_reply_context(WP_REST_Request $request): WP_REST_Response {
+        $comment = get_comment((int) $request->get_param('id'));
+        if (!$comment || 'review' !== $comment->comment_type || (int) $comment->comment_parent !== 0) {
+            return new WP_REST_Response([
+                'success' => false,
+                'code'    => 'not_found',
+                'message' => __('Review not found.', 'yay-customer-reviews-woocommerce'),
+            ], 404);
+        }
+
+        $review      = Review::from_comment($comment);
+        $product_id  = (int) $comment->comment_post_ID;
+        $product     = wc_get_product($product_id);
+        // mysql2date, not get_comment_date(): other plugins filter that into relative dates
+        $date_format = get_option('date_format') . ' ' . get_option('time_format');
+
+        $status = 'pending';
+        if ('1' === (string) $comment->comment_approved) {
+            $status = 'approved';
+        } elseif ('spam' === $comment->comment_approved) {
+            $status = 'spam';
+        } elseif ('trash' === $comment->comment_approved) {
+            $status = 'trash';
+        }
+
+        $replies = [];
+        foreach ($this->reply_service->get_store_replies((int) $comment->comment_ID) as $reply) {
+            $replies[] = [
+                'id'           => (int) $reply->comment_ID,
+                'author'       => wp_specialchars_decode($reply->comment_author, ENT_QUOTES),
+                'content'      => wp_kses_post(wpautop($reply->comment_content)),
+                'date_display' => mysql2date($date_format, $reply->comment_date),
+            ];
+        }
+
+        $author = wp_specialchars_decode($comment->comment_author, ENT_QUOTES);
+
+        return new WP_REST_Response([
+            'review'     => [
+                'id'           => (int) $comment->comment_ID,
+                'author'       => $author,
+                'initials'     => self::initials($author),
+                'rating'       => $review->get_rating(),
+                'title'        => $review->get_title(),
+                'content'      => wp_kses_post(wpautop($comment->comment_content)),
+                'date'         => mysql_to_rfc3339($comment->comment_date_gmt),
+                'date_display' => mysql2date($date_format, $comment->comment_date),
+                'status'       => $status,
+            ],
+            'product'    => [
+                'id'             => $product_id,
+                'name'           => $product ? $product->get_name() : __('Unknown Product', 'yay-customer-reviews-woocommerce'),
+                'image'          => $product ? (get_the_post_thumbnail_url($product_id, 'thumbnail') ?: null) : null,
+                'permalink'      => $product ? get_permalink($product_id) : null,
+                'average_rating' => $product ? round((float) $product->get_average_rating(), 2) : 0,
+                'review_count'   => $product ? (int) $product->get_review_count() : 0,
+            ],
+            'store'      => [
+                'name' => wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES),
+            ],
+            'replies'    => $replies,
+            'max_length' => ReviewReplyService::MAX_REPLY_LENGTH,
+        ], 200);
+    }
+
+    /**
+     * First letter of the first and last word, e.g. "Trace ne" → "TN".
+     */
+    private static function initials(string $name): string {
+        $words = preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY);
+        if (empty($words)) {
+            return '?';
+        }
+        $first = mb_substr($words[0], 0, 1);
+        $last  = count($words) > 1 ? mb_substr($words[count($words) - 1], 0, 1) : '';
+        return mb_strtoupper($first . $last);
     }
 
     // -------------------------------------------------------------------------

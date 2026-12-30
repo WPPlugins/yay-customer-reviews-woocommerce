@@ -3,6 +3,7 @@ namespace YayRev\Services;
 
 use YayRev\Models\ImportJob;
 use YayRev\Repositories\ImportRepository;
+use YayRev\Import\AbstractReviewParser;
 use YayRev\Import\ReviewParserInterface;
 use YayRev\Import\YotpoParser;
 use YayRev\Import\JudgemeParser;
@@ -210,6 +211,11 @@ class ImportService {
             $detected_mapping = $this->detect_column_mapping($headers);
         } elseif ($source === ImportJob::SOURCE_YAYREVIEWS) {
             $detected_mapping = $this->detect_yayreviews_mapping($headers);
+        } else {
+            $parser = $this->get_parser($source);
+            if ($parser instanceof AbstractReviewParser) {
+                $detected_mapping = $parser->detect_mapping($headers);
+            }
         }
 
         return [
@@ -841,8 +847,8 @@ class ImportService {
             return;
         }
 
-        // WooCommerce will recalculate on next view, but we can force it
-        \WC_Comments::clear_transients($product_id);
+        // WooCommerce recounts the rating on wp_update_comment_count.
+        wp_update_comment_count_now($product_id);
     }
 
     /**

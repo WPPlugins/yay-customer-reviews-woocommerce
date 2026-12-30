@@ -11,6 +11,7 @@
  * @var bool $show_media Whether to show media attachments
  * @var bool $show_topics Whether to show the "Topics in this review" topics line
  * @var bool $show_votes  Whether to show helpful-vote buttons (default true)
+ * @var bool $show_replies Whether to show store replies from $review->replies (default false)
  * @var array|null $related Related reviews button: ['show' => bool, 'count' => ?int, 'signals' => ?string] (Pro)
  *
  * @package YayReviews
@@ -20,6 +21,7 @@ defined('ABSPATH') || exit;
 
 $show_topics = isset($show_topics) ? (bool) $show_topics : true;
 $show_votes = isset($show_votes) ? (bool) $show_votes : true;
+$show_replies = isset($show_replies) ? (bool) $show_replies : false;
 
 $rating = $review->get_rating();
 $meta = $review->get_meta();
@@ -52,6 +54,8 @@ $show_review_date = $display_service->should_show_review_date();
 
 ?>
 
+<?php $is_verified_shown = $show_verified && $show_verified_badge && yayrev_is_verified_review($review_id); ?>
+
 <article class="yayrev-widget-review" data-review-id="<?php echo esc_attr($review_id); ?>">
     <?php if ($show_product && $product) : ?>
         <div class="yayrev-widget-review__product">
@@ -78,17 +82,22 @@ $show_review_date = $display_service->should_show_review_date();
                         'size'  => 32,
                         'style' => ($avatar_style === 'gravatar' && $is_anonymous) ? 'none' : $avatar_style,
                         'class' => 'yayrev-widget-review__avatar',
+                        'color_key' => $review->get_author(),
+                        'anonymous' => $is_anonymous,
                     ]); ?>
                 <?php endif; ?>
                 <div class="yayrev-widget-review__author-info">
                     <?php if ($show_author): ?>
-                    <span class="yayrev-widget-review__author-name">
-                        <?php echo esc_html($reviewer_name); ?>
-                        <?php if ($show_review_count && $review_count > 0 && !$is_anonymous) : ?>
-                            <span class="yayrev-widget-review__review-count">
-                                <?php echo esc_html($display_service->format_review_count($review_count)); ?>
-                            </span>
-                        <?php endif; ?>
+                    <span class="yayrev-widget-review__author-line">
+                        <span class="yayrev-widget-review__author-name">
+                            <?php echo esc_html($reviewer_name); ?>
+                            <?php if ($show_review_count && $review_count > 0 && !$is_anonymous) : ?>
+                                <span class="yayrev-widget-review__review-count">
+                                    <?php echo esc_html($display_service->format_review_count($review_count)); ?>
+                                </span>
+                            <?php endif; ?>
+                        </span>
+                        <?php if ($is_verified_shown) : yayrev_verified_badge(); endif; ?>
                     </span>
                     <?php endif;?>
                     <?php if ($show_review_date && $show_date) : ?>
@@ -107,9 +116,8 @@ $show_review_date = $display_service->should_show_review_date();
                     <?php echo yayrev_rating_html($rating, $rating_type, 'yayrev-widget-review-rating'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                 </div>
             <?php endif; ?>
-            <?php if ($show_verified && $show_verified_badge && yayrev_is_verified_review($review_id)) : 
-                yayrev_verified_badge();
-            endif; ?>
+            <?php // With the author hidden there is no name line, so the badge stays here. ?>
+            <?php if ($is_verified_shown && !$show_author) : yayrev_verified_badge(); endif; ?>
         </div>
 
         </div><?php // .yayrev-widget-review__top-main ?>
@@ -156,6 +164,14 @@ $show_review_date = $display_service->should_show_review_date();
     ?>
 
     <?php if ($show_topics) : do_action('yayrev_widget_review_after_content', (int) $review_id); endif; ?>
+
+    <?php if ($show_replies && !empty($review->replies)) : ?>
+        <div class="yayrev-store-replies yayrev-widget-review__replies">
+            <?php foreach ($review->replies as $reply) : ?>
+                <?php yayrev_get_template('review-display/store-reply.php', ['reply' => $reply, 'reply_id' => $reply->comment_ID]); ?>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
 
     <?php ?>
 
